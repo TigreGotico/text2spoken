@@ -122,7 +122,10 @@ A percentage is the number and "per cento" (Vocabolario Treccani, "per cento": "
 
 An expression reads its operators by the Vocabolario Treccani: "più" ("quattro più cinque è uguale a nove (in simboli: 4
 + 5 = 9)"), "meno" ("tredici meno otto è uguale a cinque"), "per" ("a × b [...] si legge: a per b") and "è uguale a" for
-`=`. The dimension mark `×` of a measure reads "per" too.
+`=`. The dimension mark `×` of a measure reads "per" too. A slash pair before an operator and a whole number, as in
+`Pro Recco 3/6 + 2 rigori`, is no operand that the file reads: the slash may write a fraction, "termini di
+un'alternanza" or "termini di un'espressione composta" (Vocabolario Treccani, "barra", 7), and here it writes a score.
+The pair stays as written, and the operator and the number read: "3/6 più due rigori" ("più": "più tre (+ 3)").
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km`
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
@@ -369,6 +372,9 @@ VARIETIES = (
 LARGEST_ORDINAL = 999_999
 """The last ordinal that reads. No source gives an ordinal from a million up, as 3500000."""
 VOWELS = "aeiouàèéìíòóù"
+OPERATORS = re.escape("".join(DATA["operators"]))
+PAIR_OPERAND = re.compile(rf"(?<![\w/.,])(?<![{OPERATORS}] )([0-9]+)/([0-9]+) ([{OPERATORS}] ([0-9]+))"
+                          rf"(?![\w/]|[.,][0-9]| [{OPERATORS}])")
 
 
 
@@ -591,9 +597,13 @@ def after_score(text: str, start: int, request: Request) -> bool:
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in. 1 in other places
-    reads by `default_gender`, and other numbers read through the core verbalizer."""
+    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
+    `PairOperand` after the word of its operator. 1 in other places reads by `default_gender`, and other numbers read
+    through the core verbalizer."""
     fields, request = span.fields, context.request
+    if span.recognizer == PairOperand.name:
+        words = SPELLER.cardinal(fields["digits"], Features(), request)
+        return f"{request.data['operators'][fields['operator']]} {words}"
     role = span.recognizer.removeprefix(f"{BeforeWord.name}:") if span.recognizer.startswith(BeforeWord.name) else None
     if fields["lead"] or (role is None and (bounded_integer(fields["digits"]) != 1 or len(fields["digits"]) > 1)):
         return core_speak_cardinal(span, context)
@@ -947,6 +957,23 @@ class KeptSign:
 
 
 @dataclass(frozen=True)
+class PairOperand:
+    """A slash pair, one space, an operator of `operators`, one space and a whole number, as in `3/6 + 2`: the pair
+    stays as written, and the operator and the number read, "3/6 più due"."""
+    name: str = "pair_operand"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in PAIR_OPERAND.finditer(text):
+            yield Span(match.start(), match.end(2), Form.FRACTION,
+                       FrozenMap({"whole": "", "numerator": match[1], "denominator": match[2], "sign": "", "prefix": "",
+                                  "suffix": ""}), recognizer=self.name, keep=True)
+            yield Span(match.start(3), match.end(), Form.CARDINAL,
+                       FrozenMap({"digits": match[4], "operator": match[3][0], "sign": "", "lead": "", "prefix": "",
+                                  "suffix": "", "script": "Latn"}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class DateNamed:
     """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
@@ -1060,7 +1087,8 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  SHARED["date_numeric"], Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
-                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
+                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
+                 PairOperand(), SHARED["expression"], SHARED["fraction"],
                  Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
