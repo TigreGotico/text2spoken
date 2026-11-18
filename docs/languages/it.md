@@ -148,10 +148,13 @@ Italian leaves these forms as written, or reads them as shown:
 | `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
 | `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the file holds no range word. 1/2 before a noun reads "mezzo". |
+| `Più 6/7 di bonus.` | `it-IT` | stays as written | Before "di" with no article, a fraction reads only before a unit name, as in `3/4 di litro`. Another noun may count two amounts, here six or seven million. |
+| `Servizi sperimentali 0/6.` | `it-IT` | stays as written | A fraction counts one or more parts of a whole, and 0 counts none. The slash writes a range, a pair or a score. |
+| `Ore 10/13 e 16/19.` | `it-IT` | stays as written | Two pairs joined by "e" have one form. The first pair stays as written before "e", so the second stays as written too. |
 | `Dall'1 maggio si parte.` | `it-IT` | stays as written | The first day of a month reads "primo", and an elided article such as `dall'` stands only before a vowel. A speaker says "dal primo maggio". |
 | `l´Italia è bella.` | `it-IT` | stays as written | An acute or a grave accent next to a letter stands for an apostrophe or a quotation mark, so it reads no symbol name. |
-| `Il dato scende (- 2,8%) oggi.` | `it-IT` | stays as written | A space parts the sign from the number after a bracket, so the sign may be a minus or a dash. A whole number alone, as `(+ 2)`, reads "(+ due)". |
-| `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 after a minus sign reads the bare number before a plural noun. A speaker says "meno un grado". |
+| `Il dato scende (- 2,8%) oggi.` | `it-IT` | stays as written | A space parts the sign from the number after a bracket, so the sign may be a minus or a dash. A number with a unit, as `(- 9 km)`, also stays as written. A whole number alone, as `(+ 2)`, reads "(+ due)". |
+| `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 with a sign reads "uno". The reading "meno un grado" needs the singular noun, and the file changes no word outside a number. |
 
 ---
 [← Hindi](hi.md) · [Home](../index.md) · [Japanese →](ja.md)

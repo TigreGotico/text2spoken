@@ -110,7 +110,21 @@ patate e mezza lattuga?"), so 1/2 before a noun of the noun list reads "mezzo" o
 word it stays as written. Every other fraction has "il valore di nomi" ("numerali", Frazionari), so the noun it counts
 follows "di", as in `I 3/4 della popolazione`. Before a word that is not "di" or one of its forms, as in `2/3
 milioni`, `l'anno scolastico 23/24 in via` or `onde alte 3/4 metri`, the slash writes a range, a pair or a score, and
-the fraction stays as written. `half_links` names the words after which 1/2 is still the noun "un mezzo" ("mezzo", 1:
+the fraction stays as written. The Vocabolario Treccani, "barra", 7, gives the slash these uses: "per separare il
+numeratore e il denominatore d'una frazione", "per separare due o più termini di un'alternanza" and "per separare due o
+più numeri costituenti altrettanti termini di un'espressione composta (per es.: c. c. p. 5/7128, conto corrente postale
+7128 dell'ufficio regionale 5)". Before "di" with no article, the noun after "di" tells the uses apart. A unit name of
+CLDR names the measure that the fraction divides, as the Vocabolario Treccani, "frazione", 2a, writes it: "ogni ora o
+f. di ora", "per una f. di secondo". So `3/4 di litro` reads "tre quarti di litro". Another noun, as in `tredici milioni
+più 6/7 di bonus`, may be the noun of two amounts whose scale word or unit the text leaves out, "sei o sette milioni di
+bonus", so the pair stays as written. With an article the noun is the whole, "una esigua f. dell'assemblea" (the same
+entry), and the fraction reads. A fractional numeral counts parts of a whole: "I numerali frazionari indicano una
+frazione, ovvero una parte o più parti di una quantità intera" ("numerali", Frazionari). A pair with the numerator 0,
+as `servizi sperimentali 0/6.`, counts no part, so the slash writes one of its other uses and the pair stays as
+written. "e" joins "due parti del discorso che nella proposizione compiono il medesimo ufficio" (Vocabolario Treccani,
+"e", 1), so a pair after another pair and "e" or "o" has the form of the first pair. The first pair stays as written
+before "e", so the second stays as written too, as `16/19` in `ore 10/13 e 16/19.`, unless a word after it reads it,
+as "della" in `tra 1/3 e 2/3 della popolazione`. `half_links` names the words after which 1/2 is still the noun "un mezzo" ("mezzo", 1:
 "ancora un mezzo di vino"). A mixed number of a half reads the whole part, "e" and the noun "mezzo", "metà di un
 intero" (Wikizionario, "mezzo", sostantivo 1: "È alto un metro e mezzo", "Sono le otto e mezzo"); Accademia della
 Crusca, "Mezzo / mezza", allows both "le tre e mezzo, cioè le tre più il mezzo" and "le tre e mezza, sottintendendo
@@ -187,10 +201,18 @@ or percentage claims it. These forms stay as written, and so does a number with 
 number with a decimal comma right after a word of `time_words`, as `ore 15,00`, stays as written when it may be a
 clock time: a clock time reads only with `:` or `.`, and no source gives the comma as a mark of the clock.
 
-A sign after an opening bracket and before one space and a decimal or a number with a mark after it, as `(- 2,8%)`,
-stays as written with the number and its form: the space parts the sign from the number, so it may be a minus or a dash.
-A whole number alone after the sign, as `(+ 2)`, reads as a cardinal, as in a language with no file. An acute or a grave
-accent next to a letter, as in `l´Italia`, stands for an apostrophe or a quotation mark and stays as written.
+A sign after an opening bracket and before one space and a
+decimal or a number with a mark after it, as `(- 2,8%)`, stays as written with the number and its form: the space parts
+the sign from the number, so it may be a minus or a dash. So does a whole number with one word or symbol after it
+before the closing bracket, as `(- 9 km)`: as a minus the sign gives "meno nove chilometri", and as a dash "nove
+chilometri". A whole number alone after the sign, as `(+ 2)`, reads as a cardinal, as in a language with no file.
+
+1 with a sign reads "uno". Before a plural noun, as in `-1 gradi`, that is the form the sources give: "meno uno
+gradi". uno takes the form of the indefinite article only before a noun that the article can stand before ("numerali": "Il numerale cardinale uno subisce
+apocope là dove la subirebbe l'articolo indeterminativo"), and the article stands before no plural noun. The full form
+stands with a plural unit name in the Vocabolario Treccani, "uno": "nel registrare la quantità delle merci: olio, litri
+uno". The reading "meno un grado" needs the singular noun, and text outside a span stays as written. An acute or a grave accent next to a letter, as in `l´Italia`, stands for an
+apostrophe or a quotation mark and stays as written.
 
 The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4), and so do the
 month names. A numeric date reads in the order day, month, year. In `25 dicembre 2024` the day and the month read as a
@@ -369,6 +391,8 @@ VARIETIES = (
 LARGEST_ORDINAL = 999_999
 """The last ordinal that reads. No source gives an ordinal from a million up, as 3500000."""
 VOWELS = "aeiouàèéìíòóù"
+PAIR = re.compile(r"[0-9]+/[0-9]+")
+WORD_BEFORE_BRACKET = re.compile(r" [^\s()]+(?=\))")
 
 
 
@@ -620,9 +644,10 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
 def speak_fraction(span: Span, context: SpanContext) -> str:
     """1/2 before a noun is the adjective mezzo, which agrees with the noun: "mezzo chilo di patate e mezza
     lattuga". Before "di" it is the noun "un mezzo". Before another lowercase word 1/2 stays as written. Another
-    fraction is a noun, so before a word it reads only when the word is "di" or one of its forms. After a word of
-    `label_nouns` or `label_abbreviations`, as in `numero 11/22`, the pair is a code and stays as written. A mixed
-    number reads through `speak_mixed_half`."""
+    fraction is a noun, so before a word it reads only when the word is "di" or one of its forms, and not before "di"
+    and a noun that is no unit, as in `6/7 di bonus`. A pair after a label, as in `numero 11/22`, a pair with the
+    numerator 0 and a pair after a pair and "e" with no word after it, as `16/19.` in `10/13 e 16/19.`, stay as
+    written."""
     fields, after = span.fields, context.after
     half = bounded_integer(fields["numerator"]) == 1 and bounded_integer(fields["denominator"]) == 2
     labels = {word.rstrip(".") for word in (*context.request.data["label_abbreviations"],
@@ -631,10 +656,18 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
         raise DeclinedReading(f"a fraction after the label {context.before[-1]!r} is a code")
     if fields["whole"]:
         return speak_mixed_half(span, context)
+    if bounded_integer(fields["numerator"]) == 0:
+        raise DeclinedReading("a pair with the numerator 0 counts no part of a whole")
+    if (not (after and after[0][:1].isalpha()) and len(context.before) > 1
+            and context.before[-1] in context.request.data["kept_links"] and PAIR.fullmatch(context.before[-2])):
+        raise DeclinedReading(f"a pair after {context.before[-2]!r} and {context.before[-1]!r} has the same form")
     if not half and after and after[0][:1].isalpha():
         link = re.split(r"(?<=['’])", after[0])[0]
         if link not in context.request.data["of_words"] and link.rstrip("'’") not in ("d", "dell"):
             raise DeclinedReading(f"a fraction before {after[0]!r}, which is not a form of di")
+        noun = after[1] if link.rstrip("'’") in ("di", "d") and len(after) > 1 else ""
+        if scale_link(noun) == "di" and noun not in unit_nouns(context.request.variety.tag):
+            raise DeclinedReading(f"a fraction before di and {noun!r}, a noun with no article that is no unit")
     word = after[0] if after and after[0].isalpha() and after[0].islower() else ""
     if not half or not word or word in context.request.data["half_links"] or fields["sign"]:
         return core_speak_fraction(span, context)
@@ -928,7 +961,8 @@ class KeptApostrophe:
 class KeptSign:
     """A sign of `sign_words` right after an opening bracket, then one space and a decimal or a number with a mark
     after it, as in `(- 2,8%)`, stays as written with the number and the form that the number starts: the space parts
-    the sign from the number, so the sign may be a minus or a dash. A whole number alone, as in `(+ 2)`, reads."""
+    the sign from the number, so the sign may be a minus or a dash. So does a whole number with one word or symbol
+    after it and before the closing bracket, as in `(- 9 km)`. A whole number alone, as in `(+ 2)`, reads."""
     name: str = "kept_sign"
     form: Form = Form.CARDINAL
 
@@ -940,7 +974,10 @@ class KeptSign:
                 end += 1
             end = match.start(1) + len(text[match.start(1):end].rstrip(".,;:!?"))
             if end == match.end() and match[2].isdigit():
-                continue
+                measure = WORD_BEFORE_BRACKET.match(text, end)
+                if measure is None:
+                    continue
+                end = measure.end()
             yield Span(match.start(1), end, Form.CARDINAL,
                        FrozenMap({"digits": match[2], "sign": "", "lead": "", "prefix": "", "suffix": "",
                                   "script": "Latn"}), recognizer=self.name, keep=True)
