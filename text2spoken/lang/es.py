@@ -123,7 +123,7 @@ DATA = freeze({
         "GBP": {"symbols": ["£"], "one": "libra", "other": "libras", "many": "de libras", "gender": "feminine",
                 "minor": {"one": "penique", "other": "peniques"}},
     },
-    "scales": {"millones": "millones", "millón": "millón"},
+    "scales": {"millones": "millones", "millón": "millón", "billones": "billones", "billón": "billón"},
     "percent": {"signs": ["%"], "position": "after", "word": "por ciento", "whole": "cien por cien"},
     "units": {
         "kg": {"one": "kilogramo", "other": "kilogramos", "many": "de kilogramos", "gender": "masculine"},
@@ -543,7 +543,8 @@ def speak_time(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount agrees with the currency, "veintiún euros", "veintiuna libras". Two decimals are the minor
-    unit, after `con`. A scale word takes `de` before the currency: "un millón de euros" (DLE «millón», 1.a)."""
+    unit, after `con`. A scale word takes `de` before the currency: "un millón de euros" (DLE «millón», 1.a), "dos
+    billones de euros" (DLE «billón», 1.a, m.: "Un millón de millones")."""
     request = context.request
     fields = span.fields
     currency = request.data["currencies"][fields["currency"]]
