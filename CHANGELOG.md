@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a184](https://github.com/TigreGotico/text2spoken/tree/0.0.2a184) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a183...0.0.2a184)
+
+**Merged pull requests:**
+
+- fix\(es\): read billón and billones before the currency in money [\#755](https://github.com/TigreGotico/text2spoken/pull/755) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a183](https://github.com/TigreGotico/text2spoken/tree/0.0.2a183) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a182...0.0.2a183)
@@ -358,10 +366,6 @@
 ## [0.0.2a138](https://github.com/TigreGotico/text2spoken/tree/0.0.2a138) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a137...0.0.2a138)
-
-**Merged pull requests:**
-
-- refactor: take parse\_tag and LanguageTagError from the linguatag public API [\#634](https://github.com/TigreGotico/text2spoken/pull/634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a137](https://github.com/TigreGotico/text2spoken/tree/0.0.2a137) (2026-11-25)
 
