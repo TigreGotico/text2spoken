@@ -246,7 +246,7 @@ from itertools import takewhile
 from text2spoken.core import parsers
 from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
-from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, numbers_in, signed, speak_decimal,
                                           speak_expression, speak_telephone)
@@ -261,7 +261,7 @@ from text2spoken.core.times import day_hour
 from text2spoken.core.tokens import Token, is_bounded, is_letter, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -431,12 +431,12 @@ def scale_words() -> frozenset[str]:
     """The scale nouns that numtag writes at the end of a number: "milione", "miliardi", "bilione". A thousand of a scale,
     "duemila trilioni", adds no noun. The list stops where numtag writes a power of ten, as "uno per dieci elevato alla
     trenta"."""
-    from numtag import spell
+    request = resolve("it-IT", NormalizationParams())
     words = set()
     for power in range(6, DIGIT_BOUND, 3):
         try:
-            readings = [spell(str(lead * 10 ** power), "it", form="cardinal")[0].text.split() for lead in (1, 2)]
-        except ValueError:
+            readings = [SPELLER.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
+        except DeclinedReading:
             break
         if all(len(reading) == 2 for reading in readings):
             words.update(reading[1] for reading in readings)
