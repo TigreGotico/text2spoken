@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a182](https://github.com/TigreGotico/text2spoken/tree/0.0.2a182) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a181...0.0.2a182)
+
+**Merged pull requests:**
+
+- chore: take the rows figure out of the PR test path [\#752](https://github.com/TigreGotico/text2spoken/pull/752) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a181](https://github.com/TigreGotico/text2spoken/tree/0.0.2a181) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a180...0.0.2a181)
@@ -354,7 +362,6 @@
 **Merged pull requests:**
 
 - feat: read each script run of a text in its own language [\#632](https://github.com/TigreGotico/text2spoken/pull/632) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(fr\): write Span calls in the style of the file [\#628](https://github.com/TigreGotico/text2spoken/pull/628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a136](https://github.com/TigreGotico/text2spoken/tree/0.0.2a136) (2026-11-25)
 
@@ -367,7 +374,6 @@
 **Merged pull requests:**
 
 - refactor\(core\): simplify the shared recognizers [\#629](https://github.com/TigreGotico/text2spoken/pull/629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: complete pages, figures and navigation [\#623](https://github.com/TigreGotico/text2spoken/pull/623) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a134](https://github.com/TigreGotico/text2spoken/tree/0.0.2a134) (2026-11-25)
 
