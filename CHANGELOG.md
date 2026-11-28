@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a179](https://github.com/TigreGotico/text2spoken/tree/0.0.2a179) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a178...0.0.2a179)
+
+**Merged pull requests:**
+
+- fix: warn once when pt reads a noun gender without tugalex [\#746](https://github.com/TigreGotico/text2spoken/pull/746) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a178](https://github.com/TigreGotico/text2spoken/tree/0.0.2a178) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a177...0.0.2a178)
@@ -357,17 +365,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a132...0.0.2a133)
 
-**Merged pull requests:**
-
-- fix\(ar\): 200 and 2000 keep the free form before a word that is no counted noun [\#610](https://github.com/TigreGotico/text2spoken/pull/610) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a132](https://github.com/TigreGotico/text2spoken/tree/0.0.2a132) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a131...0.0.2a132)
-
-**Merged pull requests:**
-
-- fix\(core\): a kept-money or kept-measure language is built once per language [\#611](https://github.com/TigreGotico/text2spoken/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a131](https://github.com/TigreGotico/text2spoken/tree/0.0.2a131) (2026-11-25)
 
