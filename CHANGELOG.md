@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a190](https://github.com/TigreGotico/text2spoken/tree/0.0.2a190) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a189...0.0.2a190)
+
+**Merged pull requests:**
+
+- fix\(say-as\): read a time in hms24 on the 24-hour clock [\#771](https://github.com/TigreGotico/text2spoken/pull/771) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [0.0.2a189](https://github.com/TigreGotico/text2spoken/tree/0.0.2a189) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a188...0.0.2a189)
@@ -373,10 +381,6 @@
 ## [0.0.2a142](https://github.com/TigreGotico/text2spoken/tree/0.0.2a142) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a141...0.0.2a142)
-
-**Merged pull requests:**
-
-- feat\(pt\): pt-BR number words from numtag [\#647](https://github.com/TigreGotico/text2spoken/pull/647) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a141](https://github.com/TigreGotico/text2spoken/tree/0.0.2a141) (2026-11-25)
 
