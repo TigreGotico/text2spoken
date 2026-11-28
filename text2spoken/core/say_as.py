@@ -469,7 +469,8 @@ def _decimal_mark(format: str | None, detail: str | None, language: LanguageSpec
 
 def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
          params: NormalizationParams) -> tuple[ResolvedSayAs | None, NormalizationParams]:
-    """The say-as as the language reads it, and the params of the call with the decimal mark of a `cardinal`.
+    """The say-as as the language reads it, and the params of the call with the decimal mark of a `cardinal` and
+    the clock of a `time` in `hms24`.
 
     The value and its format are case-folded, with no white space at their edges. A value that the core does not
     read, or that names a form the language does not read, gives None: the call then gives the plain reading. A
@@ -511,6 +512,10 @@ def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
             if format is not None and format not in CLOCK_HOURS:
                 ignore("format", format)
             forced = BareClock(CLOCK_HOURS[attributes["format"]])
+            # `hms24` asks for the 24-hour reading where the caller set no clock and the language has one.
+            if (attributes["format"] == "hms24" and params.clock is None
+                    and "24h" in language.options.get("clock", ())):
+                params = replace(params, clock="24h")
         elif value == "telephone":
             if format is not None and not re.fullmatch("[0-9]{1,3}", format):
                 ignore("format", format)

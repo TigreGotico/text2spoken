@@ -6,7 +6,7 @@ SA04	en-US	-0.5	cardinal			minus zero point five	W3C Note "SSML 1.0 say-as attri
 SA05	en-US	09/21/2001	date	mdy		September twenty-first two thousand one	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.1, format mdy; the en-US year reading of Wikipedia, English numerals	unchecked
 SA06	en-US	01/02/1960	date	dmy		February first nineteen sixty	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.1: "February first, 1960"	unchecked
 SA09	en-US	2024	date	y		twenty twenty-four	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.1, format y; CLDR RBNF en spellout-numbering-year	unchecked
-SA10	en-US	00:01	time	hms24		twelve oh one AM	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.2: "one minute past midnight"; Wikipedia, 12-hour clock: 12 AM is hour 0; en-US clock 12h	unchecked
+SA10	en-US	00:01	time	hms24		zero oh one	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.2: hms24 is "24-hour (military) time format where the hour 00 corresponds to midnight"; text2spoken API: a say-as hms24 takes the 24-hour clock; minutes 1 to 9 read "oh one" (Wikipedia, 12-hour clock)	unchecked
 SA13	en-US	3981900	telephone			three nine eight one nine zero zero	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.3; read digit by digit (text2spoken design section 4.3)	unchecked
 SA14	en-US	W3C	characters			double-u three see	W3C Note "SSML 1.0 say-as attribute values" (2005-05-26) 3.4: "double-you, three, c"; Wikipedia, English alphabet: c is /ˈsiː/ and w is double-u, as letter_names of en.py writes them	unchecked
 SA15	en-US	007	digits			zero zero seven	Amazon Polly, Controlling how special types of words are spoken: "Spells out each digit individually"	unchecked
