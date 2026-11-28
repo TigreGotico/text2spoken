@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a189](https://github.com/TigreGotico/text2spoken/tree/0.0.2a189) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a188...0.0.2a189)
+
+**Merged pull requests:**
+
+- fix\(en\): decade and vulgar fraction edge cases [\#770](https://github.com/TigreGotico/text2spoken/pull/770) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a188](https://github.com/TigreGotico/text2spoken/tree/0.0.2a188) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a187...0.0.2a188)
@@ -345,7 +353,6 @@
 **Merged pull requests:**
 
 - fix\(pt\): a unit after a decimal under 2 takes the singular in pt-PT [\#650](https://github.com/TigreGotico/text2spoken/pull/650) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): read fractions over 1000 [\#646](https://github.com/TigreGotico/text2spoken/pull/646) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a144](https://github.com/TigreGotico/text2spoken/tree/0.0.2a144) (2026-11-26)
 
