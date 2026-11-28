@@ -164,7 +164,7 @@ ENTRIES = {
         "halves": "2",
     },
     "bn": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg", "classifiers": "জন",
-           "harmony_classifiers": "টে", "case_suffixes": "খানা"},
+           "harmony_classifiers": "টে", "case_suffixes": "খানা", "year_words": "সালে"},
     "da": {"number_marks": "Latn", "sign_words": "-", "noun_one": "en", "currencies": "Sc", "percent": "signs",
            "units": "kg"},
     "hi": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
