@@ -35,7 +35,7 @@ The file reads cardinals, years before সাল or সালে, and lexicon en
 | `১৯৭১ সালে` | `bn-BD` | উনিশশো একাত্তর সালে |
 | `1880 সালে` | `bn-BD` | আঠারোশো আশি সালে |
 
-A year from 1101 to 1999 before সাল or সালে reads in hundreds: the first two digits joined to শো, and the last two digits.
+A year from 1101 to 1999 before সাল or সালে reads in hundreds: the first two digits joined to শো, and the last two digits. Thompson gives one example, 1880 in the locative; the other years in the range follow the same pattern.
 
 ## Varieties
 
