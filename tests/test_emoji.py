@@ -45,10 +45,16 @@ def test_each_tag_names_the_sequences_without_u_fe0f(tag):
     ("pt-PT", "🥇", "medalha de primeiro lugar"),
     ("en-US", "🕐", "one o’clock"),
     ("en-GB", "🥇", "first place medal"),
+    ("zh-TW", "👍🏽", "讚 淺褐皮膚"),
+    ("zh-TW", "🇹🇼", "旗子 台灣"),
+    ("zh-TW", "0⃣", "按鍵 零"),
+    ("zh-TW", "🇨🇩", "旗子 剛果 金夏沙"),
+    ("zh-CN", "🇨🇩", "旗 刚果 金"),
 ])
 def test_the_names_are_the_spoken_cldr_tts_names_of_the_parent_chain(tag, key, name):
     """The CLDR 49 `tts` names: `thumbs up: medium skin tone`, `polegar para cima: tipo de pele 4`, `polegar para
-    cima: pele morena`, `medalha de 1.º lugar`, `one o’clock` and `1st place medal`."""
+    cima: pele morena`, `medalha de 1.º lugar`, `one o’clock` and `1st place medal`; the zh-Hant `讚：淺褐皮膚`, `旗子：台灣`,
+    `按鍵：0` and `旗子：剛果（金夏沙）`, and the zh `旗: 刚果（金）`."""
     assert data(tag, "emoji")["names"][key] == name
 
 
@@ -80,9 +86,12 @@ def test_the_extractor_reads_ranges_and_sequences_and_keeps_only_the_names_of_se
     ("ON! arrow", "en-GB", None),
     ("flag: St. Lucia", "en-US", None),
     ("quadrado preto pequeno/médio", "pt-PT", None),
+    ("旗子：剛果（金夏沙）", "zh-TW", "旗子 剛果 金夏沙"),
+    ("家庭：成人、成人、兒童", "zh-TW", "家庭 成人 成人 兒童"),
+    ("按鍵：#", "zh-TW", None),
 ])
 def test_a_name_reads_in_three_steps(name, tag, reading):
-    """Quotes go, `: , ( )` become spaces, U+2019 between two letters stays as an apostrophe, and a reading that
+    """Quotes go, `: , ( )`, their full-width forms and `、` become spaces, U+2019 between two letters stays as an apostrophe, and a reading that
     still holds another character than a letter, a mark, a space, `-`, `'` or U+2019 does not read."""
     assert extractor().spoken_name(name, tag) == reading
 
