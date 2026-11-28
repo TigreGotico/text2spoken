@@ -23,7 +23,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
-from text2spoken.core.numbers import written_amount
+from text2spoken.core.numbers import SIGNS, written_amount
 from text2spoken.core.recognizers import (SHARED, DateNumeric, _sentence_period, digit_run_matches, numbers_in,
                                           speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, Word, context_words
@@ -798,25 +798,31 @@ class HyphenOrdinal:
 class SpacedNumber:
     """`1 000 000`: groups of three digits that a plain space joins, as Russian text writes them (ru.wikipedia.org,
     Десятичный разделитель). The group mark of `number_marks` is the no-break space, because a plain space also
-    stands between two numbers, as in `$5 1/2`. A run with a sign, a decimal part, a symbol or a unit next to it
-    stays as written, because the shared recognizers of those forms do not read it."""
+    stands between two numbers, as in `$5 1/2`. A minus right before the run reads with it, "минус две тысячи
+    триста", unless a digit, a dash or a word character comes before the minus, as in `5 -2 300` and `A-2 300`. A
+    plus does not, because `+34 944 158 155` is a telephone number. A run with a decimal part, a symbol or a unit
+    next to it stays as written, because the shared recognizers of those forms do not read it."""
     name: str = "spaced_number"
     form: Form = Form.CARDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         marks = (*data["symbols"], *data["units"])
-        for match in re.finditer("[0-9]{1,3}(?: [0-9]{3})+", fold_digits(text)):
+        for match in re.finditer("([-−]?)([0-9]{1,3}(?: [0-9]{3})+)", fold_digits(text)):
             start, end = match.span()
-            if not is_bounded(text, start, end):
+            sign = match.group(1)
+            if sign and start and (is_word_char(text[start - 1])
+                                   or re.search("[0-9\u2010-\u2014−-][ \u00a0]*$", text[:start])):
+                start, sign = match.start(2), ""
+            if not is_bounded(text, match.start(2), end):
                 continue
             after = text[end:].lstrip(" \u00a0")
             before = text[:start].rstrip(" \u00a0")
             keep = (after.startswith(marks) or before.endswith((*data["symbols"], "-", "−", "+"))
                     or re.match("[.,][0-9]", text[end:end + 2]) is not None)
             yield Span(start, end, Form.CARDINAL,
-                       FrozenMap({"digits": match.group().replace(" ", ""), "sign": "", "lead": "", "prefix": "",
-                                  "suffix": "", "script": "Latn"}), recognizer=self.name, keep=keep)
+                       FrozenMap({"digits": match.group(2).replace(" ", ""), "sign": SIGNS.get(sign, ""), "lead": "",
+                                  "prefix": "", "suffix": "", "script": "Latn"}), recognizer=self.name, keep=keep)
 
 
 @dataclass(frozen=True)
