@@ -10,6 +10,8 @@ see: docs/index.md, docs/quickstart.md, docs/how-it-works.md, AGENTS.md
 
 text2spoken rewrites written text into the words that a person says when they read it aloud. It reads numbers, dates, times, money, measures, percentages, telephone numbers, colours, abbreviations, and e-mail and web addresses. The rest of the text stays as it is, character for character. It uses no network and no model.
 
+Try it in the browser: [text2spoken on Hugging Face](https://huggingface.co/spaces/TigreGotico/text2spoken), with examples for each language.
+
 ## Quickstart
 
 ```bash
@@ -33,7 +35,6 @@ The second argument is a BCP 47 tag. It selects the language file and the variet
 | You want to | Read |
 | --- | --- |
 | Install it and make a first call | [Quickstart](docs/quickstart.md) |
-| Try it in the browser, with examples for each language | [Hugging Face Space](https://huggingface.co/spaces/TigreGotico/text2spoken) |
 | Turn a form off or on, or add your own words | [Usage](docs/usage.md) |
 | Read a form that SSML `say-as` markup names | [API, say_as](docs/api.md#say_as) |
 | Know why a text reads as it does | [How it reads text](docs/how-it-reads.md) |
