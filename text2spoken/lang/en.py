@@ -193,6 +193,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -205,11 +206,11 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, _unit_after, amount_words,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, amount_words,
                                           join_ranges, number_gaps, numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
-                                          speak_percent, speak_range, speak_telephone)
+                                          speak_percent, speak_range, speak_telephone, unit_after)
 from bisect import bisect_right
 
 from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
@@ -615,28 +616,49 @@ class VulgarFraction:
     form: Form = Form.FRACTION
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        """A vulgar fraction reads as the fraction it decomposes to, `½` as `1/2`. Digits before it, attached or
-        after one space, are the whole part of a mixed number, as `2½` and `2 ½`. A unit or a word character after it
-        keeps it as written, as the Fraction recognizer keeps `3/4 kg`."""
+        """A vulgar fraction reads as the fraction it decomposes to, `½` as `1/2`, and `⅟` with the digits after it
+        as `1/` and those digits, `⅟4` as `1/4`. Digits before it, attached or after one space, are the whole part of
+        a mixed number, as `2½` and `2 ½`. A percent sign right after it reads the percent word, as in `2½%`. A unit
+        or a word character after it keeps it as written, as the Fraction recognizer keeps `3/4 kg`, and so does a
+        currency sign before its whole part, as in `£1½`."""
         units = unit_table(request)
+        percent = request.data["percent"]
         for start, char in enumerate(text):
-            if char not in VULGAR_FRACTIONS:
+            if char == "⅟":
+                end = start + 1
+                while end < len(text) and text[end].isdigit():
+                    end += 1
+                if end == start + 1:
+                    continue
+                numerator, denominator = "1", fold_digits(text[start + 1:end])
+            elif char in VULGAR_FRACTIONS:
+                end = start + 1
+                numerator, denominator = VULGAR_FRACTIONS[char]
+            else:
                 continue
-            end = start + 1
             joined = end < len(text) and (is_word_char(text[end]) or text[end] in VULGAR_FRACTIONS)
             begin = start - 1 if start and text[start - 1] == " " else start
             digits = begin
             while digits and text[digits - 1].isdigit():
                 digits -= 1
+            if digits < begin and digits and unicodedata.category(text[digits - 1]) == "Sc":
+                yield Span(digits - 1, end, Form.FRACTION,
+                           FrozenMap({"whole": "", "numerator": numerator, "denominator": denominator, "sign": "",
+                                      "prefix": "", "suffix": ""}), recognizer=self.name, keep=True)
+                continue
             if digits == begin or (digits and (is_word_char(text[digits - 1]) or text[digits - 1] in ",.:/-")):
                 digits = begin = start
             if digits == start and start and (is_word_char(text[start - 1]) or text[start - 1] in "-+−"):
                 continue
-            numerator, denominator = VULGAR_FRACTIONS[char]
+            trail = ""
+            if not joined and text.startswith(tuple(percent["signs"]), end) and is_bounded(text, digits, end + 1):
+                end += 1
+                trail = " " + percent["word"]
             yield Span(digits, end, Form.FRACTION,
                        FrozenMap({"whole": fold_digits(text[digits:begin].strip()), "numerator": numerator,
                                   "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
-                       recognizer=self.name, keep=joined or _unit_after(text, end, units, number_gaps(request.data)))
+                       recognizer=self.name, trail=trail,
+                       keep=joined or (not trail and unit_after(text, end, units, number_gaps(request.data))))
 
 
 @dataclass(frozen=True)
@@ -666,12 +688,22 @@ class Decade:
     form: Form = Form.YEAR
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return join_ranges(self._decades(text, request), text, request)
+
+    def _decades(self, text: str, request: Request) -> Iterator[Span]:
+        """A decade right after a currency sign, as in `$1980s`, and a decade of a thousand, as in `2000s`, which
+        no source reads, stay as written."""
         for match in re.finditer(request.data["patterns"]["decade"], fold_digits(text)):
             start, end = match.span()
             if is_bounded(text, start, end) and one_digit_set(text[start:end]):
                 digits = match.group(3) or match.group(1) + match.group(2)
+                if start and unicodedata.category(text[start - 1]) == "Sc":
+                    start -= 1
+                    keep = True
+                else:
+                    keep = digits.endswith("000")
                 yield Span(start, end, Form.YEAR, FrozenMap({"digits": digits, "suffix": "s"}),
-                           recognizer=self.name)
+                           recognizer=self.name, keep=keep)
 
 
 @dataclass(frozen=True)
@@ -923,8 +955,8 @@ LANGUAGE = LanguageSpec(
                  DateNamed(),
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
-                 SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], VulgarFraction(), SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
+                 VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
+                 SHARED["expression"], SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,

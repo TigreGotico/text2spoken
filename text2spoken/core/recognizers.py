@@ -472,7 +472,7 @@ def number_gaps(data) -> tuple[str, ...]:
     return tuple(data.get("number_gaps", GAPS))
 
 
-def _unit_after(text: str, end: int, units: Iterable[str], gaps: Sequence[str] = GAPS) -> bool:
+def unit_after(text: str, end: int, units: Iterable[str], gaps: Sequence[str] = GAPS) -> bool:
     """Whether a unit of the language follows text[:end], attached or after one gap. A unit symbol before an
     apostrophe and a letter is an elided word."""
     return any(text.startswith(gap + unit, end) and is_bounded(text, end + len(gap), end + len(gap) + len(unit))
@@ -548,7 +548,7 @@ class Fraction:
             numerator, denominator = written.lstrip("-+−").split("/")
             if sign and matched_start > 0 and is_word_char(text[matched_start - 1]):
                 continue
-            unit = _unit_after(text, end, units, number_gaps(request.data))
+            unit = unit_after(text, end, units, number_gaps(request.data))
             unclear = (not (_free_before(text, start, symbols) and _free_after(text, end, symbols)) or unit
                        or not one_digit_set(text[matched_start:matched_end]))
             top, bottom = bounded_integer(numerator), bounded_integer(denominator)
