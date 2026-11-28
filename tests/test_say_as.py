@@ -56,6 +56,36 @@ def test_a_second_pass_changes_nothing(row):
     assert normalize(sentence, row["tag"]) == sentence
 
 
+@pytest.mark.parametrize("lang,clock,expected", [
+    ("en-US", None, "fourteen thirty"),
+    ("en-GB", None, "fourteen thirty"),
+    ("en-US", "24h", "fourteen thirty"),
+    ("en-US", "12h", "two thirty PM"),
+])
+def test_hms24_takes_the_24_hour_clock_where_the_caller_set_none(lang, clock, expected):
+    """The W3C Note 3.2 calls hms24 the 24-hour format. A `clock` that the caller sets wins."""
+    named = SayAs(interpret_as="time", format="hms24")
+    assert normalize("14:30", lang, NormalizationParams(clock=clock), say_as=named) == expected
+
+
+@pytest.mark.parametrize("format,text,expected", [
+    (None, "14:30", "two thirty PM"),
+    ("hms12", "7:30", "seven thirty"),
+    ("hms12", "12:05", "twelve oh five"),
+])
+def test_a_time_with_no_hms24_keeps_the_clock_of_the_language(format, text, expected):
+    assert normalize(text, "en-US", say_as=SayAs(interpret_as="time", format=format)) == expected
+
+
+@pytest.mark.parametrize("lang", ["ar", "fr-FR"])
+def test_hms24_changes_nothing_where_the_language_has_one_clock_for_it(lang):
+    """Arabic has no 24-hour clock, and French reads it already: neither warns nor changes."""
+    named = SayAs(interpret_as="time", format="hms24")
+    plain = SayAs(interpret_as="time")
+    params = NormalizationParams(strict=True)
+    assert normalize("14:30", lang, params, say_as=named) == normalize("14:30", lang, params, say_as=plain)
+
+
 SAY_AS_OF = {Form.CARDINAL: SayAs(interpret_as="cardinal"), Form.DECIMAL: SayAs(interpret_as="cardinal"),
              Form.ORDINAL: SayAs(interpret_as="ordinal"), Form.DATE: SayAs(interpret_as="date"),
              Form.YEAR: SayAs(interpret_as="date", format="y"), Form.TIME: SayAs(interpret_as="time"),

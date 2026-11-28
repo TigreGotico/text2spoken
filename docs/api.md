@@ -59,7 +59,7 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 | `cardinal`, `number` | The decimal mark | The group mark | As a number |
 | `ordinal` | | | As an ordinal. A run with no ordinal mark takes the `default_gender` |
 | `date` | `dmy`, `mdy` or `ymd`: the order of three fields. `y`: a year of four digits | | As a date or a year |
-| `time` | `hms24` or `hms12` | | As a clock time, with the `clock` option of the params |
+| `time` | `hms24` or `hms12` | | As a clock time, with the `clock` option of the params. With no `clock` option, `hms24` takes the 24-hour clock where the language has one |
 | `telephone` | A country code | | Digit by digit |
 | `digits` | | | Digit by digit |
 | `characters`, `spell-out`, `letters`, `verbatim` | `characters` | | Letter by letter, and digit by digit |
