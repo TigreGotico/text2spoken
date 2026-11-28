@@ -394,11 +394,12 @@ def _ordinal_genders(name: str, spec: LanguageSpec, ordinal_rows: list[tuple[str
 def clause_10(name: str, spec: LanguageSpec) -> None:
     if spec.context_words:
         return
-    from tests.conftest import rows
+    from tests.conftest import row_params, rows
     from text2spoken import normalize
 
     for row in rows(name):
-        assert normalize(row["text"], row["tag"], tokenizer=lambda text, lang: ()) == row["expected"], row["id"]
+        assert normalize(row["text"], row["tag"], row_params(row),
+                         tokenizer=lambda text, lang: ()) == row["expected"], row["id"]
 
 
 def _spellers(spec: LanguageSpec) -> list:
