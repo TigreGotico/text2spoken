@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a192](https://github.com/TigreGotico/text2spoken/tree/0.0.2a192) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a191...0.0.2a192)
+
+**Merged pull requests:**
+
+- refactor: it and ca scale nouns come from numtag [\#777](https://github.com/TigreGotico/text2spoken/pull/777) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a191](https://github.com/TigreGotico/text2spoken/tree/0.0.2a191) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a190...0.0.2a191)
@@ -369,10 +377,6 @@
 ## [0.0.2a144](https://github.com/TigreGotico/text2spoken/tree/0.0.2a144) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a143...0.0.2a144)
-
-**Merged pull requests:**
-
-- docs: the timing figure names its CPU [\#652](https://github.com/TigreGotico/text2spoken/pull/652) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a143](https://github.com/TigreGotico/text2spoken/tree/0.0.2a143) (2026-11-26)
 
