@@ -222,7 +222,7 @@ from text2spoken.params import FrozenMap, Form, freeze
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December"]
-_MONTH = "(" + "|".join(MONTHS) + ")"
+_MONTH = "(" + "|".join(MONTHS + [month.lower() for month in MONTHS]) + ")"
 _ORDINAL_MARK = "(?:st|nd|rd|th)"
 
 COLORS = {
@@ -381,6 +381,7 @@ DATA = freeze({
         "date_month_day": _MONTH + " ([0-9][0-9]?)" + _ORDINAL_MARK + "?(?:,? ([0-9][0-9][0-9][0-9]))?",
         "date_day_month": "([0-9][0-9]?)" + _ORDINAL_MARK + "? (?:of )?" + _MONTH + "(?:,? ([0-9][0-9][0-9][0-9]))?",
         "date_month_year": _MONTH + " ([0-9][0-9][0-9][0-9])",
+        "decade": "(?:(1[0-9]|20)([0-9]0)|['’]([1-9]0))s",
     },
 })
 
@@ -585,9 +586,14 @@ def _title_case(words: str) -> str:
 
 def speak_year(span: Span, context: SpanContext) -> str:
     """The short end of a year range, `45` in `1939-45`, holds the whole year and reads without the century when
-    the year reading starts with it: "nineteen thirty-nine to forty-five", "twenty ten to twelve"."""
+    the year reading starts with it: "nineteen thirty-nine to forty-five", "twenty ten to twelve". A decade reads
+    as its first year, and its suffix `s` makes the last word plural, with ie for a final y: "nineteen eighties",
+    "nineteen hundreds", "eighties"."""
     request = context.request
     digits = span.fields["digits"]
+    if span.fields["suffix"] == "s":
+        words = SPELLER.year(digits, Features(), request) if len(digits) == 4 else _cardinal(digits, request)
+        return words[:-1] + "ie" if words.endswith("y") else words
     words = SPELLER.year(digits, Features(), request)
     century = _cardinal(digits[:2], request) + " "
     if span.end - span.start == 2 and words.startswith(century):
@@ -612,6 +618,22 @@ class Ordinal:
             yield Span(number.start, number.end + 2, Form.ORDINAL,
                        FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
                                   "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class Decade:
+    """`1980s`, `1900s`, `'80s`: a decade, a year from 1000 to 2099 that ends in 0, or an apostrophe and its last two
+    digits, with a plural `s`."""
+    name: str = "decade"
+    form: Form = Form.YEAR
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in re.finditer(request.data["patterns"]["decade"], fold_digits(text)):
+            start, end = match.span()
+            if is_bounded(text, start, end) and one_digit_set(text[start:end]):
+                digits = match.group(3) or match.group(1) + match.group(2)
+                yield Span(start, end, Form.YEAR, FrozenMap({"digits": digits, "suffix": "s"}),
+                           recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -837,6 +859,10 @@ class DateNamed:
                 if day is not None and written_day[len(day):len(day) + 2] in ("st", "nd", "rd", "th") \
                         and written_day[len(day):len(day) + 2] != ordinal_suffix(int(day)):
                     continue
+                if month_name not in request.data["months"]:
+                    if day is None or year is None:
+                        continue
+                    month_name = month_name.capitalize()
                 month = request.data["months"].index(month_name) + 1
                 year_value = int(year) if year is not None else None
                 if day is not None and not is_valid(year_value, month, int(day)):
@@ -859,7 +885,7 @@ LANGUAGE = LanguageSpec(
                  DateNamed(),
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
-                 SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Year(),
+                 SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
                  SHARED["expression"], SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
