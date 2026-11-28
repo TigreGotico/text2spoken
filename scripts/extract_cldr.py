@@ -356,7 +356,8 @@ def emoji_sequences(emoji: Source) -> list[str]:
 
 
 _QUOTES = frozenset("\"“”‘’")
-_SPACES = frozenset(":,()")
+_SPACES = frozenset(":,()：，（）、")
+"""The ASCII marks and their CJK full-width forms (U+FF1A, U+FF0C, U+FF08, U+FF09, U+3001) that split a name."""
 
 
 def spoken_name(name: str, tag: str) -> str | None:
