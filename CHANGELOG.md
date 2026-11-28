@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a193](https://github.com/TigreGotico/text2spoken/tree/0.0.2a193) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a192...0.0.2a193)
+
+**Merged pull requests:**
+
+- fix\(bn\): read a year before সাল in hundreds; quote Thompson as the OCR [\#781](https://github.com/TigreGotico/text2spoken/pull/781) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a192](https://github.com/TigreGotico/text2spoken/tree/0.0.2a192) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a191...0.0.2a192)
