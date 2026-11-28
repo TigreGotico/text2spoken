@@ -100,9 +100,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from text2spoken.core import parsers
 from text2spoken.core.currencies import currency_name, currency_table
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
+from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, resolve
 from text2spoken.core.numbers import written_amount
 from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in, signed as core_signed,
                                           speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
@@ -114,7 +113,7 @@ from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -219,16 +218,19 @@ def gendered(words: str) -> bool:
 
 @lru_cache(maxsize=1)
 def scale_words() -> frozenset[str]:
-    """The scale nouns that ovos-number-parser writes after a number: "milió", "milions", "miliard"."""
+    """The scale nouns that numtag writes after a number: "milió", "milions", "miliard". A thousand of a scale,
+    "dos mil bilions", adds no noun. The list stops where numtag writes no scale noun."""
+    request = resolve("ca-ES", NormalizationParams())
     words = set()
     for power in range(6, DIGIT_BOUND, 3):
         try:
-            readings = [parsers.pronounce_number(lead * 10 ** power, "ca").split() for lead in (1, 2)]
-        except (OverflowError, NotImplementedError):
+            readings = [SPELLER.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
+        except DeclinedReading:
             break
-        if any(len(reading) != 2 for reading in readings):
+        if all(len(reading) == 2 for reading in readings):
+            words.update(reading[1] for reading in readings)
+        elif any(reading[-1] not in words for reading in readings):
             break
-        words.update(reading[1] for reading in readings)
     return frozenset(words)
 
 
@@ -458,7 +460,7 @@ LANGUAGE = LanguageSpec(
         Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
         Form.DATE: speak_cldr_date, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
-    writers=("numtag", "ovos-number-parser"),
+    writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     genders=frozenset({M, F}),
     default_gender=M,
