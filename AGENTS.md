@@ -38,11 +38,11 @@ The `test` extra installs `tugalex`, so the suite runs every language file. CI r
 7. `scripts/extract_cldr.py` writes `text2spoken/data/cldr/`. Change the script and run it again. See [the CLDR data](docs/development.md#the-cldr-data).
 8. A pull request does not change `text2spoken/version.py`, because the release workflows set the version from the conventional commit titles. See [CI](docs/development.md#ci).
 
-9. The SVG figures in `docs/figures/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the rows or of the forms of a language file needs `python scripts/docs_figures.py` and the new SVG files. See [Languages at a glance](docs/coverage.md).
+9. The SVG figures in `docs/figures/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the forms of a language file needs `python scripts/docs_figures.py` and the new SVG files. A change of the rows needs no new figure: the workflow `docs-figures.yml` writes the rows figure again after each push to `dev`. See [Languages at a glance](docs/coverage.md).
 
 ## Before a push
 
 1. Run `pytest tests`.
 2. If you changed an output that a docs page shows, run the example again and paste the new output into the page.
-3. For each page that you changed, or whose code you changed, run `python scripts/check_doc_page.py <page>`. If you changed rows or forms, run `python scripts/docs_figures.py --check` too.
+3. For each page that you changed, or whose code you changed, run `python scripts/check_doc_page.py <page>`. If you changed forms, run `python scripts/docs_figures.py --check` too.
 4. Give the commit a conventional title, because the release workflows read it.

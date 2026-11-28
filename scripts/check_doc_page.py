@@ -269,14 +269,6 @@ def alt_forms_short(data: dict) -> str:
             + f"; {', '.join(fewest[:-1])}{' and ' * (len(fewest) > 1)}{fewest[-1]} read{'s' if len(fewest) == 1 else ''} {min(count.values())}.")
 
 
-def alt_rows(data: dict) -> str:
-    order = sorted(data, key=lambda code: -sum(data[code]))
-    cited, silver = (sum(pair[i] for pair in data.values()) for i in (0, 1))
-    return (f"Horizontal bars of test rows for {len(data)} languages, {cited + silver:,} rows in all, "
-            f"{cited:,} with a cited source and {silver} marked silver. "
-            + ", ".join(f"{NAMES[code]} {sum(data[code]):,}" for code in order) + ".")
-
-
 def alt_timing(data: dict) -> str:
     points = {point["characters"]: point["milliseconds"] for point in figure_data("timing")["points"]}
     cpu = re.sub(r"^\d+\w+ Gen |\((?:R|TM)\)| @ .*$", "", figure_data("timing")["cpu"])
@@ -286,18 +278,22 @@ def alt_timing(data: dict) -> str:
 
 ALT_TEXTS = {("docs/coverage.md", "forms-per-language"): alt_forms,
              ("docs/index.md", "forms-per-language"): alt_forms_short,
-             ("docs/coverage.md", "rows-per-language"): alt_rows,
              ("docs/how-it-works.md", "time-by-length"): alt_timing}
 
 
 def check_figures(page: str):
     """The committed figures equal the figures that `scripts/docs_figures.py` writes from the current data, and
-    each alt text gives the numbers of its figure data."""
+    each alt text that states numbers gives the numbers of its figure data. The rows-per-language figure is not
+    checked, because each new test row changes it; its alt text states no counts."""
     run = subprocess.run([sys.executable, "scripts/docs_figures.py", "--check"], cwd=ROOT, capture_output=True,
                          text=True)
     if run.returncode:
         fail(page, "a figure is out of date: " + run.stderr.strip())
     for alt, stem in re.findall(r'<img alt="([^"]*)" src="img/([\w-]+)\.svg">', read(page)):
+        if (page, stem) not in ALT_TEXTS:
+            if re.search(r"\d", alt):
+                fail(page, f"the alt text of {stem} states a number that no check reads")
+            continue
         expected = ALT_TEXTS[page, stem](figure_data(stem))
         if alt != expected:
             fail(page, f"the alt text of {stem} is not\n{expected}")

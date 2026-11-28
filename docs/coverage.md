@@ -43,7 +43,7 @@ Each language file has a file of test rows in `tests/data`. Each row holds a wri
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/rows-per-language-dark.svg">
-  <img alt="Horizontal bars of test rows for 20 languages, 4,506 rows in all, 4,367 with a cited source and 139 marked silver. Portuguese 950, French 763, English 676, Arabic 329, Italian 295, Dutch 202, Spanish 198, Russian 180, German 168, Basque 165, Greek 157, Catalan 82, Chinese 72, Tetun Dili 68, Korean 60, Bengali 34, Danish 33, Kabyle 28, Japanese 25, Hindi 21." src="img/rows-per-language.svg">
+  <img alt="Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, French and English hold the most rows." src="img/rows-per-language.svg">
 </picture>
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
@@ -52,7 +52,7 @@ Each language file has a file of test rows in `tests/data`. Each row holds a wri
 
 Eleven files hold silver rows: those of Bengali, Danish, Dutch, German, Hindi, Italian, Kabyle, Portuguese, Russian, Spanish and Tetun Dili. A silver row is a reading that no source states.
 
-The figures come from the files that the page names. `python scripts/docs_figures.py` writes them again, and `python scripts/docs_figures.py --check` exits 1 when a committed figure is out of date.
+The figures come from the files that the page names. `python scripts/docs_figures.py` writes them again, and `python scripts/docs_figures.py --check` exits 1 when a committed figure is out of date. The check leaves out the figure of rows, because each new test row changes it: add `--rows` to check it too. After each push to `dev`, the workflow `docs-figures.yml` writes the figures again and opens a pull request from the branch `chore/docs-figures` when a figure changed.
 
 ---
 [← Addresses, letters and emoji](addresses-letters-and-emoji.md) · [Home](index.md) · [How it works →](how-it-works.md)
