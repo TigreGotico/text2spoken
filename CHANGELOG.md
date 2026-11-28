@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a180](https://github.com/TigreGotico/text2spoken/tree/0.0.2a180) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a179...0.0.2a180)
+
+**Merged pull requests:**
+
+- docs: link the Hugging Face Space from the README [\#747](https://github.com/TigreGotico/text2spoken/pull/747) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a179](https://github.com/TigreGotico/text2spoken/tree/0.0.2a179) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a178...0.0.2a179)
