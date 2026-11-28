@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a191](https://github.com/TigreGotico/text2spoken/tree/0.0.2a191) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a190...0.0.2a191)
+
+**Merged pull requests:**
+
+- fix\(en\): read a percent sign after a spaced fraction character [\#776](https://github.com/TigreGotico/text2spoken/pull/776) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a190](https://github.com/TigreGotico/text2spoken/tree/0.0.2a190) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a189...0.0.2a190)
@@ -358,10 +366,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a144...0.0.2a145)
 
-**Merged pull requests:**
-
-- fix\(pt\): a unit after a decimal under 2 takes the singular in pt-PT [\#650](https://github.com/TigreGotico/text2spoken/pull/650) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a144](https://github.com/TigreGotico/text2spoken/tree/0.0.2a144) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a143...0.0.2a144)
@@ -373,10 +377,6 @@
 ## [0.0.2a143](https://github.com/TigreGotico/text2spoken/tree/0.0.2a143) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a142...0.0.2a143)
-
-**Merged pull requests:**
-
-- build: the figure check compares plotted data, not SVG bytes [\#651](https://github.com/TigreGotico/text2spoken/pull/651) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a142](https://github.com/TigreGotico/text2spoken/tree/0.0.2a142) (2026-11-26)
 
