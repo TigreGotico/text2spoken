@@ -53,7 +53,7 @@ Every other `en-*` tag reads the variety that `linguatag.closest_lang` gives it,
 
 ## Sources
 
-Number words come from the numtag writer. `en-IN` and the years take their words from CLDR RBNF, because numtag has no Indian English writer. Unit words, currency names and symbol names come from CLDR 49. The names of the address symbols come from Wiktionary, and the letter names from Wikipedia, "English alphabet", which gives them from the Oxford English Dictionary. The syllable rule of the `LETTERS` form follows Wikipedia, "English phonology" and "English orthography". The docstring of [`en.py`](../../text2spoken/lang/en.py) gives each source.
+Number words come from the numtag writer. `en-IN` and the years take their words from CLDR RBNF, because numtag has no Indian English writer. Unit words, currency names and symbol names come from CLDR 49. The names of the address symbols come from Wiktionary, and the letter names from Wikipedia, "English alphabet", which gives them from the Oxford English Dictionary. The vulgar fraction characters come from the Unicode 17.0 Character Database, `UnicodeData.txt`. The fraction words follow Wikipedia, "English numerals", and the U.S. Government Publishing Office *Style Manual* (2016). The syllable rule of the `LETTERS` form follows Wikipedia, "English phonology" and "English orthography". The docstring of [`en.py`](../../text2spoken/lang/en.py) gives each source.
 
 The test rows in `tests/data/en.tsv` name their source. The `checked_by` column shows that no native speaker has checked them.
 
@@ -108,6 +108,20 @@ A run that splits into English syllables stays as written, and any other run rea
 | `IBS and IDS.` | i bee ess and i dee ess. | `letter_runs` lists the ones that a source spells. |
 
 The limits that English shares with Portuguese are on the [Addresses, letters and emoji](../addresses-letters-and-emoji.md#runs-of-capital-letters) page. [Letter names in English phonemizers](#letter-names-in-english-phonemizers) gives how English phonemizers read the letter names.
+
+## Fractions
+
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. A unit after a fraction keeps the fraction as written.
+
+| Written | Spoken (`en-GB`) | Note |
+| --- | --- | --- |
+| `Fill 3/4 of the jar.` | Fill three-quarters of the jar. | |
+| `Only 15/16 remained.` | Only fifteen-sixteenths remained. | |
+| `It took 1 1/2 hours.` | It took one and a half hours. | A mixed number. |
+| `About ⅔ of voters agreed.` | About two-thirds of voters agreed. | `⅔` reads as `2/3`. |
+| `Add 6¼ cups.` | Add six and a quarter cups. | The whole part touches the fraction. |
+| `Add ¾ kg of flour.` | stays as written | A unit follows the fraction. |
+| `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
 
 ## Limits
 

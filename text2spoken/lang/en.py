@@ -205,8 +205,8 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, amount_words, join_ranges,
-                                          numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, _unit_after, amount_words,
+                                          join_ranges, number_gaps, numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
                                           speak_percent, speak_range, speak_telephone)
@@ -601,6 +601,44 @@ def speak_year(span: Span, context: SpanContext) -> str:
     return words
 
 
+VULGAR_FRACTIONS = {"¼": ("1", "4"), "½": ("1", "2"), "¾": ("3", "4"), "⅐": ("1", "7"), "⅑": ("1", "9"),
+                    "⅒": ("1", "10"), "⅓": ("1", "3"), "⅔": ("2", "3"), "⅕": ("1", "5"), "⅖": ("2", "5"),
+                    "⅗": ("3", "5"), "⅘": ("4", "5"), "⅙": ("1", "6"), "⅚": ("5", "6"), "⅛": ("1", "8"),
+                    "⅜": ("3", "8"), "⅝": ("5", "8"), "⅞": ("7", "8")}
+"""The vulgar fractions of Unicode 17.0 `UnicodeData.txt` with a numerator above zero, as their decompositions
+give them: `00BD;VULGAR FRACTION ONE HALF;...;<fraction> 0031 2044 0032`."""
+
+
+@dataclass(frozen=True)
+class VulgarFraction:
+    name: str = "vulgar_fraction"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        """A vulgar fraction reads as the fraction it decomposes to, `½` as `1/2`. Digits before it, attached or
+        after one space, are the whole part of a mixed number, as `2½` and `2 ½`. A unit or a word character after it
+        keeps it as written, as the Fraction recognizer keeps `3/4 kg`."""
+        units = unit_table(request)
+        for start, char in enumerate(text):
+            if char not in VULGAR_FRACTIONS:
+                continue
+            end = start + 1
+            joined = end < len(text) and (is_word_char(text[end]) or text[end] in VULGAR_FRACTIONS)
+            begin = start - 1 if start and text[start - 1] == " " else start
+            digits = begin
+            while digits and text[digits - 1].isdigit():
+                digits -= 1
+            if digits == begin or (digits and (is_word_char(text[digits - 1]) or text[digits - 1] in ",.:/-")):
+                digits = begin = start
+            if digits == start and start and (is_word_char(text[start - 1]) or text[start - 1] in "-+−"):
+                continue
+            numerator, denominator = VULGAR_FRACTIONS[char]
+            yield Span(digits, end, Form.FRACTION,
+                       FrozenMap({"whole": fold_digits(text[digits:begin].strip()), "numerator": numerator,
+                                  "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
+                       recognizer=self.name, keep=joined or _unit_after(text, end, units, number_gaps(request.data)))
+
+
 @dataclass(frozen=True)
 class Ordinal:
     """`1st`, `22nd`, `113th`, `1,000th`: a whole number with the suffix that it takes."""
@@ -886,7 +924,7 @@ LANGUAGE = LanguageSpec(
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
                  SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
+                 SHARED["expression"], VulgarFraction(), SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,
