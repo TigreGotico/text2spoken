@@ -111,7 +111,7 @@ The limits that English shares with Portuguese are on the [Addresses, letters an
 
 ## Fractions
 
-A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. A unit after a fraction keeps the fraction as written.
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit after a fraction keeps the fraction as written, and so does a currency sign before a mixed number with a vulgar fraction character.
 
 | Written | Spoken (`en-GB`) | Note |
 | --- | --- | --- |
@@ -120,6 +120,9 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `It took 1 1/2 hours.` | It took one and a half hours. | A mixed number. |
 | `About ⅔ of voters agreed.` | About two-thirds of voters agreed. | `⅔` reads as `2/3`. |
 | `Add 6¼ cups.` | Add six and a quarter cups. | The whole part touches the fraction. |
+| `Rates rose 2½%.` | Rates rose two and a half per cent. | A percent sign follows the fraction. |
+| `Take ⅟4 of it.` | Take one-quarter of it. | `⅟4` reads as `1/4`. |
+| `It cost £1½.` | It cost £1½. | A currency sign comes before the mixed number. |
 | `Add ¾ kg of flour.` | stays as written | A unit follows the fraction. |
 | `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
 
@@ -131,6 +134,7 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `It is 6 ft tall.` | `en-GB` | It is six ft tall. | The same rule keeps `ft` as written after a number. |
 | `A 5 µm hole.` | `en-GB` | A five micrometres hole. | A unit before a noun reads in the plural. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
+| `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |
 | `On 5 Jan II Corps attacked.` | `en-GB` | On five Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January, so a corps after a date reads as a regnal number. |
 
 The limits that English shares with Portuguese are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.
