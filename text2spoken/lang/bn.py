@@ -5,7 +5,8 @@ Cardinals come from numtag. Its words agree with the English Wiktionary, "Append
 Hanne-Ruth Thompson, *Bengali* (2012), Appendices, p. 373 to 374, gives the same numbers in Roman letters, with the
 hundred and the thousand after a number word: "100 zk so" [OCR; read ek so], "200 du $6" [OCR; read du so], "1000
 eek hajar" [OCR; read ek hajar], "100.000 zek lakh" [OCR; read ek lakh]. numtag
-writes the hundred apart, as Thompson does: 100 reads "এক শ". Wiktionary also writes "একশ" in one word.
+writes the hundred as one word, after CLDR `common/rbnf/bn.xml`, "100: <<শো[ >>];": 100 reads "একশো". Wiktionary
+writes "একশ".
 
 `digit_words` holds the Wiktionary words of 0 to 9, "শূন্য" to "নয়".
 
@@ -30,12 +31,12 @@ Academy headwords দুটো "“দুটা'-র কথ্য রুপ।" 
 times, "/তিন্টা, তিনটে", give their script. 0 with a classifier stays as written, because no source gives the form.
 টো and টে after another number stay as written. গুলো and গুলি stay as written after a number: Thompson, section
 5.2.5.5, p. 57, adds them "to nouns, possessive and deictic pronouns, quantifiers and other adjectives, but never to
-numbers". A cardinal of two or more words, as এক শ, and a classifier with a case ending after it, as `3টিতে`, stay
+numbers". A cardinal of two or more words, as এক হাজার এক, and a classifier with a case ending after it, as `3টিতে`, stay
 as written, because no source gives the joined form.
 
-A year from 1101 to 1999 before সাল or সালে reads in hundreds: the first two digits, শ, and the last two digits, as
-in `১৮৮০ সালে`, আঠারো শ আশি সালে. Thompson 2012, section 8.2.1, ex. (93), p. 273, gives "atharo-s6 asi sale" [OCR;
-read atharo-so asi sale] for "1880 year.Loc". A year that ends in 00 and a year from 2000 read as a cardinal, because
+A year from 1101 to 1999 before সাল or সালে reads in hundreds: the first two digits joined to শো, and the last two
+digits, as in `১৮৮০ সালে`, আঠারোশো আশি সালে. Thompson 2012, section 8.2.1, ex. (93), p. 273, gives "atharo-s6 asi sale" [OCR;
+read atharo-so asi sale] for "1880 year.Loc", in Roman letters only; the script follows numtag and CLDR. A year that ends in 00 and a year from 2000 read as a cardinal, because
 no source gives their form.
 
 numtag reads no Bengali decimal and no minus sign, and the file adds no word that no source gives, so `3.5` and `-5`
@@ -103,10 +104,10 @@ class Year:
 
 class BnSpeller(NumtagSpeller):
     def year(self, digits: str, features: Features, request: Request) -> str:
-        """The year in hundreds, as আঠারো শ আশি; a year that `Year` does not find reads as a cardinal."""
+        """The year in hundreds, as আঠারোশো আশি; a year that `Year` does not find reads as a cardinal."""
         if not "1101" <= digits <= "1999" or digits.endswith("00"):
             return self.cardinal(digits, features, request)
-        hundreds = self.cardinal(digits[:2], features, request) + " শ"
+        hundreds = self.cardinal(digits[:2], features, request) + "শো"
         tail = digits[2:].lstrip("0")
         return f"{hundreds} {self.cardinal(tail, features, request)}" if tail else hundreds
 
