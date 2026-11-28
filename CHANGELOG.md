@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a183](https://github.com/TigreGotico/text2spoken/tree/0.0.2a183) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a182...0.0.2a183)
+
+**Merged pull requests:**
+
+- fix\(en\): read lowercase month dates and decades [\#754](https://github.com/TigreGotico/text2spoken/pull/754) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a182](https://github.com/TigreGotico/text2spoken/tree/0.0.2a182) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a181...0.0.2a182)
@@ -359,10 +367,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a136...0.0.2a137)
 
-**Merged pull requests:**
-
-- feat: read each script run of a text in its own language [\#632](https://github.com/TigreGotico/text2spoken/pull/632) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a136](https://github.com/TigreGotico/text2spoken/tree/0.0.2a136) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a135...0.0.2a136)
@@ -370,10 +374,6 @@
 ## [0.0.2a135](https://github.com/TigreGotico/text2spoken/tree/0.0.2a135) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a134...0.0.2a135)
-
-**Merged pull requests:**
-
-- refactor\(core\): simplify the shared recognizers [\#629](https://github.com/TigreGotico/text2spoken/pull/629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a134](https://github.com/TigreGotico/text2spoken/tree/0.0.2a134) (2026-11-25)
 
