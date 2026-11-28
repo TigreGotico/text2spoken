@@ -12,7 +12,7 @@ The file `text2spoken/lang/bn.py` reads Bengali. It needs no extra, because its 
 
 ## What it reads
 
-The file reads cardinals and lexicon entries. A number reads in Latin digits and in Bengali digits, with the comma as the group mark in the Indian grouping. A numeral classifier joined to the number (টি, টা, জন, খানা, খানি) reads as one word with the cardinal. দুই takes the joined forms দুটি, দুটা and দুটো. The allomorphs টো and টে read only in দুটো, তিনটে and চারটে.
+The file reads cardinals, years before সাল or সালে, and lexicon entries. A number reads in Latin digits and in Bengali digits, with the comma as the group mark in the Indian grouping. A numeral classifier joined to the number (টি, টা, জন, খানা, খানি) reads as one word with the cardinal. দুই takes the joined forms দুটি, দুটা and দুটো. The allomorphs টো and টে read only in দুটো, তিনটে and চারটে.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -32,6 +32,10 @@ The file reads cardinals and lexicon entries. A number reads in Latin digits and
 | `2টো` | `bn-BD` | দুটো |
 | `4টে` | `bn-BD` | চারটে |
 | `5জন` | `bn-BD` | পাঁচজন |
+| `১৯৭১ সালে` | `bn-BD` | উনিশ শ একাত্তর সালে |
+| `1880 সালে` | `bn-BD` | আঠারো শ আশি সালে |
+
+A year from 1101 to 1999 before সাল or সালে reads in hundreds: the first two digits, শ, and the last two digits.
 
 ## Varieties
 
@@ -60,7 +64,8 @@ The two varieties read the same words.
 | Source | What it gives |
 | --- | --- |
 | English Wiktionary, "Appendix:Bengali numerals" (oldid 95460450) | The words of 0 to 100, and the scale words হাজার, লাখ and কোটি |
-| Hanne-Ruth Thompson, *Bengali* (2012), Appendices | The numbers in Roman letters, with the hundred apart: "100 ek so", "200 du so", "1000 ek hajar" |
+| Hanne-Ruth Thompson, *Bengali* (2012), Appendices | The numbers in Roman letters, with the hundred apart: "100 zk so" [OCR; read ek so], "200 du $6" [OCR; read du so], "1000 eek hajar" [OCR; read ek hajar] |
+| Hanne-Ruth Thompson, *Bengali* (2012), section 8.2.1, ex. (93), p. 273 | A year in hundreds: "atharo-s6 asi sale" [OCR; read atharo-so asi sale], "1880 year.Loc" |
 | Hanne-Ruth Thompson, *Bengali* (2012), sections 5.2.4 to 5.2.5.5 | The classifiers ta, ti, jon, khana and khani after numbers; the allomorphs "duto two, tinte three, carte four"; gulo and guli "never to numbers" |
 | Bangla Academy, *Adhunik Bangla Abhidhan* (2016) | The Bengali script of টি, জন, একটা, দুটা, দুটি, দুটো, চারটে and তিনটে |
 | numtag | The words of each cardinal |
@@ -78,6 +83,8 @@ The docstring of [`bn.py`](../../text2spoken/lang/bn.py) quotes each source. Eac
 | `0টি` | `bn-BD` | stays as written | No source gives 0 with a classifier. |
 | `3টিতে` | `bn-BD` | stays as written | A classifier with a case ending after it stays as written. |
 | `20%` | `bn-BD` | stays as written | A percentage stays as written, as in a language with no file. |
+| `২০২৪ সালে` | `bn-BD` | দুই হাজার চব্বিশ সালে | No source gives the reading of a year from 2000, so it reads as a cardinal. |
+| `১৯০০ সালে` | `bn-BD` | এক হাজার নয় শ সালে | No source gives a year that ends in 00, so it reads as a cardinal. |
 | `25/12/2024` | `bn-BD` | stays as written | A numeric date stays as written. |
 
 ---

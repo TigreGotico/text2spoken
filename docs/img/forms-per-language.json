@@ -1,7 +1,7 @@
 {
  "order": [
-  "bn",
   "kab",
+  "bn",
   "da",
   "hi",
   "ja",
@@ -60,7 +60,8 @@
   ],
   "bn": [
    "cardinal",
-   "lexicon"
+   "lexicon",
+   "year"
   ],
   "ca": [
    "abbreviation",
