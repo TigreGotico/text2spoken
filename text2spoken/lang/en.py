@@ -618,7 +618,7 @@ class VulgarFraction:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         """A vulgar fraction reads as the fraction it decomposes to, `½` as `1/2`, and `⅟` with the digits after it
         as `1/` and those digits, `⅟4` as `1/4`. Digits before it, attached or after one space, are the whole part of
-        a mixed number, as `2½` and `2 ½`. A percent sign right after it reads the percent word, as in `2½%`. A unit
+        a mixed number, as `2½` and `2 ½`. A percent sign after it, attached or after a number gap, reads the percent word, as in `2½%` and `3½ %`. A unit
         or a word character after it keeps it as written, as the Fraction recognizer keeps `3/4 kg`, and so does a
         currency sign before its whole part, as in `£1½`."""
         units = unit_table(request)
@@ -651,9 +651,12 @@ class VulgarFraction:
             if digits == start and start and (is_word_char(text[start - 1]) or text[start - 1] in "-+−"):
                 continue
             trail = ""
-            if not joined and text.startswith(tuple(percent["signs"]), end) and is_bounded(text, digits, end + 1):
-                end += 1
-                trail = " " + percent["word"]
+            if not joined:
+                for mark in (gap + sign for gap in number_gaps(request.data) for sign in percent["signs"]):
+                    if text.startswith(mark, end) and is_bounded(text, digits, end + len(mark)):
+                        end += len(mark)
+                        trail = " " + percent["word"]
+                        break
             yield Span(digits, end, Form.FRACTION,
                        FrozenMap({"whole": fold_digits(text[digits:begin].strip()), "numerator": numerator,
                                   "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
