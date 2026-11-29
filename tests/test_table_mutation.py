@@ -22,7 +22,7 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
           "ko": {"leads"}, "tdt": {"defaults"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
-          "pt": {"phone_shapes"},
+          "pt": {"phone_shapes", "roman_masculine_names"},
           "it": {"phone_kept_shapes"},
           "nl": {"clock_marks", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
@@ -30,7 +30,8 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
 (the phone shape tables, the Catalan leads and operators, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
-which tests/test_french.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
+which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
+reaches and tests/test_lang_pt.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
 `DMY` date order of Tetun Dili)."""
 
 # One entry of each table of a language file; DELETE removes a table that holds one value.
@@ -105,7 +106,7 @@ PT_ENTRIES = {
     "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})", "function_words": "agora",
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
     "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º",
-    "ordinal_marks": "ª", "regnal_titles": "D", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
+    "ordinal_marks": "ª", "regnal_titles": "D", "roman_masculine_names": "Lula", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
     "currency_noun_gender": "córdobas",
     "gender_suffixes": freeze(["a", "feminine"]), "patterns": "date_named", "time_units": "h",
     "time_contractions": "às", "time_article_prepositions": "as",

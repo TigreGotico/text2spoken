@@ -222,7 +222,7 @@ Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra
 'Comprei duas.'
 ```
 
-`noun_gender` gives the gender of a noun that the language file does not name, or replaces the gender that it names. The language file reads the word as written, then in lower case. In Portuguese, a determiner right before the number, the `currency_noun_gender` table, and the given names before a Roman numeral come before the parameter. The parameter comes before the other tables:
+`noun_gender` gives the gender of a noun that the language file does not name, or replaces the gender that it names. The language file reads the word as written, then in lower case. In Portuguese, a determiner right before the number, the `currency_noun_gender` table, and the names of `roman_masculine_names` before a Roman numeral come before the parameter. The parameter comes before the other tables:
 
 ```python
 >>> genders = FrozenMap({"pt": FrozenMap({"mãe": GrammaticalGender.FEMININE})})
