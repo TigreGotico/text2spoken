@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a203](https://github.com/TigreGotico/text2spoken/tree/0.0.2a203) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a202...0.0.2a203)
+
+**Merged pull requests:**
+
+- fix\(pt\): stronger agreement signals beat the noun\_gender parameter [\#807](https://github.com/TigreGotico/text2spoken/pull/807) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a202](https://github.com/TigreGotico/text2spoken/tree/0.0.2a202) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a201...0.0.2a202)
@@ -372,10 +380,6 @@
 ## [0.0.2a156](https://github.com/TigreGotico/text2spoken/tree/0.0.2a156) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a155...0.0.2a156)
-
-**Merged pull requests:**
-
-- feat\(en\): English numbers from numtag [\#677](https://github.com/TigreGotico/text2spoken/pull/677) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a155](https://github.com/TigreGotico/text2spoken/tree/0.0.2a155) (2026-11-26)
 
