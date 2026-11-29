@@ -1648,17 +1648,14 @@ class SpacedNumber:
 
     @staticmethod
     def _count(text: str, whole: str, end: int, request: Request) -> bool:
-        """Four digits before a plural noun that tugalex knows, or without tugalex one that `_gender_of` gives, as
-        `1 500 pessoas`, where the variety takes `space_group_count`. Ciberdúvidas 12873 writes four
-        digits with no space, as «2500 pessoas», so a spaced four-digit run is that number; a longer run with no `000`
-        can be a code, as `109 456`."""
+        """Four digits before a plural noun that `_gender_of` gives a gender, as `1 500 pessoas`, where the variety
+        takes `space_group_count`. Ciberdúvidas 12873 writes four digits with no space, as «2500 pessoas», so a spaced
+        four-digit run is that number; a longer run with no `000` can be a code, as `109 456`."""
         if not request.data.get("space_group_count") or len(_digits(whole)) != 4:
             return False
         after = _NOUN_AFTER.match(text, end)
         if not after or text[after.end():after.end() + 1].isalpha():
             return False
-        if _tugalex_installed():
-            return _lexicon_gender(after.group(1)) is not None
         return _gender_of(after.group(1), request) is not None
 
 
