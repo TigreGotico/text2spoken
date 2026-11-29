@@ -1,7 +1,7 @@
 """The leader languages, which come first on docs/coverage.md, in their fixed order."""
 LEADER_TAGS = ("pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK", "kab", "hi-IN", "bn-IN", "mwr")
-LEADER_FILES = ("pt", "es", "fr", "it", "de", "nl")
-NO_FILE_TAGS = ("da-DK", "kab", "hi-IN", "bn-IN", "mwr")
+LEADER_FILES = ("pt", "es", "fr", "it", "de", "nl", "da", "kab", "hi", "bn")
+NO_FILE_TAGS = ("mwr",)
 
 
 def leaders_first(codes, key):

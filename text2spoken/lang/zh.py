@@ -80,6 +80,9 @@ A numeric date with the year first, as `2023-05-01`, reads in the CLDR 49 `zh` l
 year read as a year. Any other order stays as written, unless say-as markup gives the order of the fields.
 A time, as `12:30`, stays as written.
 
+An emoji reads by its CLDR 49 annotation name (`annotations/zh` and `annotations/zh-Hant`) when the `EMOJI` form is
+on. Chinese writes no space between words, so the name takes no space next to a Han character or a CJK punctuation mark.
+
 The number words come from the CLDR locale of the tag: `zh` for zh-CN, and `zh_Hant` for a tag with the script
 Hant, as zh-Hant-TW, which writes 兩, 點, 萬, 億 and 負. CLDR 49 likelySubtags gives "zh-TW": "zh-Hant-TW", and the
 CLDR currency and unit data of the variety zh-TW follow it (`scripts/extract_cldr.py`).
@@ -97,6 +100,7 @@ from text2spoken.core.recognizers import (SHARED, Cardinal, DateNumeric, Decimal
                                           speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import RbnfSpeller, bounded_integer
+from text2spoken.core.symbols import speak_emoji
 from text2spoken.core.tokens import Token, is_digit
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
@@ -404,6 +408,25 @@ DATE_FIELDS = {"year": SPELLER.year, "month": SPELLER.cardinal, "day": SPELLER.c
 """The reading of each field of the long date pattern."""
 
 
+class ZhEmoji:
+    """The shared emoji recognizer, with no space between the name and a Han character or a CJK or fullwidth
+    punctuation mark next to it."""
+    name = "emoji"
+    form = Form.EMOJI
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in SHARED["emoji"].find(text, tokens, request):
+            lead = "" if span.start and joins(text[span.start - 1]) else span.lead
+            trail = "" if span.end < len(text) and joins(text[span.end]) else span.trail
+            yield replace(span, lead=lead, trail=trail)
+
+
+def joins(char: str) -> bool:
+    """Whether a name next to the character takes no space: a Han character, or a mark of the CJK Symbols and
+    Punctuation or the Halfwidth and Fullwidth Forms block."""
+    return is_han(char) or "\u3000" <= char <= "\u303f" or "\uff00" <= char <= "\uffef"
+
+
 def speak_date(span: Span, context: SpanContext) -> str:
     """A date in the parts of the CLDR long date pattern."""
     request, fields = context.request, span.fields
@@ -421,11 +444,12 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], ZhMoney(), ZhPercent(), ZhMeasure(), ZhFraction(), ZhDate(), ZhDecimal(),
-                 ZhYear(), ZhOrdinal(), ZhCardinal()),
+                 ZhYear(), ZhOrdinal(), ZhCardinal(), ZhEmoji()),
     verbalizers={Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
                  Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.DATE: speak_date,
                  Form.DECIMAL: speak_decimal, Form.YEAR: speak_year, Form.ORDINAL: speak_ordinal,
-                 Form.CARDINAL: speak_cardinal},
+                 Form.CARDINAL: speak_cardinal, Form.EMOJI: speak_emoji},
+    writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.YEAR: SPELLER, Form.DECIMAL: SPELLER,
               Form.FRACTION: SPELLER},
     genders=frozenset(),

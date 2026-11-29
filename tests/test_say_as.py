@@ -12,7 +12,7 @@ from text2spoken import (ArgumentTypeError, Form, FrozenMap, GrammaticalGender, 
                          ParameterNotHonouredWarning, SayAs, UnreadFormError, UnsupportedParameterError, analyze,
                          normalize)
 from text2spoken.core import say_as as module
-from text2spoken.core.parsers import number_writer_languages
+from text2spoken.core.parsers import NUMBER_PARSER_LANGUAGES
 from text2spoken.core.spellers import RBNF_HELD
 
 with open(DATA / "say_as" / "rows.tsv", encoding="utf-8") as f:
@@ -26,8 +26,15 @@ def say_as(row: dict) -> SayAs:
     return SayAs(interpret_as=row["interpret_as"], format=row["format"] or None, detail=row["detail"] or None)
 
 
+def params(row: dict) -> NormalizationParams | None:
+    """The `gender` column sets the default gender of the row's language, as a say-as ordinal reads it."""
+    if not row["gender"]:
+        return None
+    return NormalizationParams(default_gender=FrozenMap({row["tag"].split("-")[0]: GrammaticalGender(row["gender"])}))
+
+
 def read(row: dict) -> str:
-    return normalize(row["text"], row["tag"], say_as=say_as(row))
+    return normalize(row["text"], row["tag"], params(row), say_as=say_as(row))
 
 
 @pytest.mark.parametrize("row", ROWS, ids=[row["id"] for row in ROWS])
@@ -47,6 +54,36 @@ def test_a_second_pass_changes_nothing(row):
     assert normalize(once, row["tag"]) == once
     sentence = f"Room {once} is free."
     assert normalize(sentence, row["tag"]) == sentence
+
+
+@pytest.mark.parametrize("lang,clock,expected", [
+    ("en-US", None, "fourteen thirty"),
+    ("en-GB", None, "fourteen thirty"),
+    ("en-US", "24h", "fourteen thirty"),
+    ("en-US", "12h", "two thirty PM"),
+])
+def test_hms24_takes_the_24_hour_clock_where_the_caller_set_none(lang, clock, expected):
+    """The W3C Note 3.2 calls hms24 the 24-hour format. A `clock` that the caller sets wins."""
+    named = SayAs(interpret_as="time", format="hms24")
+    assert normalize("14:30", lang, NormalizationParams(clock=clock), say_as=named) == expected
+
+
+@pytest.mark.parametrize("format,text,expected", [
+    (None, "14:30", "two thirty PM"),
+    ("hms12", "7:30", "seven thirty"),
+    ("hms12", "12:05", "twelve oh five"),
+])
+def test_a_time_with_no_hms24_keeps_the_clock_of_the_language(format, text, expected):
+    assert normalize(text, "en-US", say_as=SayAs(interpret_as="time", format=format)) == expected
+
+
+@pytest.mark.parametrize("lang", ["ar", "fr-FR"])
+def test_hms24_changes_nothing_where_the_language_has_one_clock_for_it(lang):
+    """Arabic has no 24-hour clock, and French reads it already: neither warns nor changes."""
+    named = SayAs(interpret_as="time", format="hms24")
+    plain = SayAs(interpret_as="time")
+    params = NormalizationParams(strict=True)
+    assert normalize("14:30", lang, params, say_as=named) == normalize("14:30", lang, params, say_as=plain)
 
 
 SAY_AS_OF = {Form.CARDINAL: SayAs(interpret_as="cardinal"), Form.DECIMAL: SayAs(interpret_as="cardinal"),
@@ -127,7 +164,7 @@ UNSUPPORTED = [
     ("2024-01-02", "en-US", "vxml:date"),
     ("3", "cy-GB", "ordinal"),
     ("3", "yo-NG", "digits"),
-    ("W3C", "bn-IN", "characters"),
+    ("W3C", "ha-NG", "characters"),
 ]
 """A value that the core does not read, a prefixed value, and a value whose form the language does not read."""
 
@@ -240,7 +277,7 @@ ROUND_NUMBERS = [100, 200, 300, 1000, 2000, 10000, 1000000, 1000000000]
 """Round numbers, for which some writers of ovos-number-parser return the cardinal as the ordinal."""
 
 
-WRITER_LANGUAGES = sorted(number_writer_languages() - RBNF_HELD)
+WRITER_LANGUAGES = sorted(NUMBER_PARSER_LANGUAGES - RBNF_HELD)
 """The languages whose numbers the writer reads. RBNF `da` reads 2000 "to tusinde" as an ordinal, a Danish cardinal too."""
 
 
@@ -257,9 +294,9 @@ def test_a_say_as_ordinal_never_reads_the_cardinal_of_the_parser(lang):
         assert spoken != " ".join(pronounce_number(number, lang).replace(",", " ").split()), (lang, number)
 
 
-@pytest.mark.parametrize("lang", ["de-DE"])
+@pytest.mark.parametrize("lang", ["it-IT"])
 def test_a_say_as_span_that_the_verbalizer_declines_gives_the_plain_reading(caplog, lang):
-    """The German ordinal speller declines from one million (design section 17.6)."""
+    """The Italian ordinal speller declines above 999999 (design section 17.6)."""
     named = SayAs(interpret_as="ordinal")
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         once = normalize("3981900", lang, say_as=named)

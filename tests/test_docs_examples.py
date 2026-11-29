@@ -444,7 +444,11 @@ def test_links_resolve(page):
             assert anchor in slugs, f"{page.name}: {target}"
 
 
-@pytest.mark.parametrize("tag", ["da-DK", "kab", "hi-IN", "bn-IN", "mwr"])
+sys.path.insert(0, str(Path(__file__).parent.parent / "docs" / "img"))
+from leaders import NO_FILE_TAGS  # noqa: E402
+
+
+@pytest.mark.parametrize("tag", NO_FILE_TAGS)
 def test_coverage_no_file_row(tag):
     page = (Path(__file__).parent.parent / "docs" / "coverage.md").read_text(encoding="utf-8")
     row = re.search(rf"^\| `{re.escape(tag)}` \| (.*) \|$", page, re.MULTILINE)

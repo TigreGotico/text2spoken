@@ -12,7 +12,7 @@ The file `text2spoken/lang/zh.py` reads Mandarin Chinese, in Simplified characte
 
 ## What it reads
 
-The file reads cardinals, ordinals, years, decimals, fractions, percentages, dates, money, measures and lexicon entries. Chinese writes a number next to the word that follows it, with no space, and the file reads the number there. The word after the number chooses its reading:
+The file reads cardinals, ordinals, years, decimals, fractions, percentages, dates, money, measures, emoji and lexicon entries. Chinese writes a number next to the word that follows it, with no space, and the file reads the number there. The word after the number chooses its reading:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -44,6 +44,17 @@ Before a measure word, such as 个, 年, 本, 点 or 公里, the digit 2 reads �
 A year in four digits reads digit by digit, with 〇 for zero. A number before 年 is a year when a year word such as 公元 or 民国 comes before it. A number of four digits before 年 is a year too, unless it is a round hundred with no month after it. Any other number before 年 counts years. A numeric date with the year first takes the order of the CLDR long date, year, month and day.
 
 A percentage reads 百分之 and the number, and a fraction reads the denominator, 分之 and the numerator. An amount reads its number before the name of the currency. The renminbi and the New Taiwan dollar read 元.
+
+The `EMOJI` form reads an emoji by its CLDR name. It is off by default. The name takes no space next to a Han character or a CJK or fullwidth punctuation mark, because Chinese writes no space between words. Next to other text, the name takes the spaces of the other languages:
+
+```python
+>>> from text2spoken import Form, NormalizationParams, normalize
+>>> emoji = NormalizationParams().plus(Form.EMOJI)
+>>> normalize("我很👍", "zh-CN", emoji)
+'我很拇指向上'
+>>> normalize("我很👍", "zh-TW", emoji)
+'我很讚'
+```
 
 ## Varieties
 
@@ -80,13 +91,13 @@ Chinese numbers have no gender. A numeric date reads only with the year first, s
 
 ## Sources
 
-The number words come from the CLDR 49 RBNF rule sets `spellout-cardinal`, `spellout-cardinal-alternate2`, `spellout-numbering`, `spellout-numbering-year` and `spellout-ordinal` of `zh` and `zh_Hant`. The rule for 两 and 二 comes from the usage notes of the English Wiktionary entry 兩. The measure words come from the classifier senses of their Wiktionary entries. The entries 第, 百分之, 分之, 點, 年, 年代, 月, 日, 號, 公元, 西元 and 民國 give the other rules. Currency names, unit names and the long date pattern come from CLDR 49. The docstring of [`zh.py`](../../text2spoken/lang/zh.py) quotes the source of each rule.
+The number words come from the CLDR 49 RBNF rule sets `spellout-cardinal`, `spellout-cardinal-alternate2`, `spellout-numbering`, `spellout-numbering-year` and `spellout-ordinal` of `zh` and `zh_Hant`. The rule for 两 and 二 comes from the usage notes of the English Wiktionary entry 兩. The measure words come from the classifier senses of their Wiktionary entries. The entries 第, 百分之, 分之, 點, 年, 年代, 月, 日, 號, 公元, 西元 and 民國 give the other rules. Currency names, unit names and the long date pattern come from CLDR 49. The emoji names come from the CLDR 49 annotations of `zh` and `zh-Hant`. The docstring of [`zh.py`](../../text2spoken/lang/zh.py) quotes the source of each rule.
 
 Each row in `tests/data/zh.tsv` cites a source. Guard rows pin text that the file leaves as written, because a wrong reading is worse than none. No native speaker has checked the rows.
 
 ## Limits
 
-The file reads no times, ranges, telephone numbers, Roman numerals, symbols, emoji, colours, expressions or web and email addresses. `supports("zh")` lists the forms it reads. Chinese also leaves these forms as written:
+The file reads no times, ranges, telephone numbers, Roman numerals, symbols, colours, expressions or web and email addresses. `supports("zh")` lists the forms it reads. Chinese also leaves these forms as written:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |

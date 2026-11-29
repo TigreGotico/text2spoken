@@ -39,9 +39,6 @@ class NumberSpeller(Protocol):
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str: ...
 
 
-SPELLER_METHODS = ("cardinal", "ordinal", "year", "decimal", "fraction")
-
-
 DIGIT_BOUND = 308
 """The longest run of digits that a speller reads. A float holds an integer part of 308 digits, so the decimal path
 reads no more. RBNF reads at most 17 digits in `en`, and ovos-number-parser names numbers up to 312 digits in `en`.
@@ -186,19 +183,30 @@ class OvosNumberSpeller:
 
 
 class NumtagSpeller:
-    """numtag.spell. A value that numtag refuses declines the span."""
+    """numtag.spell. A value that numtag refuses declines the span. `cases` names the cases that numtag inflects
+    in the language; a speller with no cases passes no case. `plural` is the numtag gender of a plural number, for a
+    language whose plural has one form for all genders."""
 
-    def __init__(self, gender_arg: Mapping[GrammaticalGender, str]):
+    def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...] = (),
+                 plural: str | None = None):
         self.gender_arg = dict(gender_arg)
+        self.cases = cases
+        self.plural = plural
 
-    def _spell(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs) -> str:
+    def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
+        """All the spellings of numtag, the standard one first."""
         from numtag import spell
-        gender = self.gender_arg.get(features.gender)
+        gender = self.plural if self.plural and features.number == "plural" else self.gender_arg.get(features.gender)
+        case = features.case if gender and features.case in self.cases else None
         try:
-            return spell(value, request.tag, form=form, gender=gender, scale=request.params.scale, **kwargs)[0].text
+            return spell(value, request.tag, form=form, gender=gender, case=case, scale=request.params.scale,
+                         **kwargs)
         except ValueError as error:
             raise DeclinedReading(f"numtag reads no {form} of {len(value)} characters in {request.tag}: "
                                   f"{error}") from error
+
+    def _spell(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs) -> str:
+        return self.spellings(value, features, request, form, **kwargs)[0].text
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         return self._spell(str(_integer(digits)), features, request)
@@ -216,7 +224,6 @@ class NumtagSpeller:
 
 
 RBNF_HELD = frozenset({
-    "da",  # "og" before the last part after tusind: 1001 reads "tusind en"; da.wikipedia writes "Tusind og en Nat"
     "sk",  # thousands 2000 to 2999: "dva tisíce", where Wiktionary writes "dvetisíc" and RBNF keeps "dve"
 })
 """Languages with a writer of their own in ovos-number-parser that a language with no file still reads through
@@ -398,7 +405,7 @@ def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | 
     to a noun". Zero reads as the plain cardinal of the locale reads 0: the `zh` rule set `spellout-numbering` writes
     the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
     digit."""
-    if language.code in parsers.number_writer_languages():
+    if language.code in parsers.NUMBER_PARSER_LANGUAGES:
         try:
             spoken = tuple(words(str(parsers.pronounce_number(digit, tag))) for digit in range(10))
         except (NotImplementedError, ValueError):

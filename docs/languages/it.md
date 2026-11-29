@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/it.md`
 see: fr.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/it.py` reads Italian. Its cardinals and ordinals come from `ovos-number-parser`, the plural ordinals of fractions from the CLDR spell-out rules, and its dates and times from `ovos-date-parser`. The base install holds all of them.
+The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals and scale nouns come from the numtag writer, the plural ordinals of fractions from the CLDR spell-out rules, and its dates and times from `ovos-date-parser`. The base install holds all of them.
 
 ## What it reads
 
@@ -154,4 +154,4 @@ Italian leaves these forms as written, or reads them as shown:
 | `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 after a minus sign reads the bare number before a plural noun. A speaker says "meno un grado". |
 
 ---
-[← French](fr.md) · [Home](../index.md) · [Japanese →](ja.md)
+[← Hindi](hi.md) · [Home](../index.md) · [Japanese →](ja.md)

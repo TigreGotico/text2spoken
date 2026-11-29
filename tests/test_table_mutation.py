@@ -16,7 +16,10 @@ EN = import_module("text2spoken.lang.en").LANGUAGE
 DELETE = object()
 ROW_SILENT = {"symbols"}
 """Tables that only the unread check of strict mode reads, so no row shows a dropped entry."""
-NO_ROW = {"ca": {"leads", "operators"}, "el": {"leads"}, "ja": {"leads"}, "ko": {"leads"}, "tdt": {"defaults"},
+NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
+          "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
+          "kab": {"leads", "sign_words", "digit_words"},
+          "ko": {"leads"}, "tdt": {"defaults"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes"},
@@ -24,9 +27,11 @@ NO_ROW = {"ca": {"leads", "operators"}, "el": {"leads"}, "ja": {"leads"}, "ko": 
           "nl": {"clock_marks", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, and the Catalan leads and operators), or a row reads it only with a param other than the default (the 12-hour clock and the
-phrase style of French, which tests/test_french.py checks), or a default that equals the order which
-`dates.resolve` takes with no order (the `DMY` date order of Tetun Dili)."""
+(the phone shape tables, the Catalan leads and operators, the Bengali and the Kabyle leads and sign words, and the
+Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
+words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
+which tests/test_french.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
+`DMY` date order of Tetun Dili)."""
 
 # One entry of each table of a language file; DELETE removes a table that holds one value.
 EN_ENTRIES = {
@@ -71,7 +76,10 @@ FR_ENTRIES = {
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
     "units": "kg", "titles": "M.", "name_particles": "le", "abbreviations": "etc.", "sentence_final": "etc.",
-    "number_abbreviations": "n°", "ordinal_marks": "masculine", "feminine_nouns": "pommes", "patterns": "date_day_month",
+    "number_abbreviations": "n°", "ordinal_marks": "masculine", "feminine_nouns": "pages", "rate_words": "mois", "preposed_adjectives": "petite", "adjective_links": "et",
+    "adjective_adverbs": "très", "no_noun_words": "voici", "determiners": "le", "era_abbreviations": "av. J.-C.",
+    "label_links": " et ", "pronoun_titles": "Me", "street_titles": "bd", "title_exceptions": "Me Too",
+    "patterns": "date_day_month",
     "clock_marks": freeze({"mark": ":", "seconds": True, "needs": "evidence"}),
     "operators": "+", "colors": "ff0000", "color_words": "couleur", "year_words": "en", "year_links": "et",
     "function_words": "il", "phone_words": "composez", "short_codes": "3919", "list_links": "et",
@@ -101,7 +109,8 @@ PT_ENTRIES = {
     "currency_noun_gender": "córdobas", "two_gender_feminine": "caixas",
     "gender_suffixes": freeze(["a", "feminine"]), "patterns": "date_named", "time_units": "h",
     "time_contractions": "às", "time_article_prepositions": "as",
-    "plural_time_verbs": "são", "point_time_words": "pelas", "point_one_words": "à",
+    "plural_time_verbs": "são", "singular_time_verbs": "é", "article_time_verbs": "começa",
+    "time_verb_adverbs": "agora", "point_time_words": "pelas", "point_one_words": "à",
     "point_article_prepositions": "as", "amount_words": "vezes",
     "range_articles": "das", "symbols_before_only": "$", "fraction_denominators": "1000",
     "electronic_symbols": "@", "electronic_vowels": "a", "electronic_schemes": "https", "electronic_tlds": "pt",
@@ -154,6 +163,12 @@ ENTRIES = {
         "months": "Μαρτίου", "half": "feminine", "fraction_names": "4",
         "halves": "2",
     },
+    "bn": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg", "classifiers": "জন",
+           "harmony_classifiers": "টে", "case_suffixes": "খানা", "year_words": "সালে"},
+    "da": {"number_marks": "Latn", "sign_words": "-", "noun_one": "en", "currencies": "Sc", "percent": "signs",
+           "units": "kg"},
+    "hi": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
+    "kab": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "ja": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "ko": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg",
            "counters": "개", "counter_followers": "이", "months": "유월"},

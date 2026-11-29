@@ -28,26 +28,24 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 16 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, English 22, Basque 14, Russian 12, Catalan 11, Chinese 10, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
+  <img alt="Matrix of 20 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 
-*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, and Japanese and Korean read three. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
+*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, Bengali, Danish, Hindi, Japanese and Korean read three, and Kabyle reads two. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
 
-English reads all 22 forms that any file reads. Japanese and Korean read cardinals, decimals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
+English reads all 22 forms that any file reads. Danish, Hindi, Japanese and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
 A tag with no language file reads only the forms that its number words give. When `ovos-number-parser` has a module for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
-Five leader languages have no language file. `da-DK` and `hi-IN` read cardinals and decimals, `kab` reads cardinals only, and `bn-IN` and `mwr` read only the lexicon. `scripts/docs_figures.py` writes this table from `supports(tag).forms`:
+The form `lexicon` reads an entry of the `lexicon` param, so a tag reads its lexicon even with no number words. `scripts/docs_figures.py` writes the sentence and the table below from `supports(tag).forms`:
 
 <!-- no-file-table -->
+One leader language has no language file. `mwr` reads `lexicon`.
+
 | Tag | Forms |
 | --- | --- |
-| `da-DK` | `cardinal`, `decimal`, `lexicon` |
-| `kab` | `cardinal`, `lexicon` |
-| `hi-IN` | `cardinal`, `decimal`, `lexicon` |
-| `bn-IN` | `lexicon` |
 | `mwr` | `lexicon` |
 <!-- /no-file-table -->
 
@@ -65,16 +63,16 @@ Each language file has a file of test rows in `tests/data`. Each row holds a wri
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/rows-per-language-dark.svg">
-  <img alt="Horizontal bars of test rows for 16 languages, 4,206 rows in all, 4,074 with a cited source and 132 marked silver. Portuguese 941, Spanish 198, French 588, Italian 295, German 167, Dutch 202, English 678, Arabic 329, Russian 179, Basque 165, Greek 157, Catalan 82, Chinese 72, Tetun Dili 68, Korean 60, Japanese 25." src="img/rows-per-language.svg">
+  <img alt="Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, French and English hold the most rows." src="img/rows-per-language.svg">
 </picture>
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
 
-*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, English and French hold the most rows, and nine files hold only cited rows.*
+*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows, and nine files hold only cited rows.*
 
-Seven files hold silver rows: those of Dutch, German, Italian, Portuguese, Russian, Spanish and Tetun Dili. A silver row is a reading that no source states.
+Eleven files hold silver rows: those of Bengali, Danish, Dutch, German, Hindi, Italian, Kabyle, Portuguese, Russian, Spanish and Tetun Dili. A silver row is a reading that no source states.
 
-The figures come from the files that the page names. `python scripts/docs_figures.py` writes them again, and `python scripts/docs_figures.py --check` exits 1 when a committed figure is out of date.
+The figures come from the files that the page names. `python scripts/docs_figures.py` writes them again, and `python scripts/docs_figures.py --check` exits 1 when a committed figure is out of date. The check leaves out the figure of rows, because each new test row changes it: add `--rows` to check it too. After each push to `dev`, the workflow `docs-figures.yml` writes the figures again and opens a pull request from the branch `chore/docs-figures` when a figure changed.
 
 ---
 [← Addresses, letters and emoji](addresses-letters-and-emoji.md) · [Home](index.md) · [How it works →](how-it-works.md)

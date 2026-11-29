@@ -71,3 +71,7 @@ zh-069	zh-TW	cardinal	他在這裡住了3年。	他在這裡住了三年。	Wikt
 zh-070	zh-CN	none	日期是01/02/2000。	日期是01/02/2000。	CLDR 49 zh gregorian dateFormats: long y年M月d日, short y/M/d, both with the year first; a date with the year last may be day-month or month-day, so it stays as written, design section 10	unchecked
 zh-071	zh-CN	none	它兼容802.11g。	它兼容802.11g。	a Latin letter next to a number keeps it as written: g ends the name of the standard 802.11g, design section 4.2	unchecked
 zh-072	zh-CN	cardinal	我们2月见。	我们二月见。	Wiktionary 二月: February; Wiktionary 兩, usage notes: 二 is used in numbers; Wiktionary 月: month, counted with the measure word 個	unchecked
+zh-073	zh-CN	emoji	我很👍	我很拇指向上	CLDR 49 zh annotations (cldr-json a4b67247): 👍 tts 拇指向上; Chinese writes no space between words, so the name joins the Han characters with no space	unchecked
+zh-074	zh-CN	emoji	太好笑了😂！	太好笑了笑哭了！	CLDR 49 zh annotations (cldr-json a4b67247): 😂 tts 笑哭了; no space before the fullwidth exclamation mark	unchecked
+zh-075	zh-TW	emoji	我很👍	我很讚	CLDR 49 zh-Hant annotations (cldr-json a4b67247): 👍 tts 讚	unchecked
+zh-076	zh-TW	emoji	今天😀	今天笑臉	CLDR 49 zh-Hant annotations (cldr-json a4b67247): 😀 tts 笑臉	unchecked

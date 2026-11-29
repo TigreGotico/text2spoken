@@ -53,7 +53,7 @@ Every other `en-*` tag reads the variety that `linguatag.closest_lang` gives it,
 
 ## Sources
 
-Number words come from the numtag writer. `en-IN` and the years take their words from CLDR RBNF, because numtag has no Indian English writer. Unit words, currency names and symbol names come from CLDR 49. The names of the address symbols come from Wiktionary, and the letter names from Wikipedia, "English alphabet", which gives them from the Oxford English Dictionary. The syllable rule of the `LETTERS` form follows Wikipedia, "English phonology" and "English orthography". The docstring of [`en.py`](../../text2spoken/lang/en.py) gives each source.
+Number words come from the numtag writer. `en-IN` and the years take their words from CLDR RBNF, because numtag has no Indian English writer. Unit words, currency names and symbol names come from CLDR 49. The names of the address symbols come from Wiktionary, and the letter names from Wikipedia, "English alphabet", which gives them from the Oxford English Dictionary. The vulgar fraction characters come from the Unicode 17.0 Character Database, `UnicodeData.txt`. The fraction words follow Wikipedia, "English numerals", and the U.S. Government Publishing Office *Style Manual* (2016). The syllable rule of the `LETTERS` form follows Wikipedia, "English phonology" and "English orthography". The docstring of [`en.py`](../../text2spoken/lang/en.py) gives each source.
 
 The test rows in `tests/data/en.tsv` name their source. The `checked_by` column shows that no native speaker has checked them.
 
@@ -109,6 +109,23 @@ A run that splits into English syllables stays as written, and any other run rea
 
 The limits that English shares with Portuguese are on the [Addresses, letters and emoji](../addresses-letters-and-emoji.md#runs-of-capital-letters) page. [Letter names in English phonemizers](#letter-names-in-english-phonemizers) gives how English phonemizers read the letter names.
 
+## Fractions
+
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit after a fraction keeps the fraction as written, and so does a currency sign before a mixed number with a vulgar fraction character.
+
+| Written | Spoken (`en-GB`) | Note |
+| --- | --- | --- |
+| `Fill 3/4 of the jar.` | Fill three-quarters of the jar. | |
+| `Only 15/16 remained.` | Only fifteen-sixteenths remained. | |
+| `It took 1 1/2 hours.` | It took one and a half hours. | A mixed number. |
+| `About ⅔ of voters agreed.` | About two-thirds of voters agreed. | `⅔` reads as `2/3`. |
+| `Add 6¼ cups.` | Add six and a quarter cups. | The whole part touches the fraction. |
+| `Rates rose 2½%.` | Rates rose two and a half per cent. | A percent sign follows the fraction. |
+| `Take ⅟4 of it.` | Take one-quarter of it. | `⅟4` reads as `1/4`. |
+| `It cost £1½.` | It cost £1½. | A currency sign comes before the mixed number. |
+| `Add ¾ kg of flour.` | stays as written | A unit follows the fraction. |
+| `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
+
 ## Limits
 
 | Written | Tag | Spoken | Limit |
@@ -117,6 +134,7 @@ The limits that English shares with Portuguese are on the [Addresses, letters an
 | `It is 6 ft tall.` | `en-GB` | It is six ft tall. | The same rule keeps `ft` as written after a number. |
 | `A 5 µm hole.` | `en-GB` | A five micrometres hole. | A unit before a noun reads in the plural. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
+| `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |
 | `On 5 Jan II Corps attacked.` | `en-GB` | On five Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January, so a corps after a date reads as a regnal number. |
 
 The limits that English shares with Portuguese are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.

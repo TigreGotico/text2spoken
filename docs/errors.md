@@ -21,15 +21,13 @@ This page gives each error and warning of text2spoken, and the case that causes 
 | A param value that the language cannot produce | Language default, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
 | A `say_as` value, format or detail that the language cannot read | The reading without it, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
 | A `say_as` whose form is not in the text | The reading with no `say_as`, WARNING logged | `UnreadFormError` |
-| A `say_as` span that the language cannot speak, such as a German ordinal of one million | The reading with no `say_as`, WARNING logged | `UnreadFormError` |
+| A `say_as` span that the language cannot speak, such as an Italian ordinal of one million | The reading with no `say_as`, WARNING logged | `UnreadFormError` |
 | A `say_as` `characters` in a language with no letter names | Each letter as written, alone, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
 | A `say_as` `telephone` with a `+` that the language has no word for | The country code without the `+`, WARNING logged | `UnreadFormError` |
 | A gender that a language with genders does not have | `UndefinedGrammaticalGender` | `UndefinedGrammaticalGender` |
 | A hint at an offset where no span starts | `HintWarning` | `InvalidHintError` |
 | A lexicon value that contains a readable form | `InvalidLexiconError` | `InvalidLexiconError` |
 | A tokenizer result that is not a sequence of tokens that match the text | `TokenizerError` | `TokenizerError` |
-| `revision` finds a module of the output path in a zip file or in another place that is not a directory or a file | `RevisionError` | `RevisionError` |
-| The `revision` probe exits with an error, prints no readable result, or runs longer than `PROBE_TIMEOUT` | `RevisionError` | `RevisionError` |
 
 ## A form that the library cannot read
 

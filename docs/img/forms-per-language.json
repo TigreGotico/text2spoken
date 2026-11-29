@@ -5,11 +5,15 @@
   "el",
   "tdt",
   "ar",
-  "zh",
   "ca",
+  "zh",
   "ru",
   "eu",
   "en",
+  "bn",
+  "hi",
+  "kab",
+  "da",
   "nl",
   "de",
   "it",
@@ -54,6 +58,11 @@
    "range",
    "time"
   ],
+  "bn": [
+   "cardinal",
+   "lexicon",
+   "year"
+  ],
   "ca": [
    "abbreviation",
    "cardinal",
@@ -66,6 +75,11 @@
    "ordinal",
    "percent",
    "symbol"
+  ],
+  "da": [
+   "cardinal",
+   "decimal",
+   "lexicon"
   ],
   "de": [
    "abbreviation",
@@ -169,6 +183,11 @@
    "time",
    "year"
   ],
+  "hi": [
+   "cardinal",
+   "decimal",
+   "lexicon"
+  ],
   "it": [
    "abbreviation",
    "cardinal",
@@ -189,6 +208,10 @@
   "ja": [
    "cardinal",
    "decimal",
+   "lexicon"
+  ],
+  "kab": [
+   "cardinal",
    "lexicon"
   ],
   "ko": [
@@ -261,6 +284,7 @@
    "cardinal",
    "date",
    "decimal",
+   "emoji",
    "fraction",
    "lexicon",
    "measure",

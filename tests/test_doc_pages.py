@@ -22,3 +22,14 @@ def test_page_is_true(page):
     run = subprocess.run([sys.executable, "scripts/check_doc_page.py", page], cwd=ROOT, capture_output=True,
                          text=True)
     assert run.returncode == 0, run.stderr
+
+
+@pytest.mark.parametrize("argv, runs_rows", [(["--check"], False), (["--check", "--rows"], True), ([], True)])
+def test_rows_figure_is_off_the_pr_check(monkeypatch, argv, runs_rows):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import docs_figures
+    scripts = []
+    monkeypatch.setattr(docs_figures.subprocess, "run", lambda command, **kwargs: scripts.append(Path(command[1]).name))
+    assert docs_figures.main(argv) == 0
+    assert ("plot_rows_per_language.py" in scripts) is runs_rows
+    assert "plot_forms_per_language.py" in scripts
