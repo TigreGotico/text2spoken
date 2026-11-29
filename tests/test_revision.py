@@ -13,19 +13,19 @@ def pinned(*names: str) -> str:
     return "t2s2:" + ";".join(f"{name}=={importlib.metadata.version(name)}" for name in names)
 
 
-def test_pt_pt_reads_through_numtag_tugalex_and_chronologia():
-    assert distributions("pt-PT") == (*CORE, "numtag", "tugalex", "chronologia")
-    assert revision("pt-PT") == pinned(*CORE, "numtag", "tugalex", "chronologia")
+def test_pt_pt_reads_through_numtag_and_chronologia():
+    assert distributions("pt-PT") == (*CORE, "numtag", "chronologia")
+    assert revision("pt-PT") == pinned(*CORE, "numtag", "chronologia")
 
 
 def test_pt_br_dates_read_through_chronologia():
-    assert distributions("pt-BR") == (*CORE, "numtag", "tugalex", "chronologia")
-    assert revision("pt-BR") == pinned(*CORE, "numtag", "tugalex", "chronologia")
+    assert distributions("pt-BR") == (*CORE, "numtag", "chronologia")
+    assert revision("pt-BR") == pinned(*CORE, "numtag", "chronologia")
 
 
 @pytest.mark.parametrize("lang", ["pt-AO", "pt-MZ", "pt-PT-x-lisbon", "pt-PT-x-coimbra"])
 def test_a_tag_of_the_pt_pt_variety_reads_dates_through_chronologia(lang):
-    assert distributions(lang) == (*CORE, "numtag", "tugalex", "chronologia")
+    assert distributions(lang) == (*CORE, "numtag", "chronologia")
 
 
 def test_tetun_reads_through_the_pt_pt_writers():
@@ -50,12 +50,12 @@ def test_a_writer_that_is_not_installed_is_not_listed(monkeypatch):
     real = importlib.metadata.version
 
     def version(name):
-        if name == "tugalex":
+        if name == "chronologia":
             raise importlib.metadata.PackageNotFoundError(name)
         return real(name)
 
     monkeypatch.setattr(importlib.metadata, "version", version)
-    assert distributions("pt-PT") == (*CORE, "numtag", "chronologia")
+    assert distributions("pt-PT") == (*CORE, "numtag")
 
 
 def test_a_new_version_of_a_listed_distribution_changes_the_revision(monkeypatch):

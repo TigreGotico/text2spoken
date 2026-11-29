@@ -155,26 +155,11 @@ def test_a_time_claims_an_hour_word_after_spaces_or_tabs_only(text, expected):
 
 
 @pytest.mark.parametrize(("text", "expected"), [
-    ("Comprei 2 casas.", "Comprei duas casas."),
-    ("Vi 2 coisas.", "Vi duas coisas."),
-    ("Ouvi 2 canções.", "Ouvi duas canções."),
-])
-def test_a_tugalex_that_fails_to_import_is_no_tugalex(monkeypatch, tmp_path, text, expected):
-    """The endings of `gender_suffixes` read the noun when the package is on the path and does not import."""
-    (tmp_path / "tugalex").mkdir()
-    (tmp_path / "tugalex" / "__init__.py").write_text('raise ImportError("broken install")\n')
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.delitem(sys.modules, "tugalex", raising=False)
-    assert normalize(text, "pt-PT") == expected
-
-
-@pytest.mark.parametrize(("text", "expected"), [
     ("Vi 2 Às 10h.", "Vi dois Às dez horas."),
     ("Comprei 2 Numa loja.", "Comprei dois Numa loja."),
 ])
-def test_a_capital_function_word_gives_no_gender_without_tugalex(monkeypatch, text, expected):
+def test_a_capital_function_word_gives_no_gender(text, expected):
     """The endings of `gender_suffixes` read `Às` as a feminine noun unless the table of function words holds it."""
-    monkeypatch.setitem(sys.modules, "tugalex", None)
     assert normalize(text, "pt-PT") == expected
 
 

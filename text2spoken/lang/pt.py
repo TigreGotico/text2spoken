@@ -36,7 +36,7 @@ masculine whatever word follows it, a verb as in `o capítulo 2 trata disso` inc
 dois, porta quatro" and `o artigo 2 das disposições` "o artigo dois das disposições". Only a plural word after the
 number, as `semanas` in `em casa 2 semanas`, is a counted noun and gives the number its gender: "duas semanas". A
 number above one counts a plural noun, and a verb after the number is rarely a plural in `s`. No source gives the part
-of speech of a word and tugalex reads any word as a noun, so a plural word that is no word of `function_words`,
+of speech of a word, so a plural word that is no word of `function_words`,
 `label_nouns` or `roman_letter_nouns` counts as a noun; the rule rests on a corpus measure. Priberam, "mas":
 "conjunção adversativa", and "cada": "quantificador universal", join the words of `function_words`. So do the
 demonstratives and their contractions with `em` and `de`, which are no noun that a number counts: Priberam, "nesta":
@@ -134,12 +134,10 @@ Two numbers that `a`, `e` or `ou` join, as in `de 1 a 3 semanas` and `entre 1 e 
 noun after the second number gives the first number another reading. No source gives the gender of the first number
 of such a pair, so the pair declines (design section 10).
 
-The gender of a common noun comes from the noun lexicon of `tugalex`, behind the `pt` extra (design section 16).
-Without the extra, the `noun_gender` table and the endings of `gender_suffixes` give it. A noun of two genders
-(`mf` in tugalex) takes the determiner before the number, else the common sense that `two_gender_feminine` names:
-Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou transportar alguma coisa.", "nome
-feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome de dois géneros". So `Comprei 2
-caixas.` reads "Comprei duas caixas.", and `os 2 caixas` still reads "os dois caixas".
+The gender of a common noun comes from the `noun_gender` table and the endings of `gender_suffixes`, else from the
+determiner before the number. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
+transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
+de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of pt-PT and pt):
 `5 µm` reads `cinco micrómetros` in pt-PT and `cinco micrômetros` in pt-BR, and `2 h` reads `duas horas`, because CLDR
@@ -418,22 +416,18 @@ virtual)"), MX (mmf-028904 "Behringer MX 882") and XL (mmf-281415 "Os XL medem")
 
 The ordinal after a capitalised word takes its gender from a list, never from the ending of the word: the regnal
 title before the name, as `rainha` in `Rainha Elizabeth II`, then the common noun, as `região` in `Região III` and
-`lei` in `Lei III`, which the `noun_gender` table or the word list of tugalex holds as a feminine noun, then the
-given-name list of tugalex (`TugaLexicon.get_given_name_gender`, which holds regnal names, the Brazilian census
-names that match a Wikidata given name, and the Wikidata given names marked Portuguese), else the masculine. So
-`Elizabeth II` reads "Segunda", and `Nicholas II` and `Godzilla II` "Segundo". `noun_gender` comes before tugalex,
-so it names a name that is also a common noun of another gender: "Lula", the name by which Luiz Inácio Lula da Silva
-is known (Wikipedia, "Luiz Inácio Lula da Silva": "known mononymously as Lula"), so `Lula III` reads "Terceiro". The
-word list of tugalex holds no plural, so `noun_gender` names the plurals of the feminine nouns of `roman_nouns`,
-which Priberam gives as "nome feminino": `nas Seções IV e VI` reads "Seções Quarta". Without the extra, the gender
-after a name comes from the regnal title and the `noun_gender` table alone, else the masculine.
+`lei` in `Lei III`, which the `noun_gender` table holds as a feminine noun, else the masculine. So `Nicholas II`
+and `Godzilla II` read "Segundo". The table names a name that is also a common noun of another gender: "Lula", the
+name by which Luiz Inácio Lula da Silva is known (Wikipedia, "Luiz Inácio Lula da Silva": "known mononymously as
+Lula"), so `Lula III` reads "Terceiro". `noun_gender` names the plurals of the feminine nouns of `roman_nouns`, which
+Priberam gives as "nome feminino": `nas Seções IV e VI` reads "Seções Quarta".
 
 A numeral right after a word of `letter_words`, such as a pronoun, does not read, because a numeral follows a noun
 or a name: `Eu LI o livro` stays as written. In a clause in capitals, the word before the numeral does not decide
-this, and the numeral itself does: it is a word of the clause only when `letter_words` holds it or tugalex knows it.
+this, and the numeral itself does: it is a word of the clause only when `letter_words` holds it.
 `letter_words` holds "vi", the verb form of "ver" (Priberam, "vi": "primeira pessoa singular do pretérito perfeito
 do indicativo de ver"), and "li", of "ler" (Priberam, "li": "primeira pessoa singular do pretérito perfeito do
-indicativo de ler"), so `EU VI` and `EU LI` stay as written with or without tugalex, and `Paulo VI` still reads.
+indicativo de ler"), so `EU VI` and `EU LI` stay as written, and `Paulo VI` still reads.
 
 A numeral between a singular demonstrative contracted with `em` or `de` (`nesta`, `deste`, `naquele`) and a common noun
 of the same gender orders that noun, so it reads as an ordinal that agrees with the noun, also above
@@ -447,8 +441,8 @@ singular demonstrative contracted with `em` or `de` and with a capital, as `Nest
 noun of the same gender that is no word of `function_words`, and only for a numeral of two letters or more up to C. The
 contraction starts a prepositional phrase, so the word after the numeral is its noun. An article or a demonstrative
 alone gives no such evidence, because `O XV segundo a imprensa` and `ESTE XV NUNCA PERDEU` are sentences about the XV de
-Portugal, so `A II Guerra Mundial` stays as written. The gender of the noun comes from `noun_gender` or tugalex, which
-guesses from the ending of a word that it does not list, so a verb form such as `joga` gets a gender too. That is one
+Portugal, so `A II Guerra Mundial` stays as written. The gender of the noun comes from `noun_gender`, so a verb form such as `joga`
+gets no gender. That is one
 more reason why an article alone, as in `O XV joga`, keeps the cardinal reading. A plural article, as in `As II partes`,
 keeps it too, because the ordinal would be plural. After any other word of `function_words` in any case, which starts
 many sentences in capitals, as the article in `O XV de Portugal`, a numeral reads only from 11 to 30, as a cardinal, so
@@ -467,16 +461,9 @@ ou pronome a"), "no" and "na" a "contração" or a "pronome pessoal", "os" the "
 "feminino plural de o", "às" a "contracção", "um" an "artigo", "em" and "de" a "preposição", "se" a "conjunção" and
 a "pronome pessoal", "ou" a "conjunção", and "eu", "tu", "me", "te" and "lhe" a "pronome pessoal". "vi" is the verb
 form of "ver" (Priberam, "vi": "primeira pessoa singular do pretérito perfeito do indicativo de ver"), so `EU VI O
-FILME` keeps `VI`. A run of two letters that tugalex knows as a word form of the variety also reads as a word in a
-clause in capitals: the word list of `TugaLexicon.get_wordlist`, which tugalex takes from the Portal da Língua
-Portuguesa, holds "ar", so `AR CONDICIONADO` keeps `AR`. When a part of the clause reads letter by letter, as `RTP`
-in `A RTP NO AR`, or a number form reads it, the words of the clause are written in lower case, "A érre tê pê no
-ar", so a second pass reads them as words. A run of three letters or more that tugalex knows reads as a word
-anywhere, unless `letter_runs` lists it, so `a AIDS` stays as written. Two letters need the clause: in "meio milhão
-de frases", 17 of the 18 two-letter runs that tugalex knows are initialisms (AL, IR, TI, DE, SE, EL, ME, AA, EM, FI,
-UI, EH, TE, UM, LI, AZ, and the word OU), 335 of 336 times. Of the 371 longer runs that it knows, the syllable rule
-already reads all but AIDS as words. Without the `pt` extra, only `letter_words` reads, and one log warning names
-the missing extra (design section 10). Outside a clause in capitals, a run of two letters reads letter by letter, so
+FILME` keeps `VI`. When a part of the clause reads letter by letter, as `RTP` in `A RTP NO`, or a
+number form reads it, the words of the clause are written in lower case, "A érre tê pê no", so a second pass reads
+them as words. Outside a clause in capitals, a run of two letters reads letter by letter, so
 `Vi a TV` spells `TV`.
 
 `ç` has a name for a run that reads letter by letter: Priberam, "cê": "cê cedilhado • Nome da letra Ç ou ç". A run
@@ -517,7 +504,6 @@ noun, as `1 500 pessoas`, reads as that number; `1 500` alone stays as written.
 """
 from __future__ import annotations
 
-import logging
 import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -698,7 +684,6 @@ DATA = freeze({
     },
     "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
                              "córdobas": "masculine"},
-    "two_gender_feminine": ["caixa", "caixas"],
     "gender_suffixes": [["dade", "feminine"], ["dades", "feminine"], ["agem", "feminine"], ["agens", "feminine"],
                         ["ção", "feminine"], ["ções", "feminine"], ["a", "feminine"], ["as", "feminine"]],
     "symbols": {"%": "percent", "€": "money", "$": "money", "°": "measure", "×": "measure"},
@@ -799,57 +784,7 @@ def _counted(forms: FrozenMap, request: Request, written: str) -> str:
     return forms.get(_plural(request, written), forms["other"])
 
 
-_LEXICON_GENDERS = {"m": "masculine", "f": "feminine"}
 _PARTITIVES = ("das", "dos", "destas", "destes", "dessas", "desses", "daquelas", "daqueles")
-
-
-def _tugalex_installed() -> bool:
-    """Whether tugalex imports. A package that is on the path and fails to import is no tugalex."""
-    try:
-        import tugalex  # noqa: F401
-    except ImportError:
-        return False
-    return True
-
-
-def _lexicon_gender(word: str) -> str | None:
-    """The gender code that `tugalex` gives a word read as a common noun: "m", "f", "mf" for a noun of two genders,
-    or None when tugalex does not know the word or is not installed."""
-    if not _tugalex_installed():
-        return None
-    from tugalex import TugaLexicon
-    return TugaLexicon.get_noun_gender(word)
-
-
-@cache
-def _tugalex_words(region: str) -> frozenset[str]:
-    """The word forms that tugalex knows for a region."""
-    from tugalex import TugaLexicon
-    return frozenset(TugaLexicon().get_wordlist(region))
-
-
-@cache
-def _warn_no_extra() -> None:
-    logging.getLogger("text2spoken").warning(
-        "the pt extra is not installed, so a word in capitals reads as a word only when letter_words holds it; "
-        "install text2spoken[pt]")
-
-
-@cache
-def _warn_no_noun_lexicon() -> None:
-    logging.getLogger("text2spoken").warning(
-        "the pt extra is not installed, so the gender of a noun comes from noun_gender and gender_suffixes alone, "
-        "else the default gender; install text2spoken[pt]")
-
-
-def _known_word(word: str, request: Request) -> bool:
-    """Whether tugalex knows `word`, in lower case, as a word form of the variety (design section 4.6). tugalex names
-    the pt-BR forms by the region `rjx` and the pt-PT forms by `lbx`. Without tugalex, it knows no word, and one
-    warning names the extra."""
-    if not _tugalex_installed():
-        _warn_no_extra()
-        return False
-    return word in _tugalex_words("rjx" if request.variety.tag == "pt-BR" else "lbx")
 
 
 def _listed_gender(word: str, data: FrozenMap) -> str | None:
@@ -860,17 +795,14 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
         or data["noun_gender"].get(word.lower())
 
 
-def _gender_of(word: str, request: Request, endings: bool = True) -> GrammaticalGender | None:
-    """The gender of a noun or a given name: the tables of `_listed_gender`, then, if `endings`, the endings of
-    `gender_suffixes`."""
+def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
+    """The gender of a noun or a given name: the tables of `_listed_gender`, then the endings of `gender_suffixes`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
-    if not endings:
-        return None
     for suffix, gender in data["gender_suffixes"]:
         if word.lower().endswith(suffix):
             return GrammaticalGender(gender)
@@ -907,12 +839,8 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     partitive `das`, `dos` or a plural contraction of `de` and a demonstrative right after the number gives the
     gender, as in `1 das casas` and `2 destas maçãs`.
 
-    The tables of `_listed_gender` name a noun first. When tugalex knows the word after the number, a determiner comes
-    before the answer of tugalex, because tugalex reads any word as a noun ("The caller decides whether the word is
-    a noun"), and that word can be an adjective with no noun, as in `as 2 melhores`. A noun of two genders, such as
-    `artista` (Priberam: "nome de dois géneros"), takes its gender from the determiner or the default. tugalex runs
-    its own ending rules before it gives no gender, so a word that it gives none, as `ainda`, takes the gender of the
-    determiner or the default. Without tugalex, the endings of `gender_suffixes` come before the determiner."""
+    The tables of `_listed_gender` name a noun first, then the endings of `gender_suffixes`, then the determiner
+    before the number, else the default."""
     request = context.request
     data = request.data
     before = [word.lower() for word in context.before]
@@ -933,19 +861,8 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     if noun.lower() in _PARTITIVES:
         return GrammaticalGender(data["determiners"][noun.lower()])
     determiner = data["determiners"].get(context.before[-1].lower()) if context.before else None
-    listed = _listed_gender(noun, data)
-    code = _lexicon_gender(noun) if noun and listed is None and noun.lower() not in data["function_words"] else None
-    if code is None:
-        if noun and listed is None and not _tugalex_installed():
-            _warn_no_noun_lexicon()
-        found = _gender_of(noun, request, endings=not _tugalex_installed()) if noun else None
-        gender = found or (GrammaticalGender(determiner) if determiner else None)
-    else:
-        if code == "mf" and noun.lower() in data["two_gender_feminine"]:
-            name = determiner or "feminine"
-        else:
-            name = determiner or _LEXICON_GENDERS.get(code)
-        gender = GrammaticalGender(name) if name else None
+    found = _gender_of(noun, request) if noun else None
+    gender = found or (GrammaticalGender(determiner) if determiner else None)
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
 
@@ -1760,8 +1677,7 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     """Whether `before` ends in the name of a product or a standard and spaces, as `iOS ` and `Windows `, and `rest`,
     the text after the number, starts with a space, a mark of a clause or the end, but no dash between spaces and no
     full stop before a lowercase word, which a section number takes, as `Cidade 2.1 - Atração`. A name has a capital
-    and a lowercase letter, and tugalex does not know it as a word, as it knows `Execução` in `Execução 5.1` and each
-    weekday. It opens no sentence, is no month and no book of `bible_books`, and has no bracket before it, which a
+    and a lowercase letter. It opens no sentence, is no month and no book of `bible_books`, and has no bracket before it, which a
     chapter and a verse take, as `(Rm 13.8)`."""
     match = re.search("(?<![\\w.])\\w[\\w-]*[^\\S\\n]+$", before)
     if match is None or not re.match("$|[\\s,;:!?)]|[.](?![0-9])", rest) \
@@ -1769,7 +1685,7 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
         return False
     word, head = match[0].rstrip(), before[:match.start()]
     lower = word.lower()
-    return any(map(str.isupper, word)) and any(map(str.islower, word)) and not _known_word(lower, request) \
+    return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"]) \
         and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
@@ -1925,16 +1841,9 @@ def _title_gender(title: str, request: Request) -> GrammaticalGender:
 
 
 def _noun_gender(word: str, request: Request) -> GrammaticalGender | None:
-    """The gender of a common noun: the `noun_gender` table, else tugalex for a word that it knows. tugalex guesses
-    from the ending of a word that its exceptions do not list, so a caller checks the gender against other evidence.
-    A noun of two genders has none."""
+    """The gender of a common noun that the `noun_gender` table names, else None."""
     entry = _listed_gender(word, request.data)
-    if entry:
-        return GrammaticalGender(entry)
-    if _known_word(word.lower(), request):
-        name = _LEXICON_GENDERS.get(_lexicon_gender(word.lower()) or "")
-        return GrammaticalGender(name) if name else None
-    return None
+    return GrammaticalGender(entry) if entry else None
 
 
 _SINGULAR_CONTRACTIONS = {
@@ -1963,17 +1872,9 @@ def _noun_after(text: str, end: int, article: str, request: Request) -> tuple[Gr
 
 
 def _given_name_gender(name: str, request: Request) -> GrammaticalGender | None:
-    """The gender of a given name: the given-name list of tugalex, else the `noun_gender` table, which holds a few
-    names. A name of both sexes reads masculine. None for a word that no list names."""
-    try:
-        from tugalex import TugaLexicon
-    except ImportError:
-        entry = request.data["noun_gender"].get(name)
-        return GrammaticalGender(entry) if entry else None
-    code = TugaLexicon.get_given_name_gender(name)
-    if code is None:
-        return None
-    return FEMININE if code == "f" else MASCULINE
+    """The gender of a given name that the `noun_gender` table names, else None."""
+    entry = request.data["noun_gender"].get(name)
+    return GrammaticalGender(entry) if entry else None
 
 
 def _name_gender(before: Sequence[str], request: Request) -> GrammaticalGender:
@@ -2009,8 +1910,7 @@ class Roman:
     a numeral of two letters or more up to C that is no word of `roman_words` reads as an ordinal that agrees with them,
     as in `Nesta XV edição`. After any other word of `function_words`, a numeral from 11 to 30 reads as a cardinal, as
     in `O XV`. Outside a clause in capitals, no numeral reads right after a word of `letter_words` that is no function
-    word, as `LI` in `Eu LI`. In a clause in capitals, no numeral reads that is a word of `letter_words` or a word that
-    tugalex knows, as `VI` in `EU VI`. A short numeral after another capitalised word, as in `Malcolm X`, stays as
+    word, as `LI` in `Eu LI`. In a clause in capitals, no numeral reads that is a word of `letter_words`, as `VI` in `EU VI`. A short numeral after another capitalised word, as in `Malcolm X`, stays as
     written.
 
     A list after `século` or a noun of `roman_nouns` reads with that noun: `N1, N2, … e Nk`, with a comma and a space
@@ -2067,7 +1967,7 @@ class Roman:
             in_clause = any(first <= previous.start and end <= last for first, last in clauses)
             function_word = previous.text.lower() in function_words
             is_word = previous.text.upper() in letter_words and not in_clause and not function_word \
-                or in_clause and (numeral in letter_words or _known_word(numeral.lower(), request))
+                or in_clause and numeral in letter_words
             if previous.text in title_keys and text[previous.end:start] == ". ":
                 reads = len(numeral) >= 2 and not is_word and value <= 30
                 if reads:
@@ -2163,7 +2063,7 @@ LANGUAGE = LanguageSpec(
                  Clock(), SpacedMoney(), SpacedRange(), SpacedNumber(), SpacedDecimal(), TELEPHONE, Money(),
                  SHARED["kept_money"], SHARED["percent"], PointMeasure(), SHARED["expression"], SHARED["fraction"],
                  SHARED["range"], Ordinal(), Roman(), Abbreviation(),
-                 Letters(known_word=_known_word, titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
+                 Letters(titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
                  SpelledDecimal(), Cardinal(), SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.DATE: speak_date, Form.TIME: speak_time,
@@ -2174,7 +2074,7 @@ LANGUAGE = LanguageSpec(
         Form.DECIMAL: speak_point_decimal, Form.CARDINAL: speak_cardinal, Form.LETTERS: speak_letters,
         Form.ELECTRONIC: speak_electronic, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
-    writers=("numtag", "tugalex", parsers.DATES),
+    writers=("numtag", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     attach=drop_affixes,  # the one suffix, the `h` of `14:30h`, is a word of the time reading
     genders=frozenset({MASCULINE, FEMININE}),

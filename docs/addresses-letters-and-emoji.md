@@ -52,7 +52,7 @@ The digits of a run read as a number when they can name one. After letters that 
 
 A clause in capitals is the text between two marks of a clause. Every word with a letter in it is in capitals, and the clause holds two words or more. A word is a run that reads as a word, so a code that reads letter by letter, such as `AGR` in `AO 1334 AGR`, does not count. The marks are the edges of the text and these signs: `. , ; : ! ? ( )` and the quotes. The full stop of a title, as in `D. ANA DA SILVA`, is no mark.
 
-A capital alone that the `letter_words` table holds counts as a word, such as `I` and `A` in English or `A`, `E` and `O` in Portuguese. A text with words in lower case holds no clause, so `A EM é uma doença` spells `EM`. In a clause, a word of the `letter_words` table reads as a word, and so does a two-letter word that the word check of the language knows. Portuguese asks tugalex, behind the `pt` extra, and English has `letter_words` only. A two-letter acronym in no such list stays an acronym:
+A capital alone that the `letter_words` table holds counts as a word, such as `I` and `A` in English or `A`, `E` and `O` in Portuguese. A text with words in lower case holds no clause, so `A EM é uma doença` spells `EM`. In a clause, a word of the `letter_words` table reads as a word, and so does a two-letter word that the word check of the language knows. Portuguese and English have `letter_words` only. A two-letter acronym in no such list stays an acronym:
 
 | Written | Tag | Spoken, `LETTERS` on |
 | --- | --- | --- |
@@ -69,7 +69,6 @@ A word of a clause stays in capitals while a part next to it stays in capitals. 
 | --- | --- | --- |
 | `CAPÍTULO VI DE` | `pt-PT` | CAPÍTULO sexto de |
 | `A RTP NO` | `pt-PT` | A érre tê pê no |
-| `A RTP NO AR` | `pt-PT` | A érre tê pê no ar |
 | `IF XIV IS` | `en-US` | if ex i vee is |
 
 A Roman numeral right after a word of `letter_words` does not read, because a numeral follows a name or a noun. So `XIV` in `IF XIV IS` is a run, and it is spelled. A run that reads letter by letter is no word of a clause. So `IF XIV` alone is no clause, and `AO 1334 AGR` spells `AO`.

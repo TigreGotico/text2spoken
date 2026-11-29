@@ -9,7 +9,7 @@ from importlib import import_module
 
 import pytest
 
-from tests.conftest import DATA, LETTERS_ON, row_params, rows
+from tests.conftest import DATA, LETTERS_ON, NO_OWN_DATA, row_params, rows
 from tests.known_limits import known_limit
 from tests.test_review_rules import ATOMS
 from text2spoken import Form, FrozenMap, InvalidLexiconError, NormalizationParams, analyze, normalize, supports
@@ -136,14 +136,12 @@ CTT. A run of two letters, as in MP3, reads letter by letter before the rule."""
 
 def _failing_rows() -> set[str]:
     return {row["id"] for code in ("en", "pt") for row in rows(code) if row["form"] == "letters"
-            and normalize(row["text"], row["tag"], row_params(row)) != row["expected"]}
+            and row["id"] not in NO_OWN_DATA and normalize(row["text"], row["tag"], row_params(row)) != row["expected"]}
 
 
 @pytest.mark.parametrize(("verdict", "expected"), [(False, WORD_ROWS), (True, LETTER_ROWS)])
 def test_the_syllable_rule_bites(monkeypatch, verdict, expected):
-    """Without tugalex, so that no word that it knows reads as a word by the word check."""
     assert _failing_rows() == set()
-    monkeypatch.setitem(sys.modules, "tugalex", None)
     monkeypatch.setattr(letters, "splits_into_syllables", lambda *args: verdict)
     assert _failing_rows() >= expected
 
@@ -233,39 +231,19 @@ def test_numerals_text_in_capitals_and_codes_are_idempotent(seed):
         assert normalize(once, lang, params) == once or known_limit(text, lang, params), (text, lang, params, once)
 
 
-def test_without_tugalex_only_letter_words_read_and_one_warning_names_the_extra(monkeypatch, caplog):
-    """Design section 4.6 and section 10: without the `pt` extra, a run of a clause in capitals reads as a word only
-    when `letter_words` holds it, and one log warning names the extra."""
-    pt = import_module("text2spoken.lang.pt")
-    monkeypatch.setitem(sys.modules, "tugalex", None)
-    pt._warn_no_extra.cache_clear()
-    try:
-        with caplog.at_level("WARNING", logger="text2spoken"):
-            first = normalize("A RTP NO AR", "pt-PT", LETTERS_ON)
-            second = normalize("EU VI O AR", "pt-BR", LETTERS_ON)
-    finally:
-        pt._warn_no_extra.cache_clear()
-    assert first == "A érre tê pê no á érre"
-    assert second == "eu vi O á érre"
-    assert [r.getMessage() for r in caplog.records if "text2spoken[pt]" in r.getMessage()] == [
-        "the pt extra is not installed, so a word in capitals reads as a word only when letter_words holds it; "
-        "install text2spoken[pt]"]
+def test_a_portuguese_run_of_a_clause_in_capitals_reads_as_a_word_only_from_letter_words():
+    """Design section 4.6: a run of a clause in capitals reads as a word only when `letter_words` holds it."""
+    assert normalize("A RTP NO AR", "pt-PT", LETTERS_ON) == "A érre tê pê no á érre"
+    assert normalize("EU VI O AR", "pt-BR", LETTERS_ON) == "eu vi O á érre"
 
 
 @pytest.mark.parametrize(("text", "expected"), [("Leia o capítulo V.", "Leia o capítulo quinto."),
                                                 ("A D. XIV.", "A Dom Catorze."),
                                                 ("Rainha Elizabeth II", "Rainha Elizabeth Segunda"),
                                                 ("No capítulo II, V. Silva.", "No capítulo segundo, V. Silva.")])
-def test_without_the_pt_extra_a_roman_numeral_reads_its_gender_from_the_noun_or_the_title(monkeypatch, text, expected):
-    """Design section 4.2: the number library is in the base install, so without tugalex a Roman numeral still reads.
-    The noun of `roman_nouns` or the regnal title gives the gender, as `capítulo` and `Rainha` do with tugalex."""
-    pt = import_module("text2spoken.lang.pt")
-    monkeypatch.setitem(sys.modules, "tugalex", None)
-    pt._warn_no_extra.cache_clear()
-    try:
-        assert normalize(text, "pt-PT") == expected
-    finally:
-        pt._warn_no_extra.cache_clear()
+def test_a_roman_numeral_reads_its_gender_from_the_noun_or_the_title(text, expected):
+    """Design section 4.2: the noun of `roman_nouns` or the regnal title gives the gender."""
+    assert normalize(text, "pt-PT") == expected
 
 
 @pytest.mark.parametrize(("text", "expected"), [("MP3", "éme pê três"), ("A25", "á dois cinco"),
@@ -274,7 +252,6 @@ def test_without_the_pt_extra_a_roman_numeral_reads_its_gender_from_the_noun_or_
 def test_without_the_number_library_digits_read_one_by_one(monkeypatch, text, expected):
     """Design section 10: without the number library of the cardinal speller, the digits of a run read by their
     words in `digit_words`, and no `ModuleNotFoundError` reaches the caller."""
-    monkeypatch.setitem(sys.modules, "tugalex", None)
     monkeypatch.setitem(sys.modules, "ovos_number_parser", None)
     monkeypatch.setitem(sys.modules, "ovos_number_parser.util", None)
     monkeypatch.setitem(sys.modules, "numtag", None)

@@ -28,7 +28,7 @@ uv pip install --prerelease=allow text2spoken
 'O Doutor Silva pagou dois euros e cinquenta cêntimos às catorze e trinta.'
 ```
 
-The second argument is a BCP 47 tag. It selects the language file and the variety. The library needs Python 3.11 or later. Every language reads with the base install. Portuguese takes the `pt` extra for the gender of nouns and names, from `tugalex`.
+The second argument is a BCP 47 tag. It selects the language file and the variety. The library needs Python 3.11 or later. Every language reads with the base install.
 
 ## Find your answer
 
