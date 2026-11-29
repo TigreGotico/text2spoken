@@ -39,9 +39,10 @@ number above one counts a plural noun, and a verb after the number is rarely a p
 of speech of a word, so a plural word that is no word of `function_words`,
 `label_nouns` or `roman_letter_nouns` counts as a noun; the rule rests on a corpus measure. Priberam, "mas":
 "conjunção adversativa", and "cada": "quantificador universal", join the words of `function_words`. So do the
-invariable words in `a` that Priberam gives no noun sense, so that `Paguei 300 ainda ontem` reads "trezentos": "ainda",
-"nunca" and "outrora": "advérbio"; "embora": "advérbio", "conjunção" and "interjeição"; "apenas": "advérbio" and
-"conjunção". So do the
+invariable words in `a` that Priberam gives no noun sense in the singular, so that `Paguei 300 ainda ontem` reads
+"trezentos": "ainda", "nunca" and "outrora": "advérbio"; "embora": "advérbio", "conjunção" and "interjeição", with a
+noun sense only in the plural ("emboras nome masculino plural 6. Parabéns; felicitações."), which the set does not hold;
+"apenas": "advérbio" and "conjunção". So do the
 demonstratives and their contractions with `em` and `de`, which are no noun that a number counts: Priberam, "nesta":
 "Contracção da preposição em
 e do pronome ou determinante esta."; "desta": "Contracção da preposição de e do pronome demonstrativo esta."; "naquela":
