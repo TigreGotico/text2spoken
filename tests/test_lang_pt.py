@@ -192,3 +192,22 @@ _CALLER_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
 ])
 def test_the_noun_gender_parameter_gives_the_gender_before_the_tables(tag, text, expected):
     assert normalize(text, tag, _CALLER_GENDERS) == expected
+
+
+_ROMAN_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
+    "figura": GrammaticalGender.FEMININE, "página": GrammaticalGender.FEMININE,
+    "capítulo": GrammaticalGender.FEMININE})}))
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("ver Figura II", "ver Figura Segunda"),
+    ("a Página IV", "a Página Quarta"),
+    ("o capítulo II", "o capítulo segunda"),
+])
+def test_the_noun_gender_parameter_gives_a_roman_ordinal_its_gender(text, expected):
+    assert normalize(text, "pt-PT", _ROMAN_GENDERS) == expected
+
+
+@pytest.mark.parametrize("text, expected", [("ver Figura II", "ver Figura Segundo"), ("o capítulo II", "o capítulo segundo")])
+def test_a_roman_ordinal_with_no_noun_gender_parameter_keeps_the_table_gender(text, expected):
+    assert normalize(text, "pt-PT") == expected
