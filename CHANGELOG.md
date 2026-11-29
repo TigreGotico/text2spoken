@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a199](https://github.com/TigreGotico/text2spoken/tree/0.0.2a199) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a198...0.0.2a199)
+
+**Merged pull requests:**
+
+- feat: noun\_gender parameter for caller noun genders [\#797](https://github.com/TigreGotico/text2spoken/pull/797) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a198](https://github.com/TigreGotico/text2spoken/tree/0.0.2a198) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a197...0.0.2a198)
@@ -364,10 +372,6 @@
 ## [0.0.2a153](https://github.com/TigreGotico/text2spoken/tree/0.0.2a153) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a152...0.0.2a153)
-
-**Merged pull requests:**
-
-- feat\(es,it,fr\): read 1000 as a fraction denominator [\#668](https://github.com/TigreGotico/text2spoken/pull/668) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a152](https://github.com/TigreGotico/text2spoken/tree/0.0.2a152) (2026-11-26)
 
