@@ -139,6 +139,7 @@ class NormalizationParams:
     register: Literal["formal", "colloquial"] | None = None
     phone_regions: frozenset[str] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
+    noun_gender: FrozenMap = field(default_factory=FrozenMap)
     script_languages: FrozenMap = field(default_factory=FrozenMap)
     strict: bool = False
 
@@ -172,6 +173,12 @@ class NormalizationParams:
                 for tag, entries in self.lexicon.items()):
             raise ArgumentTypeError(
                 "lexicon must be a FrozenMap of language tag to a FrozenMap of written form to spoken words")
+        if not isinstance(self.noun_gender, FrozenMap) or not all(
+                isinstance(tag, str) and isinstance(entries, FrozenMap)
+                and all(isinstance(k, str) and k and isinstance(v, GrammaticalGender) for k, v in entries.items())
+                for tag, entries in self.noun_gender.items()):
+            raise ArgumentTypeError(
+                "noun_gender must be a FrozenMap of language tag to a FrozenMap of noun to GrammaticalGender")
         if not isinstance(self.script_languages, FrozenMap) or not all(
                 isinstance(script, str) and script in SCRIPT_NAMES.values() and isinstance(tag, str) and tag
                 for script, tag in self.script_languages.items()):

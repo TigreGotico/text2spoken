@@ -59,6 +59,8 @@ def test_an_unknown_value_raises_value_error(kwargs):
                                     {"default_gender": {"pt": GrammaticalGender.FEMININE}},
                                     {"default_gender": FrozenMap({"pt": "feminine"})},
                                     {"lexicon": FrozenMap({"en": {"A": "a"}})}, {"phone_regions": {"GB"}},
+                                    {"noun_gender": FrozenMap({"pt": {"mãe": GrammaticalGender.FEMININE}})},
+                                    {"noun_gender": FrozenMap({"pt": FrozenMap({"mãe": "feminine"})})},
                                     {"strict": 1}])
 def test_a_wrong_type_raises_type_error(kwargs):
     with pytest.raises(TypeError):
@@ -67,7 +69,7 @@ def test_a_wrong_type_raises_type_error(kwargs):
 
 def test_options_name_every_field_but_the_maps_and_strict():
     assert set(OPTIONS) == {f.name for f in fields(NormalizationParams)} - {
-        "forms", "lexicon", "script_languages", "strict"}
+        "forms", "lexicon", "noun_gender", "script_languages", "strict"}
 
 
 def test_enum_values_follow_universal_dependencies_names():
