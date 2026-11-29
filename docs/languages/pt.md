@@ -110,13 +110,16 @@ A length unit with `2` or `3` right after it writes its exponent on the line, so
 | `A casa tem 80m2.` | `pt-PT` | A casa tem oitenta metros quadrados. |
 | `Tomar 500 mg por dia.` | `pt-PT` | Tomar quinhentos miligramas por dia. |
 
-In `pt-PT`, the space is the group mark (Norma Portuguesa 9, quoted in Ciberdúvidas 12873). In `pt-BR`, the group mark is the full stop, and the space is a second group mark: the SI Brochure in its Portuguese edition (Inmetro and IPQ, 2021), 5.4.4, says "os números com muitos algarismos podem ser divididos em grupos de três algarismos, separados por um espaço". Both varieties read a spaced number by the same rules. A run of spaced groups is also a code, such as a tax number, a CPF or a Multibanco reference, so a spaced number reads only when its last group is `000` or when it has a decimal part. Any other spaced run stays as written.
+In `pt-PT`, the space is the group mark (Norma Portuguesa 9, quoted in Ciberdúvidas 12873). In `pt-BR`, the group mark is the full stop, and the space is a second group mark: the SI Brochure in its Portuguese edition (Inmetro and IPQ, 2021), 5.4.4, says "os números com muitos algarismos podem ser divididos em grupos de três algarismos, separados por um espaço". Both varieties read a spaced number by the same rules. A run of spaced groups is also a code, such as a tax number, a CPF or a Multibanco reference, so a spaced number reads only when its last group is `000` or when it has a decimal part. Ciberdúvidas 12873 writes a part of four digits with no space, "2500 pessoas". So in `pt-PT`, a spaced run of four digits before a plural noun reads as that number, with the gender of the noun. A longer run with no last group `000`, such as `12 500 euros`, stays as written. Any other spaced run stays as written.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Tem 100 000 habitantes.` | `pt-PT` | Tem cem mil habitantes. |
 | `Custa 1 250 000,50.` | `pt-PT` | Custa um milhão duzentos e cinquenta mil vírgula cinquenta. |
 | `O NIF é 509 876 543.` | `pt-PT` | stays as written |
+| `Vieram 1 500 pessoas.` | `pt-PT` | Vieram mil e quinhentas pessoas. |
+| `O número é 1 500.` | `pt-PT` | stays as written |
+| `Vieram 1 500 pessoas.` | `pt-BR` | stays as written |
 | `O orçamento é de 1 000 000 000 reais.` | `pt-BR` | O orçamento é de um bilhão de reais. |
 | `O CPF 123 456 789 aparece na nota.` | `pt-BR` | stays as written |
 

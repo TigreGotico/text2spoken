@@ -511,7 +511,9 @@ is a wrong reading, so a spaced number reads only with evidence of a quantity: a
 `100 000 habitantes`, or a decimal part, as in `1 250 000,50`. In the "meio milhão de frases" set and the authored pool,
 each of the 85 runs with a last group `000` is a count, as `130 000 anos` and `3 000 toneladas`. NP 9 also groups the
 digits of the decimal part, as in `78 890,322 14`, and no source gives the spoken form of such a part, so that number
-stays as written. A run with no such evidence, as `109 456 espectadores`, stays as written.
+stays as written. A run with no such evidence, as `109 456 espectadores`, stays as written. Ciberdúvidas 12873 adds
+that a part of four digits takes no space, «2500 pessoas», so in pt-PT a spaced run of four digits before a plural
+noun, as `1 500 pessoas`, reads as that number; `1 500` alone stays as written.
 """
 from __future__ import annotations
 
@@ -720,6 +722,7 @@ DEFAULTS = {"date_order": "DMY", "clock": "24h", "minute_style": "number", "deci
 VARIETIES = (
     Variety("pt-PT", freeze({"defaults": {**DEFAULTS, "scale": "long"},
                              "space_group_money": True,
+                             "space_group_count": True,
                              "colors": {"808080": "cinzento"},
                              **_pt_electronic.VARIETIES["pt-PT"]})),
     Variety("pt-BR", freeze({
@@ -1528,6 +1531,7 @@ def _line_powers(symbols: tuple[str, ...]) -> re.Pattern[str]:
 
 _GROUPED = "[1-9][0-9]{0,2}(?:[ \u00a0\u202f][0-9]{3})+"
 _SPACED_NUMBER = re.compile(f"({_GROUPED})(?:,([0-9]+)((?:[ \u00a0\u202f][0-9]{{1,3}})*))?")
+_NOUN_AFTER = re.compile("[ \u00a0]([a-zà-ÿ]+s)\\b")
 _SPACED_RANGE = re.compile(f"({_GROUPED})[-–]({_GROUPED})")
 
 
@@ -1626,8 +1630,8 @@ class SpacedRange:
 
 @dataclass(frozen=True)
 class SpacedNumber:
-    """A whole number grouped with spaces reads when its last group is `000`, as `100 000 habitantes`; a number with
-    a decimal part grouped with spaces, as `78 890,322 14`, stays whole as written."""
+    """A whole number grouped with spaces reads when its last group is `000`, as `100 000 habitantes`, or by
+    `_count`; a number with a decimal part grouped with spaces, as `78 890,322 14`, stays whole as written."""
     name: str = "spaced_number"
     form: Form = Form.CARDINAL
 
@@ -1636,11 +1640,21 @@ class SpacedNumber:
             start, end = match.span()
             whole, fraction, grouped = match.groups()
             integer = _digits(whole)
-            if grouped or (not fraction and integer.endswith("000")):
+            if grouped or (not fraction and (integer.endswith("000") or self._count(text, whole, end, request))):
                 yield Span(start, end, Form.CARDINAL,
                            FrozenMap({"digits": integer, "sign": "", "lead": "", "prefix": "", "suffix": "",
                                       "script": digit_script(text[start:end])}),
                            recognizer=self.name, keep=bool(grouped))
+
+    @staticmethod
+    def _count(text: str, whole: str, end: int, request: Request) -> bool:
+        """Four digits before a plural noun that tugalex knows, as `1 500 pessoas`, where the variety takes
+        `space_group_count`. Ciberdúvidas 12873 writes four digits with no space, as «2500 pessoas», so a spaced
+        four-digit run is that number; a longer run with no `000` can be a code, as `109 456`."""
+        if not request.data.get("space_group_count") or len(_digits(whole)) != 4:
+            return False
+        after = _NOUN_AFTER.match(text, end)
+        return bool(after) and _lexicon_gender(after.group(1)) is not None
 
 
 @dataclass(frozen=True)
