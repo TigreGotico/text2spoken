@@ -617,6 +617,7 @@ DATA = freeze({
     "hour_periods": ["manhã", "tarde", "noite", "madrugada"],
     "number_links": ["vezes", "vírgula"],
     "letter_label_nouns": ["vitamina", "grupo", "classe"],
+    "honorific_refusing_next": ["a", "as", "o", "os"],
     "mixed_word": "e",
     "mixed_half": {"feminine": "meia", "other": "meio"},
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
@@ -2038,11 +2039,15 @@ class Abbreviation(CoreAbbreviation):
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
         """`D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
-        noite.`"""
+        noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
+        vantagens`, because no name follows."""
+        if table != "honorific_before_name":
+            return False
         head = text[:position]
         words = head.split()
-        return table == "honorific_before_name" and head[-1:].isspace() and bool(words) \
-            and words[-1].lower() in data["letter_label_nouns"]
+        after = text[position:].split(maxsplit=2)
+        return (head[-1:].isspace() and bool(words) and words[-1].lower() in data["letter_label_nouns"]) \
+            or (len(after) > 1 and after[1].lower() in data["honorific_refusing_next"])
 
     def tables(self, data) -> tuple[tuple[str, Iterable[str], Callable[[str], bool]], ...]:
         return (("titles", data["titles"], str.isupper),
