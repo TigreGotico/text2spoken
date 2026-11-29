@@ -260,8 +260,8 @@ def alt_forms(data: dict) -> str:
 
 
 def alt_forms_short(data: dict) -> str:
-    order = data["order"][::-1]
-    count = {code: len(data["read"][code]) for code in order}
+    count = {code: len(data["read"][code]) for code in data["order"]}
+    order = sorted(count, key=lambda code: (-count[code], code))
     fewest = [NAMES[code] for code in sorted(order) if count[code] == min(count.values())]
     return (f"Forms that each of {len(order)} language files reads, of {len(data['forms'])}: "
             f"{NAMES[order[0]]} reads all {count[order[0]]}, "

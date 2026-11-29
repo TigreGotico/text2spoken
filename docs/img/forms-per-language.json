@@ -1,9 +1,5 @@
 {
  "order": [
-  "kab",
-  "bn",
-  "da",
-  "hi",
   "ja",
   "ko",
   "el",
@@ -12,14 +8,18 @@
   "ca",
   "zh",
   "ru",
-  "es",
   "eu",
+  "en",
+  "bn",
+  "hi",
+  "kab",
+  "da",
   "nl",
-  "it",
   "de",
+  "it",
   "fr",
-  "pt",
-  "en"
+  "es",
+  "pt"
  ],
  "forms": [
   "lexicon",

@@ -10,6 +10,8 @@ see: how-it-reads.md, development.md, languages/en.md
 
 This page shows which forms each language file reads, and how well the test rows of each file are sourced. Use it to see where a language stops, before you read its page.
 
+The leader languages come first in each table and figure, in this order: `pt-PT`, `pt-BR`, `es-CO`, `fr-FR`, `it-IT`, `de-DE`, `nl-NL`, `da-DK`, `kab`, `hi-IN`, `bn-IN` and `mwr`. The other languages follow.
+
 ## Forms that each language reads
 
 Each language file reads the forms that its recognizers and verbalizers offer. `supports(lang).forms` lists them. A form that a file does not offer stays as written:
@@ -26,7 +28,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 20 language files by 22 forms. English reads 22, Portuguese 20, French 18, German 17, Italian 15, Dutch 14, Basque 14, Spanish 14, Russian 12, Chinese 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3, Hindi 3, Danish 3, Bengali 3, Kabyle 2." src="img/forms-per-language.svg">
+  <img alt="Matrix of 20 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
@@ -35,7 +37,25 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 English reads all 22 forms that any file reads. Danish, Hindi, Japanese and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
-A tag with no language file reads cardinals and decimals only. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+A tag with no language file reads only the forms that its number words give. When `ovos-number-parser` has a module for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+
+The form `lexicon` reads an entry of the `lexicon` param, so a tag reads its lexicon even with no number words. `scripts/docs_figures.py` writes the sentence and the table below from `supports(tag).forms`:
+
+<!-- no-file-table -->
+One leader language has no language file. `mwr` reads `lexicon`.
+
+| Tag | Forms |
+| --- | --- |
+| `mwr` | `lexicon` |
+<!-- /no-file-table -->
+
+## Forms that differ by region
+
+The leader regions read most forms in the same way as the other regions of their language. These forms differ:
+
+- `pt-PT` and `pt-BR`: `pt-BR` uses the short scale, so the word for `10^9` is *bilhão* ([pt.md](languages/pt.md#varieties)). The group mark is the space in `pt-PT` and the full stop in `pt-BR` ([pt.md](languages/pt.md#what-it-reads)). In `pt-PT` a unit after any decimal takes the plural, and in `pt-BR` a decimal below 2 takes the singular ([pt.md](languages/pt.md#limits)). After `artigo`, `pt-BR` reads a Roman numeral as an ordinal only up to nine ([pt.md](languages/pt.md#roman-numerals)).
+- `es-CO`: the decimal mark is the comma ([es.md](languages/es.md#varieties)). `Cuesta $5.` stays as written, because `$` can be a peso or a dollar there ([es.md](languages/es.md#limits)).
+- `fr-FR`: `fr-FR` is the default variety. It says *soixante-dix*, *quatre-vingts* and *quatre-vingt-dix*, where `fr-BE` and `fr-CH` say *septante* and *nonante* ([fr.md](languages/fr.md#varieties)).
 
 ## How well the rows are sourced
 
