@@ -53,9 +53,9 @@ One leader language has no language file. `mwr` reads `lexicon`.
 
 The leader regions read most forms in the same way as the other regions of their language. These forms differ:
 
-- `pt-PT` and `pt-BR`: `pt-BR` uses the short scale, so the word for `10^9` is *bilhão* ([pt.md, line 113](languages/pt.md#varieties)). The group mark is the space in `pt-PT` and the full stop in `pt-BR` ([pt.md, line 96](languages/pt.md#what-it-reads)). In `pt-PT` a unit after any decimal takes the plural, and in `pt-BR` a decimal below 2 takes the singular ([pt.md, line 223](languages/pt.md#limits)). After `artigo`, `pt-BR` reads a Roman numeral as an ordinal only up to nine ([pt.md, line 138](languages/pt.md#roman-numerals)).
-- `es-CO`: the decimal mark is the comma ([es.md, line 42](languages/es.md#varieties)). `Cuesta $5.` stays as written, because `$` can be a peso or a dollar there ([es.md, line 90](languages/es.md#limits)).
-- `fr-FR`: `fr-FR` is the default variety. It says *soixante-dix*, *quatre-vingts* and *quatre-vingt-dix*, where `fr-BE` and `fr-CH` say *septante* and *nonante* ([fr.md, line 122](languages/fr.md#varieties)).
+- `pt-PT` and `pt-BR`: `pt-BR` uses the short scale, so the word for `10^9` is *bilhão* ([pt.md](languages/pt.md#varieties)). The group mark is the space in `pt-PT` and the full stop in `pt-BR` ([pt.md](languages/pt.md#what-it-reads)). In `pt-PT` a unit after any decimal takes the plural, and in `pt-BR` a decimal below 2 takes the singular ([pt.md](languages/pt.md#limits)). After `artigo`, `pt-BR` reads a Roman numeral as an ordinal only up to nine ([pt.md](languages/pt.md#roman-numerals)).
+- `es-CO`: the decimal mark is the comma ([es.md](languages/es.md#varieties)). `Cuesta $5.` stays as written, because `$` can be a peso or a dollar there ([es.md](languages/es.md#limits)).
+- `fr-FR`: `fr-FR` is the default variety. It says *soixante-dix*, *quatre-vingts* and *quatre-vingt-dix*, where `fr-BE` and `fr-CH` say *septante* and *nonante* ([fr.md](languages/fr.md#varieties)).
 
 ## How well the rows are sourced
 
