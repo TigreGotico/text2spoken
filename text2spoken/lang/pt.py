@@ -39,6 +39,9 @@ number above one counts a plural noun, and a verb after the number is rarely a p
 of speech of a word, so a plural word that is no word of `function_words`,
 `label_nouns` or `roman_letter_nouns` counts as a noun; the rule rests on a corpus measure. Priberam, "mas":
 "conjunção adversativa", and "cada": "quantificador universal", join the words of `function_words`. So do the
+invariable words in `a` that Priberam gives no noun sense, so that `Paguei 300 ainda ontem` reads "trezentos": "ainda",
+"nunca" and "outrora": "advérbio"; "embora": "advérbio", "conjunção" and "interjeição"; "apenas": "advérbio" and
+"conjunção". So do the
 demonstratives and their contractions with `em` and `de`, which are no noun that a number counts: Priberam, "nesta":
 "Contracção da preposição em
 e do pronome ou determinante esta."; "desta": "Contracção da preposição de e do pronome demonstrativo esta."; "naquela":
@@ -416,7 +419,9 @@ virtual)"), MX (mmf-028904 "Behringer MX 882") and XL (mmf-281415 "Os XL medem")
 
 The ordinal after a capitalised word takes its gender from a list, never from the ending of the word: the regnal
 title before the name, as `rainha` in `Rainha Elizabeth II`, then the common noun, as `região` in `Região III` and
-`lei` in `Lei III`, which the `noun_gender` table holds as a feminine noun, else the masculine. So `Nicholas II`
+`lei` in `Lei III`, which the `noun_gender` table holds as a feminine noun, else the masculine. The `noun_gender`
+parameter comes before the tables, here and after a noun of `roman_nouns`, so `Figura II` reads "Figura Segunda" when
+the caller names `figura` as feminine. So `Nicholas II`
 and `Godzilla II` read "Segundo". The table names a name that is also a common noun of another gender: "Lula", the
 name by which Luiz Inácio Lula da Silva is known (Wikipedia, "Luiz Inácio Lula da Silva": "known mononymously as
 Lula"), so `Lula III` reads "Terceiro". `noun_gender` names the plurals of the feminine nouns of `roman_nouns`, which
@@ -635,7 +640,7 @@ DATA = freeze({
     "no_phone_shapes": ["(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})"],
     "function_words": ["o", "a", "os", "as", "um", "uma", "de", "do", "da", "dos", "das", "em", "no", "na", "nos",
                        "nas", "para", "pelo", "pela", "por", "e", "ou", "com", "ao", "que", "agora", "já", "hoje",
-                       "mas", "cada", "este", "esta", "estes", "estas", "esse", "essa", "esses", "essas", "aquele",
+                       "mas", "cada", "ainda", "nunca", "embora", "apenas", "outrora", "este", "esta", "estes", "estas", "esse", "essa", "esses", "essas", "aquele",
                        "aquela", "aqueles", "aquelas", "neste", "nesta", "nestes", "nestas", "nesse", "nessa", "nesses",
                        "nessas", "naquele", "naquela", "naqueles", "naquelas", "deste", "desta", "desse", "dessa",
                        "daquele", "daquela", "à", "às", "pelas", "numa"],
@@ -797,17 +802,21 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
         or data["noun_gender"].get(word.lower())
 
 
+def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
+    """The gender that the `noun_gender` parameter gives the word as written or its lower case."""
+    caller = lexicon_entries(request.tag, request.params.noun_gender)
+    return (caller.get(word) or caller.get(word.lower())) if caller else None
+
+
 def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
     """The gender of a noun or a given name: the `noun_gender` parameter for the word or its lower case, then the
     tables of `_listed_gender`, then the endings of `gender_suffixes`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
-    caller = lexicon_entries(request.tag, request.params.noun_gender)
-    if caller:
-        given = caller.get(word) or caller.get(word.lower())
-        if given is not None:
-            return given
+    given = _caller_gender(word, request)
+    if given is not None:
+        return given
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
@@ -1145,7 +1154,8 @@ def speak_roman(span: Span, context: SpanContext) -> str:
     elif noun in data["century_words"] or last.lower() in data["century_words"]:
         gender, capital = MASCULINE, False
     elif noun is not None:
-        gender, capital = GrammaticalGender(data["roman_nouns"][noun]), False
+        gender = _caller_gender(noun, request) or GrammaticalGender(data["roman_nouns"][noun])
+        capital = False
     elif not before:
         title = request.memo.get("pt_roman_titles", {}).get(span.start, "")
         gender, capital = _title_gender(title, request), True
@@ -1898,7 +1908,8 @@ def _name_gender(before: Sequence[str], request: Request) -> GrammaticalGender:
         title = _noun_gender(before[-2], request)
         if title is not None:
             return title
-    return _noun_gender(last, request) or _given_name_gender(last, request) or MASCULINE
+    return _caller_gender(last, request) or _noun_gender(last, request) or _given_name_gender(last, request) \
+        or MASCULINE
 
 
 @dataclass(frozen=True)
