@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a200](https://github.com/TigreGotico/text2spoken/tree/0.0.2a200) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a199...0.0.2a200)
+
+**Merged pull requests:**
+
+- docs: correct it number sources and pt four-digit citation scope [\#798](https://github.com/TigreGotico/text2spoken/pull/798) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a199](https://github.com/TigreGotico/text2spoken/tree/0.0.2a199) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a198...0.0.2a199)
