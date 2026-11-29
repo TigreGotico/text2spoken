@@ -515,7 +515,7 @@ from text2spoken.core.color import speak_color
 from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.electronic import speak_electronic
-from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, lexicon_entries, plural_category
 from text2spoken.core.letters import Letters, capital_clauses, speak_letters
 from text2spoken.core.numbers import SIGNS, Number, number_marks, written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
@@ -796,10 +796,16 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
 
 
 def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
-    """The gender of a noun or a given name: the tables of `_listed_gender`, then the endings of `gender_suffixes`."""
+    """The gender of a noun or a given name: the `noun_gender` parameter for the word or its lower case, then the
+    tables of `_listed_gender`, then the endings of `gender_suffixes`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
+    caller = lexicon_entries(request.tag, request.params.noun_gender)
+    if caller:
+        given = caller.get(word) or caller.get(word.lower())
+        if given is not None:
+            return given
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)

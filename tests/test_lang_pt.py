@@ -176,3 +176,19 @@ def test_a_capital_l_after_a_decimal_reads_as_the_litre(text, expected):
                                   "Bebi 1,8 Lx"])
 def test_a_capital_l_after_a_whole_number_or_in_a_word_reads_no_litre(text):
     assert "litro" not in normalize(text, "pt-PT")
+
+
+_CALLER_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
+    "mãe": GrammaticalGender.FEMININE, "clima": GrammaticalGender.MASCULINE,
+    "artistas": GrammaticalGender.MASCULINE})}))
+
+
+@pytest.mark.parametrize("tag", ["pt-PT", "pt-BR"])
+@pytest.mark.parametrize("text, expected", [
+    ("Tenho 1 mãe.", "Tenho uma mãe."),
+    ("Há 1 clima.", "Há um clima."),
+    ("Vi 2 artistas.", "Vi dois artistas."),
+    ("Vi 2 Artistas.", "Vi dois Artistas."),
+])
+def test_the_noun_gender_parameter_gives_the_gender_before_the_tables(tag, text, expected):
+    assert normalize(text, tag, _CALLER_GENDERS) == expected

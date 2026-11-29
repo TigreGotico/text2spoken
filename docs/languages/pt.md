@@ -35,7 +35,7 @@ The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, da
 | `O saldo é de -1 500 €.` | `pt-PT` | O saldo é de menos mil e quinhentos euros. |
 | `Falei com a sra.` | `pt-PT` | Falei com a senhora. |
 
-A number agrees with the noun that it counts. The gender of a common noun comes from the `noun_gender` table and the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit.
+A number agrees with the noun that it counts. The gender of a common noun comes from the `noun_gender` parameter, then the `noun_gender` table, then the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit. The parameter reads the word as written, then in lower case. [The API page](../api.md) gives an example.
 
 The number words of `pt-PT` and `pt-BR` come from `numtag`. A denominator with a one-word ordinal takes that ordinal (Ciberdúvidas 35323, after Cunha and Cintra).
 
