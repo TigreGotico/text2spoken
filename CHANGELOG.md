@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a195](https://github.com/TigreGotico/text2spoken/tree/0.0.2a195) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a194...0.0.2a195)
+
+**Merged pull requests:**
+
+- docs\(coverage\): leader languages first, no-file rows from supports\(\) [\#686](https://github.com/TigreGotico/text2spoken/pull/686) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a194](https://github.com/TigreGotico/text2spoken/tree/0.0.2a194) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a193...0.0.2a194)
@@ -369,10 +377,6 @@
 ## [0.0.2a148](https://github.com/TigreGotico/text2spoken/tree/0.0.2a148) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a147...0.0.2a148)
-
-**Merged pull requests:**
-
-- feat\(es\): Spanish numbers through numtag [\#658](https://github.com/TigreGotico/text2spoken/pull/658) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a147](https://github.com/TigreGotico/text2spoken/tree/0.0.2a147) (2026-11-26)
 
