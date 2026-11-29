@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a197](https://github.com/TigreGotico/text2spoken/tree/0.0.2a197) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a196...0.0.2a197)
+
+**Merged pull requests:**
+
+- fix\(pt\): drop tugalex [\#789](https://github.com/TigreGotico/text2spoken/pull/789) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a196](https://github.com/TigreGotico/text2spoken/tree/0.0.2a196) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a195...0.0.2a196)
@@ -364,7 +372,6 @@
 **Merged pull requests:**
 
 - test: strict xfails name AssertionError [\#666](https://github.com/TigreGotico/text2spoken/pull/666) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(it\): Italian numbers through numtag [\#664](https://github.com/TigreGotico/text2spoken/pull/664) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a150](https://github.com/TigreGotico/text2spoken/tree/0.0.2a150) (2026-11-26)
 
