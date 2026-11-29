@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a202](https://github.com/TigreGotico/text2spoken/tree/0.0.2a202) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a201...0.0.2a202)
+
+**Merged pull requests:**
+
+- fix\(pt\): adverbs in -a keep the masculine count; noun\_gender sets the Roman ordinal gender [\#802](https://github.com/TigreGotico/text2spoken/pull/802) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a201](https://github.com/TigreGotico/text2spoken/tree/0.0.2a201) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a200...0.0.2a201)
@@ -372,10 +380,6 @@
 ## [0.0.2a155](https://github.com/TigreGotico/text2spoken/tree/0.0.2a155) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a154...0.0.2a155)
-
-**Merged pull requests:**
-
-- feat\(ca\): Catalan numbers from numtag [\#674](https://github.com/TigreGotico/text2spoken/pull/674) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a154](https://github.com/TigreGotico/text2spoken/tree/0.0.2a154) (2026-11-26)
 
