@@ -1531,7 +1531,7 @@ def _line_powers(symbols: tuple[str, ...]) -> re.Pattern[str]:
 
 _GROUPED = "[1-9][0-9]{0,2}(?:[ \u00a0\u202f][0-9]{3})+"
 _SPACED_NUMBER = re.compile(f"({_GROUPED})(?:,([0-9]+)((?:[ \u00a0\u202f][0-9]{{1,3}})*))?")
-_NOUN_AFTER = re.compile("[ \u00a0]([a-zà-ÿ]+s)\\b")
+_NOUN_AFTER = re.compile("[ \u00a0]([a-zà-ÿ]+s)")
 _SPACED_RANGE = re.compile(f"({_GROUPED})[-–]({_GROUPED})")
 
 
@@ -1648,13 +1648,18 @@ class SpacedNumber:
 
     @staticmethod
     def _count(text: str, whole: str, end: int, request: Request) -> bool:
-        """Four digits before a plural noun that tugalex knows, as `1 500 pessoas`, where the variety takes
-        `space_group_count`. Ciberdúvidas 12873 writes four digits with no space, as «2500 pessoas», so a spaced
-        four-digit run is that number; a longer run with no `000` can be a code, as `109 456`."""
+        """Four digits before a plural noun that tugalex knows, or without tugalex one that `_gender_of` gives, as
+        `1 500 pessoas`, where the variety takes `space_group_count`. Ciberdúvidas 12873 writes four
+        digits with no space, as «2500 pessoas», so a spaced four-digit run is that number; a longer run with no `000`
+        can be a code, as `109 456`."""
         if not request.data.get("space_group_count") or len(_digits(whole)) != 4:
             return False
         after = _NOUN_AFTER.match(text, end)
-        return bool(after) and _lexicon_gender(after.group(1)) is not None
+        if not after or text[after.end():after.end() + 1].isalpha():
+            return False
+        if _tugalex_installed():
+            return _lexicon_gender(after.group(1)) is not None
+        return _gender_of(after.group(1), request) is not None
 
 
 @dataclass(frozen=True)
