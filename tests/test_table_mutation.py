@@ -118,6 +118,7 @@ PT_ENTRIES = {
     "letter_free_consonants": "b", "roman_nouns": "capítulo", "roman_words": "MC", "letter_words": "DA",
     "roman_letter_nouns": "capítulo", "unjoined_symbols": "ML", "decimal_unit_symbols": "L", "label_nouns": "sala", "plural_labels": "a páginas",
     "hour_periods": "tarde", "number_links": "vírgula", "letter_label_nouns": "vitamina", "year_words": "desde",
+    "honorific_refusing_next": "o",
     "roman_ordinal_limit": DELETE,
     "mixed_word": DELETE, "mixed_half": "other",
 }
