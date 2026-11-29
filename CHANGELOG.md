@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a201](https://github.com/TigreGotico/text2spoken/tree/0.0.2a201) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a200...0.0.2a201)
+
+**Merged pull requests:**
+
+- fix\(pt\): keep "D." as written before an article [\#794](https://github.com/TigreGotico/text2spoken/pull/794) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a200](https://github.com/TigreGotico/text2spoken/tree/0.0.2a200) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a199...0.0.2a200)
@@ -372,10 +380,6 @@
 ## [0.0.2a154](https://github.com/TigreGotico/text2spoken/tree/0.0.2a154) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a153...0.0.2a154)
-
-**Merged pull requests:**
-
-- test\(ar\): strict xfail for the Standard feminine under apc [\#673](https://github.com/TigreGotico/text2spoken/pull/673) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a153](https://github.com/TigreGotico/text2spoken/tree/0.0.2a153) (2026-11-26)
 
