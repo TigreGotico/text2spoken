@@ -138,8 +138,9 @@ Two numbers that `a`, `e` or `ou` join, as in `de 1 a 3 semanas` and `entre 1 e 
 noun after the second number gives the first number another reading. No source gives the gender of the first number
 of such a pair, so the pair declines (design section 10).
 
-The gender of a common noun comes from the `noun_gender` table and the endings of `gender_suffixes`, else from the
-determiner before the number. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
+The gender of a number comes from the determiner right before it first, as in `as 2 melhores`. Else it comes from the
+noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the endings
+of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
 
@@ -420,9 +421,12 @@ virtual)"), MX (mmf-028904 "Behringer MX 882") and XL (mmf-281415 "Os XL medem")
 
 The ordinal after a capitalised word takes its gender from a list, never from the ending of the word: the regnal
 title before the name, as `rainha` in `Rainha Elizabeth II`, then the common noun, as `região` in `Região III` and
-`lei` in `Lei III`, which the `noun_gender` table holds as a feminine noun, else the masculine. The `noun_gender`
-parameter comes before the tables, here and after a noun of `roman_nouns`, so `Figura II` reads "Figura Segunda" when
-the caller names `figura` as feminine. So `Nicholas II`
+`lei` in `Lei III`, which the `noun_gender` table holds as a feminine noun, else the masculine. After a noun of `roman_nouns`, the `noun_gender`
+parameter comes before the tables. After a capitalised word, a name of `roman_masculine_names` reads masculine first, and the
+parameter comes next. So `Figura II` reads "Figura Segunda" when the caller names `figura` as feminine, and an entry
+`lula` does not change `Lula III`. `roman_masculine_names` holds Lula (Wikipedia, "Luiz Inácio Lula da Silva": "known
+mononymously as Lula"), Nicholas (meio milhão de frases mmf-391684, "imperador russo Nicholas II", the tsar Nicholas)
+and Godzilla (meio milhão de frases mmf-032739, "o Godzilla II", with the masculine article). So `Nicholas II`
 and `Godzilla II` read "Segundo". The table names a name that is also a common noun of another gender: "Lula", the
 name by which Luiz Inácio Lula da Silva is known (Wikipedia, "Luiz Inácio Lula da Silva": "known mononymously as
 Lula"), so `Lula III` reads "Terceiro". `noun_gender` names the plurals of the feminine nouns of `roman_nouns`, which
@@ -656,6 +660,7 @@ DATA = freeze({
     "sentence_final": ["etc."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
+    "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
     "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
                       "princesa", "infante", "infanta"],
     "century_words": ["século", "séculos"],
@@ -810,11 +815,14 @@ def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
 
 
 def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
-    """The gender of a noun or a given name: the `noun_gender` parameter for the word or its lower case, then the
-    tables of `_listed_gender`, then the endings of `gender_suffixes`."""
+    """The gender of a noun or a given name: `currency_noun_gender` for the word as written, then the `noun_gender`
+    parameter for the word or its lower case, then the `noun_gender` table, then the endings of `gender_suffixes`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
+    currency = data["currency_noun_gender"].get(word)
+    if currency is not None:
+        return GrammaticalGender(currency)
     given = _caller_gender(word, request)
     if given is not None:
         return given
@@ -857,8 +865,8 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     partitive `das`, `dos` or a plural contraction of `de` and a demonstrative right after the number gives the
     gender, as in `1 das casas` and `2 destas maçãs`.
 
-    The tables of `_listed_gender` name a noun first, then the endings of `gender_suffixes`, then the determiner
-    before the number, else the default."""
+    A determiner of `determiners` right before the number comes first, then the gender of the noun (`_gender_of`),
+    else the default."""
     request = context.request
     data = request.data
     before = [word.lower() for word in context.before]
@@ -880,7 +888,7 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
         return GrammaticalGender(data["determiners"][noun.lower()])
     determiner = data["determiners"].get(context.before[-1].lower()) if context.before else None
     found = _gender_of(noun, request) if noun else None
-    gender = found or (GrammaticalGender(determiner) if determiner else None)
+    gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
 
@@ -1900,15 +1908,17 @@ def _given_name_gender(name: str, request: Request) -> GrammaticalGender | None:
 
 def _name_gender(before: Sequence[str], request: Request) -> GrammaticalGender:
     """The gender of a numeral after a capitalised word, with no guess from an ending (design section 4.2): the gender
-    of a regnal title before the name, as `rainha` in `Rainha Elizabeth II`, then the common noun, as `Região` in
-    `Região III`, then the given name, as `Isabel` in `Isabel II`, else masculine, as `Godzilla II`. `D.`, which reads
-    `Dom` or `Dona`, gives no gender."""
+    of a regnal title before the name, as `rainha` in `Rainha Elizabeth II`, then a name of `roman_masculine_names`,
+    which reads masculine, then the `noun_gender` parameter, then the common noun, as `Região` in `Região III`, then
+    the given name, as `Isabel` in `Isabel II`, else masculine. `D.`, which reads `Dom` or `Dona`, gives no gender."""
     last = before[-1]
     if len(before) >= 2 and len(before[-2]) > 1 and before[-2].lower() in {
             title.lower() for title in request.data["regnal_titles"]}:
         title = _noun_gender(before[-2], request)
         if title is not None:
             return title
+    if last in request.data["roman_masculine_names"]:
+        return MASCULINE
     return _caller_gender(last, request) or _noun_gender(last, request) or _given_name_gender(last, request) \
         or MASCULINE
 

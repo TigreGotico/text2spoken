@@ -208,6 +208,31 @@ def test_the_noun_gender_parameter_gives_a_roman_ordinal_its_gender(text, expect
     assert normalize(text, "pt-PT", _ROMAN_GENDERS) == expected
 
 
+_WEAKER_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
+    "melhores": GrammaticalGender.MASCULINE, "córdobas": GrammaticalGender.FEMININE,
+    "lula": GrammaticalGender.FEMININE, "godzilla": GrammaticalGender.FEMININE,
+    "nicholas": GrammaticalGender.FEMININE, "contra": GrammaticalGender.MASCULINE})}))
+
+
+@pytest.mark.parametrize("tag, text, expected", [
+    ("pt-PT", "Escolhi as 2 melhores.", "Escolhi as duas melhores."),
+    ("pt-PT", "Paguei 2 córdobas.", "Paguei dois córdobas."),
+    ("pt-PT", "tia do último imperador russo Nicholas II.", "tia do último imperador russo Nicholas Segundo."),
+    ("pt-BR", "que eu chamo de Lula III.", "que eu chamo de Lula Terceiro."),
+    ("pt-PT", "Vi o Godzilla II no cinema.", "Vi o Godzilla Segundo no cinema."),
+    ("pt-PT", "Lula III tomou posse.", "Lula Terceiro tomou posse."),
+    ("pt-BR", "Ganhou outras 362 contra.", "Ganhou outras trezentas e sessenta e duas contra."),
+    ("pt-PT", "Há outras 2 contra nós.", "Há outras duas contra nós."),
+])
+def test_stronger_agreement_signals_beat_the_noun_gender_parameter(tag, text, expected):
+    """pt.tsv rows pt-004, pt-252, pt-392, pt-393, pt-395, pt-443, pt-958 and pt-959."""
+    assert normalize(text, tag, _WEAKER_GENDERS) == expected
+
+
+def test_the_noun_gender_parameter_keeps_a_number_with_no_noun_masculine():
+    assert normalize("Paguei 300 ainda ontem.", "pt-PT", _WEAKER_GENDERS) == "Paguei trezentos ainda ontem."
+
+
 @pytest.mark.parametrize("text, expected", [("ver Figura II", "ver Figura Segundo"), ("o capítulo II", "o capítulo segundo")])
 def test_a_roman_ordinal_with_no_noun_gender_parameter_keeps_the_table_gender(text, expected):
     assert normalize(text, "pt-PT") == expected
