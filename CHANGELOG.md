@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a196](https://github.com/TigreGotico/text2spoken/tree/0.0.2a196) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a195...0.0.2a196)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a spaced four-digit number before a plural noun in pt-PT [\#786](https://github.com/TigreGotico/text2spoken/pull/786) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a195](https://github.com/TigreGotico/text2spoken/tree/0.0.2a195) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a194...0.0.2a195)
@@ -369,10 +377,6 @@
 ## [0.0.2a149](https://github.com/TigreGotico/text2spoken/tree/0.0.2a149) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a148...0.0.2a149)
-
-**Merged pull requests:**
-
-- fix\(pt\): a pt-PT unit after a decimal takes the plural [\#660](https://github.com/TigreGotico/text2spoken/pull/660) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a148](https://github.com/TigreGotico/text2spoken/tree/0.0.2a148) (2026-11-26)
 
