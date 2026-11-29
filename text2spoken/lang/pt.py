@@ -516,7 +516,7 @@ from text2spoken.core.color import speak_color
 from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.electronic import speak_electronic
-from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, lexicon_entries, plural_category
 from text2spoken.core.letters import Letters, capital_clauses, speak_letters
 from text2spoken.core.numbers import SIGNS, Number, number_marks, written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
@@ -798,10 +798,16 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
 
 
 def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
-    """The gender of a noun or a given name: the tables of `_listed_gender`, then the endings of `gender_suffixes`."""
+    """The gender of a noun or a given name: the `noun_gender` parameter for the word or its lower case, then the
+    tables of `_listed_gender`, then the endings of `gender_suffixes`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
+    caller = lexicon_entries(request.tag, request.params.noun_gender)
+    if caller:
+        given = caller.get(word) or caller.get(word.lower())
+        if given is not None:
+            return given
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
@@ -1465,13 +1471,15 @@ def _phones(text: str, tokens: Sequence[Token], request: Request) -> list[Span]:
 
 def _spaced(pattern: re.Pattern[str], text: str, tokens: Sequence[Token], request: Request) -> Iterator[re.Match[str]]:
     """The matches of `pattern` where the variety writes the space as its group mark (`space_group_money`), with no
-    sign, digit or mark between digits next to them (`+351 912 000`, `1.200 000`) and no telephone run over them."""
+    sign, digit or mark between digits next to them (`+351 912 000`, `1.200 000`), no digit and space before them
+    (`3 1 500`), and no telephone run over them."""
     if not request.data.get("space_group_money"):
         return
     for match in pattern.finditer(fold_digits(text)):
         start, end = match.span()
         after = text[end:end + 2]
         if not is_bounded(text, start, end) or (start and text[start - 1] in "+-−–(.,") \
+                or (start > 1 and text[start - 1] in " \u00a0\u202f" and text[start - 2].isdigit()) \
                 or (after[:1] and after[:1] in ".,:/-–" and after[1:2].isdigit()) \
                 or not one_digit_set(text[start:end]):
             continue

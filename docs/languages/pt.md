@@ -35,7 +35,7 @@ The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, da
 | `O saldo é de -1 500 €.` | `pt-PT` | O saldo é de menos mil e quinhentos euros. |
 | `Falei com a sra.` | `pt-PT` | Falei com a senhora. |
 
-A number agrees with the noun that it counts. The gender of a common noun comes from the `noun_gender` table and the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit.
+A number agrees with the noun that it counts. The gender of a common noun comes from the `noun_gender` parameter, then the `noun_gender` table, then the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit. The parameter reads the word as written, then in lower case. [The API page](../api.md) gives an example.
 
 The number words of `pt-PT` and `pt-BR` come from `numtag`. A denominator with a one-word ordinal takes that ordinal (Ciberdúvidas 35323, after Cunha and Cintra).
 
@@ -110,7 +110,7 @@ A length unit with `2` or `3` right after it writes its exponent on the line, so
 | `A casa tem 80m2.` | `pt-PT` | A casa tem oitenta metros quadrados. |
 | `Tomar 500 mg por dia.` | `pt-PT` | Tomar quinhentos miligramas por dia. |
 
-In `pt-PT`, the space is the group mark (Norma Portuguesa 9, quoted in Ciberdúvidas 12873). In `pt-BR`, the group mark is the full stop, and the space is a second group mark: the SI Brochure in its Portuguese edition (Inmetro and IPQ, 2021), 5.4.4, says "os números com muitos algarismos podem ser divididos em grupos de três algarismos, separados por um espaço". Both varieties read a spaced number by the same rules. A run of spaced groups is also a code, such as a tax number, a CPF or a Multibanco reference, so a spaced number reads only when its last group is `000` or when it has a decimal part. Ciberdúvidas 12873 writes a part of four digits with no space, "2500 pessoas". So in `pt-PT`, a spaced run of four digits before a plural noun reads as that number, with the gender of the noun. A longer run with no last group `000`, such as `12 500 euros`, stays as written. Any other spaced run stays as written.
+In `pt-PT`, the space is the group mark (Norma Portuguesa 9, quoted in Ciberdúvidas 12873). In `pt-BR`, the group mark is the full stop, and the space is a second group mark: the SI Brochure in its Portuguese edition (Inmetro and IPQ, 2021), 5.4.4, says "os números com muitos algarismos podem ser divididos em grupos de três algarismos, separados por um espaço". Both varieties read a spaced number by the same rules. A run of spaced groups is also a code, such as a tax number, a CPF or a Multibanco reference, so a spaced number reads only when its last group is `000` or when it has a decimal part. Ciberdúvidas 12873 writes a part of four digits with no space, "2500 pessoas". So in `pt-PT`, a spaced run of four digits before a plural noun reads as that number, with the gender of the noun. The noun must be in the noun gender table or have a noun ending with a gender, and it must not be a function word. A spaced run after a digit and a space, such as `3 1 500`, stays as separate numbers. A longer run with no last group `000`, such as `12 500 euros`, stays as written. Any other spaced run stays as written.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
