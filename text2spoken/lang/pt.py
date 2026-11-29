@@ -505,6 +505,7 @@ noun, as `1 500 pessoas`, reads as that number; `1 500` alone stays as written.
 from __future__ import annotations
 
 import re
+import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
@@ -2047,7 +2048,7 @@ class Abbreviation(CoreAbbreviation):
         words = head.split()
         after = text[position:].split(maxsplit=2)
         return (head[-1:].isspace() and bool(words) and words[-1].lower() in data["letter_label_nouns"]) \
-            or (len(after) > 1 and after[1].lower() in data["honorific_refusing_next"])
+            or (len(after) > 1 and after[1].strip(string.punctuation + "«»“”‘’").lower() in data["honorific_refusing_next"])
 
     def tables(self, data) -> tuple[tuple[str, Iterable[str], Callable[[str], bool]], ...]:
         return (("titles", data["titles"], str.isupper),
