@@ -10,8 +10,8 @@ consonant before a vowel. A run that is a well-formed Roman numeral, which `ROMA
 free consonant, so `XIV` reads as it reads without them, and `CIC`, which is no Roman numeral, reads ci-c.
 
 A run with no digit that reads as a word stays as written, so its span keeps the text. The word check of the
-language can make a run read as a word: a run of three letters or more that it knows reads as a word anywhere, as
-tugalex knows `AIDS` in Portuguese, unless `letter_runs` lists it. In a clause in capitals, a run of `letter_words`,
+language can make a run read as a word: a run of three letters or more that it knows reads as a word anywhere,
+unless `letter_runs` lists it. In a clause in capitals, a run of `letter_words`,
 the short words of the language, also reads as a word, and so does a run of two letters that the word check knows:
 `SAIA DA SALA` keeps `DA`, `IF IT IS` keeps each word, and `I DO` keeps `DO`. A clause in capitals is the text
 between two marks of a clause, or the edges of the text, where every word with a letter is in capitals, and that

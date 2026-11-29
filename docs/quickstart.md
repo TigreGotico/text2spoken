@@ -25,13 +25,7 @@ This page installs text2spoken and makes a first call in four steps. Each step s
    uv pip install --prerelease=allow text2spoken
    ```
 
-3. For Portuguese, install the `pt` extra. It adds `tugalex`, which gives the gender of nouns and given names:
-
-   ```bash
-   uv pip install --prerelease=allow "text2spoken[pt]"
-   ```
-
-Every language reads with the base install. The library uses no network and loads no model. The extras `ar`, `ca`, `es`, `eu`, `fr`, `it`, `nl` and `ru` add nothing, and an install that names one still works.
+Every language reads with the base install. The library uses no network and loads no model. The extras `ar`, `ca`, `es`, `eu`, `fr`, `it`, `nl`, `pt` and `ru` add nothing, and an install that names one still works.
 
 ## Step 2: make the first call
 

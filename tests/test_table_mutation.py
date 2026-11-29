@@ -7,7 +7,7 @@ from importlib import import_module
 
 import pytest
 
-from tests.conftest import language_names, registry_with_stubs, row_params, rows
+from tests.conftest import NO_OWN_DATA, language_names, registry_with_stubs, row_params, rows
 from text2spoken import NormalizationParams, UnreadFormError, analyze, normalize
 from text2spoken.core import language as loader
 from text2spoken.params import FrozenMap, freeze
@@ -106,7 +106,7 @@ PT_ENTRIES = {
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
     "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º",
     "ordinal_marks": "ª", "regnal_titles": "D", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
-    "currency_noun_gender": "córdobas", "two_gender_feminine": "caixas",
+    "currency_noun_gender": "córdobas",
     "gender_suffixes": freeze(["a", "feminine"]), "patterns": "date_named", "time_units": "h",
     "time_contractions": "às", "time_article_prepositions": "as",
     "plural_time_verbs": "são", "singular_time_verbs": "é", "article_time_verbs": "começa",
@@ -264,7 +264,7 @@ def _fails(row) -> bool:
 
 def _failures(monkeypatch, spec) -> list[str]:
     monkeypatch.setattr(loader, "_registry", lambda: dict.fromkeys((spec.code, *spec.serves), spec))
-    return [r["id"] for r in rows(spec.code) if _fails(r)]
+    return [r["id"] for r in rows(spec.code) if r["id"] not in NO_OWN_DATA and _fails(r)]
 
 
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])

@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/pt.md`
 see: es.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/pt.py` reads Portuguese. Install it with `text2spoken[pt]`, which adds `tugalex` for the gender of nouns and given names. Without the extra, the gender of a noun after a number comes from the `noun_gender` table and the endings of `gender_suffixes`, else the number takes the default gender, the masculine. A noun that neither one gives, such as `maçãs`, takes the masculine. The first time a noun needs a gender, one log warning on the `text2spoken` logger names the extra.
+The file `text2spoken/lang/pt.py` reads Portuguese. The gender of a noun after a number comes from the `noun_gender` table and the endings of `gender_suffixes`, else from the determiner before the number, else the number takes the default gender, the masculine. A noun that none of them gives, such as `maçãs`, takes the masculine.
 
 ## What it reads
 
@@ -35,7 +35,7 @@ The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, da
 | `O saldo é de -1 500 €.` | `pt-PT` | O saldo é de menos mil e quinhentos euros. |
 | `Falei com a sra.` | `pt-PT` | Falei com a senhora. |
 
-A number agrees with the noun that it counts. The gender of a common noun comes from the noun lexicon of `tugalex`, and a number before a unit takes the gender of the unit.
+A number agrees with the noun that it counts. The gender of a common noun comes from the `noun_gender` table and the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit.
 
 The number words of `pt-PT` and `pt-BR` come from `numtag`. A denominator with a one-word ordinal takes that ordinal (Ciberdúvidas 35323, after Cunha and Cintra).
 
@@ -54,7 +54,7 @@ A number right after a noun that names one item of a series, such as `sala`, `p�
 
 The comma is the decimal mark. The full stop is the decimal mark of the English convention (Norma Portuguesa 9, quoted in Ciberdúvidas 12873). A decimal with a full stop reads only when something shows an amount: a minus or plus sign before it, or a unit symbol, a percent sign, a currency or the name of a unit after it. A unit of duration is no evidence, because `1.30 h` may write one hour and thirty minutes. Elsewhere the number stays as written, because such digits are a version, a section, a reference or an engine size as often as an amount.
 
-A version reads with "ponto": after `versão`, `atualização` or `v`, and after the name of a product or a standard, such as `iOS`, `Windows` or `Python`. Each part reads as a cardinal. No source gives that reading, so its rows are silver. A name has a capital and a lowercase letter, and tugalex does not know it as a word. A capital that opens the sentence, a month, a weekday and a book of the Bible are no names, and neither is a word after a bracket or a number. A section number stays as written, also after a word such as `artigo`, `secção`, `figura` or `item`. ISO 2145, clause 4, says that the full stops of a section number are not spoken, and no source gives the Portuguese words. Digits with a leading zero after `vírgula` read as the digits of a decimal part.
+A version reads with "ponto": after `versão`, `atualização` or `v`, and after the name of a product or a standard, such as `iOS`, `Windows` or `Python`. Each part reads as a cardinal. No source gives that reading, so its rows are silver. A name has a capital and a lowercase letter. A capital that opens the sentence, a month, a weekday and a book of the Bible are no names, and neither is a word after a bracket or a number. A section number stays as written, also after a word such as `artigo`, `secção`, `figura` or `item`. ISO 2145, clause 4, says that the full stops of a section number are not spoken, and no source gives the Portuguese words. Digits with a leading zero after `vírgula` read as the digits of a decimal part.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ The test rows in `tests/data/pt.tsv` name their source, and no native speaker ha
 
 ## Roman numerals
 
-A Roman numeral reads after a century word, after a noun of a part, a class or a series, after a capitalised word, and after a title and its full stop. It reads as an ordinal up to ten and as a cardinal from eleven. In pt-BR, a numeral after `artigo` reads as an ordinal only up to nine. Celso Cunha, quoted in Migalhas, Gramatigalhas, "Numeral", gives the rule: "na numeração dos artigos de leis, decretos e portarias, usa-se o ordinal até nove, e o cardinal de dez em diante". The noun or the title before the numeral gives the gender. After a name, the gender comes from the title before it, then from a common noun that tugalex knows, then from the given-name list of tugalex, and a name that no list holds takes the masculine. After a capitalised word that is no noun of a series, the value is at most 30, and the word reads the numeral only when spaces alone part them. When a comma or another mark parts them, a numeral from 11 to 30 after a capitalised word reads as a cardinal, and a smaller one stays as written. After an article, as in `O XV de Portugal`, a numeral from 11 to 30 reads as a cardinal. A numeral of one letter, `I`, `V` or `X`, reads only after a noun of the `roman_letter_nouns` table: the parts of a work, such as `capítulo`, `livro`, `parte`, `cena`, `secção`, `canto`, `cláusula` and `artigo`. Ciberdúvidas 11716 applies the ordinal rule "a todas as partes em que se divide uma obra". A group, a class or a phase is labelled with letters too, so `Grupo I` stays as written. A numeral of the `roman_words` table, such as `XL`, `CL` or `MC`, is also a word or an initialism. It reads only after a noun of `roman_letter_nouns`, and only when no word in lowercase follows it, so after `classe` or `grupo` it stays as written. No numeral reads after a word of the `letter_words` table, such as the pronoun `EU`. In a clause in capitals, a numeral is a word only when `letter_words` holds it or tugalex knows it, as `VI` in `EU VI`. A list after a century word or a noun of a series reads with that noun: a comma and a space part its numerals, and `e` or `ou`, in any case, comes before the last one. Each numeral of the list passes the same checks as the first and holds a larger value than the numeral before it, and the list ends at the first numeral that fails. A numeral after a comma with no closing link word is no member, and it reads as a numeral after a comma reads. A letter that a full stop and a capitalised word follow is an initial, as `V.` in `V. Silva`. Without the `pt` extra, a Roman numeral stays as written, and one log warning names the extra.
+A Roman numeral reads after a century word, after a noun of a part, a class or a series, after a capitalised word, and after a title and its full stop. It reads as an ordinal up to ten and as a cardinal from eleven. In pt-BR, a numeral after `artigo` reads as an ordinal only up to nine. Celso Cunha, quoted in Migalhas, Gramatigalhas, "Numeral", gives the rule: "na numeração dos artigos de leis, decretos e portarias, usa-se o ordinal até nove, e o cardinal de dez em diante". The noun or the title before the numeral gives the gender. After a name, the gender comes from the title before it, then from the `noun_gender` table, and a name that the table does not hold takes the masculine. After a capitalised word that is no noun of a series, the value is at most 30, and the word reads the numeral only when spaces alone part them. When a comma or another mark parts them, a numeral from 11 to 30 after a capitalised word reads as a cardinal, and a smaller one stays as written. After an article, as in `O XV de Portugal`, a numeral from 11 to 30 reads as a cardinal. A numeral of one letter, `I`, `V` or `X`, reads only after a noun of the `roman_letter_nouns` table: the parts of a work, such as `capítulo`, `livro`, `parte`, `cena`, `secção`, `canto`, `cláusula` and `artigo`. Ciberdúvidas 11716 applies the ordinal rule "a todas as partes em que se divide uma obra". A group, a class or a phase is labelled with letters too, so `Grupo I` stays as written. A numeral of the `roman_words` table, such as `XL`, `CL` or `MC`, is also a word or an initialism. It reads only after a noun of `roman_letter_nouns`, and only when no word in lowercase follows it, so after `classe` or `grupo` it stays as written. No numeral reads after a word of the `letter_words` table, such as the pronoun `EU`. In a clause in capitals, a numeral is a word only when `letter_words` holds it, as `VI` in `EU VI`. A list after a century word or a noun of a series reads with that noun: a comma and a space part its numerals, and `e` or `ou`, in any case, comes before the last one. Each numeral of the list passes the same checks as the first and holds a larger value than the numeral before it, and the list ends at the first numeral that fails. A numeral after a comma with no closing link word is no member, and it reads as a numeral after a comma reads. A letter that a full stop and a capitalised word follow is an initial, as `V.` in `V. Silva`.
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
@@ -178,7 +178,6 @@ A Roman numeral reads after a century word, after a noun of a part, a class or a
 | `A classe A viaja.` | `pt-PT` | stays as written | A class is labelled with letters. |
 | `Fui a Washington DC.` | `pt-PT` | stays as written | After a capitalised word, a numeral reads only up to 30, so the acronym `DC` stays as written. |
 | `O XV de Portugal venceu.` | `pt-PT` | O Quinze de Portugal venceu. | After an article, a numeral from 11 to 30 reads as a cardinal. |
-| `Ligações para a Região III.` | `pt-PT` | Ligações para a Região Terceira. | tugalex gives the gender of the noun "região". |
 | `Lei III foi aprovada.` | `pt-PT` | Lei Terceira foi aprovada. | A common noun gives the gender before the given-name list. |
 | `Vi o Godzilla II no cinema.` | `pt-PT` | Vi o Godzilla Segundo no cinema. | A name that no list holds takes the masculine. |
 | `EU LI O LIVRO` | `pt-PT` | stays as written | `LI` follows the pronoun `EU`, and `letter_words` holds it, the verb form of "ler". |
@@ -209,7 +208,7 @@ To keep an address as written, pass `NormalizationParams().without(Form.ELECTRON
 
 A run that splits into Portuguese syllables stays as written, and any other run reads each letter by its name. In Portuguese, a consonant can also stand where a reader adds a vowel. A table in the language file holds the runs that the rule reads wrong: `EUA`, `APPO`, `OCDE`, `ANS` and `ONS` read letter by letter. A syllable can close with `ns`, as AO1990 Base XX divides "ins- crição" and "trans- gredir".
 
-A run of three letters or more that tugalex knows reads as a word anywhere. A clause in capitals is the text between two marks of a clause where every word with a letter is in capitals, and that holds two words or more. A word is a run that reads as a word, so a code that reads letter by letter, such as `AGR` in `AO 1334 AGR`, does not count. In a clause in capitals, a word of the `letter_words` table, or a two-letter word form that tugalex knows, reads as a word. Without the `pt` extra, only `letter_words` reads, and one log warning names the missing extra.
+A clause in capitals is the text between two marks of a clause where every word with a letter is in capitals, and that holds two words or more. A word is a run that reads as a word, so a code that reads letter by letter, such as `AGR` in `AO 1334 AGR`, does not count. In a clause in capitals, a word of the `letter_words` table reads as a word.
 
 | Written | Spoken (`pt-PT`, `LETTERS` on) | Note |
 | --- | --- | --- |
@@ -221,14 +220,12 @@ A run of three letters or more that tugalex knows reads as a word anywhere. A cl
 | `A WEB.` | A dâblio é bê. | Limit: Portuguese has no onset or coda with `k`, `w` or `y`, which AO1990 keeps for foreign names. |
 | `geral@RTP.pt` | geral arroba érre tê pê ponto pê tê | The address form reads the whole address. `RTP` has no vowel, so it reads letter by letter. |
 | `EU VI O FILME` | stays as written | A clause in capitals: `letter_words` holds `VI`, the verb form of "ver". |
-| `AR CONDICIONADO` | stays as written | A clause in capitals: tugalex knows "ar". |
 | `INSTITUTO DE ESTUDOS` | stays as written | The run splits into ins-ti-tu-to. |
 | `Visitei o INSTITUTO.` | stays as written | The same rule, outside a clause. |
-| `O AR` | stays as written | `O` counts as a word of the clause. |
 | `A EM é uma doença.` | A é éme é uma doença. | Words in lower case make no clause, so the initialism is spelled. |
 | `A ANS propõe regras.` | A á éne ésse propõe regras. | The table spells it. |
 | `Eu LI o livro.` | Eu éle i o livro. | Limit: a run of two letters outside a clause in capitals reads letter by letter, so a word written in capitals for stress is spelled. |
-| `DEPARTAMENTO DE TI` | stays as written | Limit: tugalex knows the pronoun "ti", so the acronym `TI` reads as the pronoun in a clause in capitals. |
+| `DEPARTAMENTO DE TI` | DEPARTAMENTO de tê i | `letter_words` does not hold `TI`, so the acronym is spelled. |
 | `EPI e ODE.` | stays as written | Limit: the rule reads some runs that Wiktionary spells, such as `EPI` ({{pt-IPA\|ê-pê-i}}) and `ODE` ({{pt-IPA\|ó-dê-é}}). |
 | `A WAN.` | A dâblio á éne. | Limit: the rule spells some runs that Wiktionary reads as words, because `w` starts no Portuguese syllable. |
 
