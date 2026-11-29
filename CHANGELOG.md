@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a198](https://github.com/TigreGotico/text2spoken/tree/0.0.2a198) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a197...0.0.2a198)
+
+**Merged pull requests:**
+
+- fix\(pt\): keep a spaced group run after a digit and a space apart [\#791](https://github.com/TigreGotico/text2spoken/pull/791) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a197](https://github.com/TigreGotico/text2spoken/tree/0.0.2a197) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a196...0.0.2a197)
@@ -369,17 +377,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a150...0.0.2a151)
 
-**Merged pull requests:**
-
-- test: strict xfails name AssertionError [\#666](https://github.com/TigreGotico/text2spoken/pull/666) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a150](https://github.com/TigreGotico/text2spoken/tree/0.0.2a150) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a149...0.0.2a150)
-
-**Merged pull requests:**
-
-- feat\(fr\): French numbers through numtag [\#665](https://github.com/TigreGotico/text2spoken/pull/665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a149](https://github.com/TigreGotico/text2spoken/tree/0.0.2a149) (2026-11-26)
 
