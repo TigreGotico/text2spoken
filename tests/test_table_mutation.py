@@ -208,7 +208,8 @@ ENTRIES = {
         "of_words": "dels", "date_words": "el", "percent": "word", "currency_symbols": "EUR",
         "currencies": "USD", "currency_genders": "EUR", "scales": "milions", "unit_symbols": "kg",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
-        "number_abbreviations": "núm.", "symbol_names": "§",
+        "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
+        "noun_gender": "problema", "gender_suffixes": "a",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",
