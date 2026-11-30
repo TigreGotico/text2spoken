@@ -384,8 +384,21 @@ LARGEST_ORDINAL = 999_999
 """The last ordinal that reads. No source gives an ordinal from a million up, as 3500000."""
 VOWELS = "aeiouàèéìíòóù"
 OPERATORS = re.escape("".join(DATA["operators"]))
-PAIR_OPERAND = re.compile(rf"(?<![\w/.,])(?<![{OPERATORS}] )([0-9]+)/([0-9]+) ([{OPERATORS}] ([0-9]+))"
-                          rf"(?![\w/]|[.,][0-9]| [{OPERATORS}])")
+PAIR_OPERAND = re.compile(rf"([0-9]+)/([0-9]+) ([{OPERATORS}] ([0-9]+))")
+OPERATOR_AFTER = re.compile(rf" [{OPERATORS}]")
+
+
+def pair_operands(text: str) -> Iterator[re.Match[str]]:
+    """The matches of `PAIR_OPERAND` with no word, slash, mark or operator next to the pair or after the number."""
+    for match in PAIR_OPERAND.finditer(text):
+        start, end = match.start(), match.end()
+        before, after = text[start - 1:start], text[end:end + 2]
+        if (before and (is_word_char(before) or before in "/.,")
+                or start >= 2 and before == " " and OPERATOR_AFTER.fullmatch(" " + text[start - 2])
+                or after and (is_word_char(after[0]) or after[0] == "/") or after[:1] in ".," and after[1:2].isdigit()
+                or OPERATOR_AFTER.fullmatch(after)):
+            continue
+        yield match
 
 
 
@@ -609,12 +622,12 @@ def after_score(text: str, start: int, request: Request) -> bool:
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
     """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
-    `PairOperand` after the word of its operator. 1 in other places reads by `default_gender`, and other numbers read
+    `PairOperand` after the word of the operator that its recognizer name ends in. 1 in other places reads by `default_gender`, and other numbers read
     through the core verbalizer."""
     fields, request = span.fields, context.request
-    if span.recognizer == PairOperand.name:
+    if span.recognizer.startswith(f"{PairOperand.name}:"):
         words = SPELLER.cardinal(fields["digits"], Features(), request)
-        return f"{request.data['operators'][fields['operator']]} {words}"
+        return f"{request.data['operators'][span.recognizer[-1]]} {words}"
     role = span.recognizer.removeprefix(f"{BeforeWord.name}:") if span.recognizer.startswith(BeforeWord.name) else None
     if fields["lead"] or (role is None and (bounded_integer(fields["digits"]) != 1 or len(fields["digits"]) > 1)):
         return core_speak_cardinal(span, context)
@@ -979,13 +992,23 @@ class PairOperand:
     form: Form = Form.CARDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for match in PAIR_OPERAND.finditer(text):
+        for match in pair_operands(text):
+            yield Span(match.start(3), match.end(), Form.CARDINAL,
+                       FrozenMap({"digits": match[4], "sign": "", "lead": "", "prefix": "", "suffix": "",
+                                  "script": "Latn"}), recognizer=f"{self.name}:{match[3][0]}")
+
+
+@dataclass(frozen=True)
+class KeptPair:
+    """The slash pair of `PairOperand` stays as written."""
+    name: str = "kept_pair"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in pair_operands(text):
             yield Span(match.start(), match.end(2), Form.FRACTION,
                        FrozenMap({"whole": "", "numerator": match[1], "denominator": match[2], "sign": "", "prefix": "",
                                   "suffix": ""}), recognizer=self.name, keep=True)
-            yield Span(match.start(3), match.end(), Form.CARDINAL,
-                       FrozenMap({"digits": match[4], "operator": match[3][0], "sign": "", "lead": "", "prefix": "",
-                                  "suffix": "", "script": "Latn"}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -1115,7 +1138,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
-                 PairOperand(), SHARED["expression"], SHARED["fraction"],
+                 KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
                  Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
