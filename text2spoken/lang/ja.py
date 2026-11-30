@@ -33,9 +33,9 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, OrdinalStop, Written,
-                                          speak_cldr_date, speak_lexicon, speak_rbnf_cardinal, speak_rbnf_decimal,
-                                          written_shapes)
+from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, DateNumeric, OrdinalStop,
+                                          Written, speak_cldr_date, speak_lexicon, speak_rbnf_cardinal,
+                                          speak_rbnf_decimal, written_shapes)
 from text2spoken.core.spans import FIELDS, Features, Recognizer, Span
 from text2spoken.core.spellers import RbnfSpeller
 from text2spoken.core.tokens import Token, is_digit
@@ -110,8 +110,16 @@ class Kept(Written):
             yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
 
 
-KEPT = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"], SHARED["fraction"],
-        OrdinalStop(bare_stop=False))
+KEPT = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["fraction"], OrdinalStop(bare_stop=False))
+
+
+class JaDate(DateNumeric):
+    """A numeric date with the year first, read in the CLDR long date pattern."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            if span.fields["written_order"] == "YMD":
+                yield span
 
 
 # `ja` has the RBNF rule set `digits-ordinal`, so a number with a full stop after it is no ordinal.
@@ -121,7 +129,9 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=(Variety("ja-JP"),),
     data=DATA,
-    recognizers=(LEXICON, *(JaView(Kept(shape)) for shape in KEPT), JaView(RBNF_CARDINAL), JaView(RBNF_DECIMAL)),
+    recognizers=(LEXICON, *(JaView(Kept(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
+                 JaView(RBNF_DECIMAL)),
+    # chronologia.spoken takes over the ja-JP date when it writes ja (CHRONOLOGIA_TAGS in core/parsers.py).
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_rbnf_cardinal, Form.DECIMAL: speak_rbnf_decimal,
                  Form.DATE: speak_cldr_date},
     writers=("unicode-rbnf",),

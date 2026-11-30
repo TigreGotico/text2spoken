@@ -12,7 +12,7 @@ The file `text2spoken/lang/ja.py` reads Japanese. It needs no extra, because its
 
 ## What it reads
 
-The file reads cardinals, decimals, a minus before them and lexicon entries. The number words are kanji numerals. The decimal mark reads 点. Each digit after the mark reads alone.
+The file reads cardinals, decimals, a minus before them, numeric dates in the order 年, 月, 日 and lexicon entries. The number words are kanji numerals. The decimal mark reads 点. Each digit after the mark reads alone.
 
 Japanese writes a number next to the word after it, with no space. The file reads such a number in kanji numerals, and the counter or word after it stays as written. The file writes no kana: the Japanese phonemizer pyopenjtalk-plus reads each kanji numeral with the sound of the word after it.
 
@@ -28,6 +28,8 @@ Japanese writes a number next to the word after it, with no space. The file read
 | `3.5キロ` | `ja-JP` | 三点五キロ |
 | `3人` | `ja-JP` | 三人 |
 | `第3章` | `ja-JP` | 第三章 |
+| `2025/3/4` | `ja-JP` | 二千二十五年三月四日 |
+| `2025年3月4日` | `ja-JP` | 二千二十五年三月四日 |
 
 ## Varieties
 
@@ -52,7 +54,7 @@ The marks come from CLDR. `ja` serves every Japanese tag.
 
 ## Sources
 
-The number words come from the CLDR RBNF rule set `spellout-cardinal` of `ja`. The English Wikipedia article "Japanese numerals" says that a number before a counter is also written in kanji numerals: "三人, 七月 and 二十歳 are also acceptable to write (albeit less common)." The English Wiktionary entry "小数点" gives the reading of the decimal mark: "A decimal point itself is pronounced as てん (ten, literally “dot”)." The docstring of [`ja.py`](../../text2spoken/lang/ja.py) quotes each source.
+The number words come from the CLDR RBNF rule set `spellout-cardinal` of `ja`. A numeric date in the order 年, 月, 日 reads in the CLDR long date pattern of `ja`, with each field in kanji numerals. A numeric date in another order stays as written. The English Wikipedia article "Japanese numerals" says that a number before a counter is also written in kanji numerals: "三人, 七月 and 二十歳 are also acceptable to write (albeit less common)." The English Wiktionary entry "小数点" gives the reading of the decimal mark: "A decimal point itself is pronounced as てん (ten, literally “dot”)." The docstring of [`ja.py`](../../text2spoken/lang/ja.py) quotes each source.
 
 Each row in `tests/data/ja.tsv` cites a source. No native speaker has checked the rows.
 
