@@ -243,7 +243,7 @@ def test_the_default_gender_chooses_the_rbnf_ordinal_rule_set(gender, rule_set):
 
 
 WRITER_GENDERED = {"pl-PL": ParserGender.FEMININE, "uk-UA": ParserGender.FEMININE, "cs-CZ": ParserGender.NEUTRAL,
-                   "ro-RO": ParserGender.FEMININE, "gl-ES": ParserGender.FEMININE, "oc-FR": ParserGender.FEMININE}
+                   "ro-RO": ParserGender.FEMININE, "oc-FR": ParserGender.FEMININE}
 """Tags whose writer reads the ordinal in another gender than the masculine, and that gender."""
 
 TEXT2SPOKEN_GENDER = {ParserGender.FEMININE: GrammaticalGender.FEMININE, ParserGender.NEUTRAL: GrammaticalGender.NEUTER}

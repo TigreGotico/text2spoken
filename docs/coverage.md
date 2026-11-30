@@ -28,7 +28,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 20 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
+  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Galician 10, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
@@ -68,7 +68,7 @@ Each language file has a file of test rows in `tests/data`. Each row holds a wri
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
 
-*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows, and nine files hold only cited rows.*
+*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows, and ten files hold only cited rows.*
 
 Eleven files hold silver rows: those of Bengali, Danish, Dutch, German, Hindi, Italian, Kabyle, Portuguese, Russian, Spanish and Tetun Dili. A silver row is a reading that no source states.
 
