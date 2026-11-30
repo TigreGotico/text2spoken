@@ -215,7 +215,8 @@ ENTRIES = {
         "of_words": "da", "date_words": "o", "percent": "word", "currency_symbols": "EUR", "currencies": "USD",
         "currency_genders": "EUR", "scales": "millóns", "unit_symbols": "m", "unit_genders": "h",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
-        "number_abbreviations": "núm.", "symbol_names": "§",
+        "number_abbreviations": "núm.", "symbol_names": "§", "noun_gender": "día",
+        "gender_suffixes": freeze(["a", "feminine"]), "function_words": "a",
     },
     "nl": {
         "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "leads": "nr. ",
