@@ -53,6 +53,7 @@ The file reads cardinals, ordinals, decimals, fractions, percentages, expression
 | `Nel 21° secolo.` | `it-IT` | Nel ventunesimo secolo. |
 | `Abito al 3° piano.` | `it-IT` | Abito al terzo piano. |
 | `Il 1/2/2003 è festa.` | `it-IT` | Il primo febbraio duemilatré è festa. |
+| `Dall'1 maggio si parte.` | `it-IT` | Dall'uno maggio si parte. |
 | `Ci vediamo il 13/11.` | `it-IT` | Ci vediamo il tredici novembre. |
 | `Ci vediamo il 12/03/2024 alle 14:30.` | `it-IT` | Ci vediamo il dodici marzo duemilaventiquattro alle quattordici e trenta. |
 | `Ci vediamo alle 12:00.` | `it-IT` | Ci vediamo a mezzogiorno. |
@@ -149,7 +150,6 @@ Italian leaves these forms as written, or reads them as shown:
 | `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
 | `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the file holds no range word. 1/2 before a noun reads "mezzo". |
-| `Dall'1 maggio si parte.` | `it-IT` | stays as written | The first day of a month reads "primo", and an elided article such as `dall'` stands only before a vowel. A speaker says "dal primo maggio". |
 | `l´Italia è bella.` | `it-IT` | stays as written | An acute or a grave accent next to a letter stands for an apostrophe or a quotation mark, so it reads no symbol name. |
 | `Il dato scende (- 2,8%) oggi.` | `it-IT` | stays as written | A space parts the sign from the number after a bracket, so the sign may be a minus or a dash. A whole number alone, as `(+ 2)`, reads "(+ due)". |
 | `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 after a minus sign reads the bare number before a plural noun. A speaker says "meno un grado". |
