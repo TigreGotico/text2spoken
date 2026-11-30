@@ -853,7 +853,7 @@ def _label_role(context: SpanContext) -> str | None:
     return None
 
 
-def _counted_gender(context: SpanContext) -> GrammaticalGender:
+def _counted_gender(context: SpanContext, one: bool = False) -> GrammaticalGender:
     """The gender of the noun that the number counts, or of the noun that the text leaves out.
 
     A number before `da tarde` and the other words of `hour_periods` counts the hours that the text leaves out. A
@@ -866,7 +866,8 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     gender, as in `1 das casas` and `2 destas maçãs`.
 
     A determiner of `determiners` right before the number comes first, then the gender of the noun (`_gender_of`),
-    else the default. A singular determiner right after the number, as in `2 outra vez`, gives no noun."""
+    else the default. A singular determiner right after a number above 1, as in `2 outra vez`, gives no noun. After 1,
+    the determiner opens the noun phrase that 1 counts and gives its gender, as in `1 outra casa`."""
     request = context.request
     data = request.data
     before = [word.lower() for word in context.before]
@@ -890,12 +891,14 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     # A singular determiner after the number opens its own noun phrase, as `outra vez` ("again"), so the number
     # counts no noun.
     singular_determiner = noun.lower() in data["determiners"] and not noun.lower().endswith("s")
+    if singular_determiner and one:
+        return GrammaticalGender(data["determiners"][noun.lower()])
     found = _gender_of(noun, request) if noun and not singular_determiner else None
     gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
 
-def agreement(context: SpanContext, role: str | None = None) -> GrammaticalGender:
+def agreement(context: SpanContext, role: str | None = None, one: bool = False) -> GrammaticalGender:
     """The gender of a number (design section 5.6): the hint, then the masculine of a number that counts no noun,
     then the noun that it counts. The `role` is `year` or `list` when `Cardinal.find` found one (the module docstring
     gives the sources), and a number after a label noun has the role `label`."""
@@ -903,7 +906,7 @@ def agreement(context: SpanContext, role: str | None = None) -> GrammaticalGende
         return context.hint.gender
     if role not in _UNCOUNTED:
         role = _label_role(context)
-    return MASCULINE if role in _UNCOUNTED else _counted_gender(context)
+    return MASCULINE if role in _UNCOUNTED else _counted_gender(context, one)
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
@@ -919,7 +922,8 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     else:
         role = request.memo.get(_ROLES, {}).get(span.start)
         counted = request.memo.get(_SCALED_NOUNS, {}).get(span.start)
-        words = _cardinal(digits, request, agreement(replace(context, after=(counted,)) if counted else context, role))
+        words = _cardinal(digits, request, agreement(replace(context, after=(counted,)) if counted else context, role,
+                                                         digits == "1"))
         _check_pair(digits, context, role == "after_phone")
         if _SCALE_WORD.fullmatch(words.split()[-1]) and context.after \
                 and context.after[0].lower() not in request.data["function_words"]:
