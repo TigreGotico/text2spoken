@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a208](https://github.com/TigreGotico/text2spoken/tree/0.0.2a208) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a207...0.0.2a208)
+
+**Merged pull requests:**
+
+- feat: Galician language file [\#817](https://github.com/TigreGotico/text2spoken/pull/817) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a207](https://github.com/TigreGotico/text2spoken/tree/0.0.2a207) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a206...0.0.2a207)
