@@ -91,8 +91,9 @@ vol.". A title reads in lowercase, as DRAG writes it: "O señor Xosé anda sempr
 because it is also the initial of a name. Cadernos de Lingua gives "aproximado, aproximadamente = aprox.", two words
 for one abbreviation, so `aprox.` stays as written.
 
-An ordinal in figures, as `1.º`, `2.ª`, `1º` or `11ª`, reads the ordinal of numtag in the gender of its mark: `º` is
-masculine and `ª` feminine. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
+An ordinal in figures, as `1.º`, `2.ª` or `11ª`, reads the ordinal of numtag in the gender of its mark: `º` is
+masculine and `ª` feminine. A bare `º` is also the degree sign, so it reads only before a lowercase word that is no
+function word (`2º andar`); a number with group marks stays as written. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
 edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are those of NOMIG section 16.2:
 "primeiro", "segundo", [...] "sétimo", [...] "décimo", "undécimo / décimo primeiro", [...] "vixésimo", "vixésimo
 primeiro", [...] "sesaxésimo", [...] "centésimo", "milésimo", "millonésimo". "Todas estas formas admiten morfemas de
@@ -441,24 +442,49 @@ class KeptGrouped:
                                       "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
 
 
+def ordinal_marks(text: str, request: Request) -> Iterator[tuple[object, str, bool]]:
+    """Each whole number with an ordinal mark of `ordinal_marks`, its mark, and whether it reads. A bare `º` is
+    also the degree sign, so it reads only before a lowercase word that is no function word, as in `2º andar` or
+    `1º de maio`. A number with group marks takes no ordinal."""
+    marks = request.data["ordinal_marks"]
+    for number in numbers_in(text, request):
+        mark = next((mark for mark in marks if text.startswith(mark, number.end)), None)
+        if mark is None or number.fraction is not None:
+            continue
+        reads = not number.sign and text[number.start:number.end].isdigit()
+        if mark == "º":
+            word = re.match(" ([^ ,.;:!?]+)", text[number.end + 1:])
+            reads = reads and word is not None and word.group(1).islower() \
+                and word.group(1) not in request.data["function_words"]
+        yield number, mark, reads
+
+
 @dataclass(frozen=True)
 class Ordinal:
-    """A whole number and an ordinal mark of `ordinal_marks`, as `1.º` or `11ª`. The first mark that matches
-    gives the gender."""
+    """An ordinal in figures that reads, as `1.º`, `11ª` or `2º andar`. The mark gives the gender."""
     name: str = "ordinal"
     form: Form = Form.ORDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        marks = request.data["ordinal_marks"]
-        for number in numbers_in(text, request):
-            mark = next((mark for mark in marks if text.startswith(mark, number.end)), None)
-            if mark is None or number.fraction is not None:
-                continue
-            if number.sign:
-                continue
-            yield Span(number.start, number.end + len(mark), Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": mark, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name)
+        for number, mark, reads in ordinal_marks(text, request):
+            if reads:
+                yield Span(number.start, number.end + len(mark), Form.ORDINAL,
+                           FrozenMap({"digits": number.integer, "marker": mark, "prefix": "", "suffix": "",
+                                      "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class KeptOrdinal:
+    """A number and an ordinal mark that does not read, as `30º.` or `2.000º`, stays as written."""
+    name: str = "kept_ordinal"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for number, mark, reads in ordinal_marks(text, request):
+            if not reads:
+                yield Span(number.start, number.end + len(mark), Form.CARDINAL,
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
+                                      "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
 
 
 def speak_ordinal(span: Span, context: SpanContext) -> str:
@@ -488,7 +514,7 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), Ordinal(), Money(scale_before_symbol=True),
+    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), Ordinal(), KeptOrdinal(), Money(scale_before_symbol=True),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"],
                  SHARED["abbreviation"], SHARED["decimal"], KeptGrouped(), SHARED["cardinal"],
                  SHARED["emoji"], SHARED["symbol"]),
