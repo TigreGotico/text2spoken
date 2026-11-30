@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a211](https://github.com/TigreGotico/text2spoken/tree/0.0.2a211) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a210...0.0.2a211)
+
+**Merged pull requests:**
+
+- fix\(nl\): read km/h as kilometres per hour [\#835](https://github.com/TigreGotico/text2spoken/pull/835) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(fr\): "numéros" labels a number like "numéro" [\#831](https://github.com/TigreGotico/text2spoken/pull/831) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(ja\): read a numeric date with the year first [\#827](https://github.com/TigreGotico/text2spoken/pull/827) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a210](https://github.com/TigreGotico/text2spoken/tree/0.0.2a210) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a209...0.0.2a210)
@@ -299,10 +309,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a172...0.0.2a173)
 
-**Merged pull requests:**
-
-- feat: Kabyle language file with numtag cardinals [\#706](https://github.com/TigreGotico/text2spoken/pull/706) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a172](https://github.com/TigreGotico/text2spoken/tree/0.0.2a172) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a171...0.0.2a172)
@@ -323,10 +329,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a169...0.0.2a170)
 
-**Merged pull requests:**
-
-- feat: Danish language file with numtag cardinals [\#705](https://github.com/TigreGotico/text2spoken/pull/705) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a169](https://github.com/TigreGotico/text2spoken/tree/0.0.2a169) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a168...0.0.2a169)
@@ -338,10 +340,6 @@
 ## [0.0.2a168](https://github.com/TigreGotico/text2spoken/tree/0.0.2a168) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a167...0.0.2a168)
-
-**Merged pull requests:**
-
-- feat: Hindi language file with numtag cardinals [\#703](https://github.com/TigreGotico/text2spoken/pull/703) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a167](https://github.com/TigreGotico/text2spoken/tree/0.0.2a167) (2026-11-27)
 
