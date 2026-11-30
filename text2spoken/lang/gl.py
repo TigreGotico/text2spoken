@@ -27,7 +27,8 @@ terminación -a [...] ou substitúe a vogal final da forma do masculino se remat
 so a noun in -a or -as is feminine and a noun in -o or -os is masculine: `1 casa` reads "unha casa" and
 `200 pereiras` reads "duascentas pereiras". The `noun_gender` table holds the nouns that the endings do not give, each
 from its DRAG entry: "día", "mapa", "problema", "sistema", "tema", "programa", "idioma", "clima", "planeta",
-"dilema" and "esquema", "substantivo masculino", "poeta (feminino: poetisa)", and "man", "substantivo feminino";
+"dilema", "esquema", "poema", "drama", "teorema", "telegrama", "panorama", "enigma", "aroma", "prisma", "cometa"
+and "diagrama", "substantivo masculino", "poeta (feminino: poetisa)", and "man", "substantivo feminino";
 and the nouns in -se of NOMIG section 9.5: "son todas do xénero feminino: análise, [...] crise, [...] fase,
 [...] frase, [...] tese". A word of `function_words` is no noun. A number before a word with no gender reads
 in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number with the group mark
@@ -155,6 +156,12 @@ DATA = freeze({
                     "idioma": "masculine", "idiomas": "masculine", "clima": "masculine", "climas": "masculine",
                     "poeta": "masculine", "poetas": "masculine", "planeta": "masculine", "planetas": "masculine",
                     "dilema": "masculine", "dilemas": "masculine", "esquema": "masculine", "esquemas": "masculine",
+                    "poema": "masculine", "poemas": "masculine", "drama": "masculine", "dramas": "masculine",
+                    "teorema": "masculine", "teoremas": "masculine", "telegrama": "masculine",
+                    "telegramas": "masculine", "panorama": "masculine", "panoramas": "masculine",
+                    "enigma": "masculine", "enigmas": "masculine", "aroma": "masculine", "aromas": "masculine",
+                    "prisma": "masculine", "prismas": "masculine", "cometa": "masculine", "cometas": "masculine",
+                    "diagrama": "masculine", "diagramas": "masculine",
                     "man": "feminine", "mans": "feminine", "análise": "feminine", "análises": "feminine",
                     "crise": "feminine", "crises": "feminine", "fase": "feminine", "fases": "feminine",
                     "frase": "feminine", "frases": "feminine", "tese": "feminine", "teses": "feminine"},
