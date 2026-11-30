@@ -12,7 +12,7 @@ The file `text2spoken/lang/gl.py` reads Galician. Its number words come from the
 
 ## What it reads
 
-The file reads cardinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number reads in the masculine, unless the unit or the currency after it has another gender, or the caller gives `default_gender`.
+The file reads cardinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number agrees with the noun after it. The file finds the gender of the noun from its ending, -a feminine and -o masculine, and from a short table of nouns that the ending does not give. A unit and a currency give their own gender.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The conjunction "e" joins the tens and the units, as the Normas ortográficas e 
 
 A decimal reads the whole part, "coma" and the decimal part. A fraction reads with the names of the NOMIG, from "medio", "terzo" and "cuarto" to "décimo", and "centésimo" and "milésimo", before `de`, `do`, `da`, `dos` or `das`, or at the end of a clause. From 11 to 99, the name of the part is the cardinal and "-avo", as in "dezaseisavo".
 
-An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from the Dicionario da Real Academia Galega, so the hour takes the feminine, as the table above shows. A number with the group mark before a word reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vinte millóns de euros".
+An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from the Dicionario da Real Academia Galega, so the hour takes the feminine, as the table above shows. A number with the group mark before a word with no known gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vinte millóns de euros".
 
 ## Varieties
 
@@ -94,8 +94,7 @@ The file reads no ordinals in figures, dates, times, ranges, telephone numbers, 
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Hai 21 nenas.` | `gl-ES` | Hai vinte e un nenas. | A number before a noun does not agree with the noun, because the file does not know the gender of a noun. Only a unit and a currency give a gender. |
-| `Ten 1.300 páxinas.` | `gl-ES` | stays as written | A number with the group mark whose words change in the feminine stays as written before a word. |
+| `Hai 21 veces.` | `gl-ES` | Hai vinte e un veces. | A noun whose ending gives no gender, and which the table does not hold, takes the masculine. |
 | `Viñeron 2.000 persoas.` | `gl-ES` | stays as written | No source of the file gives the gender of a number before "mil", so such a number stays as written before a word. |
 | `O 1.º de maio e a 2.ª vez.` | `gl-ES` | stays as written | No source of the file gives the ordinal marks, so an ordinal in figures stays as written. |
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
