@@ -126,8 +126,16 @@ jaar 1450 bezoekers` and `het jaar, 1450 mensen`, so `jaar` needs `in het` right
 
 A numeric date stays as written, because the plain reading has no evidence of its field order. With an SSML say-as
 `date`, the markup gives that evidence, and the date reads through `ovos_date_parser.spoken_date`: `09-11-2026` reads
-"negen november tweeduizend zesentwintig". A clock time such as `14.30 uur` or `14:30` is no number, so it stays as
-written.
+"negen november tweeduizend zesentwintig".
+
+A clock time reads as a digital clock shows it: the hour, "uur", then the minutes. Taaladvies.net, "Kloktijden: acht
+uur zeventien / zeventien over acht / dertien voor halfnegen": "Het is ook mogelijk om de tijd te lezen zoals die op een
+digitale klok wordt weergegeven: 8.17 uur wordt dan gelezen als 'acht uur zeventien' en 16.50 uur als 'zestien uur
+vijftig'". A full hour reads the hour and "uur" only. The full stop and the colon are clock marks: Taaladvies.net, "8h30
+/ 8u.30 / 8.30 u. / 8.30 uur", gives "In een gewone tekst is 8.30 uur of 8.30 u. correct" and "Daarnaast is een
+notatie met dubbele punten mogelijk: 17:03:16". A clock time needs evidence: "uur" after it, or "om" before it, as in
+the same page, "De vergadering begint om 8.30 uur". So `16:9` and `de tijd 3:16` stay as written. No source gives a
+reading of the seconds, so a time with seconds stays as written.
 
 A run of digits with phone evidence reads digit by digit, as in es and de: no source found for a spoken grouping of a
 Dutch number, and Wikipedia, "Telephone numbers in the Netherlands", gives only the written plan: "Geographical
@@ -160,7 +168,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
+from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, Telephone, amount_words, digit_run_matches,
                                           numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
@@ -235,7 +243,10 @@ DATA = freeze({
     "short_codes": ["101", "112"],
     "list_links": ["en", "of"],
     "function_words": ["de", "naar"],
-    "clock_marks": [],
+    "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
+                    {"mark": ".", "seconds": False, "needs": "evidence"}],
+    "time_suffixes": [" uur"],
+    "time_words": ["om"],
     "phone_shapes": [],
     "phone_unit_shapes": [],
     "phone_kept_shapes": [],
@@ -609,6 +620,18 @@ def speak_year(span: Span, context: SpanContext) -> str:
     return SPELLER.year(span.fields["digits"], Features(), context.request)
 
 
+def speak_time(span: Span, context: SpanContext) -> str:
+    """The hour, "uur" and the minutes, which drop when they are zero. The " uur" after the digits is the "uur" of
+    the reading."""
+    fields = span.fields
+    if fields["second"] is not None:
+        raise DeclinedReading("no Dutch source gives a reading of the seconds of a clock time")
+    request = context.request
+    words = f"{SPELLER.cardinal(str(fields['hour']), Features(), request)} uur"
+    minute = fields["minute"]
+    return f"{words} {SPELLER.cardinal(str(minute), Features(), request)}" if minute else words
+
+
 def speak_measure(span: Span, context: SpanContext) -> str:
     request = context.request
     if span.fields["relation"]:
@@ -625,7 +648,7 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
-                 SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["percent"],
+                 SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
                  SHARED["measure"], SHARED["expression"], SHARED["fraction"], Ordinal(), Year(), Abbreviation(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
@@ -633,11 +656,12 @@ LANGUAGE = LanguageSpec(
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression,
         Form.FRACTION: speak_fraction,
         Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal,
-        Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
     writers=("numtag", "unicode-rbnf", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,
               Form.YEAR: SPELLER},
+    attach=drop_affixes,
     genders=frozenset(),
     default_gender=None,
     animacies=frozenset(),
