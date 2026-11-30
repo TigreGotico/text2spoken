@@ -12,7 +12,7 @@ The file `text2spoken/lang/ca.py` reads Catalan. Its number words come from the 
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number reads in the masculine, unless the unit or the currency after it has another gender, or the caller gives `default_gender`.
+The file reads cardinals, ordinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number agrees in gender with the noun, the unit or the currency after it. With no noun, a number reads in the masculine, or in the gender that the caller gives in `default_gender`.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -45,7 +45,11 @@ A hyphen joins the tens and the units, and the units and the hundreds, as the Or
 
 Each digit after the decimal comma reads alone, so the zero of `2,50` stays. The digit 1 then reads "u", the name of the number. A fraction reads as a cardinal and the name of the part. From 5 the part is the ordinal (GIEC 17.2.2), and `ca-ES-valencia` takes the part names of the AVL dictionary. A fraction reads before `de`, `del`, `dels` or `d'`, or at the end of a clause.
 
-An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from CLDR, so the hour takes the feminine, as the table above shows. A number with the group mark before a word reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vint milions d'euros".
+An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from CLDR, so the hour takes the feminine, as the table above shows. A number with the group mark before a noun of unknown gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vint milions d'euros".
+
+## Noun gender
+
+A number before a noun takes the gender of the noun. The `noun_gender` table gives the gender of a noun and its plural, from the Diccionari de la llengua catalana (DIEC2) of the IEC. A singular noun that the table does not hold and that ends in -a is feminine, the main feminine class of the GIEC, section 7.2.1.2. The table holds the masculine nouns in -a, such as "problema", "dia" and "idioma" (GIEC, section 7.2.1.1). A noun that DIEC2 marks as masculine and feminine, such as "poeta", is in `common_gender_nouns` and gives no gender, so the number before it reads as a number with no noun. A plural in -es can be masculine or feminine, so only the table gives its gender. A number other than 1 agrees only with a word in -s. A word of `function_words`, such as a preposition or an adverb, is no noun.
 
 ## Varieties
 
@@ -99,8 +103,8 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Té 1 casa.` | `ca-ES` | Té un casa. | A number before a noun does not agree with the noun, because the file does not know the gender of a noun. Only a unit and a currency give a gender. |
-| `Té 1.234 pàgines.` | `ca-ES` | stays as written | A number with the group mark whose words change in the feminine stays as written before a word. |
+| `Té 2.000 cases.` | `ca-ES` | stays as written | A feminine number before "mil" stays as written. |
+| `Té 1.234 llibres.` | `ca-ES` | stays as written | A number with the group mark whose words change in the feminine stays as written before a noun of unknown gender. |
 | `En tinc 21.` | `ca-ES` | En tinc vint-i-un. | numtag writes "vint-i-un" where the name of the number is "vint-i-u". |
 | `En va venir 91.` | `ca-ES` | En va venir noranta-un. | The same: the Ortografia catalana writes "noranta-u". |
 | `Els 1rs i les 2es.` | `ca-ES` | stays as written | A plural ordinal stays as written. |
