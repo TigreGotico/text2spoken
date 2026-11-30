@@ -49,7 +49,7 @@ An amount reads in the gender of its currency. The file gives the euro and the d
 
 ## Noun gender
 
-A number before a noun takes the gender of the noun. The `noun_gender` table gives the gender of a noun and its plural, from the Diccionari de la llengua catalana (DIEC2) of the IEC. A singular noun that the table does not hold and that ends in -a is feminine, the main feminine class of the GIEC, section 7.2.1.2. The table holds the masculine nouns in -a, such as "problema", "dia" and "idioma" (GIEC, section 7.2.1.1). A plural in -es can be masculine or feminine, so only the table gives its gender. A number other than 1 agrees only with a word in -s. A word of `function_words`, such as a preposition or an adverb, is no noun.
+A number before a noun takes the gender of the noun. The `noun_gender` table gives the gender of a noun and its plural, from the Diccionari de la llengua catalana (DIEC2) of the IEC. A singular noun that the table does not hold and that ends in -a is feminine, the main feminine class of the GIEC, section 7.2.1.2. The table holds the masculine nouns in -a, such as "problema", "dia" and "idioma" (GIEC, section 7.2.1.1). A noun that DIEC2 marks as masculine and feminine, such as "poeta", is in `common_gender_nouns` and gives no gender, so the number before it reads as a number with no noun. A plural in -es can be masculine or feminine, so only the table gives its gender. A number other than 1 agrees only with a word in -s. A word of `function_words`, such as a preposition or an adverb, is no noun.
 
 ## Varieties
 

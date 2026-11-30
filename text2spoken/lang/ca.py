@@ -20,7 +20,8 @@ before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un un
 dues-centes". `noun_gender` gives the gender of a noun and its plural, from DIEC2 of the IEC: "casa f.", "problema m.".
 Another singular noun in -a is feminine (`gender_suffixes`): GIEC section 7.2.1.2 names "una classe majoritària, amb
 la marca flexiva ‑a" of the feminine, and section 7.2.1.1 a minor class of the masculine "amb la marca ‑a
-(esdevinguda ‑e‑ en el plural)", which the table lists. A plural in -es is also the plural of a masculine noun with
+(esdevinguda ‑e‑ en el plural)", which the table lists. A noun of `common_gender_nouns` is "m. i f." in DIEC2, as "poeta", so it gives no gender
+and the number reads as with no noun. A plural in -es is also the plural of a masculine noun with
 "la vocal de suport ‑e" (section 7.2.1.1), so only the table gives the gender of a plural. A word of `function_words`
 is no noun. A number with the group mark before a noun of unknown gender, as `2.000 llibres`, stays as written
 (`KeptGrouped`) when its words change in the feminine.
@@ -158,7 +159,11 @@ DATA = freeze({
                     "esquema": "masculine", "esquemes": "masculine", "dilema": "masculine", "dilemes": "masculine",
                     "drama": "masculine", "drames": "masculine", "diagrama": "masculine",
                     "diagrames": "masculine", "telegrama": "masculine", "telegrames": "masculine",
-                    "pijama": "masculine", "pijames": "masculine",
+                    "pijama": "masculine", "pijames": "masculine", "pa": "masculine", "pans": "masculine",
+                    "cinema": "masculine", "cinemes": "masculine", "fantasma": "masculine",
+                    "fantasmes": "masculine", "enigma": "masculine", "enigmes": "masculine",
+                    "panorama": "masculine", "panorames": "masculine", "carisma": "masculine",
+                    "carismes": "masculine", "trauma": "masculine", "traumes": "masculine",
                     "cases": "feminine", "persones": "feminine", "pàgines": "feminine", "setmanes": "feminine",
                     "vegades": "feminine", "dones": "feminine", "coses": "feminine", "cartes": "feminine",
                     "paraules": "feminine", "taules": "feminine", "llengües": "feminine", "pessetes": "feminine",
@@ -168,6 +173,7 @@ DATA = freeze({
                     "imatge": "feminine", "imatges": "feminine", "font": "feminine", "fonts": "feminine",
                     "mare": "feminine", "mares": "feminine", "ciutat": "feminine", "ciutats": "feminine"},
     "gender_suffixes": {"a": "feminine"},
+    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates"],
 })
 
 VARIETIES = (
@@ -308,6 +314,8 @@ def speak_percent(span: Span, context: SpanContext) -> str:
 def noun_gender(word: str, data: FrozenMap) -> GrammaticalGender | None:
     """The gender of a noun from the `noun_gender` table, else from the endings of `gender_suffixes`."""
     lower = word.lower()
+    if lower in data["common_gender_nouns"]:
+        return None
     if lower in data["noun_gender"]:
         return GrammaticalGender(data["noun_gender"][lower])
     for suffix in sorted(data["gender_suffixes"], key=len, reverse=True):

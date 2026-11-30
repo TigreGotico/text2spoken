@@ -209,7 +209,7 @@ ENTRIES = {
         "currencies": "USD", "currency_genders": "EUR", "scales": "milions", "unit_symbols": "kg",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
         "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
-        "noun_gender": "problema", "gender_suffixes": "a",
+        "noun_gender": "problema", "gender_suffixes": "a", "common_gender_nouns": "poeta",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",
