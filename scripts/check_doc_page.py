@@ -243,7 +243,7 @@ def check_errors(page: str, text: str):
 
 
 NAMES = {"ar": "Arabic", "bn": "Bengali", "ca": "Catalan", "da": "Danish", "de": "German", "el": "Greek", "en": "English",
-         "es": "Spanish", "eu": "Basque", "fr": "French", "hi": "Hindi", "it": "Italian", "ja": "Japanese",
+         "es": "Spanish", "eu": "Basque", "fr": "French", "gl": "Galician", "hi": "Hindi", "it": "Italian", "ja": "Japanese",
          "kab": "Kabyle", "ko": "Korean",
          "nl": "Dutch", "pt": "Portuguese", "ru": "Russian", "tdt": "Tetun Dili", "zh": "Chinese"}
 

@@ -5,6 +5,7 @@
   "el",
   "tdt",
   "ar",
+  "gl",
   "ca",
   "zh",
   "ru",
@@ -182,6 +183,18 @@
    "telephone",
    "time",
    "year"
+  ],
+  "gl": [
+   "abbreviation",
+   "cardinal",
+   "decimal",
+   "emoji",
+   "fraction",
+   "lexicon",
+   "measure",
+   "money",
+   "percent",
+   "symbol"
   ],
   "hi": [
    "cardinal",

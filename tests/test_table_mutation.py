@@ -17,7 +17,7 @@ DELETE = object()
 ROW_SILENT = {"symbols"}
 """Tables that only the unread check of strict mode reads, so no row shows a dropped entry."""
 NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
-          "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
+          "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
           "ko": {"leads"}, "tdt": {"defaults"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
@@ -27,7 +27,8 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
           "nl": {"clock_marks", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Catalan leads and operators, the Bengali and the Kabyle leads and sign words, and the
+(the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
+that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
 which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
@@ -206,6 +207,13 @@ ENTRIES = {
         "number_marks": "Latn", "sign_words": "-", "digit_words": "u", "decimal_word": DELETE, "ordinal_marks": "è",
         "of_words": "dels", "date_words": "el", "percent": "word", "currency_symbols": "EUR",
         "currencies": "USD", "currency_genders": "EUR", "scales": "milions", "unit_symbols": "kg",
+        "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
+        "number_abbreviations": "núm.", "symbol_names": "§",
+    },
+    "gl": {
+        "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",
+        "of_words": "da", "date_words": "o", "percent": "word", "currency_symbols": "EUR", "currencies": "USD",
+        "currency_genders": "EUR", "scales": "millóns", "unit_symbols": "m", "unit_genders": "h",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
         "number_abbreviations": "núm.", "symbol_names": "§",
     },

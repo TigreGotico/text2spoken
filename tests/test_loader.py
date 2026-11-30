@@ -110,8 +110,7 @@ WRITTEN_FORMS = [
     ("lb-LU", "Et kascht £5."), ("lb-LU", "Et kascht 5 €."), ("lb-LU", "Et kascht 5\u00a0€."),
     ("lb-LU", "Den 12/03/2024 um 7:30."), ("lb-LU", "Et kascht $5."), ("lb-LU", "Et kascht 50%."),
     ("lb-LU", "Et weit 5 kg."), ("lb-LU", "Et huet 25°."), ("lb-LU", "Mir fueren 50 km/h."), ("lb-LU", "den 3. Mee"),
-    ("lb-LU", "Hie gouf 2. Sieger."), ("mt-MT", "Il-prezz: $5."), ("mt-MT", "Jiswa R$5."), ("gl-ES", "o 1.º de maio"),
-    ("gl-ES", "a 2.ª vez"), ("tr-TR", "%50 indirim"),
+    ("lb-LU", "Hie gouf 2. Sieger."), ("mt-MT", "Il-prezz: $5."), ("mt-MT", "Jiswa R$5."), ("tr-TR", "%50 indirim"),
 ]
 
 
@@ -488,14 +487,11 @@ def test_a_language_with_no_decimal_rule_or_marks_keeps_the_decimal(code):
 
 # A language with no file whose number words ovos-number-parser writes with a module of its own reads them through
 # the parser, and RBNF reads every other language (design section 6.1). Expected words: English Wiktionary,
-# Module:number list/data/nb (3 tre), /az (7 yeddi, 60 altmış, 100 yüz) and /gl (0 cero); Galician "tres" from the
-# Wiktionary entry tres.
+# Module:number list/data/nb (3 tre) and /az (7 yeddi, 60 altmış, 100 yüz).
 # Slovene reads through the parser, though the parser writes 2000 as "dve tisoč" where /sl writes "dva tisoč": RBNF
 # writes each number from 21 to 99 unit last, "štirideset dva", where /sl writes 7 sedem and 42 dvainštirideset.
 NO_FILE_PARSER = [
     ("nb-NO", "Jeg har 3 katter", "Jeg har tre katter"),
-    ("gl-ES", "O Dr. Pérez ten 3 pacientes.", "O Dr. Pérez ten tres pacientes."),
-    ("gl-ES", "Hai 0 erros", "Hai cero erros"),
     ("az-AZ", "bu gün 7 gün 60 il 100", "bu gün yeddi gün altmış il yüz"),
     ("sl-SI", "danes 7 je 42 zelo", "danes sedem je dvainštirideset zelo"),
 ]

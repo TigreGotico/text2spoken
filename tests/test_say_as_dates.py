@@ -14,6 +14,7 @@ from importlib.resources import files
 
 import pytest
 from ovos_date_parser.spoken import spoken_date
+from numtag import spell
 from ovos_number_parser import pronounce_number, pronounce_ordinal
 from unicode_rbnf import RbnfEngine
 
@@ -38,13 +39,17 @@ def writer(tag: str):
     return lambda number: words(pronounce_number(number, tag))
 
 
+def numtag_writer(tag: str):
+    return lambda number: spell(str(number), tag)[0].text
+
+
 def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
 
 DATES = {
     "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", writer("ca-ES")),
-    "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", writer("gl-ES")),
+    "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
     "pl-PL": ("{d.} {MMMM} {y}", "listopada", "lutego", writer("pl-PL")),
     "tr-TR": ("{d} {MMMM} {y}", "Kasım", "Şubat", writer("tr-TR")),
     "sv-SE": ("{d} {MMMM} {y}", "november", "februari", writer("sv-SE")),
