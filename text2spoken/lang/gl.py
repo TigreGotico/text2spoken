@@ -28,7 +28,8 @@ so a noun in -a or -as is feminine and a noun in -o or -os is masculine: `1 casa
 `200 pereiras` reads "duascentas pereiras". The `noun_gender` table holds the nouns that the endings do not give, each
 from its DRAG entry: "día", "mapa", "problema", "sistema", "tema", "programa", "idioma", "clima", "planeta",
 "dilema" and "esquema", "substantivo masculino", "poeta (feminino: poetisa)", and "man", "substantivo feminino";
-and the nouns in -se of NOMIG section 9.5: "son todas do xénero feminino: análise, [...] crise, [...] fase, [...] frase, [...] tese". A word of `function_words` is no noun. A number before a word with no gender reads
+and the nouns in -se of NOMIG section 9.5: "son todas do xénero feminino: análise, [...] crise, [...] fase,
+[...] frase, [...] tese". A word of `function_words` is no noun. A number before a word with no gender reads
 in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number with the group mark
 before a lowercase word with no gender stays as written (`KeptGrouped`) when its words change in the feminine.
 
