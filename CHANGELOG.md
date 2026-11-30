@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.2a210](https://github.com/TigreGotico/text2spoken/tree/0.0.2a210) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a209...0.0.2a210)
+
+**Merged pull requests:**
+
+- fix\(ca\): a number before a noun agrees with its gender [\#830](https://github.com/TigreGotico/text2spoken/pull/830) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(ja\): read a number next to a kanji or kana in kanji numerals [\#826](https://github.com/TigreGotico/text2spoken/pull/826) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(gl\): a number agrees with the gender of the noun after it [\#823](https://github.com/TigreGotico/text2spoken/pull/823) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): a determiner before a full stop gives the next number no gender [\#822](https://github.com/TigreGotico/text2spoken/pull/822) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a209](https://github.com/TigreGotico/text2spoken/tree/0.0.2a209) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a208...0.0.2a209)
@@ -352,10 +363,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a164...0.0.2a165)
 
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and walk-throughs [\#699](https://github.com/TigreGotico/text2spoken/pull/699) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a164](https://github.com/TigreGotico/text2spoken/tree/0.0.2a164) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a163...0.0.2a164)
@@ -376,19 +383,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a161...0.0.2a162)
 
-**Merged pull requests:**
-
-- perf: compute Request.data once per request [\#702](https://github.com/TigreGotico/text2spoken/pull/702) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: drop the unused SPELLER\_METHODS constant [\#701](https://github.com/TigreGotico/text2spoken/pull/701) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat: Bengali language file with numtag cardinals [\#694](https://github.com/TigreGotico/text2spoken/pull/694) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a161](https://github.com/TigreGotico/text2spoken/tree/0.0.2a161) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a160...0.0.2a161)
-
-**Merged pull requests:**
-
-- refactor: revision is a plain version string; add distributions\(lang\) [\#698](https://github.com/TigreGotico/text2spoken/pull/698) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a160](https://github.com/TigreGotico/text2spoken/tree/0.0.2a160) (2026-11-27)
 
