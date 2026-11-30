@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a207](https://github.com/TigreGotico/text2spoken/tree/0.0.2a207) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a206...0.0.2a207)
+
+**Merged pull requests:**
+
+- fix\(it\): 1 after an elided article reads "uno" outside a date too [\#816](https://github.com/TigreGotico/text2spoken/pull/816) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a206](https://github.com/TigreGotico/text2spoken/tree/0.0.2a206) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a205...0.0.2a206)
@@ -91,10 +99,6 @@
 ## [0.0.2a195](https://github.com/TigreGotico/text2spoken/tree/0.0.2a195) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a194...0.0.2a195)
-
-**Merged pull requests:**
-
-- docs\(coverage\): leader languages first, no-file rows from supports\(\) [\#686](https://github.com/TigreGotico/text2spoken/pull/686) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a194](https://github.com/TigreGotico/text2spoken/tree/0.0.2a194) (2026-11-28)
 
