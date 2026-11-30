@@ -53,7 +53,7 @@ def test_a_bare_domain_needs_a_top_level_domain_of_the_table(en_with):
 
 def test_a_character_with_no_word_stays_as_written_between_spaces_in_strict_mode():
     assert normalize("Go to http://example.com/a%20b now.", "en", NormalizationParams(strict=True)) == (
-        "Go to aitch tee tee pee colon slash slash example dot com slash a % two zero bee now.")
+        "Go to example dot com slash a % two zero bee now.")
 
 
 def test_without_the_form_an_address_stays_as_written():
@@ -91,3 +91,12 @@ def test_a_lexicon_span_is_never_part_of_a_run(entries, text, expected):
     once = normalize(text, "en", params)
     assert once == expected
     assert normalize(once, "en", params) == once
+
+
+def test_shipped_tables_drop_the_web_scheme_and_read_ftp():
+    # Microsoft Writing Style Guide, "URLs and web addresses": "Don't include https:// in a URL. Include the
+    # protocol only if it's something other than HTTP, such as File Transfer Protocol (FTP)."
+    assert normalize("Go to https://example.com now.", "en-US") == "Go to example dot com now."
+    assert normalize("Visite https://openvoiceos.org/docs agora.", "pt-PT") == (
+        "Visite openvoiceos ponto org barra docs agora.")
+    assert normalize("Get ftp://example.com now.", "en-US").startswith("Get ef tee pee colon slash slash example")
