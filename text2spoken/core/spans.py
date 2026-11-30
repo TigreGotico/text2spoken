@@ -479,9 +479,14 @@ class Word:
     clause_end: bool
 
 
-def context_words(tokens: Sequence[Token]) -> tuple[Word, ...]:
+def context_words(tokens: Sequence[Token], schemes: Mapping[str, str] = FrozenMap()) -> tuple[Word, ...]:
+    """The words of the tokens. A scheme of `schemes` that the language drops, with its `://`, gives no word, as it
+    gives no word in the reading."""
     found = []
-    for token in tokens:
+    for index, token in enumerate(tokens):
+        if schemes.get(token.text.lower()) == "drop" and "".join(t.text for t in tokens[index + 1:index + 4]) == "://" \
+                and tokens[index + 1].start == token.start + len(token.text):
+            continue
         word = context_word(token.text)
         if word is not None:
             offset = token.start + token.text.index(word)
@@ -624,7 +629,8 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
     language = request.language
     letters = Form.LETTERS in request.params.forms and Form.LETTERS in language.verbalizers
     hints = check_hints(hints or {}, analysis)
-    words = context_words(analysis.tokens) if language.context_words else ()
+    schemes = request.data.get("electronic_schemes", FrozenMap())
+    words = context_words(analysis.tokens, schemes) if language.context_words else ()
     breaks = clause_breaks(analysis.text)
     say_as = request.say_as
     plain = request if say_as is None else replace(request, params=say_as.plain, say_as=None)

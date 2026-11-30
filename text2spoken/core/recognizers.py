@@ -31,6 +31,7 @@ from text2spoken.core.spans import (Features, Recognizer, SpanContext, Span, Wor
 from text2spoken.core.spellers import bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
 from text2spoken.core.times import clock_fields
+from text2spoken.core.tokens import past_dropped_scheme
 from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_script, fold_digits, is_bounded, is_digit,
                                      is_letter, is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
@@ -1653,12 +1654,14 @@ class Abbreviation:
         data = request.data
         final = frozenset(data["sentence_final"])
         tlds = data.get("electronic_tlds", ())
+        schemes = data.get("electronic_schemes", FrozenMap())
         for table, keys, follows in self.tables(data):
             for key in sorted(keys, key=len, reverse=True):
                 position = text.find(key)
                 while position != -1:
                     end = position + len(key)
-                    following = next_visible(text, end)
+                    after = len(text) - len(text[end:].lstrip())
+                    following = next_visible(text, past_dropped_scheme(text, after, schemes))
                     if is_bounded(text, position, end) and follows(following) \
                             and not self.refuses(text, position, table, data) \
                             and not (text.startswith("..", end - 1) and tld_after(text, end, len(text), tlds)):
