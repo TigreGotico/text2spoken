@@ -495,7 +495,9 @@ DATA = freeze(
         },
         "range_word": "à",
         "range_marks": ["-", "–"],
-        "ordinal_nouns": ["page", "l'an", "les années", "des années", "aux années", "numéro", "paragraphe", "article"],
+        "ordinal_nouns": [
+            "page", "l'an", "les années", "des années", "aux années", "numéro", "numéros", "paragraphe", "article",
+        ],
         "scale_nouns": [
             "million", "millions", "milliard", "milliards", "billion", "billions", "billiard", "billiards",
             "trillion", "trillions",
