@@ -68,7 +68,7 @@ Each language file has a file of test rows in `tests/data`. Each row holds a wri
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
 
-*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows, and nine files hold only cited rows.*
+*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows, and ten files hold only cited rows.*
 
 Eleven files hold silver rows: those of Bengali, Danish, Dutch, German, Hindi, Italian, Kabyle, Portuguese, Russian, Spanish and Tetun Dili. A silver row is a reading that no source states.
 

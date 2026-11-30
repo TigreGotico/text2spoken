@@ -330,7 +330,7 @@ def check_coverage(page: str, text: str):
     if biggest != ["pt", "fr", "en"] or "Portuguese, French and English hold the most rows" not in text:
         fail(page, f"the files with the most rows are {biggest}")
     cited_only = [code for code, (_, silver) in counts.items() if not silver]
-    if len(cited_only) != 9 or "nine files hold only cited rows" not in text:
+    if len(cited_only) != 10 or "ten files hold only cited rows" not in text:
         fail(page, f"{len(cited_only)} files hold only cited rows")
     silver_names = {code: NAMES[code] for code in ("bn", "da", "hi", "kab", "nl", "de", "it", "pt", "ru", "es", "tdt")}
     silvered = sorted(code for code, (_, silver) in counts.items() if silver)
