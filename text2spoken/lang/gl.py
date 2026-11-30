@@ -21,10 +21,16 @@ reads only when the words of numtag follow this rule. A number with a feminine f
 because no source of the file gives that form. A number with no word that changes reads in the masculine words in
 both genders: NOMIG lists one form of "cero" and of each other word.
 
-A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
-before a word does not agree with the word, because the file has no gender of a noun; `21 nenas` reads "vinte e un
-nenas", as on a tag with no file. A number with the group mark before a word, as `1.200 persoas`, stays as written
-(`KeptGrouped`) when its words change in the feminine, because the gender of the word is not known.
+A number before a noun agrees with the noun. The gender of the noun comes from the `noun_gender` table, then from
+the endings of `gender_suffixes`. NOMIG section 12: "O feminino dos substantivos e adxectivos fórmase comunmente coa
+terminación -a [...] ou substitúe a vogal final da forma do masculino se remata en vogal átona (sobriño / sobriña)",
+so a noun in -a or -as is feminine and a noun in -o or -os is masculine: `1 casa` reads "unha casa" and
+`200 pereiras` reads "duascentas pereiras". The `noun_gender` table holds the nouns that the endings do not give, each
+from its DRAG entry: "día", "mapa", "problema" and "sistema", "substantivo masculino", and "man", "substantivo
+feminino"; and the nouns in -se of NOMIG section 9.5: "son todas do xénero feminino: análise, [...] crise, [...]
+fase, [...] frase, [...] tese". A word of `function_words` is no noun. A number before a word with no gender reads
+in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number with the group mark
+before a lowercase word with no gender stays as written (`KeptGrouped`) when its words change in the feminine.
 
 The decimal mark is the comma: DRAG "coma", "Signo ortográfico (,) [...] que separa os números decimais nunha cifra.
 [...] Dous coma cinco puntos (2,5)". The group mark is the full stop: NOMIG section 16.4 writes "1/1.000.000", and
@@ -142,6 +148,17 @@ DATA = freeze({
                 "×": "measure"},
     "symbol_names": {"§": "parágrafo"},
     "operators": {},
+    "noun_gender": {"día": "masculine", "días": "masculine", "mapa": "masculine", "mapas": "masculine",
+                    "problema": "masculine", "problemas": "masculine", "sistema": "masculine",
+                    "sistemas": "masculine", "man": "feminine", "mans": "feminine", "análise": "feminine",
+                    "análises": "feminine", "crise": "feminine", "crises": "feminine", "fase": "feminine",
+                    "fases": "feminine", "frase": "feminine", "frases": "feminine", "tese": "feminine",
+                    "teses": "feminine"},
+    "gender_suffixes": [["a", "feminine"], ["as", "feminine"], ["o", "masculine"], ["os", "masculine"]],
+    "function_words": ["a", "as", "o", "os", "da", "das", "do", "dos", "na", "nas", "no", "nos", "á", "ás", "ó", "ós",
+                       "coa", "coas", "co", "cos", "pola", "polas", "polo", "polos", "para", "contra", "ata", "como",
+                       "cando", "pero", "ou", "nin", "unha", "outra", "outras", "outro", "outros", "cada", "isto",
+                       "iso", "aquilo", "ese", "esa", "este", "esta", "aquela", "aquel"],
 })
 
 VARIETIES = (Variety("gl-ES"),)
@@ -250,6 +267,28 @@ def before_noun(words: str, noun: str) -> str:
     return f"{words} de {noun}" if words.split()[-1] in scale_words() else f"{words} {noun}"
 
 
+def gender_of(word: str, request: Request) -> GrammaticalGender | None:
+    """The gender of a noun: the `noun_gender` table for the word in lower case, then the endings of
+    `gender_suffixes`. None for a word of `function_words` and for a word that no ending names."""
+    data, lower = request.data, word.lower()
+    if lower in data["function_words"]:
+        return None
+    if lower in data["noun_gender"]:
+        return GrammaticalGender(data["noun_gender"][lower])
+    for suffix, gender in data["gender_suffixes"]:
+        if lower.endswith(suffix):
+            return GrammaticalGender(gender)
+    return None
+
+
+def counted_gender(context: SpanContext) -> GrammaticalGender | None:
+    """The gender of a number: the hint, then the gender of the noun right after it, then `default_gender`."""
+    if context.hint is not None and context.hint.gender is not None:
+        return context.hint.gender
+    found = gender_of(context.after[0], context.request) if context.after else None
+    return found or context.request.params.default_gender.get(LANGUAGE.code)
+
+
 def check_sign(sign: str, request: Request) -> None:
     """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
     if sign and sign not in request.data["sign_words"]:
@@ -273,9 +312,9 @@ def speak_percent(span: Span, context: SpanContext) -> str:
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A cardinal in the gender of `default_gender`, through the core verbalizer for the masculine."""
+    """A cardinal in the gender of `counted_gender`, through the core verbalizer for the masculine."""
     fields, request = span.fields, context.request
-    gender = request.params.default_gender.get(LANGUAGE.code)
+    gender = counted_gender(context)
     digits = fields["digits"]
     if gender != F or fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
         return core_speak_cardinal(span, context)
@@ -373,9 +412,8 @@ decimal comma, a run with a full stop whose last group is short, and three digit
 
 @dataclass(frozen=True)
 class KeptGrouped:
-    """A whole number with a group mark before a lowercase word, as in `1.200 persoas`, stays as written when its
-    words change in the feminine: the file does not know the gender of the word. A number with no group mark reads
-    as on a tag with no file."""
+    """A whole number with a group mark before a lowercase word with no gender (`gender_of`) stays as written when its
+    words change in the feminine. A number with no group mark reads as on a tag with no file."""
     name: str = "kept_grouped"
     form: Form = Form.CARDINAL
 
@@ -384,6 +422,9 @@ class KeptGrouped:
         for number in numbers_in(text, request):
             if number.fraction is not None or not any(mark in text[number.start:number.end] for mark in groups) \
                     or not (text.startswith(" ", number.end) and text[number.end + 1:number.end + 2].islower()):
+                continue
+            noun = re.match("[^ ,.;:!?]*", text[number.end + 1:]).group()
+            if gender_of(noun, request) is not None:
                 continue
             try:
                 words = SPELLER.cardinal(number.integer, Features(), request)
