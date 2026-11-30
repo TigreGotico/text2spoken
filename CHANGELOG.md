@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a205](https://github.com/TigreGotico/text2spoken/tree/0.0.2a205) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a204...0.0.2a205)
+
+**Merged pull requests:**
+
+- fix\(it\): a slash pair before an operator stays as written, and the operator reads [\#810](https://github.com/TigreGotico/text2spoken/pull/810) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a204](https://github.com/TigreGotico/text2spoken/tree/0.0.2a204) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a203...0.0.2a204)
@@ -370,7 +378,6 @@
 **Merged pull requests:**
 
 - docs\(ru\): Правила-2006 § 5 recommends ё, it does not require it [\#684](https://github.com/TigreGotico/text2spoken/pull/684) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(de\): German numbers from numtag [\#681](https://github.com/TigreGotico/text2spoken/pull/681) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a158](https://github.com/TigreGotico/text2spoken/tree/0.0.2a158) (2026-11-26)
 
@@ -379,10 +386,6 @@
 ## [0.0.2a157](https://github.com/TigreGotico/text2spoken/tree/0.0.2a157) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a156...0.0.2a157)
-
-**Merged pull requests:**
-
-- fix\(units\): read a capital L after a decimal number as the litre in pt [\#682](https://github.com/TigreGotico/text2spoken/pull/682) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a156](https://github.com/TigreGotico/text2spoken/tree/0.0.2a156) (2026-11-26)
 
