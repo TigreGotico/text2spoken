@@ -82,7 +82,7 @@ A clock with a colon reads after a time word, such as `às`, `das`, the verb `s�
 | `Já são 12:00!` | `pt-PT` | Já são doze horas! |
 | `Fecha às 24:00.` | `pt-PT` | Fecha à meia-noite. |
 
-A clock right after a verb of an event at a time, such as `começa`, `abre`, `fecha` or `chega`, reads with the article `às`, or `à` and `ao` before "uma", "meia-noite" and "meio-dia" (Ciberdúvidas 32865: "ocorre o artigo definido, quando se pretende referir uma hora precisa ou uma hora marcada"). The verb `é` right before a clock agrees in number with the hour (Ciberdúvidas 37265, after Raposo et al., Gramática do Português: "São duas horas." "É uma da tarde."). So it reads `são` before a plural hour, and it stays `é` before "uma", "meia-noite" and "meio-dia".
+A clock right after a verb of an event at a time, such as `começa`, `abre`, `fecha` or `chega`, reads with the article `às`, or `à` and `ao` before "uma", "meia-noite" and "meio-dia" (Ciberdúvidas 32865: "ocorre o artigo definido, quando se pretende referir uma hora precisa ou uma hora marcada"). The verb `é` right before a clock agrees in number with the hour (Ciberdúvidas 37265, after Raposo et al., Gramática do Português: "São duas horas." "É uma da tarde."). So it reads `são` before a plural hour, and it stays `é` before "uma", "meia-noite" and "meio-dia". A chapter and a verse before `de` and a capitalised book of `bible_books` are no clock, so they stay as written, and so does the verb before them.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |

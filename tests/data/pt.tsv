@@ -964,3 +964,5 @@ pt-1032	pt-PT	abbreviation	Dona Ana e D. Os	Dona Ana e D. Os	Priberam (dicionari
 pt-1900	pt-PT	cardinal	Vieram 3 1 500 pessoas.	Vieram três um quinhentas pessoas.	Ciberdúvidas 12873: «dividem-se em grupos de três algarismos, separados por um espaço»; the digit 3 and a space before 1 500 make the run ambiguous, so no group joins and each number reads alone (issue 787)	unchecked
 pt-1901	pt-PT	cardinal	Tenho 2 mas não chegam.	Tenho dois mas não chegam.	Priberam (dicionario.priberam.org): mas = conjunção adversativa	unchecked
 pt-1902	pt-BR	cardinal	Nunca vi 2 nunca mais.	Nunca vi dois nunca mais.	Priberam (dicionario.priberam.org): nunca = advérbio	unchecked
+pt-1903	pt-PT	time	É 3:16 de João.	É 3:16 de João.	text2spoken-design section 4.2 rule: a chapter and a verse before de and a book of the Bible are no clock, as pt-043	unchecked
+pt-1904	pt-BR	time	É 3:16 de João.	É 3:16 de João.	text2spoken-design section 4.2 rule: a chapter and a verse before de and a book of the Bible are no clock, as pt-043	unchecked
