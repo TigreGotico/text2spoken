@@ -214,14 +214,24 @@ stands with a plural unit name in the Vocabolario Treccani, "uno": "nel registra
 uno". The reading "meno un grado" needs the singular noun, and text outside a span stays as written. An acute or a grave accent next to a letter, as in `l´Italia`, stands for an
 apostrophe or a quotation mark and stays as written.
 
-The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4), and so do the
-month names. A numeric date reads in the order day, month, year. In `25 dicembre 2024` the day and the month read as a
-date, and the year as a cardinal. The first day of a month is an ordinal: the Accademia della Crusca, consulenza 1077,
-"per il giorno iniziale di un mese si usa l'ordinale: il primo ottobre (o il 1° ottobre)", and consulenza 86, "il
-1/2/2003 (cioè il primo febbraio duemilatré)". A day above 12 and a month with a slash and no year, right after a
-definite article or a preposition joined with one of `date_words`, read as a date too: `il 13/11` reads "il tredici
-novembre". With a day of 12 or below the pair may be a fraction, a time signature, a day range or a rating, as in `Il
-3/4 è una frazione`, `il 4/4`, `del 3/4 luglio` and `il 5/10 in pagella`, so it stays as written. So do `24/7`
+The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4),
+and so do the month names. A numeric date reads in the order day, month, year. In `25 dicembre 2024` the day and the
+month read as a date, and the year as a cardinal. The first day of a month is an ordinal: the Accademia della Crusca,
+consulenza 1077, "per il giorno iniziale di un mese si usa l'ordinale: il primo ottobre (o il 1° ottobre)", and
+consulenza 86, "il 1/2/2003 (cioè il primo febbraio duemilatré)". Consulenza 86 quotes Luca Serianni, Grammatica
+italiana, IV.60: "Per i giorni del mese si usa l'ordinale per il giorno iniziale [...], ma il cardinale per i giorni
+successivi". The same answer chooses the article of a date by its reading: "si considera il modo in cui tali date
+vengono pronunciate e quindi si scriverà il 1/2/2003", and "l'11/10/1989 [...] (seguendo la pronuncia della data:
+l'undici ottobre millenovecentoottantanove)". An elided article before 1 thus writes the reading "uno". Consulenza 1077
+names that reading and that spelling as one form: "il primo ottobre (o il 1° ottobre) è meglio di *l'uno ottobre o
+*l'1 ottobre; va però notato che quest'ultimo uso, seppure sconsigliabile, è in crescita". The Vocabolario Treccani,
+"uno", gives the cardinal after the elided article: "l'ordine è dell'uno (più spesso del primo) del mese (cioè del
+giorno 1)". So day 1 after an elided article reads "uno", and the article stays as written: `dall'1 dicembre` reads
+"dall'uno dicembre", and `l'1/2/2003` "l'uno febbraio duemilatré". `l'1° maggio` writes the ordinal mark after an
+article that the ordinal does not take, so it stays as written. A day above 12 and a month with a slash and no year,
+right after a definite article or a preposition joined with one of `date_words`, read as a date too: `il 13/11` reads
+"il tredici novembre". With a day of 12 or below the pair may be a fraction, a time signature, a day range or a rating,
+as in `Il 3/4 è una frazione`, `il 4/4`, `del 3/4 luglio` and `il 5/10 in pagella`, so it stays as written. So do `24/7`
 (`kept_day_months`) and a pair before a form of di and a word, as in `il 31/12 del quinto anno`. A year reads as one
 cardinal word, as "duemilaventidue" (the Accademia della Crusca, consulenza 20176, which reports the media form "venti
 ventidue anziché [...] duemilaventidue"). A clock time with `:` or `.` reads after a word of `time_words`, as in `alle
@@ -273,6 +283,7 @@ from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, numbers_in, signed, speak_decimal,
                                           speak_expression, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
+from text2spoken.core.recognizers import DateNumeric as CoreDateNumeric
 from text2spoken.core.recognizers import speak_cardinal as core_speak_cardinal
 from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.recognizers import speak_lexicon, speak_mixed_half, speak_percent
@@ -392,7 +403,7 @@ LARGEST_ORDINAL = 999_999
 """The last ordinal that reads. No source gives an ordinal from a million up, as 3500000."""
 VOWELS = "aeiouàèéìíòóù"
 PAIR = re.compile(r"[0-9]+/[0-9]+")
-WORD_BEFORE_BRACKET = re.compile(r" [^\s()]+(?=\))")
+WORD_BEFORE_BRACKET = re.compile(r" [^ \t\n\r\f\v()]+\)")
 
 
 
@@ -807,13 +818,17 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of ovos-date-parser: "primo maggio duemilaventiquattro"."""
+    """The date words of ovos-date-parser: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
     try:
-        return parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
-                                   year=fields["year"])
+        reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
+                                      year=fields["year"])
     except ValueError as error:
         raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+    if span.recognizer.endswith(":elided"):
+        return f"{SPELLER.cardinal('1', Features(), context.request)} {reading.split(' ', 1)[1]}"
+    return reading
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
@@ -977,7 +992,7 @@ class KeptSign:
                 measure = WORD_BEFORE_BRACKET.match(text, end)
                 if measure is None:
                     continue
-                end = measure.end()
+                end = measure.end() - 1
             yield Span(match.start(1), end, Form.CARDINAL,
                        FrozenMap({"digits": match[2], "sign": "", "lead": "", "prefix": "", "suffix": "",
                                   "script": "Latn"}), recognizer=self.name, keep=True)
@@ -987,8 +1002,8 @@ class KeptSign:
 class DateNamed:
     """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
-    elided article, as in `dall'1 maggio`, stays as written: the elided article stands only before a vowel, and the
-    day reads "primo"."""
+    elided article, as in `dall'1 maggio`, takes the recognizer name `date_named:elided`, and with the degree sign
+    it stays as written."""
     name: str = "date_named"
     form: Form = Form.DATE
 
@@ -1008,8 +1023,20 @@ class DateNamed:
                 elided = day == 1 and text[number.start - 1:number.start] in ("'", "’")
                 yield Span(number.start, stop, Form.DATE,
                            FrozenMap({"year": None, "month": month, "day": day, "written_order": "DMY",
-                                      "month_written": "name", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name,
-                           keep=elided)
+                                      "month_written": "name", "era": "", "prefix": "", "suffix": ""}),
+                           recognizer=f"{self.name}:elided" if elided else self.name, keep=elided and end > number.end)
+
+
+@dataclass(frozen=True)
+class DateNumeric(CoreDateNumeric):
+    """The numeric dates of the core. Day 1 after an elided article, as in `l'1/2/2003`, takes the recognizer name
+    `date_numeric:elided`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            if span.fields["day"] == 1 and text[span.start - 1:span.start] in ("'", "’"):
+                span = replace(span, recognizer=f"{self.name}:elided")
+            yield span
 
 
 @dataclass(frozen=True)
@@ -1096,7 +1123,7 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
-                 SHARED["date_numeric"], Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
+                 DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
                  Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),

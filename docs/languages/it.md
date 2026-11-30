@@ -53,6 +53,7 @@ The file reads cardinals, ordinals, decimals, fractions, percentages, expression
 | `Nel 21° secolo.` | `it-IT` | Nel ventunesimo secolo. |
 | `Abito al 3° piano.` | `it-IT` | Abito al terzo piano. |
 | `Il 1/2/2003 è festa.` | `it-IT` | Il primo febbraio duemilatré è festa. |
+| `Dall'1 maggio si parte.` | `it-IT` | Dall'uno maggio si parte. |
 | `Ci vediamo il 13/11.` | `it-IT` | Ci vediamo il tredici novembre. |
 | `Ci vediamo il 12/03/2024 alle 14:30.` | `it-IT` | Ci vediamo il dodici marzo duemilaventiquattro alle quattordici e trenta. |
 | `Ci vediamo alle 12:00.` | `it-IT` | Ci vediamo a mezzogiorno. |
@@ -151,7 +152,6 @@ Italian leaves these forms as written, or reads them as shown:
 | `Più 6/7 di bonus.` | `it-IT` | stays as written | Before "di" with no article, a fraction reads only before a unit name, as in `3/4 di litro`. Another noun may count two amounts, here six or seven million. |
 | `Servizi sperimentali 0/6.` | `it-IT` | stays as written | A fraction counts one or more parts of a whole, and 0 counts none. The slash writes a range, a pair or a score. |
 | `Ore 10/13 e 16/19.` | `it-IT` | stays as written | Two pairs joined by "e" have one form. The first pair stays as written before "e", so the second stays as written too. |
-| `Dall'1 maggio si parte.` | `it-IT` | stays as written | The first day of a month reads "primo", and an elided article such as `dall'` stands only before a vowel. A speaker says "dal primo maggio". |
 | `l´Italia è bella.` | `it-IT` | stays as written | An acute or a grave accent next to a letter stands for an apostrophe or a quotation mark, so it reads no symbol name. |
 | `Il dato scende (- 2,8%) oggi.` | `it-IT` | stays as written | A space parts the sign from the number after a bracket, so the sign may be a minus or a dash. A number with a unit, as `(- 9 km)`, also stays as written. A whole number alone, as `(+ 2)`, reads "(+ due)". |
 | `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 with a sign reads "uno". The reading "meno un grado" needs the singular noun, and the file changes no word outside a number. |
