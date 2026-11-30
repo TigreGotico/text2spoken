@@ -91,8 +91,9 @@ vol.". A title reads in lowercase, as DRAG writes it: "O señor Xosé anda sempr
 because it is also the initial of a name. Cadernos de Lingua gives "aproximado, aproximadamente = aprox.", two words
 for one abbreviation, so `aprox.` stays as written.
 
-An ordinal in figures, as `1.º` or `2.ª`, stays as written (`KeptOrdinal`), because no source of the file gives the
-ordinal marks. A say-as `ordinal` reads the ordinal of numtag, whose words are those of NOMIG section 16.2:
+An ordinal in figures, as `1.º`, `2.ª`, `1º` or `11ª`, reads the ordinal of numtag in the gender of its mark: `º` is
+masculine and `ª` feminine. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
+edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are those of NOMIG section 16.2:
 "primeiro", "segundo", [...] "sétimo", [...] "décimo", "undécimo / décimo primeiro", [...] "vixésimo", "vixésimo
 primeiro", [...] "sesaxésimo", [...] "centésimo", "milésimo", "millonésimo". "Todas estas formas admiten morfemas de
 xénero e número, que nas formas compostas só se unen ao último elemento (décimo primeira)". A numeric date stays as written, and so
@@ -128,7 +129,7 @@ DATA = freeze({
     "sign_words": {"-": "menos"},
     "digit_words": ["cero", "un", "dous", "tres", "catro", "cinco", "seis", "sete", "oito", "nove"],
     "leads": {},
-    "ordinal_marks": [".º", ".ª", "º", "ª"],  # longest first: KeptOrdinal takes the first mark that matches
+    "ordinal_marks": {".º": "masculine", ".ª": "feminine", "º": "masculine", "ª": "feminine"},  # longest first
     "of_words": ["de", "do", "da", "dos", "das"],
     "date_words": ["o", "do", "ao", "no", "polo", "día"],
     "percent": {"signs": ["%"], "position": "after", "word": "por cento"},
@@ -441,11 +442,11 @@ class KeptGrouped:
 
 
 @dataclass(frozen=True)
-class KeptOrdinal:
-    """A number and an ordinal mark of `ordinal_marks`, as `1.º` or `2.ª`, stays as written: the file reads no
-    ordinal in figures."""
-    name: str = "kept_ordinal"
-    form: Form = Form.CARDINAL
+class Ordinal:
+    """A whole number and an ordinal mark of `ordinal_marks`, as `1.º` or `11ª`. The first mark that matches
+    gives the gender."""
+    name: str = "ordinal"
+    form: Form = Form.ORDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         marks = request.data["ordinal_marks"]
@@ -453,9 +454,16 @@ class KeptOrdinal:
             mark = next((mark for mark in marks if text.startswith(mark, number.end)), None)
             if mark is None or number.fraction is not None:
                 continue
-            yield Span(number.start, number.end + len(mark), Form.CARDINAL,
-                       FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
-                                  "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
+            if number.sign:
+                continue
+            yield Span(number.start, number.end + len(mark), Form.ORDINAL,
+                       FrozenMap({"digits": number.integer, "marker": mark, "prefix": "", "suffix": "",
+                                  "script": number.script}), recognizer=self.name)
+
+
+def speak_ordinal(span: Span, context: SpanContext) -> str:
+    gender = GrammaticalGender(context.request.data["ordinal_marks"][span.fields["marker"]])
+    return SPELLER.ordinal(span.fields["digits"], Features(gender=gender), context.request)
 
 
 @dataclass(frozen=True)
@@ -480,14 +488,14 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), KeptOrdinal(), Money(scale_before_symbol=True),
+    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), Ordinal(), Money(scale_before_symbol=True),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"],
                  SHARED["abbreviation"], SHARED["decimal"], KeptGrouped(), SHARED["cardinal"],
                  SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ABBREVIATION: speak_abbreviation,
-        Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal, Form.DATE: speak_cldr_date,
+        Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal, Form.ORDINAL: speak_ordinal, Form.DATE: speak_cldr_date,
         Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
     writers=("numtag",),

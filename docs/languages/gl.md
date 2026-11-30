@@ -12,7 +12,7 @@ The file `text2spoken/lang/gl.py` reads Galician. Its number words come from the
 
 ## What it reads
 
-The file reads cardinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number agrees with the noun after it. The file finds the gender of the noun from its ending, -a feminine and -o masculine, and from a short table of nouns that the ending does not give. A unit and a currency give their own gender.
+The file reads cardinals, ordinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number agrees with the noun after it. The file finds the gender of the noun from its ending, -a feminine and -o masculine, and from a short table of nouns that the ending does not give. A unit and a currency give their own gender.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -49,6 +49,8 @@ The file reads cardinals, decimals, fractions, money, measures, percentages, abb
 The conjunction "e" joins the tens and the units, as the Normas ortográficas e morfolóxicas do idioma galego (NOMIG) write them: "vinte e dous", "trinta e unha". No "e" follows a hundred or "mil": the NOMIG write "cento un, cento unha", the Dicionario da Real Academia Galega writes "douscentos doce", and the style guide of the Escola Galega de Administración Pública writes the year "dous mil dez".
 
 A decimal reads the whole part, "coma" and the decimal part. A fraction reads with the names of the NOMIG, from "medio", "terzo" and "cuarto" to "décimo", and "centésimo" and "milésimo", before `de`, `do`, `da`, `dos` or `das`, or at the end of a clause. From 11 to 99, the name of the part is the cardinal and "-avo", as in "dezaseisavo".
+
+An ordinal in figures, a number and `º` or `ª` with or without a full stop, reads the NOMIG ordinal. `º` gives the masculine and `ª` the feminine. A compound ordinal takes the gender only on its last element, as NOMIG section 16.2 states.
 
 An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from the Dicionario da Real Academia Galega, so the hour takes the feminine, as the table above shows. A number with the group mark before a word with no known gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vinte millóns de euros".
 
@@ -90,13 +92,13 @@ Each row in `tests/data/gl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ordinals in figures, dates, times, ranges, telephone numbers, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours, expressions or web and email addresses. A year in figures reads as a cardinal. `supports("gl")` lists the forms it reads. Galician also leaves these forms as written or reads them in a limited way:
+The file reads no dates, times, ranges, telephone numbers, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours, expressions or web and email addresses. A year in figures reads as a cardinal. `supports("gl")` lists the forms it reads. Galician also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
 | `Hai 21 veces.` | `gl-ES` | Hai vinte e un veces. | A noun whose ending gives no gender, and which the table does not hold, takes the masculine. |
 | `Viñeron 2.000 persoas.` | `gl-ES` | stays as written | No source of the file gives the gender of a number before "mil", so such a number stays as written before a word. |
-| `O 1.º de maio e a 2.ª vez.` | `gl-ES` | stays as written | No source of the file gives the ordinal marks, so an ordinal in figures stays as written. |
+| `Fai 20º.` | `gl-ES` | Fai vixésimo. | The file reads `º` and `ª` after a number only as ordinal marks. A `º` written for the degree sign `°` reads as an ordinal. |
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
 | `Chega o 3/4.` | `gl-ES` | stays as written | After `o`, `do` and the other date words, a fraction may be a date, so it stays as written. |
 | `Mide 2 1/2 m.` | `gl-ES` | stays as written | A mixed number stays as written. |
