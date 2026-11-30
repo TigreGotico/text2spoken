@@ -885,8 +885,8 @@ class BeforeWord:
     ends in a role:
     `label` after a label abbreviation or a noun of `label_nouns` (`art. 1`, `numero 1`), after another label noun
     before a word that it does not count (`binario 1`, `Formula 1 è`), after a number and a word of `score_words`
-    (`2 a 1`), and before a word of `score_words` (`1 a 0`, `1 su 3`, `1 contro tutti`), a preposition that no
-    article comes before: "uno";
+    (`2 a 1`), before a word of `score_words` (`1 a 0`, `1 su 3`, `1 contro tutti`), a preposition that no
+    article comes before, and after an elided article (`dall'1 al 5`, `nell'1 per cento`): "uno";
     `noun` before a noun that it counts: the article of the noun, "un anno", "uno zaino", "una gatta", "un'ora";
     `pronoun` before a word of `partitive_words`: "uno di loro", "una delle città";
     `article` before another word: the masculine article form, "un altro", "uno strano";
@@ -919,6 +919,7 @@ class BeforeWord:
                     continue
                 role, keep = "scale", link is None
             elif (word in data["score_words"] or after_score(text, number.start, request)
+                  or text[number.start - 1:number.start] in ("'", "’")
                   or word_before(text, number.start).lower() in {*data["label_abbreviations"], *data["label_nouns"]}
                   or (is_label(text, number.start, request) and not counts_after_label(word, rest, request))):
                 role = "label"
