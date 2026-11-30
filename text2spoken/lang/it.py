@@ -122,7 +122,10 @@ A percentage is the number and "per cento" (Vocabolario Treccani, "per cento": "
 
 An expression reads its operators by the Vocabolario Treccani: "più" ("quattro più cinque è uguale a nove (in simboli: 4
 + 5 = 9)"), "meno" ("tredici meno otto è uguale a cinque"), "per" ("a × b [...] si legge: a per b") and "è uguale a" for
-`=`. The dimension mark `×` of a measure reads "per" too.
+`=`. The dimension mark `×` of a measure reads "per" too. A slash pair before an operator and a whole number, as in
+`Pro Recco 3/6 + 2 rigori`, is no operand that the file reads: the slash may write a fraction, "termini di
+un'alternanza" or "termini di un'espressione composta" (Vocabolario Treccani, "barra", 7), and here it writes a score.
+The pair stays as written, and the operator and the number read: "3/6 più due rigori" ("più": "più tre (+ 3)").
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km`
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
@@ -380,6 +383,22 @@ VARIETIES = (
 LARGEST_ORDINAL = 999_999
 """The last ordinal that reads. No source gives an ordinal from a million up, as 3500000."""
 VOWELS = "aeiouàèéìíòóù"
+OPERATORS = re.escape("".join(DATA["operators"]))
+PAIR_OPERAND = re.compile(rf"([0-9]+)/([0-9]+) ([{OPERATORS}] ([0-9]+))")
+OPERATOR_AFTER = re.compile(rf" [{OPERATORS}]")
+
+
+def pair_operands(text: str) -> Iterator[re.Match[str]]:
+    """The matches of `PAIR_OPERAND` with no word, slash, mark or operator next to the pair or after the number."""
+    for match in PAIR_OPERAND.finditer(text):
+        start, end = match.start(), match.end()
+        before, after = text[start - 1:start], text[end:end + 2]
+        if (before and (is_word_char(before) or before in "/.,")
+                or start >= 2 and before == " " and OPERATOR_AFTER.fullmatch(" " + text[start - 2])
+                or after and (is_word_char(after[0]) or after[0] == "/") or after[:1] in ".," and after[1:2].isdigit()
+                or OPERATOR_AFTER.fullmatch(after)):
+            continue
+        yield match
 
 
 
@@ -602,9 +621,13 @@ def after_score(text: str, start: int, request: Request) -> bool:
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in. 1 in other places
-    reads by `default_gender`, and other numbers read through the core verbalizer."""
+    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
+    `PairOperand` after the word of the operator that its recognizer name ends in. 1 in other places reads by `default_gender`, and other numbers read
+    through the core verbalizer."""
     fields, request = span.fields, context.request
+    if span.recognizer.startswith(f"{PairOperand.name}:"):
+        words = SPELLER.cardinal(fields["digits"], Features(), request)
+        return f"{request.data['operators'][span.recognizer[-1]]} {words}"
     role = span.recognizer.removeprefix(f"{BeforeWord.name}:") if span.recognizer.startswith(BeforeWord.name) else None
     if fields["lead"] or (role is None and (bounded_integer(fields["digits"]) != 1 or len(fields["digits"]) > 1)):
         return core_speak_cardinal(span, context)
@@ -962,6 +985,33 @@ class KeptSign:
 
 
 @dataclass(frozen=True)
+class PairOperand:
+    """A slash pair, one space, an operator of `operators`, one space and a whole number, as in `3/6 + 2`: the pair
+    stays as written, and the operator and the number read, "3/6 più due"."""
+    name: str = "pair_operand"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in pair_operands(text):
+            yield Span(match.start(3), match.end(), Form.CARDINAL,
+                       FrozenMap({"digits": match[4], "sign": "", "lead": "", "prefix": "", "suffix": "",
+                                  "script": "Latn"}), recognizer=f"{self.name}:{match[3][0]}")
+
+
+@dataclass(frozen=True)
+class KeptPair:
+    """The slash pair of `PairOperand` stays as written."""
+    name: str = "kept_pair"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in pair_operands(text):
+            yield Span(match.start(), match.end(2), Form.FRACTION,
+                       FrozenMap({"whole": "", "numerator": match[1], "denominator": match[2], "sign": "", "prefix": "",
+                                  "suffix": ""}), recognizer=self.name, keep=True)
+
+
+@dataclass(frozen=True)
 class DateNamed:
     """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
@@ -1087,7 +1137,8 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
-                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
+                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
+                 KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
                  Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),

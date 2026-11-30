@@ -69,6 +69,7 @@ The file reads cardinals, ordinals, decimals, fractions, percentages, expression
 | `Il film dura 1 h.` | `it-IT` | Il film dura un'ora. |
 | `Ho camminato 1 km.` | `it-IT` | Ho camminato un chilometro. |
 | `4 + 5 = 9` | `it-IT` | quattro più cinque è uguale a nove |
+| `Pro Recco 3/6 + 2 rigori.` | `it-IT` | Pro Recco 3/6 più due rigori. |
 | `Leggi l'art. 3 della Costituzione.` | `it-IT` | Leggi l'articolo tre della Costituzione. |
 
 A title reads as the word that stands before a name, in lowercase, and takes a capital only where a clause starts. When the noun phrase has a feminine determiner, such as `la`, `sig.`, `prof.`, `dott.` and `Dr.` read the feminine word. Possessives and the adjectives of `title_adjectives`, such as `cara` and `vecchia`, may come between the determiner and the title. Any other word ends the noun phrase. In a letter heading, where only adjectives come before the title on its line, the adjective gives the gender, as `Egregia` and `Gentilissima` do. Two adjectives of different genders, or a gendered adjective after another word, as the verb `nota` in `Come nota Prof. Rossi`, leave the title as written:
