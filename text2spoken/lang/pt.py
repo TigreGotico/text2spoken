@@ -301,7 +301,8 @@ after `é` stays as written, because pt-BR reads the hour zero in the singular (
 time has no subject, so a word right before it other than an adverb of `time_verb_adverbs` keeps the clock as
 written: in `A proporção da tela é 16:10.` the clock is a ratio.
 A clock before `de` and a capitalised book of `bible_books` is a chapter and a verse, and it stays as written with its
-verb, as in `É 3:16 de João.`
+verb, as in `É 3:16 de João.` A minute of 00 is no verse, and `às` or `das` before the clock marks a time, so these
+clocks read, as in `às 9:30 de Marcos`.
 
 A time that `h`, `hora` or `horas` follows, with only spaces or tabs between, reads that word once. The word is the
 unit that `h` stands for (Ciberdúvidas 14648: "17:30 h"; "escrita por extenso da unidade"), and the reading of a whole
@@ -1234,9 +1235,11 @@ class Clock(TimeClock):
         books = request.data["bible_books"]
         for span in spans:
             after = bisect_left(words, span.end, key=lambda word: word.start)
+            before = bisect_right(words, span.start, key=lambda word: word.end)
             if after + 1 < len(words) and words[after].text == "de" and words[after + 1].text[:1].isupper() \
                     and words[after + 1].text.lower() in books \
-                    and text[span.end:words[after + 1].start] == " de ":
+                    and text[span.end:words[after + 1].start] == " de " and not text[:span.end].endswith(":00") \
+                    and not (before and words[before - 1].text.lower() in ("às", "das")):
                 continue
             index = bisect_right(words, span.start, key=lambda word: word.end)
             word = words[index - 1] if index else None
