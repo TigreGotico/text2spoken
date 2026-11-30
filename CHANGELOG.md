@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a209](https://github.com/TigreGotico/text2spoken/tree/0.0.2a209) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a208...0.0.2a209)
+
+**Merged pull requests:**
+
+- fix\(pt\): keep a Bible verse before "de \<book\>" unread [\#820](https://github.com/TigreGotico/text2spoken/pull/820) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a208](https://github.com/TigreGotico/text2spoken/tree/0.0.2a208) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a207...0.0.2a208)
@@ -385,11 +393,6 @@
 ## [0.0.2a160](https://github.com/TigreGotico/text2spoken/tree/0.0.2a160) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a159...0.0.2a160)
-
-**Merged pull requests:**
-
-- fix\(pt\): read a clock after an event verb or after é [\#693](https://github.com/TigreGotico/text2spoken/pull/693) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat: pt-PT dates and times read through chronologia.spoken [\#690](https://github.com/TigreGotico/text2spoken/pull/690) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a159](https://github.com/TigreGotico/text2spoken/tree/0.0.2a159) (2026-11-26)
 
