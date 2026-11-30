@@ -866,7 +866,7 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     gender, as in `1 das casas` and `2 destas maçãs`.
 
     A determiner of `determiners` right before the number comes first, then the gender of the noun (`_gender_of`),
-    else the default."""
+    else the default. A singular determiner right after the number, as in `2 outra vez`, gives no noun."""
     request = context.request
     data = request.data
     before = [word.lower() for word in context.before]
@@ -887,7 +887,10 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     if noun.lower() in _PARTITIVES:
         return GrammaticalGender(data["determiners"][noun.lower()])
     determiner = data["determiners"].get(context.before[-1].lower()) if context.before else None
-    found = _gender_of(noun, request) if noun else None
+    # A singular determiner after the number opens its own noun phrase, as `outra vez` ("again"), so the number
+    # counts no noun.
+    singular_determiner = noun.lower() in data["determiners"] and not noun.lower().endswith("s")
+    found = _gender_of(noun, request) if noun and not singular_determiner else None
     gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
