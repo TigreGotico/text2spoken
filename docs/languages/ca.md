@@ -45,7 +45,7 @@ A hyphen joins the tens and the units, and the units and the hundreds, as the Or
 
 Each digit after the decimal comma reads alone, so the zero of `2,50` stays. The digit 1 then reads "u", the name of the number. A fraction reads as a cardinal and the name of the part. From 5 the part is the ordinal (GIEC 17.2.2), and `ca-ES-valencia` takes the part names of the AVL dictionary. A fraction reads before `de`, `del`, `dels` or `d'`, or at the end of a clause.
 
-An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from CLDR, so the hour takes the feminine, as the table above shows. A number with the group mark before a noun of unknown gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vint milions d'euros".
+An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from CLDR, so the hour takes the feminine, as the table above shows. A number with the group mark before a noun of unknown gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vint milions d'euros". A scale noun before any other noun also takes "de", because the GIEC, section 17.2.1.2d, puts the preposition between a scale noun and the noun that it counts. A number whose words end in another number word takes no "de".
 
 ## Noun gender
 
