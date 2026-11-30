@@ -856,7 +856,7 @@ def _label_role(context: SpanContext) -> str | None:
     return None
 
 
-def _counted_gender(context: SpanContext) -> GrammaticalGender:
+def _counted_gender(context: SpanContext, role: str | None = None) -> GrammaticalGender:
     """The gender of the noun that the number counts, or of the noun that the text leaves out.
 
     A number before `da tarde` and the other words of `hour_periods` counts the hours that the text leaves out. A
@@ -889,7 +889,8 @@ def _counted_gender(context: SpanContext) -> GrammaticalGender:
     noun = after[0] if after else ""
     if noun.lower() in _PARTITIVES:
         return GrammaticalGender(data["determiners"][noun.lower()])
-    determiner = data["determiners"].get(context.before[-1].lower()) if context.before else None
+    determiner = data["determiners"].get(context.before[-1].lower()) \
+        if context.before and role != "after_stop" else None
     found = _gender_of(noun, request) if noun else None
     gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
@@ -902,8 +903,8 @@ def agreement(context: SpanContext, role: str | None = None) -> GrammaticalGende
     if context.hint is not None and context.hint.gender is not None:
         return context.hint.gender
     if role not in _UNCOUNTED:
-        role = _label_role(context)
-    return MASCULINE if role in _UNCOUNTED else _counted_gender(context)
+        role = _label_role(context) or role
+    return MASCULINE if role in _UNCOUNTED else _counted_gender(context, role)
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
@@ -1525,6 +1526,7 @@ _FOUR_DIGITS = re.compile("[0-9]{4}")
 _WORD_BEFORE = re.compile("([^ \t\n\u00a0,;:.!?()]+)[ \u00a0]+$")
 _WORD_AFTER = re.compile("[ \u00a0]*([^ \t\n\u00a0,;:.!?()\\-–—]*)")
 _LIST_MARK = re.compile(" *[-–—.)] ")
+_STOP_BEFORE = re.compile("([^ \t\n\u00a0,;:.!?()]+)[.][ \t\n\u00a0]+$")
 _ONE_WORD = re.compile("[,;:.!?)]*[ \t\n\u00a0]+[^ \t\n\u00a0,;:.!?()]+[ \t\n\u00a0]+")
 
 
@@ -1538,7 +1540,8 @@ class Cardinal(CoreCardinal):
     it, as in `2 - Casa de campo`, numbers an item of a `list`. A number alone in square brackets is a `reference`. A
 number
     one word after a phone number that reads, as `2` in `912 345 678 ou 2 casas`, is `after_phone`, so that it is no
-    second number of a pair. A number before `mil e` and a second number, as `2` in `2 mil e 500 pessoas`, counts the
+    second number of a pair. A number after a word of `determiners` and a full stop, as `300` in
+    `entre outras. 300 foram`, is `after_stop`: the full stop ends the noun phrase of the determiner. A number before `mil e` and a second number, as `2` in `2 mil e 500 pessoas`, counts the
     noun after the second number, which lies beyond the context words, so its start goes under `_SCALED_NOUNS` with
     that word."""
 
@@ -1563,6 +1566,9 @@ number
                 role = "reference"
             if role is None and span.start in after_phone:
                 role = "after_phone"
+            if role is None and (stop := _STOP_BEFORE.search(text, max(span.start - 16, 0), span.start)) \
+                    and stop.group(1).lower() in request.data["determiners"]:
+                role = "after_stop"
             if role:
                 request.memo.setdefault(_ROLES, {})[span.start] = role
             if scaled := _AFTER_SCALE.match(text, span.end):
