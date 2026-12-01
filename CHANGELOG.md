@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a219](https://github.com/TigreGotico/text2spoken/tree/0.0.2a219) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a218...0.0.2a219)
+
+**Merged pull requests:**
+
+- fix\(core\): a web address does not read the http or https scheme [\#828](https://github.com/TigreGotico/text2spoken/pull/828) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a218](https://github.com/TigreGotico/text2spoken/tree/0.0.2a218) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a217...0.0.2a218)
@@ -343,10 +351,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a174...0.0.2a175)
 
-**Merged pull requests:**
-
-- fix\(bn\): read a numeral classifier joined to a number [\#724](https://github.com/TigreGotico/text2spoken/pull/724) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a174](https://github.com/TigreGotico/text2spoken/tree/0.0.2a174) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a173...0.0.2a174)
@@ -370,10 +374,6 @@
 ## [0.0.2a171](https://github.com/TigreGotico/text2spoken/tree/0.0.2a171) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a170...0.0.2a171)
-
-**Merged pull requests:**
-
-- fix\(fr\): un/une agreement and abbreviations \(carries \#689\) [\#725](https://github.com/TigreGotico/text2spoken/pull/725) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a170](https://github.com/TigreGotico/text2spoken/tree/0.0.2a170) (2026-11-27)
 
