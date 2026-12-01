@@ -73,7 +73,10 @@ Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of the vari
 unit stays singular after a number, as Taaladvies.net, "Enkelvoudsvorm / meervoudsvorm bij hoeveelheidsaanduidende
 zelfstandige naamwoorden (algemeen)", gives: "vijfhonderd meter, drie hectare [...] tien euro", and a time unit takes
 the plural, "veertig dagen [...] zoveel seconden". The CLDR names agree. `unit_symbols` names the symbols of letters
-only that read as units, which Taaladvies.net, "Cm. / cm, kg. / kg", calls symbols: "cm, kg, km, h enzovoort". A measure
+only that read as units, which Taaladvies.net, "Cm. / cm, kg. / kg", calls symbols: "cm, kg, km, h enzovoort". CLDR 49 writes `km/u` for
+kilometres per hour, and `unit_aliases` reads `km/h` as `km/u`: Taaladvies.net, "8h30 / 8u.30 / 8.30 u. / 8.30 uur",
+gives "Het symbool h is in het algemene taalgebruik ook gangbaar in snelheidsaanduidingen, naast u (zonder punt)", with
+"150 km/h" and "150 km/u". A measure
 with a dimension mark, as in `3 × 4 m`, stays as written, because no source gives the word for the mark.
 
 Currency names and symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety). `15 €` and `€ 15`
@@ -216,6 +219,7 @@ DATA = freeze({
     "year_words": ["in het jaar", "anno"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
+    "unit_aliases": {"km/h": "km/u"},
     "dimension_marks": ["x", "×"],
     "operators": {"+": "plus", "−": "min", "=": "is"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−=] ?[-−+]*[0-9]+)+"},

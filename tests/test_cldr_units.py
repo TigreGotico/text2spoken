@@ -102,7 +102,7 @@ def test_only_a_listed_symbol_reads_through_a_case_match(module):
         tag, language, chosen = select(variety.tag)
         table = unit_table(Request(tag, chosen, language, NormalizationParams()))
         written = {s for u in data(variety.tag)["units"].values() for s in u["symbols"]}
-        assert set(table) - written <= set(module.DATA["unit_symbols"])
+        assert set(table) - written <= set(module.DATA["unit_symbols"]) | set(module.DATA.get("unit_aliases", ()))
 
 
 def test_a_case_match_takes_the_symbol_with_the_fewest_case_changes():
