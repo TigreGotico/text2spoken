@@ -23,7 +23,7 @@ is the full stop, as in "1.234 (et tusinde to hundrede og fire og tredive)" of t
 
 A clock time with `.` or `:` between the hour and the minutes reads after "klokken", on the 12-hour face.
 Styrelsen for International Rekruttering og Integration, "Lær dansk" (course book for course participants), section
-"Tid", pages 53 and 54: "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)". Studieskolen,
+"Tid", page 55: "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)". Studieskolen,
 "Hvad er klokken?": "Kvart over 12.", "Den er næsten kvart i 10". `clock_readings` holds these four readings by the
 minute, with `{0}` for the hour and `{1}` for the next hour. Any other minute, an hour 1 of the face, whose word
 ("en" or "et") no source gives, and a time with seconds stay as written. A word of `time_vetoes` after the time, as

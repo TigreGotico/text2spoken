@@ -82,7 +82,7 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | andlo, native Danish answers on text2spoken issue 709 | The form of 1 follows the noun: "en bil", "hundrede og en bil", but "et hus", "tusind og et hus", and "en" with no noun. The readings "en komma fem", "tusind og en" and "tusind" |
 | English Wiktionary, "Danish common-gender nouns", "Danish neuter nouns" and "Danish nouns with multiple genders" (CC BY-SA 4.0) | The gender of each noun in `da_noun_genders.json`: 10,682 common-gender and 3,417 neuter category members |
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
-| Styrelsen for International Rekruttering og Integration, "Lær dansk", section "Tid" | "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)" |
+| Styrelsen for International Rekruttering og Integration, "Lær dansk", section "Tid", page 55 | "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)" |
 | Studieskolen, "Hvad er klokken?" | "Kvart over 12.", "Den er næsten kvart i 10" |
 | numtag | The words of each cardinal |
 
