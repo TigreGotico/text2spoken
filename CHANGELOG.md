@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a223](https://github.com/TigreGotico/text2spoken/tree/0.0.2a223) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a222...0.0.2a223)
+
+**Merged pull requests:**
+
+- fix\(ca\): read common-gender nouns in -ista in the default gender [\#857](https://github.com/TigreGotico/text2spoken/pull/857) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a222](https://github.com/TigreGotico/text2spoken/tree/0.0.2a222) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a221...0.0.2a222)
@@ -358,10 +366,6 @@
 ## [0.0.2a177](https://github.com/TigreGotico/text2spoken/tree/0.0.2a177) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a176...0.0.2a177)
-
-**Merged pull requests:**
-
-- ci: release on a merged fork pull request too \(pull\_request\_target\) [\#735](https://github.com/TigreGotico/text2spoken/pull/735) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [0.0.2a176](https://github.com/TigreGotico/text2spoken/tree/0.0.2a176) (2026-11-27)
 
