@@ -555,7 +555,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         to = data["minutes_to"]
         minutes = to["quarter"] if minute == 45 else _plain_cardinal(str(60 - minute), request)
         reading = to["form"].format(hour=_hour(face, request), article="la" if face == 1 else "las", minutes=minutes)
-        article = fields.get("article", "")
+        article = fields["prefix"]
         words = [reading[0].upper() + reading[1:] if article[:1].isupper() else reading]
     if period is not None or hour == 0 or hour >= 13:
         words.append(data["day_period_words"][_day_period(hour)])
@@ -664,7 +664,7 @@ class Clock:
         if not words or not head.endswith(" ") or words[-1].lower() not in request.data["time_words"]:
             return span
         return replace(span, start=len(head.rstrip()) - len(words[-1]),
-                       fields=FrozenMap({**fields, "article": words[-1]}))
+                       fields=FrozenMap({**fields, "prefix": words[-1]}))
 
 
 @dataclass(frozen=True)
