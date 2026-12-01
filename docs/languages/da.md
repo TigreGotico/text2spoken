@@ -12,7 +12,7 @@ The file `text2spoken/lang/da.py` reads Danish. It needs no extra, because its n
 
 ## What it reads
 
-The file reads cardinals, decimals, ordinals and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
+The file reads cardinals, decimals, ordinals, years and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -27,6 +27,9 @@ The file reads cardinals, decimals, ordinals and lexicon entries. The decimal ma
 | `100,0` | `da-DK` | hundrede komma nul |
 | `-5` | `da-DK` | minus fem |
 | `Klassen har 27 elever.` | `da-DK` | Klassen har syvogtyve elever. |
+| `Det skete i 1972.` | `da-DK` | Det skete i nitten hundrede og tooghalvfjerds. |
+
+A number from 1100 to 1999 right after `i` reads as a year, in hundreds. A lowercase word after the number makes it a count, as in `i 1972 kommuner`. A number with no `i` before it reads as a cardinal, as in `1972 kroner`, and so does a number with a group mark, as in `i 1.972`.
 | `Det er den 21. gang.` | `da-DK` | Det er den enogtyvende gang. |
 
 A number with a full stop reads as an ordinal when a space and a lowercase word that is no month name follow it. A number at the end of a sentence reads as a cardinal, as in `Vi var 21.`
@@ -74,6 +77,8 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | andlo, native Danish answers on text2spoken issue 709 | The form of 1 follows the noun: "en bil", "hundrede og en bil", but "et hus", "tusind og et hus", and "en" with no noun. The readings "en komma fem", "tusind og en" and "tusind" |
 | English Wiktionary, "Danish common-gender nouns", "Danish neuter nouns" and "Danish nouns with multiple genders" (CC BY-SA 4.0) | The gender of each noun in `da_noun_genders.json`: 10,682 common-gender and 3,417 neuter category members |
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
+| Dansk Sprognævn, Nyt fra Sprognævnet 1999/1 | A year in hundreds: "Et årstal som 1972 kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den traditionelle, og det er den der kan bruges ved alle årstal" |
+| Dansk Sprognævn, Nyt fra Sprognævnet 1986, marts | A count in full: "1900 kan udtales nitten hundrede eller et tusind ni hundrede (og nu er det kun tal, ikke årstal vi tænker på)" |
 | Dansk Sprognævn, Retskrivningsordbogen, «enogtyvende» | The ordinal of 21 as one word, a talord |
 | numtag | The words of each cardinal |
 

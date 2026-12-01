@@ -81,7 +81,9 @@
   "da": [
    "cardinal",
    "decimal",
-   "lexicon"
+   "lexicon",
+   "ordinal",
+   "year"
   ],
   "de": [
    "abbreviation",
