@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a220](https://github.com/TigreGotico/text2spoken/tree/0.0.2a220) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a219...0.0.2a220)
+
+**Merged pull requests:**
+
+- fix\(ja\): keep version strings and URL paths out of JaDate [\#855](https://github.com/TigreGotico/text2spoken/pull/855) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a219](https://github.com/TigreGotico/text2spoken/tree/0.0.2a219) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a218...0.0.2a219)
@@ -366,10 +374,6 @@
 ## [0.0.2a172](https://github.com/TigreGotico/text2spoken/tree/0.0.2a172) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a171...0.0.2a172)
-
-**Merged pull requests:**
-
-- refactor: emoji names from one lookup table [\#728](https://github.com/TigreGotico/text2spoken/pull/728) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a171](https://github.com/TigreGotico/text2spoken/tree/0.0.2a171) (2026-11-27)
 
