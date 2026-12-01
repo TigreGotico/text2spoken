@@ -184,6 +184,15 @@ small letter (Acordo Ortográfico de 1990, Base XIX, 1.º a: "A letra minúscula
 em todos os vocábulos da língua nos usos correntes"), so a currency name reads with a small first letter: "euros",
 "rupias indianas". CLDR gives a currency no gender, so the noun rules give the gender of the first word of the name, as
 they give the gender of a unit with no CLDR gender: `2 £` reads "duas libras" and `2 €` "dois euros".
+`compound_noun_gender` names the compounds of two or three words whose gender is not the gender that the tables
+give their first noun. It comes before the other tables, and a determiner right before the number comes before it.
+Priberam gives "capital" as a "nome feminino" in the senses "Lugar onde reside o governo central de uma nação" and
+"Letra maiúscula", and as a "nome masculino" in the senses "Dinheiro que constitui o fundo de uma indústria ou de um
+rendimento" and "Valores, dinheiro, numerário". It lists the money compounds under this entry: "capital social",
+"Quantia que corresponde à soma dos valores trazidos pelos sócios a uma empresa"; "capital de risco", "Valor
+investido num projecto, sem garantia de retorno"; "capital de giro", "Conjunto de bens e valores necessários para
+manter a actividade de uma empresa ou de um negócio". So `1 capital social` reads "um capital social", and `2
+capitais europeias` reads "duas capitais europeias".
 `currency_noun_gender` names the currency nouns that end in "a" and are masculine: Priberam, "taka": "nome masculino
 [...] Unidade monetária do Bangladeche (código: BDT)"; "córdoba": "nome masculino [...] Unidade monetária da
 Nicarágua (código: NIO)". The table matches a word only as written. A word with a capital is a proper noun (AO1990,
@@ -723,6 +732,9 @@ DATA = freeze({
         "mãe": "feminine", "mães": "feminine",
         "Elizabeth": "feminine",
     },
+    "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
+                             "capital de risco": "masculine", "capitais de risco": "masculine",
+                             "capital de giro": "masculine", "capitais de giro": "masculine"},
     "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
                              "córdobas": "masculine"},
     "gender_suffixes": [["dade", "feminine"], ["dades", "feminine"], ["agem", "feminine"], ["agens", "feminine"],
@@ -836,6 +848,17 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
         or data["noun_gender"].get(word.lower())
 
 
+def _compound_gender(after: Sequence[str], data: FrozenMap) -> GrammaticalGender | None:
+    """The gender that `compound_noun_gender` gives the longest compound of three or two words at the start of
+    `after`, in lower case."""
+    words = [word.lower() for word in after[:3]]
+    for size in (3, 2):
+        entry = data["compound_noun_gender"].get(" ".join(words[:size])) if len(words) >= size else None
+        if entry is not None:
+            return GrammaticalGender(entry)
+    return None
+
+
 def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
     """The gender that the `noun_gender` parameter gives the word as written or its lower case."""
     caller = lexicon_entries(request.tag, request.params.noun_gender)
@@ -922,7 +945,8 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
     singular_determiner = noun.lower() in data["determiners"] and not noun.lower().endswith("s")
     if singular_determiner and one:
         return GrammaticalGender(data["determiners"][noun.lower()])
-    found = _gender_of(noun, request) if noun and not singular_determiner else None
+    found = _compound_gender(after, request.data) \
+        or (_gender_of(noun, request) if noun and not singular_determiner else None)
     gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
