@@ -12,7 +12,7 @@ The file `text2spoken/lang/ca.py` reads Catalan. Its number words come from the 
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, money, measures, percentages, abbreviations, symbols, emoji and lexicon entries. A number agrees in gender with the noun, the unit or the currency after it. With no noun, a number reads in the masculine, or in the gender that the caller gives in `default_gender`.
+The file reads cardinals, ordinals, decimals, fractions, money, measures, percentages, clock times, abbreviations, symbols, emoji and lexicon entries. A number agrees in gender with the noun, the unit or the currency after it. With no noun, a number reads in the masculine, or in the gender that the caller gives in `default_gender`.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -32,6 +32,10 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Costa 20 milions €.` | `ca-ES` | Costa vint milions d'euros. |
 | `Vam pagar 10 $.` | `ca-ES-valencia` | Vam pagar deu dòlars. |
 | `Pesa 3 kg.` | `ca-ES` | Pesa tres quilograms. |
+| `Són les 20.05.` | `ca-ES` | Són les vuit i cinc. |
+| `Són les 20.30.` | `ca-ES` | Són dos quarts de nou. |
+| `Va arribar a les 5.15 del matí.` | `ca-ES` | Va arribar a un quart de sis del matí. |
+| `Són les 5.15.` | `ca-ES` | És un quart de sis. |
 | `Fa 2 h que espere.` | `ca-ES` | Fa dues hores que espere. |
 | `Som a 19 °C.` | `ca-AD` | Som a dinou graus Celsius. |
 | `Va a 20 km/h.` | `ca-ES` | Va a vint quilòmetres per hora. |
@@ -99,7 +103,7 @@ Each row in `tests/data/ca.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no dates, times, ranges, telephone numbers, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours, expressions or web and email addresses. A year in figures reads as a cardinal. `supports("ca")` lists the forms it reads. Catalan also leaves these forms as written or reads them in a limited way:
+The file reads no dates, ranges, telephone numbers, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours, expressions or web and email addresses. A year in figures reads as a cardinal. `supports("ca")` lists the forms it reads. Catalan also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
@@ -120,7 +124,10 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `Una sala de 3 × 4 cm.` | `ca-ES` | stays as written | No source gives the Catalan word for the dimension mark. |
 | `La Prof. Oliver.` | `ca-ES` | stays as written | `Prof.` is "professor" or "professora", and the file does not know the gender. |
 | `Vegeu ∞.` | `ca-ES` | stays as written | A CLDR name with the apostrophe ’, as "signe d’infinit", does not read. |
-| `El 12/03/2024 a les 7:30.` | `ca-ES` | stays as written | ovos-date-parser reads no Catalan date or time, so a numeric date and a clock time stay as written. |
+| `El 12/03/2024.` | `ca-ES` | stays as written | ovos-date-parser reads no Catalan date, so a numeric date stays as written. |
+| `Les 20.30 és l'hora.` | `ca-ES` | Les vuit i trenta és l'hora. | A quarter reads in the quarter system only after a lowercase "les". After "Les" it reads as minutes. |
+| `Va fer les 3.15 km.` | `ca-ES` | stays as written | A unit or a currency after the number shows that it is no time. |
+| `Són les 1.05.` | `ca-ES` | stays as written | One o'clock takes the article "la", so "les" with the hour 1 or 13 and minutes other than a quarter stays as written. |
 | `Hi ha 1 000 000 de persones.` | `ca-ES` | stays as written | A number with spaces between its groups stays as written. |
 | `Truca al 93 123 45 67.` | `ca-ES` | Truca al 93 123 quaranta-cinc seixanta-set. | The file reads no telephone numbers. Two groups that a space parts stay as written, and each other group reads as a cardinal. |
 | `El rei Lluís XIV.` | `ca-ES` | stays as written | A Roman numeral stays as written. |
