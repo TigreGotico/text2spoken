@@ -638,8 +638,10 @@ class Ordinal:
 
 @dataclass(frozen=True)
 class Year:
-    """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, and two such years
-    that a range mark joins, the lower one first, as in `1939-1945`."""
+    """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, two such years
+    that a range mark joins, the lower one first, as in `1939-1945`, and a number from 1100 to 1999 that ends its
+    clause, as in `Das war 1989.`. A word after the number, as in `1989 Euro` or `1989 Menschen`, keeps the
+    cardinal. Amtliches Regelwerk 2024, § 36 (1.6): "dreizehn, siebenhundert, neunzehnhundertneunundachtzig"."""
     name: str = "year"
     form: Form = Form.YEAR
 
@@ -659,7 +661,9 @@ class Year:
                 claimed |= {first, second}
         for number in numbers:
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            if number in claimed or (before and before[0] in year_words):
+            bare = (1100 <= int(number.integer) <= 1999
+                    and not clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks))
+            if number in claimed or bare or (before and before[0] in year_words):
                 yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
                            recognizer=self.name)
 
