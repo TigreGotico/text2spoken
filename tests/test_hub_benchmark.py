@@ -20,12 +20,6 @@ BENCHMARK_LOCALES = ("es-CO", "fr-FR", "de-DE", "nl-NL", "da-DK")
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
-    "es-13": "#869",
-    "es-14": "#869",
-    "es-15": "#869",
-    "es-16": "#869",
-    "es-19": "#869",
-    "es-20": "#869",
     "es-25": "#873",
     "de-04": "#871",
     "de-21": "#872",
