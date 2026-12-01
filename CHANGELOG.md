@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a221](https://github.com/TigreGotico/text2spoken/tree/0.0.2a221) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a220...0.0.2a221)
+
+**Merged pull requests:**
+
+- fix\(ca\): scale noun takes de only before a known noun [\#856](https://github.com/TigreGotico/text2spoken/pull/856) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a220](https://github.com/TigreGotico/text2spoken/tree/0.0.2a220) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a219...0.0.2a220)
