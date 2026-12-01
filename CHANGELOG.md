@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a216](https://github.com/TigreGotico/text2spoken/tree/0.0.2a216) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a215...0.0.2a216)
+
+**Merged pull requests:**
+
+- fix\(pt\): a number before outra vez counts no noun [\#821](https://github.com/TigreGotico/text2spoken/pull/821) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a215](https://github.com/TigreGotico/text2spoken/tree/0.0.2a215) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a214...0.0.2a215)
+
 ## [0.0.2a214](https://github.com/TigreGotico/text2spoken/tree/0.0.2a214) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a213...0.0.2a214)
@@ -366,10 +378,6 @@
 ## [0.0.2a167](https://github.com/TigreGotico/text2spoken/tree/0.0.2a167) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a166...0.0.2a167)
-
-**Merged pull requests:**
-
-- refactor\(ru\): trailing-zero decimals read through numtag [\#718](https://github.com/TigreGotico/text2spoken/pull/718) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a166](https://github.com/TigreGotico/text2spoken/tree/0.0.2a166) (2026-11-27)
 
