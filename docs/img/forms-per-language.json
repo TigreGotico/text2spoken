@@ -5,8 +5,8 @@
   "el",
   "tdt",
   "ar",
-  "gl",
   "ca",
+  "gl",
   "zh",
   "ru",
   "eu",
@@ -193,6 +193,7 @@
    "lexicon",
    "measure",
    "money",
+   "ordinal",
    "percent",
    "symbol"
   ],

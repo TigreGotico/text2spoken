@@ -28,7 +28,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Galician 10, Arabic 10, Tetun Dili 7, Greek 5, Japanese 4, Korean 3." src="img/forms-per-language.svg">
+  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Galician 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Japanese 4, Korean 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
