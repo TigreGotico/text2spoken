@@ -164,7 +164,7 @@ DATA = freeze({
                     "fantasmes": "masculine", "enigma": "masculine", "enigmes": "masculine",
                     "panorama": "masculine", "panorames": "masculine", "carisma": "masculine",
                     "carismes": "masculine", "trauma": "masculine", "traumes": "masculine",
-                    "cases": "feminine", "persones": "feminine", "pàgines": "feminine", "setmanes": "feminine",
+                    "euros": "masculine", "cases": "feminine", "persones": "feminine", "pàgines": "feminine", "setmanes": "feminine",
                     "vegades": "feminine", "dones": "feminine", "coses": "feminine", "cartes": "feminine",
                     "paraules": "feminine", "taules": "feminine", "llengües": "feminine", "pessetes": "feminine",
                     "escoles": "feminine", "hores": "feminine", "mà": "feminine", "mans": "feminine",
@@ -173,7 +173,8 @@ DATA = freeze({
                     "imatge": "feminine", "imatges": "feminine", "font": "feminine", "fonts": "feminine",
                     "mare": "feminine", "mares": "feminine", "ciutat": "feminine", "ciutats": "feminine"},
     "gender_suffixes": {"a": "feminine"},
-    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates"],
+    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates",
+                            "habitant", "habitants"],
 })
 
 VARIETIES = (
@@ -476,7 +477,9 @@ class KeptMeasure:
 class ScaleNoun:
     """A whole number whose words end in a scale noun, and the noun that it counts, as `2.000.000 cases`: GIEC
     section 17.2.1.2d puts de between the scale noun and the counted noun, "nou milions d'habitants, catorze trilions
-    d'euros". The noun is a lowercase word that is no word of `function_words` or `of_words`. The span holds the
+    d'euros". The noun is a lowercase word that is no word of `function_words` or `of_words`, and that
+    `noun_gender`, `gender_suffixes` or `common_gender_nouns` knows as a noun: another word, as the verb in
+    `2.000.000 són molts`, takes no de. The span holds the
     noun as its suffix, which the core joins to the spoken words, so that de takes the form d' before it."""
     name: str = "scale_noun"
     form: Form = Form.CARDINAL
@@ -493,6 +496,8 @@ class ScaleNoun:
             noun = text[start:end]
             if not noun[:1].islower() or noun in data["function_words"] or noun in data["of_words"] \
                     or text[end:end + 1] in ("'", "’", "-"):
+                continue
+            if noun_gender(noun, data) is None and noun not in data["common_gender_nouns"]:
                 continue
             try:
                 words = SPELLER.cardinal(number.integer, Features(), request)
