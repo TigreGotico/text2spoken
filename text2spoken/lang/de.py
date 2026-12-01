@@ -144,7 +144,7 @@ DATA = freeze({
                    "nacht", "moment", "augenblick"],
     "accusative_verbs": ["kostet", "kosten", "kostete", "kosteten"],
     "date_verbs": ["geboren", "gestorben", "starb", "gegründet", "erbaut", "erschienen", "erschien", "entstand",
-                   "begann", "endete"],
+                   "begann", "endete", "fiel", "fielen"],
     "determiners": {
         "der": {"definite": True, "case": "nominative", "gender": "masculine"},
         "die": {"definite": True, "case": "nominative", "gender": "feminine"},
