@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a218](https://github.com/TigreGotico/text2spoken/tree/0.0.2a218) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a217...0.0.2a218)
+
+**Merged pull requests:**
+
+- docs: list unit\_aliases among the optional keys of the shared readers [\#848](https://github.com/TigreGotico/text2spoken/pull/848) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a217](https://github.com/TigreGotico/text2spoken/tree/0.0.2a217) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a216...0.0.2a217)
