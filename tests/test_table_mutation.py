@@ -227,7 +227,7 @@ ENTRIES = {
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
         "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",
-        "currency_words": "euro", "year_words": "in het jaar", "mixed_word": DELETE, "mixed_half": "other",
+        "currency_words": "euro", "year_words": "in het jaar", "year_prepositions": "in", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
         "time_words": "om", "time_vetoes": "per", "time_leads": "het is",
