@@ -143,6 +143,7 @@ DATA = freeze({
     "time_nouns": ["sekunde", "minute", "stunde", "tag", "woche", "monat", "jahr", "jahrzehnt", "jahrhundert",
                    "nacht", "moment", "augenblick"],
     "accusative_verbs": ["kostet", "kosten", "kostete", "kosteten"],
+    "count_verbs": ["hat", "haben", "hatte", "hatten", "zählt", "zählen", "zählte", "zählten"],
     "determiners": {
         "der": {"definite": True, "case": "nominative", "gender": "masculine"},
         "die": {"definite": True, "case": "nominative", "gender": "feminine"},
@@ -640,8 +641,12 @@ class Ordinal:
 class Year:
     """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, two such years
     that a range mark joins, the lower one first, as in `1939-1945`, and a number from 1100 to 1999 that ends its
-    clause, as in `Das war 1989.`. A word after the number, as in `1989 Euro` or `1989 Menschen`, keeps the
-    cardinal. Amtliches Regelwerk 2024, § 36 (1.6): "dreizehn, siebenhundert, neunzehnhundertneunundachtzig"."""
+    clause after a lowercase word, as in `Das war 1989.`.
+
+    German writes nouns with a capital (Regelwerk 2024, § 55: "Substantive werden großgeschrieben."), so a capital
+    word before the number, as in `Seite 1500.`, `Zimmer 1234.` or `Nr. 1500.`, names a numbered thing and keeps
+    the cardinal. So do a word after the number, as in `1989 Euro`, and a verb of `count_verbs`, whose object is
+    an amount, as in `Er hat 1500.`."""
     name: str = "year"
     form: Form = Form.YEAR
 
@@ -650,6 +655,7 @@ class Year:
 
     def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         year_words = frozenset(request.data["year_words"])
+        count_verbs = frozenset(request.data["count_verbs"])
         marks = frozenset(request.data["range_marks"])
         words = context_words(tokens)
         breaks = clause_breaks(text)
@@ -661,7 +667,8 @@ class Year:
                 claimed |= {first, second}
         for number in numbers:
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            bare = (1100 <= int(number.integer) <= 1999
+            bare = (1100 <= int(number.integer) <= 1999 and before and before[0][:1].islower()
+                    and before[0] not in count_verbs
                     and not clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks))
             if number in claimed or bare or (before and before[0] in year_words):
                 yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
