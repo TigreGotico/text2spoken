@@ -12,7 +12,7 @@ The file `text2spoken/lang/da.py` reads Danish. It needs no extra, because its n
 
 ## What it reads
 
-The file reads cardinals, decimals and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
+The file reads cardinals, decimals, ordinals and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -27,6 +27,9 @@ The file reads cardinals, decimals and lexicon entries. The decimal mark is the 
 | `100,0` | `da-DK` | hundrede komma nul |
 | `-5` | `da-DK` | minus fem |
 | `Klassen har 27 elever.` | `da-DK` | Klassen har syvogtyve elever. |
+| `Det er den 21. gang.` | `da-DK` | Det er den enogtyvende gang. |
+
+A number with a full stop reads as an ordinal when a space and a lowercase word that is no month name follow it. A number at the end of a sentence reads as a cardinal, as in `Vi var 21.`
 
 ## Gender
 
@@ -71,6 +74,7 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | andlo, native Danish answers on text2spoken issue 709 | The form of 1 follows the noun: "en bil", "hundrede og en bil", but "et hus", "tusind og et hus", and "en" with no noun. The readings "en komma fem", "tusind og en" and "tusind" |
 | English Wiktionary, "Danish common-gender nouns", "Danish neuter nouns" and "Danish nouns with multiple genders" (CC BY-SA 4.0) | The gender of each noun in `da_noun_genders.json`: 10,682 common-gender and 3,417 neuter category members |
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
+| Dansk Sprognævn, Retskrivningsordbogen, «enogtyvende» | The ordinal of 21 as one word, a talord |
 | numtag | The words of each cardinal |
 
 The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Each row in `tests/data/da.tsv` cites a source. A native speaker, andlo, checked the rows of the gender of 1, of `1,5`, of `1001` and of `1000`.
@@ -79,7 +83,7 @@ The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Eac
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Hun kom ind på en 3. plads.` | `da-DK` | stays as written | An ordinal stays as written. |
+| `Han kom den 21. maj.` | `da-DK` | stays as written | A date stays as written. An ordinal before a month name or before a capital stays as written too. |
 | `20%` | `da-DK` | stays as written | A percentage stays as written, as in a language with no file. |
 | `5 €` | `da-DK` | stays as written | A sum of money stays as written. |
 | `25/12/2024` | `da-DK` | stays as written | A numeric date stays as written. |
