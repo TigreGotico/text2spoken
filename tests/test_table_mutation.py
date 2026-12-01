@@ -108,6 +108,7 @@ PT_ENTRIES = {
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
     "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º",
     "ordinal_marks": "ª", "regnal_titles": "D", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
+    "compound_noun_gender": "capital social",
     "currency_noun_gender": "córdobas",
     "gender_suffixes": freeze(["a", "feminine"]), "patterns": "date_named", "time_units": "h",
     "time_contractions": "às", "time_article_prepositions": "as",
@@ -227,7 +228,7 @@ ENTRIES = {
         "currency_words": "euro", "year_words": "in het jaar", "year_prepositions": "in", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
-        "time_words": "om", "time_vetoes": "per",
+        "time_words": "om", "time_vetoes": "per", "time_leads": "het is",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
     },
     "ru": {
