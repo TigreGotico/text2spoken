@@ -53,7 +53,8 @@ A fraction is a cardinal and an ordinal, written apart: Taaladvies.net, "Aaneens
 "Bij breuken is de teller een hoofdtelwoord en de noemer een rangtelwoord [...] Teller en noemer worden los van elkaar
 geschreven", "Twee derde van de tekst", and "Het rangtelwoord in de noemer krijgt meestal geen meervouds -n". The
 numerator 1 reads "een", as Onze Taal, "telwoord", writes "Breuken bestaan uit een hoofdtelwoord en een rangtelwoord:
-een derde, drie vierde". 1/2 stays as written: its word "half" takes the form "halve" before some nouns (Wiktionary,
+een derde, drie vierde". A quarter reads "kwart": e-ANS, 7.3 "Breukgetallen", "voor één vierde (1/4) een kwart (en
+twee kwart (2/4), drie kwart (3/4))". 1/2 stays as written: its word "half" takes the form "halve" before some nouns (Wiktionary,
 "half", "een halve fles water"), and the file does not know the noun. A mixed number of a half with no word after it
 reads the whole part and "en een half": Onze Taal, "Hoe schrijf je 2½ in letters: tweeënhalf, twee en half,
 tweeëneenhalf of twee en een half?" (https://onzetaal.nl/taalloket/twee): "Zowel tweeënhalf als twee en een half is
@@ -138,7 +139,13 @@ vijftig'". A full hour reads the hour and "uur" only. The full stop and the colo
 / 8u.30 / 8.30 u. / 8.30 uur", gives "In een gewone tekst is 8.30 uur of 8.30 u. correct" and "Daarnaast is een
 notatie met dubbele punten mogelijk: 17:03:16". A clock time needs evidence: "uur" after it, or "om" before it, as in
 the same page, "De vergadering begint om 8.30 uur". So `16:9` and `de tijd 3:16` stay as written. No source gives a
-reading of the seconds, so a time with seconds stays as written. "om" is no evidence when a word of `time_vetoes` (a
+reading of the seconds, so a time with seconds stays as written. "het is" before the number is evidence too:
+Taaladvies.net, "Tien na of over drie", "Het is tien over drie", and WNT, "half" (I), "'t Is schier halff twee". With
+no "uur" written, an hour of 1 to 11 reads :15 and :30 as the quarters of the hour: the Taaladvies.net page gives "kwart
+over vier", and WNT, "half" (I), gives "Half één, half twee enz. [...] Benamingen met welke men de tijdstippen aanduidt,
+waarop het uur tusschen klokke twaalf en klokke één, kl. twee enz. voor de helft verstreken is". It writes the half as
+one word, as Taaladvies.net, "Kloktijden", writes "dertien voor halfnegen". So `Het is 2:30` reads "Het is halfdrie".
+An hour from 12, as in `om 14.30 uur`, reads as a digital clock. "om" is no evidence when a word of `time_vetoes` (a
 currency word, a unit symbol or "per") follows the number, as in `om 1.15 euro` and `om 2.50 per stuk`: these are amounts.
 
 A run of digits with phone evidence reads digit by digit, as in es and de: no source found for a spoken grouping of a
@@ -252,6 +259,7 @@ DATA = freeze({
                     {"mark": ".", "seconds": False, "needs": "evidence"}],
     "time_suffixes": [" uur"],
     "time_words": ["om"],
+    "time_leads": ["het is"],
     "time_vetoes": ["per", "euro", "Euro", "EURO", "cent", "EUR", "kg", "g", "km", "m", "cm", "mm", "l", "ml"],
     "phone_shapes": [],
     "phone_unit_shapes": [],
@@ -320,6 +328,8 @@ class DutchSpeller:
         top = FRACTION_ONE if bounded_integer(numerator) == 1 else self.cardinal(numerator, features, request)
         if bounded_integer(denominator) == 2:
             return f"{top} half"
+        if bounded_integer(denominator) == 4:
+            return f"{top} kwart"
         return f"{top} {self.ordinal(denominator, features, request)}"
 
 
@@ -628,13 +638,18 @@ def speak_year(span: Span, context: SpanContext) -> str:
 
 def speak_time(span: Span, context: SpanContext) -> str:
     """The hour, "uur" and the minutes, which drop when they are zero. The " uur" after the digits is the "uur" of
-    the reading."""
+    the reading. With no "uur" written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and
+    the next hour, as one word."""
     fields = span.fields
     if fields["second"] is not None:
         raise DeclinedReading("no Dutch source gives a reading of the seconds of a clock time")
     request = context.request
-    words = f"{SPELLER.cardinal(str(fields['hour']), Features(), request)} uur"
-    minute = fields["minute"]
+    hour, minute = fields["hour"], fields["minute"]
+    if not fields["suffix"] and 1 <= hour <= 11 and minute in (15, 30):
+        if minute == 15:
+            return f"kwart over {SPELLER.cardinal(str(hour), Features(), request)}"
+        return f"half{SPELLER.cardinal(str(hour + 1), Features(), request)}"
+    words = f"{SPELLER.cardinal(str(hour), Features(), request)} uur"
     return f"{words} {SPELLER.cardinal(str(minute), Features(), request)}" if minute else words
 
 
