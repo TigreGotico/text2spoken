@@ -20,7 +20,8 @@ before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un un
 dues-centes". `noun_gender` gives the gender of a noun and its plural, from DIEC2 of the IEC: "casa f.", "problema m.".
 Another singular noun in -a is feminine (`gender_suffixes`): GIEC section 7.2.1.2 names "una classe majoritària, amb
 la marca flexiva ‑a" of the feminine, and section 7.2.1.1 a minor class of the masculine "amb la marca ‑a
-(esdevinguda ‑e‑ en el plural)", which the table lists. A noun of `common_gender_nouns` is "m. i f." in DIEC2, as "poeta", so it gives no gender
+(esdevinguda ‑e‑ en el plural)", which the table lists. A noun of `common_gender_nouns` is "m. i f." in DIEC2, as "poeta" and the nouns in -ista "artista", "periodista", "dentista", "turista",
+"taxista", "ciclista", "pianista" and "especialista", so it gives no gender
 and the number reads as with no noun. A plural in -es is also the plural of a masculine noun with
 "la vocal de suport ‑e" (section 7.2.1.1), so only the table gives the gender of a plural. A word of `function_words`
 is no noun. A number with the group mark before a noun of unknown gender, as `2.000 llibres`, stays as written
@@ -173,7 +174,10 @@ DATA = freeze({
                     "imatge": "feminine", "imatges": "feminine", "font": "feminine", "fonts": "feminine",
                     "mare": "feminine", "mares": "feminine", "ciutat": "feminine", "ciutats": "feminine"},
     "gender_suffixes": {"a": "feminine"},
-    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates"],
+    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates", "artista", "artistes",
+                            "periodista", "periodistes", "dentista", "dentistes", "turista", "turistes",
+                            "taxista", "taxistes", "ciclista", "ciclistes", "pianista", "pianistes",
+                            "especialista", "especialistes"],
 })
 
 VARIETIES = (
