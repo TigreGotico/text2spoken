@@ -178,7 +178,7 @@ ENTRIES = {
     "eu": {
         "number_marks": "Latn", "defaults": "clock", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zero",
         "leads": "-", "case_suffixes": "ko", "time_suffixes": "etan", "time_words": "arratsaldeko",
-        "day_periods": "pm", "day_period_words": "15", "hour_words": "1", "months": "martxoaren", "roman_nouns": "urte",
+        "day_periods": "pm", "day_period_words": "15", "hour_words": "1", "fraction_minutes": "15", "time_verbs": "dira", "months": "martxoaren", "roman_nouns": "urte",
         "code_nouns": "Lege", "ordinal_words": "1",
         "ordinal_suffix": DELETE, "fraction_names": "2", "fraction_word": DELETE, "percent": "word",
         "currencies": "EUR", "units": "kg", "operators": "+", "patterns": "expression", "abbreviations": "etab.",
