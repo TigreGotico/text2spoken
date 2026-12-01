@@ -92,7 +92,9 @@ before a number, "número n., núm.", "pàgina p., pàg.", "article art.", "cap�
 in lowercase, as DNV "senyor" writes it: "La senyora Fuster els rebrà de seguida". "prof." abbreviates "professor/a",
 so it stays as written: the file does not know the gender.
 
-A numeric date stays as written, and so does a clock time: ovos-date-parser has no Catalan `spoken_*` reading. A
+A clock time with `:` or `.` reads after "les" in the quarter system of the IEC, "Les notacions horàries", which
+counts a quarter toward the next hour: "són les vuit i cinc" (20.05), "són dos quarts de nou" (20.30), "un quart de
+sis del matí" (5.15). A numeric date stays as written: ovos-date-parser has no Catalan `spoken_*` reading. A
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
 17.5).
 
@@ -117,6 +119,7 @@ from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
+from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
@@ -134,6 +137,11 @@ DATA = freeze({
     "of_words": ["de", "del", "dels"],
     "date_words": ["el", "l'", "l’", "del", "al", "pel", "dia"],
     "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
+    "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
+                    {"mark": ".", "seconds": False, "needs": "evidence"}],
+    "time_words": ["les"],
+    "time_suffixes": [" h"],
+    "minute_phrases": {"15": "un quart", "30": "dos quarts", "45": "tres quarts"},
     "currency_symbols": ["EUR", "USD"],
     "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"}},
     "currency_genders": {"EUR": "masculine", "USD": "masculine"},
@@ -425,6 +433,39 @@ def speak_money(span: Span, context: SpanContext) -> str:
 
 
 @dataclass(frozen=True)
+class Clock:
+    """The shared clock recognizer after "les". A quarter of the hour takes a lowercase "les" into its span, because
+    the quarter names the next hour with no article: "a les 5.15" reads "a un quart de sis". After "Les" the
+    quarter reads as minutes, so that the sentence keeps its capital. The symbol h after the time does not read:
+    "les 5.15 h són un quart de sis del matí"."""
+    name: str = "time_clock"
+    form: Form = Form.TIME
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        phrases = request.data["minute_phrases"]
+        for span in SHARED["time_clock"].find(text, tokens, request):
+            quarter = str(span.fields["minute"]) in phrases and text.endswith("les ", 0, span.start)
+            yield replace(span, start=span.start - 4 * quarter, fields=FrozenMap({**span.fields, "suffix": ""}))
+
+
+def speak_time(span: Span, context: SpanContext) -> str:
+    """The quarter system of the IEC, "Les notacions horàries", section 4: a quarter counts toward the next hour,
+    "són dos quarts de nou" (20.30), "un quart de sis del matí" (5.15). Other minutes read after the hour of the
+    12-hour clock, "són les vuit i cinc" (20.05). The hour is feminine, as "les dues"; "la una" takes another
+    article, so one o'clock with other minutes stays as written."""
+    request, fields = context.request, span.fields
+    hour, minute = fields["hour"], fields["minute"]
+    if str(minute) in request.data["minute_phrases"] and not (context.before and context.before[-1] == "Les"):
+        phrase = request.data["minute_phrases"][str(minute)]
+        return f"{phrase} {of(counted(str(twelve_hour(hour + 1)), F.value, request))}"
+    face = twelve_hour(hour)
+    if face == 1:
+        raise DeclinedReading("one o'clock takes the article la, not les")
+    words = counted(str(face), F.value, request)
+    return f"{words} i {SPELLER.cardinal(str(minute), Features(), request)}" if minute else words
+
+
+@dataclass(frozen=True)
 class Ordinal:
     """`1r`, `2n`, `4t`, `5è`, `2a`: a whole number and a letter of `ordinal_marks` that is the last letter of the
     ordinal word of the number, in the gender of the letter. A full stop after the letter is part of the ordinal
@@ -556,14 +597,14 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
-                 SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
+                 SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
                  OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"], SHARED["decimal"],
                  ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal,
         Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
-        Form.DATE: speak_cldr_date, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.DATE: speak_cldr_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
     writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
