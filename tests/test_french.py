@@ -640,6 +640,7 @@ def test_an_ordinal_marker_that_does_not_fit_the_number_stays_as_written(written
         ("3,01", "trois virgule zéro un"),
         ("3,00", "trois virgule zéro zéro"),
         ("3,100", "trois virgule un zéro zéro"),
+        ("3,1416", "trois virgule quatorze cent seize"),
         ("21,21", "vingt et un virgule vingt et un"),
         ("-0,5", "moins zéro virgule cinq"),
         ("+2,5", "plus deux virgule cinq"),
