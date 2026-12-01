@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a229](https://github.com/TigreGotico/text2spoken/tree/0.0.2a229) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a228...0.0.2a229)
+
+**Merged pull requests:**
+
+- fix\(da\): read a year 1100-1999 after "i" in hundreds [\#893](https://github.com/TigreGotico/text2spoken/pull/893) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(es\): keep la una after a written la, read para after the half in America [\#882](https://github.com/TigreGotico/text2spoken/pull/882) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a228](https://github.com/TigreGotico/text2spoken/tree/0.0.2a228) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a227...0.0.2a228)
@@ -367,10 +376,6 @@
 ## [0.0.2a182](https://github.com/TigreGotico/text2spoken/tree/0.0.2a182) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a181...0.0.2a182)
-
-**Merged pull requests:**
-
-- chore: take the rows figure out of the PR test path [\#752](https://github.com/TigreGotico/text2spoken/pull/752) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a181](https://github.com/TigreGotico/text2spoken/tree/0.0.2a181) (2026-11-28)
 
