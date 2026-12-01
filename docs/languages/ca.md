@@ -30,6 +30,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Va obtenir 1/3 dels vots.` | `ca-ES` | Va obtenir un terç dels vots. |
 | `Costa 21 €.` | `ca-ES` | Costa vint-i-un euros. |
 | `Costa 20 milions €.` | `ca-ES` | Costa vint milions d'euros. |
+| `Costa 37,05 €.` | `ca-ES` | Costa trenta-set euros amb cinc cèntims. |
 | `Vam pagar 10 $.` | `ca-ES-valencia` | Vam pagar deu dòlars. |
 | `Pesa 3 kg.` | `ca-ES` | Pesa tres quilograms. |
 | `Fa 2 h que espere.` | `ca-ES` | Fa dues hores que espere. |
@@ -111,7 +112,7 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `La 2.a edició.` | `ca-ES` | stays as written | An ordinal with a full stop before its letter stays as written. |
 | `Espera 1/2 hora.` | `ca-ES` | stays as written | "mig" agrees with its noun ("mitja hora"), so 1/2 before a word stays as written. |
 | `Vam quedar el 3/4.` | `ca-ES` | stays as written | After `el`, `del` and the other date words, a fraction may be a date, so it stays as written. |
-| `Costa 2,50 €.` | `ca-ES` | stays as written | An amount with cents stays as written. |
+| `Costa 2,5 €.` | `ca-ES` | stays as written | An amount with one decimal, or a currency with no minor unit in the file, stays as written. |
 | `Costa 2 £.` | `ca-ES` | stays as written | CLDR gives the pound no gender, so an amount whose words change in the feminine stays as written. |
 | `Costa 20 M€.` | `ca-ES` | Costa vint M€. | `M€` and `MEUR` do not read as "milions d'euros". |
 | `Fa -5 €.` | `ca-ES` | Fa menys cinc €. | A negative amount reads the number and keeps the sign. |
