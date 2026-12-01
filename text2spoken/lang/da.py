@@ -77,7 +77,7 @@ class DaSpeller(NumtagSpeller):
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         """A year from 1100 to 1999 in hundreds, and the rest after "og", the long form of Nyt fra Sprognævnet
-        1999/1. Nyt fra Sprognævnet 1986, marts, gives 1900 as "nitten hundrede"."""
+        1999/1: "Den lange udtale er den traditionelle, og det er den der kan bruges ved alle årstal"."""
         hundreds, rest = divmod(int(digits), 100)
         if not 11 <= hundreds <= 19:
             return self.cardinal(digits, features, request)
@@ -106,15 +106,17 @@ def speak_da_cardinal(span: Span, context: SpanContext) -> str:
 @dataclass(frozen=True)
 class Year:
     """A number from 1100 to 1999 right after a word of `year_prepositions`, as in `Det skete i 1972.`, with no
-    lowercase word after it. Dansk Sprognævn, Nyt fra Sprognævnet 1999/1: "Et årstal som 1972 kan enten udtales
-    nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den traditionelle". A
-    lowercase word after the number shows a count, as in `i 1972 kommuner`, so the number stays a cardinal."""
+    lowercase word after it and no group mark. Dansk Sprognævn, Nyt fra Sprognævnet 1999/1: "Et årstal som 1972
+    kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den
+    traditionelle". A lowercase word after the number shows a count, as in `i 1972 kommuner`, and a group mark
+    shows a count, as in `i 1.972`, so the number stays a cardinal."""
     name: str = "year"
     form: Form = Form.YEAR
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for number in numbers_in(text, request):
-            if number.fraction is not None or not 1100 <= int(number.integer) <= 1999 \
+            if number.fraction is not None or not text[number.start:number.end].isdecimal() \
+                    or not 1100 <= int(number.integer) <= 1999 \
                     or text[number.start - 1:number.start] != " ":
                 continue
             if not any(text[max(0, number.start - len(word) - 1):number.start - 1].lower() == word
