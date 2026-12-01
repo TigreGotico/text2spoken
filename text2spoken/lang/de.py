@@ -143,6 +143,8 @@ DATA = freeze({
     "time_nouns": ["sekunde", "minute", "stunde", "tag", "woche", "monat", "jahr", "jahrzehnt", "jahrhundert",
                    "nacht", "moment", "augenblick"],
     "accusative_verbs": ["kostet", "kosten", "kostete", "kosteten"],
+    "date_verbs": ["geboren", "gestorben", "starb", "gegründet", "erbaut", "erschienen", "erschien", "entstand",
+                   "begann", "endete", "fiel", "fielen"],
     "determiners": {
         "der": {"definite": True, "case": "nominative", "gender": "masculine"},
         "die": {"definite": True, "case": "nominative", "gender": "feminine"},
@@ -542,7 +544,8 @@ class BarePrice:
         breaks = clause_breaks(text)
         for number in numbers_in(text, request):
             fraction = number.fraction or ""
-            if (number.sign or not number.integer.strip("0") or bounded_integer(number.integer) >= 1000
+            value = bounded_integer(number.integer) if number.integer else 0
+            if (number.sign or not value or value >= 1000
                     or len(fraction) != 2 or fraction[0] == "0" or not is_bounded(text, number.start, number.end)):
                 continue
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
@@ -668,8 +671,16 @@ class Ordinal:
 
 @dataclass(frozen=True)
 class Year:
-    """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, and two such years
-    that a range mark joins, the lower one first, as in `1939-1945`."""
+    """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, two such years
+    that a range mark joins, the lower one first, as in `1939-1945`, and a number from 1100 to 1999 directly
+    after a word of `date_verbs`, as in `Goethe starb 1832.` or `Das Buch erschien 1774 in Leipzig.`.
+    German reads such years in hundreds (PONS Deutsches Rechtschreibwörterbuch, «Jahreszahl», usage note:
+    "Jahreszahlen von 1100 bis 1999 in Hunderten zusammengefasst werden (sprich: „neunzehnhundertneunundneunzig“
+    und nicht: „eintausendneunhundertneunundneunzig“)").
+
+    A capital word after the number keeps the cardinal, as in `Er starb 1500 Meter vor dem Ziel`: German writes
+    nouns with a capital (Regelwerk 2024, § 55: "Substantive werden großgeschrieben."). A number with no date
+    word before it keeps the cardinal, because `Das war 1500.` can be a price or a count."""
     name: str = "year"
     form: Form = Form.YEAR
 
@@ -678,6 +689,7 @@ class Year:
 
     def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         year_words = frozenset(request.data["year_words"])
+        date_verbs = frozenset(request.data["date_verbs"])
         marks = frozenset(request.data["range_marks"])
         words = context_words(tokens)
         breaks = clause_breaks(text)
@@ -689,7 +701,10 @@ class Year:
                 claimed |= {first, second}
         for number in numbers:
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            if number in claimed or (before and before[0] in year_words):
+            after = clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks)
+            dated = (1100 <= int(number.integer) <= 1999 and before and before[0] in date_verbs
+                     and not (after and after[0][:1].isupper()))
+            if number in claimed or dated or (before and before[0] in year_words):
                 yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
                            recognizer=self.name)
 

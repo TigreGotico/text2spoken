@@ -256,8 +256,14 @@ def speak_time(span: Span, context: SpanContext) -> str:
     `00:00etan` reads "zero orduan", the formal reading of Araua 35, page 184.
 
     A time with `a.m.` or `p.m.` after it takes the day period of its hour (Araua 203, note 34, page 49):
-    `12:15 a.m.` reads "gaueko hamabiak eta hamabost". Section 14.2, on the same page, reads `12:15` as "hamabiak
-    eta hamabost" or "hamabiak eta laurden", and this file reads the minutes as a number."""
+    `12:15 a.m.` reads "gaueko hamabiak eta laurden". Section 14.2, on the same page, reads `12:15` as "hamabiak
+    eta hamabost" or "hamabiak eta laurden". Euskaltzaindia, Araua 35, "Orduak nola esan", page 185, gives the
+    words of `fraction_minutes` for a time with no ending: "ordu biak eta laurden, hirurak eta laurden", and "ordu
+    bi eta erdiak, hiru eta erdiak", where the hour of a half takes no article. Other minutes, and the minutes of a
+    time with an ending, which the written form gives in the singular, as `15:30ean`, read as a number.
+
+    A time that tells the hour before a word of `time_verbs`, as `Orain 2:15 dira`, reads with no day period when
+    its hour is 12 or below, as in "Ordu biak dira" of Araua 35, page 182: "ordu biak eta laurden dira"."""
     request = context.request
     data = request.data
     fields = span.fields
@@ -266,12 +272,16 @@ def speak_time(span: Span, context: SpanContext) -> str:
     twelve = request.params.clock == "12h"
     face = twelve_hour(hour) if twelve else hour
     stem = data["hour_words"].get(str(face)) or _cardinal(str(face), request)
+    fraction = None if fields["suffix"] else data["fraction_minutes"].get(str(minute))
     if minute == 0:
         words = stem if fields["suffix"] else attach(stem, "", "ak")
+    elif minute == 30 and fraction:
+        words = f"{stem} eta {attach(fraction, '', 'ak')}"
     else:
-        words = f"{attach(stem, '', 'ak')} eta {_cardinal(str(minute), request)}"
+        words = f"{attach(stem, '', 'ak')} eta {fraction or _cardinal(str(minute), request)}"
     written_period = context.before and context.before[-1].lower() in data["time_words"]
-    if twelve and not written_period:
+    told = not fields["suffix"] and hour <= 12 and context.after and context.after[0] in data["time_verbs"]
+    if twelve and not (written_period or told):
         words = f"{data['day_period_words'][str(hour)]} {words}"
     return words
 
@@ -561,7 +571,9 @@ class BasqueTime:
     """`15:00etan`, `00:08an`, `arratsaldeko 7:10`, `7:10 p.m.`: a clock time with a case ending, after a word of
     the `time_words` table, which names a day period, or before `a.m.` or `p.m.` (Araua 203, note 34, page 49). A
     time with none of these, as in a timetable, stays as written. `24:00` closes a day, as in
-    `08:00etatik 24:00etara` (Araua 203, section 14.2, page 50)."""
+    `08:00etatik 24:00etara` (Araua 203, section 14.2, page 50). A word of `time_verbs` after a time with no ending
+    is evidence too, as in `Orain 2:15 dira`: the plural verb agrees with the hour, and a ratio or a verse, as
+    `3:16 da`, takes the singular "da"."""
     name: str = "basque_time"
     form: Form = Form.TIME
 
@@ -570,6 +582,7 @@ class BasqueTime:
         words = context_words(tokens)
         breaks = clause_breaks(text)
         time_words = frozenset(data["time_words"])
+        time_verbs = frozenset(data["time_verbs"])
         for match in _CLOCK.finditer(fold_digits(text)):
             start, end = match.span()
             if (start and is_word_char(text[start - 1])) or not _cluster_edge(text, start, end):
@@ -594,7 +607,8 @@ class BasqueTime:
             if suffix and suffix not in data["time_suffixes"]:
                 continue
             before = clause_window(text, words, start, end, -1, limit=1, breaks=breaks)
-            if not (suffix or (before and before[0].lower() in time_words)):
+            after = clause_window(text, words, start, stop, 1, limit=1, breaks=breaks)
+            if not (suffix or (before and before[0].lower() in time_words) or (after and after[0] in time_verbs)):
                 continue
             yield Span(start, stop, Form.TIME,
                        FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": None,
@@ -833,6 +847,8 @@ DATA = freeze({
                          "18": "arratsaldeko", "19": "arratsaldeko", "20": "arratsaldeko", "21": "gaueko",
                          "22": "gaueko", "23": "gaueko", "24": "gaueko"},
     "hour_words": {"0": "zero ordu", "1": "ordu bat", "2": "ordu bi"},
+    "fraction_minutes": {"15": "laurden", "30": "erdi"},
+    "time_verbs": ["dira"],
     "months": ["urtarrilaren", "otsailaren", "martxoaren", "apirilaren", "maiatzaren", "ekainaren", "uztailaren",
                "abuztuaren", "irailaren", "urriaren", "azaroaren", "abenduaren"],
     "code_nouns": ["Lege", "lege", "Dekretu", "dekretu"],

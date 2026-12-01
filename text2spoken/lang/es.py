@@ -64,7 +64,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.numbers import written_amount
@@ -111,7 +111,8 @@ DATA = freeze({
     "day_periods": {"am": ["a. m.", "a.m."], "pm": ["p. m.", "p.m."]},
     "day_period_words": {"madrugada": "de la madrugada", "mañana": "de la mañana", "mediodía": "del mediodía",
                          "tarde": "de la tarde", "noche": "de la noche"},
-    "minute_phrases": {"0": "en punto", "15": "y cuarto", "30": "y media", "45": "menos cuarto"},
+    "minute_phrases": {"0": "en punto", "15": "y cuarto", "30": "y media"},
+    "minutes_to": {"form": "{hour} menos {minutes}", "quarter": "cuarto"},
     "months": MONTHS,
     "month_variants": MONTH_VARIANTS,
     "first_of_month": "cardinal",
@@ -210,10 +211,14 @@ DATA = freeze({
 _PARTED = "es_ordinal_parted"
 """Request memo key: the start of each ordinal that a mark parts from the next word."""
 
-AMERICA = {"first_of_month": "ordinal", "percent": {"whole": "ciento por ciento"}, "leads": {"#": "número"}}
+AMERICA = {"first_of_month": "ordinal", "percent": {"whole": "ciento por ciento"}, "leads": {"#": "número"},
+           "minutes_to": {"form": "{minutes} para {article} {hour}", "quarter": "un cuarto"}}
 """What every American variety changes: `primero` for the first day of the month (DPD «primero», 3), `ciento por
-ciento` for a whole percentage (DPD «ciento», 3), and `número` for `#`, which DPD appendix 4 marks as American. The
-euro cent is `céntimo` in every variety (DPD «euro», 3)."""
+ciento` for a whole percentage (DPD «ciento», 3), `número` for `#`, which DPD appendix 4 marks as American, and
+`para` after the half hour (DPD «hora», 2.1.1: "en el español americano, se emplea la fórmula un cuarto para en lugar
+de menos cuarto"; "se expresan primero los minutos, seguidos de la preposición para y la indicación de la hora
+siguiente (veinte para las tres, cinco para las cuatro, etc.)"). The euro cent is `céntimo` in every variety (DPD
+«euro», 3)."""
 
 POINT = {"decimal_mark": "."}
 """The decimal point and the group comma of CLDR `es_419`, which `es_MX`, `es_US` and the other American locales
@@ -507,10 +512,22 @@ def _hour(hour: int, request: Request) -> str:
     return SPELLER.cardinal(str(hour), Features(gender=F), request)
 
 
+def _twenty_four(fields: FrozenMap, request: Request) -> bool:
+    """`12:31` to `12:59` and `1:31` to `1:59` keep the 24-hour reading, because the next hour does not agree
+    with the written article: "las 12:45" is not "la una", "la 1:45" is not "las dos"."""
+    hour, minute = fields["hour"], fields["minute"]
+    twelve = 1 <= hour <= 12 and minute and not (hour in (1, 12) and minute > 30) and not fields["suffix"]
+    return fields["period"] is None and request.params.minute_style != "phrase" and not twelve
+
+
 def speak_time(span: Span, context: SpanContext) -> str:
     """The 24-hour model reads the hour and the minutes as numbers: "las once treinta horas" for `11:30 h`, and
     the symbol `h` reads `horas` except after `la una` (DPD «hora», 5.4). A full hour reads `horas`: "a las
     diecinueve horas" (DPD «hora», 3.d).
+
+    An hour from 1 to 12 with minutes and no `h` is the 12-hour model of DPD «hora», 2.1.1: up to the half the
+    minutes follow `y` ("las dos y diez"), after it `menos` and the next hour ("tres menos veinte"), or in America the
+    minutes, `para` and the next hour with its article ("veinte para las tres"), from `minutes_to`.
 
     A written `a. m.` or `p. m.`, or `minute_style="phrase"`, gives the 12-hour model of DPD «hora», 2.1: `y
     cuarto`, `y media`, `menos cuarto`, `y diez`, `menos veinte`, and the part of the day."""
@@ -518,7 +535,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
     data = request.data
     fields = span.fields
     hour, minute, period = fields["hour"], fields["minute"], fields["period"]
-    if period is None and request.params.minute_style != "phrase":
+    if _twenty_four(fields, request):
         words = [_hour(hour, request)]
         if minute:
             words.append(_plain_cardinal(str(minute), request) if minute >= 10
@@ -534,8 +551,12 @@ def speak_time(span: Span, context: SpanContext) -> str:
     elif minute <= 30:
         words = [_hour(face, request), phrase or f"y {_plain_cardinal(str(minute), request)}"]
     else:
-        words = [_hour(twelve_hour(hour + 1), request),
-                 phrase or f"menos {_plain_cardinal(str(60 - minute), request)}"]
+        face = twelve_hour(hour + 1)
+        to = data["minutes_to"]
+        minutes = to["quarter"] if minute == 45 else _plain_cardinal(str(60 - minute), request)
+        reading = to["form"].format(hour=_hour(face, request), article="la" if face == 1 else "las", minutes=minutes)
+        article = fields["prefix"]
+        words = [reading[0].upper() + reading[1:] if article[:1].isupper() else reading]
     if period is not None or hour == 0 or hour >= 13:
         words.append(data["day_period_words"][_day_period(hour)])
     return " ".join(words)
@@ -627,7 +648,23 @@ class Clock:
         for span in clock.find(text, tokens, with_symbol):
             if span.fields["suffix"] or span.start not in spans:
                 spans[span.start] = span
-        return iter(sorted(spans.values(), key=lambda span: span.start))
+        return iter(sorted((self._with_article(span, text, request) for span in spans.values()),
+                           key=lambda span: span.start))
+
+    @staticmethod
+    def _with_article(span: Span, text: str, request: Request) -> Span:
+        """A `minutes_to` form that places the article takes the written article into the span, as `las 2:40`
+        reads "veinte para las tres"."""
+        fields = span.fields
+        if ("{article}" not in request.data["minutes_to"]["form"] or fields["minute"] <= 30
+                or _twenty_four(fields, request)):
+            return span
+        head = text[:span.start]
+        words = head.split()
+        if not words or not head.endswith(" ") or words[-1].lower() not in request.data["time_words"]:
+            return span
+        return replace(span, start=len(head.rstrip()) - len(words[-1]),
+                       fields=FrozenMap({**fields, "prefix": words[-1]}))
 
 
 @dataclass(frozen=True)
