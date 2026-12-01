@@ -670,7 +670,9 @@ class TimeClock:
     period), `day_period` (a written day period, as for `9.30 am` in English, where `9.30` alone is a decimal) or
     `none` (the mark itself, as for `14h30` in Portuguese). A mark with `closes_hour` may also close an hour with
     no minutes, as for `14h` in Portuguese. A seconds field is no evidence, because a duration such as `1:23:45`
-    has one. Any other hour with no minutes needs a written day period, as in `9am`."""
+    has one. Any other hour with no minutes needs a written day period, as in `9am`. A time word is no evidence
+    when a currency word, a currency symbol, a unit symbol or a word of `time_vetoes` comes after the number, as in
+    Dutch `om 1.15 euro`."""
     name: str = "time_clock"
     form: Form = Form.TIME
 
@@ -682,6 +684,8 @@ class TimeClock:
         words = context_words(tokens)
         breaks = clause_breaks(text)
         time_words = frozenset(w.lower() for w in data.get("time_words", ()))
+        vetoes = frozenset((*data.get("time_vetoes", ()), *data.get("currency_words", ()),
+                            *data.get("currency_symbols", ()), *data.get("unit_symbols", ())))
         periods = data.get("day_periods", FrozenMap())
         suffixes = data.get("time_suffixes", ())
         folded = fold_digits(text)
@@ -720,9 +724,12 @@ class TimeClock:
                 if end + len(suffix) < len(text) and is_word_char(text[end + len(suffix)]):
                     continue
                 before = clause_window(text, words, start, end, -1, limit=1, breaks=breaks)
-                if not (needs == "none" or period is not None or suffix
-                        or (before and before[0].lower() in time_words)):
-                    continue
+                if not (needs == "none" or period is not None or suffix):
+                    if not (before and before[0].lower() in time_words):
+                        continue
+                    after = clause_window(text, words, start, end, 1, limit=1, breaks=breaks)
+                    if after and after[0] in vetoes:
+                        continue
                 yield Span(start, end + len(suffix), Form.TIME,
                            FrozenMap({"hour": hour, "minute": minute, "second": second, "period": period,
                                       "prefix": "", "suffix": suffix}), trail=trail, recognizer=self.name)

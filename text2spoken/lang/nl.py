@@ -138,7 +138,8 @@ vijftig'". A full hour reads the hour and "uur" only. The full stop and the colo
 / 8u.30 / 8.30 u. / 8.30 uur", gives "In een gewone tekst is 8.30 uur of 8.30 u. correct" and "Daarnaast is een
 notatie met dubbele punten mogelijk: 17:03:16". A clock time needs evidence: "uur" after it, or "om" before it, as in
 the same page, "De vergadering begint om 8.30 uur". So `16:9` and `de tijd 3:16` stay as written. No source gives a
-reading of the seconds, so a time with seconds stays as written.
+reading of the seconds, so a time with seconds stays as written. "om" is no evidence when a currency word, a unit
+symbol or "per" follows the number, as in `om 1.15 euro` and `om 2.50 per stuk`: these are amounts.
 
 A run of digits with phone evidence reads digit by digit, as in es and de: no source found for a spoken grouping of a
 Dutch number, and Wikipedia, "Telephone numbers in the Netherlands", gives only the written plan: "Geographical
@@ -251,6 +252,7 @@ DATA = freeze({
                     {"mark": ".", "seconds": False, "needs": "evidence"}],
     "time_suffixes": [" uur"],
     "time_words": ["om"],
+    "time_vetoes": ["per"],
     "phone_shapes": [],
     "phone_unit_shapes": [],
     "phone_kept_shapes": [],

@@ -22,3 +22,14 @@ def test_a_line_break_or_a_tab_after_the_year_words_gives_a_count(gap):
 def test_a_say_as_time_reads_the_hour_uur_and_the_minutes(text, expected):
     """Taaladvies.net, "Kloktijden": "16.50 uur als 'zestien uur vijftig'"."""
     assert normalize(text, "nl-NL", say_as=SayAs(interpret_as="time")) == expected
+
+
+@pytest.mark.parametrize("text", ["om 1.15 euro", "om 2.50 per stuk", "om 2.50 kg"])
+def test_an_amount_after_om_is_no_clock_time(text):
+    """A currency word, a unit symbol or "per" after the number declines the clock time of the time word "om", so
+    the amount stays as written."""
+    assert normalize(text, "nl-NL") == text
+
+
+def test_om_before_a_clock_time_still_reads_the_time():
+    assert normalize("om 14.30 vertrekt de trein", "nl-NL") == "om veertien uur dertig vertrekt de trein"
