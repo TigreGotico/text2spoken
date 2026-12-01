@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a222](https://github.com/TigreGotico/text2spoken/tree/0.0.2a222) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a221...0.0.2a222)
+
+**Merged pull requests:**
+
+- fix\(nl\): an amount after "om" is no clock time [\#858](https://github.com/TigreGotico/text2spoken/pull/858) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a221](https://github.com/TigreGotico/text2spoken/tree/0.0.2a221) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a220...0.0.2a221)
@@ -370,10 +378,6 @@
 ## [0.0.2a174](https://github.com/TigreGotico/text2spoken/tree/0.0.2a174) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a173...0.0.2a174)
-
-**Merged pull requests:**
-
-- fix\(fr\): a range of years before an era, and Me before a name particle \(carries \#731\) [\#734](https://github.com/TigreGotico/text2spoken/pull/734) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a173](https://github.com/TigreGotico/text2spoken/tree/0.0.2a173) (2026-11-27)
 
