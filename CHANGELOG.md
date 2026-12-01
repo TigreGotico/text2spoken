@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a232](https://github.com/TigreGotico/text2spoken/tree/0.0.2a232) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a231...0.0.2a232)
+
+**Merged pull requests:**
+
+- fix\(ca\): read euro cents as "amb ... cèntims" [\#880](https://github.com/TigreGotico/text2spoken/pull/880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read a year after the preposition in [\#874](https://github.com/TigreGotico/text2spoken/pull/874) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a231](https://github.com/TigreGotico/text2spoken/tree/0.0.2a231) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a230...0.0.2a231)
@@ -360,10 +369,6 @@
 ## [0.0.2a186](https://github.com/TigreGotico/text2spoken/tree/0.0.2a186) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a185...0.0.2a186)
-
-**Merged pull requests:**
-
-- fix\(en\): read Unicode vulgar fractions [\#762](https://github.com/TigreGotico/text2spoken/pull/762) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a185](https://github.com/TigreGotico/text2spoken/tree/0.0.2a185) (2026-11-28)
 
