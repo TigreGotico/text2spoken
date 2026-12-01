@@ -12,7 +12,7 @@ The file `text2spoken/lang/da.py` reads Danish. It needs no extra, because its n
 
 ## What it reads
 
-The file reads cardinals, decimals and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
+The file reads cardinals, decimals, clock times and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -27,6 +27,17 @@ The file reads cardinals, decimals and lexicon entries. The decimal mark is the 
 | `100,0` | `da-DK` | hundrede komma nul |
 | `-5` | `da-DK` | minus fem |
 | `Klassen har 27 elever.` | `da-DK` | Klassen har syvogtyve elever. |
+
+## Clock times
+
+A clock time reads after `klokken`, with `.` or `:` between the hour and the minutes. It reads on the 12-hour face: a whole hour reads the hour, `30` reads `halv` and the next hour, `15` reads `kvart over` and the hour, and `45` reads `kvart i` and the next hour. A unit or a currency after the time, as `kr`, makes it no time.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Vi mødes klokken 13.30.` | `da-DK` | Vi mødes klokken halv to. |
+| `Vi ses klokken 17.00.` | `da-DK` | Vi ses klokken fem. |
+| `Toget kører klokken 12:15.` | `da-DK` | Toget kører klokken kvart over tolv. |
+| `Vi spiser klokken 9.45.` | `da-DK` | Vi spiser klokken kvart i ti. |
 
 ## Gender
 
@@ -71,6 +82,8 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | andlo, native Danish answers on text2spoken issue 709 | The form of 1 follows the noun: "en bil", "hundrede og en bil", but "et hus", "tusind og et hus", and "en" with no noun. The readings "en komma fem", "tusind og en" and "tusind" |
 | English Wiktionary, "Danish common-gender nouns", "Danish neuter nouns" and "Danish nouns with multiple genders" (CC BY-SA 4.0) | The gender of each noun in `da_noun_genders.json`: 10,682 common-gender and 3,417 neuter category members |
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
+| Styrelsen for International Rekruttering og Integration, "Lær dansk", section "Tid" | "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)" |
+| Studieskolen, "Hvad er klokken?" | "Kvart over 12.", "Den er næsten kvart i 10" |
 | numtag | The words of each cardinal |
 
 The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Each row in `tests/data/da.tsv` cites a source. A native speaker, andlo, checked the rows of the gender of 1, of `1,5`, of `1001` and of `1000`.
@@ -83,6 +96,8 @@ The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Eac
 | `20%` | `da-DK` | stays as written | A percentage stays as written, as in a language with no file. |
 | `5 €` | `da-DK` | stays as written | A sum of money stays as written. |
 | `25/12/2024` | `da-DK` | stays as written | A numeric date stays as written. |
+| `klokken 18.20` | `da-DK` | stays as written | A minute other than 0, 15, 30 or 45 stays as written. |
+| `klokken 13.00` | `da-DK` | stays as written | An hour 1 on the 12-hour face stays as written, because no source gives its word, `en` or `et`. |
 | `1 postkontor` | `da-DK` | en postkontor | A neuter noun that is not in the noun list, as the compound "postkontor", reads `en`, not `et`. |
 
 ---

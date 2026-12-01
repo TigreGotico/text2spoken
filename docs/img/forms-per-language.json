@@ -80,7 +80,8 @@
   "da": [
    "cardinal",
    "decimal",
-   "lexicon"
+   "lexicon",
+   "time"
   ],
   "de": [
    "abbreviation",
