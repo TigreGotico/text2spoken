@@ -12,7 +12,7 @@ The file `text2spoken/lang/nl.py` reads Dutch. Its cardinals and ordinals come f
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, abbreviations, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
+The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ The file reads cardinals, ordinals, decimals, fractions, expressions, telephone 
 | `Het kost € 5,–.` | `nl-NL` | Het kost vijf euro. |
 | `Het budget is € 25 miljoen.` | `nl-NL` | Het budget is vijfentwintig miljoen euro. |
 | `Het saldo is € -12.` | `nl-NL` | Het saldo is min twaalf euro. |
+| `Er is een tram om 8.17 uur.` | `nl-NL` | Er is een tram om acht uur zeventien. |
+| `De trein vertrekt om 16:50.` | `nl-NL` | De trein vertrekt om zestien uur vijftig. |
 | `Het kost € 2,50.` | `nl-NL` | Het kost twee euro vijftig. |
 | `Het kost 2,50 euro.` | `nl-NL` | Het kost twee euro vijftig. |
 | `Een blikje kost € 0,50.` | `nl-NL` | Een blikje kost vijftig cent. |
@@ -92,7 +94,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ranges, dates, times, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through ovos-date-parser. `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no ranges, dates, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through ovos-date-parser. A clock time reads with `uur` after it, `om` before it, or an SSML say-as `time`. `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
@@ -101,7 +103,9 @@ The file reads no ranges, dates, times, identifiers, words in capitals letter by
 | `Het kost $ 2,50.` | `nl-NL` | Het kost twee komma vijf nul dollar. | Only an amount in euros reads its cents, because the source gives the spoken form for the euro only. |
 | `Hij is 1,80 m lang.` | `nl-NL` | Hij is één komma acht nul meter lang. | Each digit after the decimal comma reads alone, as the CLDR spell-out rule of Dutch gives. |
 | `In 1998.` | `nl-NL` | In duizend negenhonderdachtennegentig. | A number reads as a year only right after `in het jaar` or `anno`. Elsewhere it reads as a cardinal: Onze Taal reads a number in full outside a year context, as "negentienhonderdveertig euro" for `1940 euro`. |
-| `Op 12-03-2024 om 14.30 uur.` | `nl-NL` | stays as written | A numeric date stays as written, because the plain text does not show the order of its fields. A clock time is no number, so it stays as written too. |
+| `Op 12-03-2024 om 14.30 uur.` | `nl-NL` | Op 12-03-2024 om veertien uur dertig. | A numeric date stays as written, because the plain text does not show the order of its fields. |
+| `Het is nu 14:30 precies.` | `nl-NL` | stays as written | A clock time with no `uur` after it and no `om` before it stays as written, because `16:9` and `3:16` have the same shape. |
+| `De meting stopt om 17:03:16.` | `nl-NL` | stays as written | No source gives a reading of the seconds of a clock time. |
 | `Een groei van 12 000 %.` | `nl-NL` | stays as written | A number with spaces between its groups stays as written before a percent sign or a dimension mark. |
 | `Er zijn 12 000,5 liter.` | `nl-NL` | stays as written | A number with spaces between its groups and a decimal comma reads only in an amount. |
 | `Het kost 10 000-20 000 euro.` | `nl-NL` | stays as written | The file reads no ranges. No group of a number grouped with spaces reads alone. |

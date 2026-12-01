@@ -73,7 +73,7 @@ d'Austràlia i d'altres països". An amount with decimals stays as written, beca
 reading of the cents. A scale word after the amount, or the scale noun of a number in digits, takes "de" before the
 currency name: "Abreviacions" reads "costa 20 MEUR (o M€)" as "costa 20 milions d'euros". The preposition takes the
 form d' before a vowel, "precedida o no de h", but not before i or u "amb valor semivocàlic" (OIEC sections 4.1.1 and
-4.1.2d). A unit name takes "de" after a scale noun in the same way.
+4.1.2d). A unit name takes "de" after a scale noun in the same way, and so does any other noun (`ScaleNoun`).
 
 A character that no other form claims reads by its CLDR 49 annotation name of the variety. `symbol_names` replaces
 the CLDR name "secció" of `§` with the name that "Abreviacions" gives in its section on symbols: "§ & paràgraf i",
@@ -339,6 +339,9 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     masculine. A feminine number before "mil" stays as written."""
     fields, request = span.fields, context.request
     digits = fields["digits"]
+    if span.recognizer == ScaleNoun.name:
+        words = signed(SPELLER.cardinal(digits, Features(), request), fields["sign"], request)
+        return f"{words} {of(fields['suffix'])[:-len(fields['suffix'])]}"
     if fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
         return core_speak_cardinal(span, context)
     gender = counted_gender(digits, context.after[0] if context.after else "", request.data) \
@@ -470,6 +473,38 @@ class KeptMeasure:
 
 
 @dataclass(frozen=True)
+class ScaleNoun:
+    """A whole number whose words end in a scale noun, and the noun that it counts, as `2.000.000 cases`: GIEC
+    section 17.2.1.2d puts de between the scale noun and the counted noun, "nou milions d'habitants, catorze trilions
+    d'euros". The noun is a lowercase word that is no word of `function_words` or `of_words`. The span holds the
+    noun as its suffix, which the core joins to the spoken words, so that de takes the form d' before it."""
+    name: str = "scale_noun"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        for number in numbers_in(text, request):
+            if number.fraction is not None or not text.startswith(" ", number.end):
+                continue
+            start = number.end + 1
+            end = start
+            while end < len(text) and text[end].isalpha():
+                end += 1
+            noun = text[start:end]
+            if not noun[:1].islower() or noun in data["function_words"] or noun in data["of_words"] \
+                    or text[end:end + 1] in ("'", "’", "-"):
+                continue
+            try:
+                words = SPELLER.cardinal(number.integer, Features(), request)
+            except DeclinedReading:
+                continue
+            if words.split()[-1] in scale_words():
+                yield Span(number.start, end, Form.CARDINAL,
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
+                                      "suffix": noun, "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class KeptGrouped:
     """A whole number with a group mark before a lowercase word, as in `2.000 pessetes`, stays as written when its
     words change in the feminine: the file does not know the gender of the word. A number with no group mark reads
@@ -516,7 +551,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
                  SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
                  OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"], SHARED["decimal"],
-                 KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
+                 ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal,
