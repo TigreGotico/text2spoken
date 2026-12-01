@@ -190,8 +190,8 @@ Priberam gives "capital" as a "nome feminino" in the senses "Lugar onde reside o
 "Letra maiúscula", and as a "nome masculino" in the senses "Dinheiro que constitui o fundo de uma indústria ou de um
 rendimento" and "Valores, dinheiro, numerário". It lists the money compounds under this entry: "capital social",
 "Quantia que corresponde à soma dos valores trazidos pelos sócios a uma empresa"; "capital de risco", "Valor
-investido num projecto, sem garantia de retorno"; "capital de giro", "Conjunto de bens e valores necessários para
-manter a actividade de uma empresa ou de um negócio". So `1 capital social` reads "um capital social", and `2
+investido num projeto, sem garantia de retorno"; "capital de giro", "Conjunto de bens e valores necessários para
+manter a atividade de uma empresa ou de um negócio". So `1 capital social` reads "um capital social", and `2
 capitais europeias` reads "duas capitais europeias". A mark between the words ends the compound, so `1 capital,
 social` reads "uma capital, social".
 `currency_noun_gender` names the currency nouns that end in "a" and are masculine: Priberam, "taka": "nome masculino
