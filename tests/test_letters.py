@@ -9,7 +9,7 @@ from importlib import import_module
 
 import pytest
 
-from tests.conftest import DATA, LETTERS_ON, NO_OWN_DATA, row_params, rows
+from tests.conftest import DATA, KNOWN_ISSUES, LETTERS_ON, row_params, rows
 from tests.known_limits import known_limit
 from tests.test_review_rules import ATOMS
 from text2spoken import Form, FrozenMap, InvalidLexiconError, NormalizationParams, analyze, normalize, supports
@@ -136,7 +136,7 @@ CTT. A run of two letters, as in MP3, reads letter by letter before the rule."""
 
 def _failing_rows() -> set[str]:
     return {row["id"] for code in ("en", "pt") for row in rows(code) if row["form"] == "letters"
-            and row["id"] not in NO_OWN_DATA and normalize(row["text"], row["tag"], row_params(row)) != row["expected"]}
+            and row["id"] not in KNOWN_ISSUES and normalize(row["text"], row["tag"], row_params(row)) != row["expected"]}
 
 
 @pytest.mark.parametrize(("verdict", "expected"), [(False, WORD_ROWS), (True, LETTER_ROWS)])
@@ -231,10 +231,12 @@ def test_numerals_text_in_capitals_and_codes_are_idempotent(seed):
         assert normalize(once, lang, params) == once or known_limit(text, lang, params), (text, lang, params, once)
 
 
-def test_a_portuguese_run_of_a_clause_in_capitals_reads_as_a_word_only_from_letter_words():
-    """Design section 4.6: a run of a clause in capitals reads as a word only when `letter_words` holds it."""
-    assert normalize("A RTP NO AR", "pt-PT", LETTERS_ON) == "A érre tê pê no á érre"
-    assert normalize("EU VI O AR", "pt-BR", LETTERS_ON) == "eu vi O á érre"
+def test_a_portuguese_run_of_a_clause_in_capitals_reads_as_a_word_from_letter_words_or_known_words():
+    """Design section 4.6: a run of a clause in capitals reads as a word when `letter_words` or `KNOWN_WORDS` holds
+    it, and a run in neither reads by the syllable rule."""
+    assert normalize("A RTP NO AR", "pt-PT", LETTERS_ON) == "A érre tê pê no ar"
+    assert normalize("EU VI O AR", "pt-BR", LETTERS_ON) == "EU VI O AR"
+    assert normalize("O IR dos funcionários", "pt-PT", LETTERS_ON) == "O i érre dos funcionários"
 
 
 @pytest.mark.parametrize(("text", "expected"), [("Leia o capítulo V.", "Leia o capítulo quinto."),

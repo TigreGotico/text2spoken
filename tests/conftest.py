@@ -52,6 +52,10 @@ def stubs(monkeypatch):
     return registry
 
 
+KNOWN_ISSUES = {"pt-340": "issue #864: the pronoun TI in a clause in capitals reads as the initialism"}
+"""The rows that fail on a known open issue, by the issue."""
+
+
 @pytest.fixture
 def gendered(monkeypatch):
     """The registry with the test language `qaa` added beside the shipped files."""
@@ -60,15 +64,3 @@ def gendered(monkeypatch):
     registry = {**language._registry(), "qaa": qaa.LANGUAGE, "qab": qaa.LANGUAGE}
     monkeypatch.setattr(language, "_registry", lambda: registry)
     return qaa
-
-
-NOUN = "noun gender: no own data (tugalex removed)"
-NAME = "given name gender: no own data (tugalex removed)"
-WORD = "word list: no own data (tugalex removed)"
-NO_OWN_DATA = {
-    **dict.fromkeys(("pt-131", "pt-132", "pt-133", "pt-134", "pt-394", "pt-532", "pt-533", "pt-534",
-                     "pt-535", "pt-793", "pt-844", "pt-845", "pt-846", "pt-847"), NOUN),
-    **dict.fromkeys(("pt-396", "pt-445"), NAME),
-    **dict.fromkeys(("pt-336", "pt-339", "pt-340", "pt-343", "pt-344", "pt-368", "pt-371", "pt-760", "pt-765"), WORD),
-}
-"""The rows whose reading needs a word that the language data does not hold, by the reason."""

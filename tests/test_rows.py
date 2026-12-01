@@ -3,7 +3,7 @@ from importlib.resources import files
 
 import pytest
 
-from tests.conftest import DATA, NO_OWN_DATA, row_params, rows
+from tests.conftest import DATA, KNOWN_ISSUES, row_params, rows
 from tests.known_limits import known_limit
 from text2spoken import Form, normalize, supports
 
@@ -11,12 +11,14 @@ CODES = sorted(p.stem for p in DATA.glob("*.tsv"))
 LANG_FILES = sorted(e.name[:-3] for e in files("text2spoken.lang").iterdir()
                     if e.name.endswith(".py") and not e.name.startswith("_"))
 ROWS = [row for code in CODES for row in rows(code)]
-MARKED = [pytest.param(row, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_OWN_DATA[row["id"]])
-                       if row["id"] in NO_OWN_DATA else ()) for row in ROWS]
 
 
 def test_every_language_file_has_rows():
     assert LANG_FILES == CODES
+
+
+MARKED = [pytest.param(row, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=KNOWN_ISSUES[row["id"]])
+                       if row["id"] in KNOWN_ISSUES else ()) for row in ROWS]
 
 
 @pytest.mark.parametrize("row", MARKED, ids=[r["id"] for r in ROWS])

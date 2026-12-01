@@ -54,7 +54,7 @@ The digits of a run read as a number when they can name one. After letters that 
 
 A clause in capitals is the text between two marks of a clause. Every word with a letter in it is in capitals, and the clause holds two words or more. A word is a run that reads as a word, so a code that reads letter by letter, such as `AGR` in `AO 1334 AGR`, does not count. The marks are the edges of the text and these signs: `. , ; : ! ? ( )` and the quotes. The full stop of a title, as in `D. ANA DA SILVA`, is no mark.
 
-A capital alone that the `letter_words` table holds counts as a word, such as `I` and `A` in English or `A`, `E` and `O` in Portuguese. A text with words in lower case holds no clause, so `A EM é uma doença` spells `EM`. In a clause, a word of the `letter_words` table reads as a word, and so does a two-letter word that the word check of the language knows. Portuguese and English have `letter_words` only. A two-letter acronym in no such list stays an acronym:
+A capital alone that the `letter_words` table holds counts as a word, such as `I` and `A` in English or `A`, `E` and `O` in Portuguese. A text with words in lower case holds no clause, so `A EM é uma doença` spells `EM`. In a clause, a word of the `letter_words` table reads as a word, and so does a two-letter word that the word check of the language knows. English has `letter_words` only. Portuguese also has a word check, the `KNOWN_WORDS` set, so `VAMOS IR` keeps `IR`, and a run of three letters or more that the table holds reads as a word anywhere, so `Combater a AIDS.` keeps `AIDS`. A two-letter acronym in no such list stays an acronym:
 
 | Written | Tag | Spoken, `LETTERS` on |
 | --- | --- | --- |

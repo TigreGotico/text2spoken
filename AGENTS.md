@@ -25,7 +25,7 @@ uv pip install --prerelease=allow -e ".[test]"
 pytest tests
 ```
 
-The `test` extra installs `tugalex`, so the suite runs every language file. CI runs the same `pytest tests` on Python 3.11, 3.12 and 3.13.
+The `test` extra installs the test tools. CI runs the same `pytest tests` on Python 3.11, 3.12 and 3.13.
 
 ## Hard rules
 

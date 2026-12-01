@@ -143,6 +143,12 @@ noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then th
 of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
+The `noun_gender` table holds the nouns whose ending gives the wrong gender, each with its class in Priberam: "ponte",
+"árvore", "mão", "mãe", "tribo", "região", "reda" and "edição" are a "nome feminino"; "capital" is a "nome feminino",
+"4. Lugar onde reside o governo central de uma nação."; "bienal" is a "nome feminino", "4. Evento que se realiza
+regularmente de dois em dois anos."; "cimeira" is a "nome feminino", "4. Reunião de pessoas que representam as
+autoridades máximas de uma instituição"; "idioma", "planeta" and "congresso" are a "nome masculino". `Visitei 2
+capitais.` reads "Visitei duas capitais.". It also holds given names: Wiktionary, "Elizabeth": "female given name".
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of pt-PT and pt):
 `5 µm` reads `cinco micrómetros` in pt-PT and `cinco micrômetros` in pt-BR, and `2 h` reads `duas horas`, because CLDR
@@ -479,6 +485,16 @@ number form reads it, the words of the clause are written in lower case, "A érr
 them as words. Outside a clause in capitals, a run of two letters reads letter by letter, so
 `Vi a TV` spells `TV`.
 
+`KNOWN_WORDS` is the word check of the language: the words in lower case that read as words in capitals. A run of
+two letters that it holds reads as a word in a clause in capitals, so `VAMOS IR` keeps `IR`. It does not hold "ti":
+the initialism `TI` (Tecnologia da Informação) is more frequent in capitals than the pronoun, so `DEPARTAMENTO DE TI`
+spells `TI`, and so does `DE MIM OU DE TI` (issue #864). A run of three letters or more that it holds reads as a word anywhere, so `Combater a AIDS.` keeps `AIDS`.
+Priberam gives each word its class: "ar": "nome masculino", "1. Fluido que envolve a Terra."; "ir": "verbo transitivo,
+intransitivo e pronominal"; "aids": "nome feminino de dois números [Brasil]"; "indústria": "nome feminino"; "segunda",
+"terça", "quarta", "quinta" and "sexta" each a "nome feminino" with the sense "Dia da semana", and "sábado" and
+"domingo" each a "nome masculino", "Dia da semana". A capitalised word that `KNOWN_WORDS` holds is no name of a product, so
+the number after it stays as written, as in `Na Sexta 10.02 abre a loja.`
+
 `ç` has a name for a run that reads letter by letter: Priberam, "cê": "cê cedilhado • Nome da letra Ç ou ç". A run
 with `ç` that splits into syllables, such as `ÇAÇA`, stays as written, as any other word does.
 
@@ -651,7 +667,7 @@ DATA = freeze({
                        "mas", "cada", "ainda", "nunca", "embora", "apenas", "outrora", "este", "esta", "estes", "estas", "esse", "essa", "esses", "essas", "aquele",
                        "aquela", "aqueles", "aquelas", "neste", "nesta", "nestes", "nestas", "nesse", "nessa", "nesses",
                        "nessas", "naquele", "naquela", "naqueles", "naquelas", "deste", "desta", "desse", "dessa",
-                       "daquele", "daquela", "à", "às", "pelas", "numa"],
+                       "daquele", "daquela", "à", "às", "pelas", "numa", "pra"],
     "color_words": ["cor", "cores"],
     "colors": {"000000": "preto", "0000ff": "azul", "008000": "verde", "ff0000": "vermelho", "ffff00": "amarelo",
                "ffffff": "branco"},
@@ -697,6 +713,15 @@ DATA = freeze({
         "dona": "feminine", "doutora": "feminine", "secções": "feminine", "seções": "feminine",
         "classes": "feminine", "fases": "feminine", "cenas": "feminine", "cláusulas": "feminine",
         "categorias": "feminine",
+        "ponte": "feminine", "pontes": "feminine", "árvore": "feminine", "árvores": "feminine",
+        "mão": "feminine", "mãos": "feminine", "tribo": "feminine", "tribos": "feminine",
+        "região": "feminine", "regiões": "feminine", "capital": "feminine", "capitais": "feminine",
+        "bienal": "feminine", "bienais": "feminine", "reda": "feminine", "redas": "feminine",
+        "idioma": "masculine", "idiomas": "masculine", "planeta": "masculine", "planetas": "masculine",
+        "cimeira": "feminine", "cimeiras": "feminine", "edição": "feminine", "edições": "feminine",
+        "congresso": "masculine", "congressos": "masculine",
+        "mãe": "feminine", "mães": "feminine",
+        "Elizabeth": "feminine",
     },
     "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
                              "córdobas": "masculine"},
@@ -1739,9 +1764,20 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     word, head = match[0].rstrip(), before[:match.start()]
     lower = word.lower()
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
-        and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"]) \
+        and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
+                                               *KNOWN_WORDS) \
         and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
+
+
+KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
+                         "sábado", "domingo"})
+"""The word check of the language, in lower case (module docstring)."""
+
+
+def _known_word(word: str, request: Request) -> bool:
+    """Whether `KNOWN_WORDS` holds the word in lower case."""
+    return word in KNOWN_WORDS
 
 
 def _clock_like(amount: FrozenMap) -> bool:
@@ -2123,7 +2159,7 @@ LANGUAGE = LanguageSpec(
                  Clock(), SpacedMoney(), SpacedRange(), SpacedNumber(), SpacedDecimal(), TELEPHONE, Money(),
                  SHARED["kept_money"], SHARED["percent"], PointMeasure(), SHARED["expression"], SHARED["fraction"],
                  SHARED["range"], Ordinal(), Roman(), Abbreviation(),
-                 Letters(titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
+                 Letters(known_word=_known_word, titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
                  SpelledDecimal(), Cardinal(), SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.DATE: speak_date, Form.TIME: speak_time,
