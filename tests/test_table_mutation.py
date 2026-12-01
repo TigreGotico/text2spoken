@@ -69,7 +69,7 @@ DE_ENTRIES = {
     "accusative_prepositions": "für", "two_way_prepositions": "in", "determiners": "am", "noun_genders": "auge",
     "noun_endings": ("e", "feminine"), "patterns": "date_day_month", "genitive_prepositions": "wegen",
     "temporal_prepositions": "vor", "time_nouns": "stunde", "accusative_verbs": "kostet",
-    "noun_frames": ("ge[^aeiouäöüy]+[aeiouäöüy].*e", "neuter"),
+    "date_verbs": "starb", "noun_frames": ("ge[^aeiouäöüy]+[aeiouäöüy].*e", "neuter"),
     "clock_marks": freeze({"mark": ":", "seconds": True, "needs": "evidence"}),
 }
 FR_ENTRIES = {
@@ -140,7 +140,7 @@ ES_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_words": ",", "digit_words": "cero",
     "leads": "-", "range_word": DELETE, "range_marks": "-", "time_words": "las",
     "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}), "time_symbols": " h",
-    "day_periods": "pm", "day_period_words": "tarde", "minute_phrases": "30", "months": "marzo", "month_variants": "setiembre",
+    "day_periods": "pm", "day_period_words": "tarde", "minute_phrases": "30", "minutes_to": "quarter", "months": "marzo", "month_variants": "setiembre",
     "first_of_month": DELETE, "currencies": "EUR", "scales": "millones", "percent": "word", "units": "kg",
     "dimension_marks": "x", "dimension_word": DELETE, "operators": "+", "phone_words": "teléfono",
     "short_codes": "112", "list_links": "o", "phone_shapes": "6[0-9]{2} [0-9]{3} [0-9]{3}",
@@ -169,7 +169,7 @@ ENTRIES = {
     },
     "bn": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg", "classifiers": "জন",
            "harmony_classifiers": "টে", "case_suffixes": "খানা", "year_words": "সালে"},
-    "da": {"number_marks": "Latn", "sign_words": "-", "noun_one": "en", "currencies": "Sc", "percent": "signs",
+    "da": {"number_marks": "Latn", "sign_words": "-", "noun_one": "en", "year_prepositions": "i", "currencies": "Sc", "percent": "signs",
            "units": "kg"},
     "hi": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "kab": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg"},
@@ -179,7 +179,7 @@ ENTRIES = {
     "eu": {
         "number_marks": "Latn", "defaults": "clock", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zero",
         "leads": "-", "case_suffixes": "ko", "time_suffixes": "etan", "time_words": "arratsaldeko",
-        "day_periods": "pm", "day_period_words": "15", "hour_words": "1", "months": "martxoaren", "roman_nouns": "urte",
+        "day_periods": "pm", "day_period_words": "15", "hour_words": "1", "fraction_minutes": "15", "time_verbs": "dira", "months": "martxoaren", "roman_nouns": "urte",
         "code_nouns": "Lege", "ordinal_words": "1",
         "ordinal_suffix": DELETE, "fraction_names": "2", "fraction_word": DELETE, "percent": "word",
         "currencies": "EUR", "units": "kg", "operators": "+", "patterns": "expression", "abbreviations": "etab.",
@@ -211,6 +211,8 @@ ENTRIES = {
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
         "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
         "noun_gender": "problema", "gender_suffixes": "a", "common_gender_nouns": "poeta",
+        "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_words": "les",
+        "time_vetoes": "km", "minute_phrases": "30",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",

@@ -70,8 +70,9 @@ Currency names come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the 
 euros". CLDR gives a currency no gender, so `currency_genders` gives the gender of the euro (DNV "euro", "m. [...]
 [símbol € ]") and of the dollar (DNV "dòlar", "m."). Another currency, such as the pound, reads only an amount whose
 words are the same in both genders. `$` reads "dòlar": DNV "dòlar", "Unitat monetària dels Estats Units, del Canadà,
-d'Austràlia i d'altres països". An amount with decimals stays as written, because no source of the file gives the
-reading of the cents. A scale word after the amount, or the scale noun of a number in digits, takes "de" before the
+d'Austràlia i d'altres països". Two decimals of the euro read as cèntims after "amb", GIEC section 17.2.1.2:
+"trenta-set euros amb cinc cèntims (37,05 €)"; below one euro only the cèntims read, "cinquanta-cinc cèntims (0,55 €
+= 55 ȼ)". Other decimals stay as written. A scale word after the amount, or the scale noun of a number in digits, takes "de" before the
 currency name: "Abreviacions" reads "costa 20 MEUR (o M€)" as "costa 20 milions d'euros". The preposition takes the
 form d' before a vowel, "precedida o no de h", but not before i or u "amb valor semivocàlic" (OIEC sections 4.1.1 and
 4.1.2d). A unit name takes "de" after a scale noun in the same way, and so does any other noun (`ScaleNoun`).
@@ -92,7 +93,9 @@ before a number, "número n., núm.", "pàgina p., pàg.", "article art.", "cap�
 in lowercase, as DNV "senyor" writes it: "La senyora Fuster els rebrà de seguida". "prof." abbreviates "professor/a",
 so it stays as written: the file does not know the gender.
 
-A numeric date stays as written, and so does a clock time: ovos-date-parser has no Catalan `spoken_*` reading. A
+A clock time with `:` or `.` reads after "les" in the quarter system of the IEC, "Les notacions horàries", which
+counts a quarter toward the next hour: "són les vuit i cinc" (20.05), "són dos quarts de nou" (20.30), "un quart de
+sis del matí" (5.15). A numeric date stays as written: ovos-date-parser has no Catalan `spoken_*` reading. A
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
 17.5).
 
@@ -117,7 +120,8 @@ from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
-from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
+from text2spoken.core.times import twelve_hour
+from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
@@ -134,8 +138,15 @@ DATA = freeze({
     "of_words": ["de", "del", "dels"],
     "date_words": ["el", "l'", "l’", "del", "al", "pel", "dia"],
     "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
+    "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
+                    {"mark": ".", "seconds": False, "needs": "evidence"}],
+    "time_words": ["les"],
+    "time_vetoes": ["km", "m", "cm", "kg", "g", "l", "min", "€", "$", "£", "%", "metres", "metre", "quilòmetres",
+                    "euros", "euro", "dòlars", "cèntims", "per"],
+    "minute_phrases": {"15": "un quart", "30": "dos quarts", "45": "tres quarts"},
     "currency_symbols": ["EUR", "USD"],
-    "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"}},
+    "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"},
+                   "EUR": {"minor": {"one": "cèntim", "other": "cèntims"}}},
     "currency_genders": {"EUR": "masculine", "USD": "masculine"},
     "scales": {"milió": "milió", "milions": "milions", "miliard": "miliard", "miliards": "miliards"},
     "unit_symbols": ["kg", "g", "km", "cm", "l", "h", "min"],
@@ -414,21 +425,72 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quinze euros", "un euro". A scale
-    word comes between them, with de: "dos milions d'euros". An amount with decimals stays as written."""
+    word comes between them, with de: "dos milions d'euros". Two decimals read as the minor unit after amb, and
+    an amount below one reads the minor unit only (GIEC section 17.2.1.2): "trenta-set euros amb cinc cèntims"
+    (37,05 €), "cinquanta-cinc cèntims" (0,55 €). Other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
-    if amount["fraction"]:
-        raise DeclinedReading("no source gives the reading of the cents")
     currency = currency_table(request)[fields["currency"]]
-    integer = amount["integer"] or "0"
+    integer, fraction = amount["integer"] or "0", amount["fraction"]
+    if fraction and (fields["scale"] or len(fraction) != 2 or "minor" not in currency):
+        raise DeclinedReading("no source gives the reading of these decimals")
     if fields["scale"]:
         scale = request.data["scales"][fields["scale"]]
         words = f"{SPELLER.cardinal(integer, Features(), request)} {scale} {of(currency_name(currency, 'other'))}"
-    else:
-        gender = request.data["currency_genders"].get(fields["currency"])
-        name = currency_name(currency, plural_category(request, integer))
-        words = before_noun(counted(integer, gender, request), name)
+        return signed(words, amount["sign"], request)
+    gender = request.data["currency_genders"].get(fields["currency"])
+    words = before_noun(counted(integer, gender, request), currency_name(currency, plural_category(request, integer)))
+    if fraction and int(fraction):
+        cents = str(int(fraction))
+        minor = f"{counted(cents, M.value, request)} {currency['minor'][plural_category(request, cents)]}"
+        words = minor if bounded_integer(integer) == 0 else f"{words} amb {minor}"
     return signed(words, amount["sign"], request)
+
+
+@dataclass(frozen=True)
+class Clock:
+    """The shared clock recognizer after "les". A quarter of the hour takes a lowercase "les" into its span, because
+    the quarter names the next hour with no article: "a les 5.15" reads "a un quart de sis". After "Les" the
+    quarter reads as minutes, so that the sentence keeps its capital. One quarter is singular, so "són" before it
+    reads "és": IEC, Taula 2, "és un quart de nou del vespre". The symbol h right after the time does not read:
+    "les 5.15 h són un quart de sis del matí". A unit or a currency after the number is no time (`time_vetoes`)."""
+    name: str = "time_clock"
+    form: Form = Form.TIME
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        phrases = request.data["minute_phrases"]
+        vetoes = request.data["time_vetoes"]
+        for span in SHARED["time_clock"].find(text, tokens, request):
+            start, end, prefix = span.start, span.end, ""
+            after = text[end:].split(maxsplit=1)
+            if after and after[0].rstrip(".,;:") in vetoes:
+                continue
+            if text.startswith(" h", end) and not (end + 2 < len(text) and is_word_char(text[end + 2])):
+                end += 2
+            minute = str(span.fields["minute"])
+            if minute in phrases and text.endswith("les ", 0, start):
+                start -= 4
+                verb = text[start - 4:start]
+                if minute == "15" and verb in ("són ", "Són ") and (start == 4 or not is_word_char(text[start - 5])):
+                    start, prefix = start - 4, "És " if verb[0] == "S" else "és "
+            yield replace(span, start=start, end=end, fields=FrozenMap({**span.fields, "prefix": prefix}))
+
+
+def speak_time(span: Span, context: SpanContext) -> str:
+    """The quarter system of the IEC, "Les notacions horàries", section 4: a quarter counts toward the next hour,
+    "són dos quarts de nou" (20.30), "un quart de sis del matí" (5.15). Other minutes read after the hour of the
+    12-hour clock, "són les vuit i cinc" (20.05). The hour is feminine, as "les dues"; "la una" takes another
+    article, so one o'clock with other minutes stays as written."""
+    request, fields = context.request, span.fields
+    hour, minute = fields["hour"], fields["minute"]
+    if str(minute) in request.data["minute_phrases"] and not (context.before and context.before[-1] == "Les"):
+        phrase = request.data["minute_phrases"][str(minute)]
+        return f"{phrase} {of(counted(str(twelve_hour(hour + 1)), F.value, request))}"
+    face = twelve_hour(hour)
+    if face == 1:
+        raise DeclinedReading("one o'clock takes the article la, not les")
+    words = counted(str(face), F.value, request)
+    return f"{words} i {SPELLER.cardinal(str(minute), Features(), request)}" if minute else words
 
 
 @dataclass(frozen=True)
@@ -563,14 +625,14 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
-                 SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
+                 SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
                  OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"], SHARED["decimal"],
                  ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal,
         Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
-        Form.DATE: speak_cldr_date, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.DATE: speak_cldr_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
     writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
