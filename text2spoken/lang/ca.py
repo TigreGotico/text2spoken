@@ -150,7 +150,8 @@ DATA = freeze({
     "operators": {},
     "function_words": ["a", "de", "en", "amb", "per", "sense", "sobre", "sota", "contra", "cap", "fins", "entre",
                        "i", "o", "ni", "que", "però", "la", "les", "el", "els", "una", "unes", "uns", "ja", "ara",
-                       "encara", "fora", "gairebé", "cada", "més", "menys", "molt", "massa", "prou", "sí", "no"],
+                       "encara", "fora", "gairebé", "cada", "més", "menys", "molt", "massa", "prou", "sí", "no",
+                       "és", "són", "era", "eren", "fou", "foren", "serà", "seran", "ha", "han", "hi"],
     "noun_gender": {"problema": "masculine", "problemes": "masculine", "tema": "masculine", "temes": "masculine",
                     "programa": "masculine", "programes": "masculine", "dia": "masculine", "dies": "masculine",
                     "mapa": "masculine", "mapes": "masculine", "idioma": "masculine", "idiomes": "masculine",
@@ -476,7 +477,9 @@ class KeptMeasure:
 class ScaleNoun:
     """A whole number whose words end in a scale noun, and the noun that it counts, as `2.000.000 cases`: GIEC
     section 17.2.1.2d puts de between the scale noun and the counted noun, "nou milions d'habitants, catorze trilions
-    d'euros". The noun is a lowercase word that is no word of `function_words` or `of_words`. The span holds the
+    d'euros". The noun is a lowercase word that is no word of `function_words` or `of_words`. The forms
+    of the verbs ésser and haver (DIEC2 "ésser", "haver") in `function_words` are no nouns, so `2.000.000 són
+    molts` takes no de. The span holds the
     noun as its suffix, which the core joins to the spoken words, so that de takes the form d' before it."""
     name: str = "scale_noun"
     form: Form = Form.CARDINAL
