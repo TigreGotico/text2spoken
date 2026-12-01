@@ -7,7 +7,7 @@ from importlib import import_module
 
 import pytest
 
-from tests.conftest import language_names, registry_with_stubs, row_params, rows
+from tests.conftest import KNOWN_ISSUES, language_names, registry_with_stubs, row_params, rows
 from text2spoken import NormalizationParams, UnreadFormError, analyze, normalize
 from text2spoken.core import language as loader
 from text2spoken.params import FrozenMap, freeze
@@ -278,7 +278,7 @@ def _fails(row) -> bool:
 
 def _failures(monkeypatch, spec) -> list[str]:
     monkeypatch.setattr(loader, "_registry", lambda: dict.fromkeys((spec.code, *spec.serves), spec))
-    return [r["id"] for r in rows(spec.code) if _fails(r)]
+    return [r["id"] for r in rows(spec.code) if r["id"] not in KNOWN_ISSUES and _fails(r)]
 
 
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])

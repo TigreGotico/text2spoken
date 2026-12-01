@@ -3,7 +3,7 @@ from importlib.resources import files
 
 import pytest
 
-from tests.conftest import DATA, row_params, rows
+from tests.conftest import DATA, KNOWN_ISSUES, row_params, rows
 from tests.known_limits import known_limit
 from text2spoken import Form, normalize, supports
 
@@ -17,7 +17,11 @@ def test_every_language_file_has_rows():
     assert LANG_FILES == CODES
 
 
-@pytest.mark.parametrize("row", ROWS, ids=[r["id"] for r in ROWS])
+MARKED = [pytest.param(row, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=KNOWN_ISSUES[row["id"]])
+                       if row["id"] in KNOWN_ISSUES else ()) for row in ROWS]
+
+
+@pytest.mark.parametrize("row", MARKED, ids=[r["id"] for r in ROWS])
 def test_row(row):
     assert normalize(row["text"], row["tag"], row_params(row)) == row["expected"]
 

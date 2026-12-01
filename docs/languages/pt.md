@@ -225,7 +225,8 @@ A clause in capitals is the text between two marks of a clause where every word 
 | `A EM é uma doença.` | A é éme é uma doença. | Words in lower case make no clause, so the initialism is spelled. |
 | `A ANS propõe regras.` | A á éne ésse propõe regras. | The table spells it. |
 | `Eu LI o livro.` | Eu éle i o livro. | Limit: a run of two letters outside a clause in capitals reads letter by letter, so a word written in capitals for stress is spelled. |
-| `DEPARTAMENTO DE TI` | stays as written | Limit: `KNOWN_WORDS` holds the pronoun `ti`, so the acronym `TI` reads as a word in a clause in capitals. |
+| `DEPARTAMENTO DE TI` | DEPARTAMENTO de tê i | `KNOWN_WORDS` does not hold `ti`, so the initialism is spelled. |
+| `DE MIM OU DE TI` | de MIM ou de tê i | Limit: the pronoun `ti` reads as the initialism (issue #864). |
 | `EPI e ODE.` | stays as written | Limit: the rule reads some runs that Wiktionary spells, such as `EPI` ({{pt-IPA\|ê-pê-i}}) and `ODE` ({{pt-IPA\|ó-dê-é}}). |
 | `AR CONDICIONADO` | stays as written | `KNOWN_WORDS` holds `ar`, so the word reads in a clause in capitals. |
 | `O AR` | stays as written | `KNOWN_WORDS` holds `ar`. |

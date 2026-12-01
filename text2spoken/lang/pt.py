@@ -143,10 +143,12 @@ noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then th
 of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
-The `noun_gender` table holds the nouns whose ending gives the wrong gender, each with its gender in Priberam: "ponte",
-"árvore", "mão", "mãe", "tribo", "região", "capital", "bienal", "reda", "cimeira" and "edição" are a "nome
-feminino"; "idioma", "planeta" and "congresso" are a "nome masculino". `Visitei 2 capitais.` reads "Visitei duas
-capitais.". It also holds given names, as `Elizabeth`, which is feminine.
+The `noun_gender` table holds the nouns whose ending gives the wrong gender, each with its class in Priberam: "ponte",
+"árvore", "mão", "mãe", "tribo", "região", "reda" and "edição" are a "nome feminino"; "capital" is a "nome feminino",
+"4. Lugar onde reside o governo central de uma nação."; "bienal" is a "nome feminino", "4. Evento que se realiza
+regularmente de dois em dois anos."; "cimeira" is a "nome feminino", "4. Reunião de pessoas que representam as
+autoridades máximas de uma instituição"; "idioma", "planeta" and "congresso" are a "nome masculino". `Visitei 2
+capitais.` reads "Visitei duas capitais.". It also holds given names: Wiktionary, "Elizabeth": "female given name".
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of pt-PT and pt):
 `5 µm` reads `cinco micrómetros` in pt-PT and `cinco micrômetros` in pt-BR, and `2 h` reads `duas horas`, because CLDR
@@ -484,11 +486,13 @@ them as words. Outside a clause in capitals, a run of two letters reads letter b
 `Vi a TV` spells `TV`.
 
 `KNOWN_WORDS` is the word check of the language: the words in lower case that read as words in capitals. A run of
-two letters that it holds reads as a word in a clause in capitals, so `VAMOS IR` keeps `IR` and `DE MIM OU DE TI` keeps
-`TI`. A run of three letters or more that it holds reads as a word anywhere, so `Combater a AIDS.` keeps `AIDS`.
-Priberam gives each word its class: "ar" a "nome masculino", "ir" a "verbo", "ti" a "pronome pessoal", "aids" a
-"nome feminino" [Brasil], "indústria" a "nome feminino", and the weekdays "segunda", "terça", "quarta", "quinta",
-"sexta", "sábado" and "domingo" each a "nome". A capitalised word that `KNOWN_WORDS` holds is no name of a product, so
+two letters that it holds reads as a word in a clause in capitals, so `VAMOS IR` keeps `IR`. It does not hold "ti":
+the initialism `TI` (Tecnologia da Informação) is more frequent in capitals than the pronoun, so `DEPARTAMENTO DE TI`
+spells `TI`, and so does `DE MIM OU DE TI` (issue #864). A run of three letters or more that it holds reads as a word anywhere, so `Combater a AIDS.` keeps `AIDS`.
+Priberam gives each word its class: "ar": "nome masculino", "1. Fluido que envolve a Terra."; "ir": "verbo transitivo,
+intransitivo e pronominal"; "aids": "nome feminino de dois números [Brasil]"; "indústria": "nome feminino"; "segunda",
+"terça", "quarta", "quinta" and "sexta" each a "nome feminino" with the sense "Dia da semana", and "sábado" and
+"domingo" each a "nome masculino", "Dia da semana". A capitalised word that `KNOWN_WORDS` holds is no name of a product, so
 the number after it stays as written, as in `Na Sexta 10.02 abre a loja.`
 
 `ç` has a name for a run that reads letter by letter: Priberam, "cê": "cê cedilhado • Nome da letra Ç ou ç". A run
@@ -1766,7 +1770,7 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
         and not re.search("[(\\[]\\s*$", head)
 
 
-KNOWN_WORDS = frozenset({"ar", "ir", "ti", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
+KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
                          "sábado", "domingo"})
 """The word check of the language, in lower case (module docstring)."""
 
