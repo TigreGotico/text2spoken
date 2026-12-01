@@ -21,6 +21,8 @@ English and Portuguese read an address symbol by symbol. A word with `@`, `www.`
 | `Have you seen www.example.com?!` | Have you seen double-u double-u double-u dot example dot com?! |
 | `See 20%.com` | See two zero % dot com |
 
+A web address does not read the `http://` or `https://` scheme, as the [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/urls-web-addresses) recommends for written addresses. Another scheme of the `electronic_schemes` table, such as `ftp://`, is read in full.
+
 The closing punctuation at the end of the word stays with the sentence, as `?!` does above. A character with no word in the address tables stays as written, between spaces, as `%` does above. English and Portuguese offer this form. The [Portuguese page](languages/pt.md#e-mail-and-web-addresses) gives the Portuguese names. The English limits are on the [English page](languages/en.md#edge-cases).
 
 ## Runs of capital letters

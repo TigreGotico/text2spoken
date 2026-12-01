@@ -41,7 +41,7 @@ ELECTRONIC = {
         "á", "bê", "cê", "dê", "é", "éfe", "gê", "agá", "i", "jota", "capa", "éle", "éme", "éne", "ó", "pê", "quê",
         "érre", "ésse", "tê", "u", "vê", "xis", "ípsilon", "zê"))),
     "electronic_vowels": ["a", "e", "i", "o", "u"],
-    "electronic_schemes": {"http": "read", "https": "read", "ftp": "read"},
+    "electronic_schemes": {"http": "drop", "https": "drop", "ftp": "read"},
     "electronic_tlds": ["pt", "br", "com", "org", "net", "eu"],
 }
 

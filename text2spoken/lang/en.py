@@ -341,7 +341,7 @@ DATA = freeze({
         "a", "bee", "see", "dee", "e", "ef", "gee", "aitch", "i", "jay", "kay", "el", "em", "en", "o", "pee", "cue",
         "ar", "ess", "tee", "u", "vee", "double-u", "ex", "wye", "zed"))),
     "electronic_vowels": ["a", "e", "i", "o", "u"],
-    "electronic_schemes": {"http": "read", "https": "read", "ftp": "read"},
+    "electronic_schemes": {"http": "drop", "https": "drop", "ftp": "read"},
     "electronic_tlds": ["com", "org", "net", "edu", "gov", "uk"],
     "letter_vowels": ["a", "e", "i", "o", "u", "y", "aw", "ew", "ow"],
     "letter_onsets": [*"bcdfghjklmnprstvwyz", "ch", "sh", "th", "ph", "wh", "qu", "pl", "bl", "cl", "gl", "pr", "br",

@@ -1,8 +1,9 @@
 """Tokens, the tokenizer hook, inline blocks and digit folding (design section 2.1)."""
 from __future__ import annotations
 
+import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from typing import Protocol
 
@@ -55,6 +56,18 @@ def is_digit(char: str) -> bool:
 
 def is_punctuation(char: str) -> bool:
     return unicodedata.category(char).startswith("P")
+
+
+SCHEME_START = re.compile("([A-Za-z][A-Za-z0-9+.-]*)://")
+
+
+def past_dropped_scheme(text: str, index: int, schemes: Mapping[str, str]) -> int:
+    """The index after a scheme at text[index:] that the `electronic_schemes` table drops, or `index`. Context rules
+    judge the address by what its reading starts with."""
+    start = SCHEME_START.match(text, index)
+    if start and schemes.get(start.group(1).lower()) == "drop":
+        return start.end()
+    return index
 
 
 def next_visible(text: str, index: int) -> str:

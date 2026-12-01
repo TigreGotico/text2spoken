@@ -209,7 +209,8 @@ READERS: dict[str, frozenset[str]] = {
     "expression": frozenset({"number_marks", "operators", "patterns", "symbols"}),
     "color": frozenset({"color_words"}),
     "electronic": frozenset({"electronic_schemes", "electronic_tlds"}),
-    "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds"}),
+    "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds",
+                              "electronic_schemes"}),
     "space_groups": frozenset(),
     "letters": frozenset({"letter_names", "letter_vowels", "letter_onsets", "letter_codas", "letter_free_consonants",
                           "letter_runs", "letter_words", "letter_label_nouns"}),
@@ -256,7 +257,7 @@ OPTIONAL = frozenset({
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
     "decimal_unit_symbols", "unit_aliases",
-    "symbol_names", "function_words", "electronic_tlds",
+    "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
     "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
 })
 """Keys whose absence means that the language has none, so a file that uses their reader may leave them out.
