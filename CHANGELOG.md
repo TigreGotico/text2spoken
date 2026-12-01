@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.2a226](https://github.com/TigreGotico/text2spoken/tree/0.0.2a226) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a225...0.0.2a226)
+
+**Merged pull requests:**
+
+- fix\(pt\): read the gender of capital social and other compounds from a table [\#867](https://github.com/TigreGotico/text2spoken/pull/867) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a225](https://github.com/TigreGotico/text2spoken/tree/0.0.2a225) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a224...0.0.2a225)
+
+**Merged pull requests:**
+
+- fix\(nl\): read 3/4 as drie kwart and clock times after het is [\#870](https://github.com/TigreGotico/text2spoken/pull/870) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(es\): read 1-12 o'clock times with y and menos [\#869](https://github.com/TigreGotico/text2spoken/pull/869) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a224](https://github.com/TigreGotico/text2spoken/tree/0.0.2a224) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a223...0.0.2a224)
@@ -366,10 +383,6 @@
 ## [0.0.2a178](https://github.com/TigreGotico/text2spoken/tree/0.0.2a178) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a177...0.0.2a178)
-
-**Merged pull requests:**
-
-- ci: add docs standard check [\#742](https://github.com/TigreGotico/text2spoken/pull/742) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a177](https://github.com/TigreGotico/text2spoken/tree/0.0.2a177) (2026-11-28)
 

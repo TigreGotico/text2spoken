@@ -94,7 +94,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ranges, dates, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through ovos-date-parser. A clock time reads with `uur` after it, `om` before it, or an SSML say-as `time`. `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no ranges, dates, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through ovos-date-parser. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", as in `3/4` ("drie kwart"). `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
