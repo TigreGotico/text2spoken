@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a224](https://github.com/TigreGotico/text2spoken/tree/0.0.2a224) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a223...0.0.2a224)
+
+**Merged pull requests:**
+
+- fix\(pt\): read noun gender and words in capitals from own data [\#863](https://github.com/TigreGotico/text2spoken/pull/863) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a223](https://github.com/TigreGotico/text2spoken/tree/0.0.2a223) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a222...0.0.2a223)
@@ -370,10 +378,6 @@
 ## [0.0.2a176](https://github.com/TigreGotico/text2spoken/tree/0.0.2a176) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a175...0.0.2a176)
-
-**Merged pull requests:**
-
-- fix\(da\): 1 takes the gender of the noun after it [\#738](https://github.com/TigreGotico/text2spoken/pull/738) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a175](https://github.com/TigreGotico/text2spoken/tree/0.0.2a175) (2026-11-27)
 
