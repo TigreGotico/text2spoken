@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.2a213](https://github.com/TigreGotico/text2spoken/tree/0.0.2a213) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a212...0.0.2a213)
+
+**Merged pull requests:**
+
+- fix\(gl\): masculine nouns in -a from DRAG [\#836](https://github.com/TigreGotico/text2spoken/pull/836) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(fr\): a number after "des" passes the gender of the noun [\#832](https://github.com/TigreGotico/text2spoken/pull/832) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a212](https://github.com/TigreGotico/text2spoken/tree/0.0.2a212) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a211...0.0.2a212)
+
 ## [0.0.2a211](https://github.com/TigreGotico/text2spoken/tree/0.0.2a211) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a210...0.0.2a211)
@@ -353,10 +366,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a165...0.0.2a166)
 
-**Merged pull requests:**
-
-- feat: read Russian numbers through numtag [\#712](https://github.com/TigreGotico/text2spoken/pull/712) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a165](https://github.com/TigreGotico/text2spoken/tree/0.0.2a165) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a164...0.0.2a165)
@@ -368,10 +377,6 @@
 ## [0.0.2a163](https://github.com/TigreGotico/text2spoken/tree/0.0.2a163) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a162...0.0.2a163)
-
-**Merged pull requests:**
-
-- fix\(bn\): declare the numtag writer [\#711](https://github.com/TigreGotico/text2spoken/pull/711) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a162](https://github.com/TigreGotico/text2spoken/tree/0.0.2a162) (2026-11-27)
 
