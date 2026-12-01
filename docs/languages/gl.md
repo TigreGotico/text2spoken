@@ -98,7 +98,7 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | --- | --- | --- | --- |
 | `Hai 21 veces.` | `gl-ES` | Hai vinte e un veces. | A noun whose ending gives no gender, and which the table does not hold, takes the masculine. |
 | `Viñeron 2.000 persoas.` | `gl-ES` | stays as written | No source of the file gives the gender of a number before "mil", so such a number stays as written before a word. |
-| `Estamos a 30º.` | `gl-ES` | stays as written | A bare `º` stays as written, because it is also the degree sign. The NOMIG form of the ordinal mark is `.º`. |
+| `Estamos a 30º.` | `gl-ES` | stays as written | A bare `º` stays as written, because it is also the degree sign. |
 | `O 2.000º visitante.` | `gl-ES` | stays as written | No source of the file gives an ordinal in figures with group marks. |
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
 | `Chega o 3/4.` | `gl-ES` | stays as written | After `o`, `do` and the other date words, a fraction may be a date, so it stays as written. |

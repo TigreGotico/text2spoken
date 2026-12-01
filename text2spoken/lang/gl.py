@@ -93,7 +93,7 @@ because it is also the initial of a name. Cadernos de Lingua gives "aproximado, 
 for one abbreviation, so `aprox.` stays as written.
 
 An ordinal in figures, as `1.º`, `2.ª` or `11ª`, reads the ordinal of numtag in the gender of its mark: `º` is
-masculine and `ª` feminine. A bare `º` is also the degree sign, so it stays as written; NOMIG writes `.º`. A number
+masculine and `ª` feminine. A bare `º` is also the degree sign, so it stays as written. A number
 with group marks stays as written. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
 edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are those of NOMIG section 16.2:
 "primeiro", "segundo", [...] "sétimo", [...] "décimo", "undécimo / décimo primeiro", [...] "vixésimo", "vixésimo
