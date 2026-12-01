@@ -643,6 +643,9 @@ class Year:
     """A year from 1000 to 2099 after a word of the `year_words` table, as in `im Jahr 1989`, two such years
     that a range mark joins, the lower one first, as in `1939-1945`, and a number from 1100 to 1999 directly
     after a word of `date_verbs`, as in `Goethe starb 1832.` or `Das Buch erschien 1774 in Leipzig.`.
+    German reads such years in hundreds (PONS Deutsches Rechtschreibwörterbuch, «Jahreszahl», usage note:
+    "Jahreszahlen von 1100 bis 1999 in Hunderten zusammengefasst werden (sprich: „neunzehnhundertneunundneunzig“
+    und nicht: „eintausendneunhundertneunundneunzig“)").
 
     A capital word after the number keeps the cardinal, as in `Er starb 1500 Meter vor dem Ziel`: German writes
     nouns with a capital (Regelwerk 2024, § 55: "Substantive werden großgeschrieben."). A number with no date
