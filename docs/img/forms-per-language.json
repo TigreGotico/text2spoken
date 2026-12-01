@@ -1,7 +1,7 @@
 {
  "order": [
-  "ja",
   "ko",
+  "ja",
   "el",
   "tdt",
   "ar",
@@ -220,6 +220,7 @@
   ],
   "ja": [
    "cardinal",
+   "date",
    "decimal",
    "lexicon"
   ],
@@ -246,6 +247,7 @@
    "percent",
    "symbol",
    "telephone",
+   "time",
    "year"
   ],
   "pt": [

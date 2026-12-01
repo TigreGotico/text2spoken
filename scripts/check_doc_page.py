@@ -339,8 +339,8 @@ def check_coverage(page: str, text: str):
     listed = re.search(r"^Eleven files hold silver rows: those of (.+?)\.", text, re.M)[1]
     if sorted(re.split(r", | and ", listed)) != sorted(silver_names.values()):
         fail(page, "the silver sentence names other languages")
-    if "(22, 3)" not in text or (len(supports("en-GB").forms), len(supports("ja").forms)) != (22, 3):
-        fail(page, "the doctest counts of en-GB and ja are not 22 and 3")
+    if "(22, 4)" not in text or (len(supports("en-GB").forms), len(supports("ja").forms)) != (22, 4):
+        fail(page, "the doctest counts of en-GB and ja are not 22 and 4")
 
 
 def check_development(page: str, text: str):
