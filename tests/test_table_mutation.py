@@ -24,7 +24,7 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "it": {"phone_kept_shapes"},
-          "nl": {"clock_marks", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
+          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
 (the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
@@ -226,6 +226,8 @@ ENTRIES = {
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",
         "currency_words": "euro", "year_words": "in het jaar", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
+        "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
+        "time_words": "om",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
     },
     "ru": {

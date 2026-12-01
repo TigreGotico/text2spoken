@@ -19,16 +19,16 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 ```python
 >>> from text2spoken import normalize, supports
 >>> len(supports("en-GB").forms), len(supports("ja").forms)
-(22, 3)
+(22, 4)
 >>> sorted(form.value for form in supports("ja").forms)
-['cardinal', 'decimal', 'lexicon']
+['cardinal', 'date', 'decimal', 'lexicon']
 >>> normalize("5 kg and 3.5", "ja")
 '5 kg and 三点五'
 ```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 14, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Galician 10, Arabic 10, Tetun Dili 7, Greek 5, Korean 3, Japanese 3." src="img/forms-per-language.svg">
+  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 3, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Catalan 11, Galician 10, Arabic 10, Tetun Dili 7, Greek 5, Japanese 4, Korean 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
