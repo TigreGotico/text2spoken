@@ -5,9 +5,9 @@
   "el",
   "tdt",
   "ar",
-  "ca",
   "gl",
   "zh",
+  "ca",
   "ru",
   "eu",
   "en",
@@ -75,13 +75,15 @@
    "money",
    "ordinal",
    "percent",
-   "symbol"
+   "symbol",
+   "time"
   ],
   "da": [
    "cardinal",
    "decimal",
    "lexicon",
-   "time"
+   "time",
+   "year"
   ],
   "de": [
    "abbreviation",

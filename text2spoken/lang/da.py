@@ -29,7 +29,8 @@ minute, with `{0}` for the hour and `{1}` for the next hour. Any other minute, a
 ("en" or "et") no source gives, and a time with seconds stay as written. A word of `time_vetoes` after the time, as
 in `klokken 8.30 kr.`, makes it no time.
 
-Money, percentages, measures, numeric dates, fractions and ordinals stay as written, as for a language with no file
+A year after "i" reads in hundreds, as the class `Year` says. Money, percentages, measures, numeric dates, fractions
+and ordinals stay as written, as for a language with no file
 (design section 6.1). A say-as ordinal and a say-as date read as in a language with no file: the ordinal through the
 RBNF `da` rule set `spellout-ordinal-common`, with the corrections of `data/rbnf_corrections.json`, and the date by
 the CLDR `long` pattern.
@@ -37,20 +38,21 @@ the CLDR `long` pattern.
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import cache
 from importlib.resources import files
 import json
 
 from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, Written, speak_cardinal,
-                                          speak_cldr_date, speak_decimal, speak_lexicon, written_shapes)
+from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, Written, numbers_in,
+                                          speak_cardinal, speak_cldr_date, speak_decimal, speak_lexicon,
+                                          written_shapes)
 from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller
 from text2spoken.core.times import day_hour, twelve_hour
-from text2spoken.core.tokens import Token
-from text2spoken.params import OPTIONS, Form, freeze
+from text2spoken.core.tokens import Token, is_bounded
+from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
 
 DATA = freeze({
     **written_shapes(),
@@ -64,6 +66,7 @@ DATA = freeze({
     "time_words": ["klokken"],
     "time_vetoes": ["kr", "kroner", "øre", "euro", "procent", "kg", "g", "km", "m", "cm", "mm", "l"],
     "clock_readings": {"0": "{0}", "15": "kvart over {0}", "30": "halv {1}", "45": "kvart i {1}"},
+    "year_prepositions": ["i"],
 })
 
 KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
@@ -79,12 +82,21 @@ class Kept(Written):
 
 
 class DaSpeller(NumtagSpeller):
-    """numtag, with the decimals digit by digit."""
+    """numtag, with the decimals digit by digit and the years in hundreds."""
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """numtag drops the zeros at the end of the decimals, which "Betydende cifre" says."""
         digits = " ".join(self.cardinal(digit, Features(), request) for digit in fraction)
         return f"{self.cardinal(integer or '0', features, request)} komma {digits}"
+
+    def year(self, digits: str, features: Features, request: Request) -> str:
+        """A year from 1100 to 1999 in hundreds, and the rest after "og", the long form of Nyt fra Sprognævnet
+        1999/1: "Den lange udtale er den traditionelle, og det er den der kan bruges ved alle årstal"."""
+        hundreds, rest = divmod(int(digits), 100)
+        if not 11 <= hundreds <= 19:
+            return self.cardinal(digits, features, request)
+        words = f"{self.cardinal(str(hundreds), features, request)} hundrede"
+        return f"{words} og {self.cardinal(str(rest), features, request)}" if rest else words
 
 
 SPELLER = DaSpeller({})
@@ -123,6 +135,38 @@ def speak_time(span: Span, context: SpanContext) -> str:
     return pattern
 
 
+@dataclass(frozen=True)
+class Year:
+    """A number from 1100 to 1999 right after a word of `year_prepositions`, as in `Det skete i 1972.`, with no
+    lowercase word after it and no group mark. Dansk Sprognævn, Nyt fra Sprognævnet 1999/1: "Et årstal som 1972
+    kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den
+    traditionelle". A lowercase word after the number shows a count, as in `i 1972 kommuner`, and a group mark
+    shows a count, as in `i 1.972`, so the number stays a cardinal."""
+    name: str = "year"
+    form: Form = Form.YEAR
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for number in numbers_in(text, request):
+            if number.fraction is not None or not text[number.start:number.end].isdecimal() \
+                    or not 1100 <= int(number.integer) <= 1999 \
+                    or text[number.start - 1:number.start] != " ":
+                continue
+            if not any(text[max(0, number.start - len(word) - 1):number.start - 1].lower() == word
+                       and is_bounded(text, number.start - len(word) - 1, number.start - 1)
+                       for word in request.data["year_prepositions"]):
+                continue
+            after = text[number.end:number.end + 2]
+            if after[:1].isalnum() or after[:1] in ".," and after[1:2].isdecimal() \
+                    or after[:1] == " " and after[1:2].islower():
+                continue
+            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                       recognizer=self.name)
+
+
+def speak_year(span: Span, context: SpanContext) -> str:
+    return context.request.language.spellers[Form.YEAR].year(span.fields["digits"], Features(), context.request)
+
+
 class DaOrdinalSpeller(RbnfSpeller):
     """CLDR gives the cardinal "tusinde" as the ordinal of 1000, so a span with that reading declines."""
 
@@ -142,12 +186,12 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=(Variety("da-DK"),),
     data=DATA,
-    recognizers=(LEXICON, SHARED["time_clock"], *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, SHARED["time_clock"], Year(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  SHARED["decimal"], CARDINAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_da_cardinal, Form.DECIMAL: speak_decimal,
-                 Form.DATE: speak_cldr_date, Form.TIME: speak_time},
-    spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: ORDINAL},
+                 Form.DATE: speak_cldr_date, Form.YEAR: speak_year, Form.TIME: speak_time},
+    spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: ORDINAL, Form.YEAR: SPELLER},
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset(),
     default_gender=None,

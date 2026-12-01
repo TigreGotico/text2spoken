@@ -294,7 +294,7 @@ from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import day_hour
-from text2spoken.core.tokens import Token, is_bounded, is_letter, is_word_char
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_letter, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
@@ -874,6 +874,8 @@ def speak_time(span: Span, context: SpanContext) -> str:
         raise DeclinedReading(f"ovos-date-parser reads no time {hour}:{minute:02}: {error}") from error
     if not word:
         return reading
+    if word[-1] in ELISION_MARKS:
+        return word + reading
     article = request.data["time_articles"][word.lower()][str(hour)]
     article = article[0].upper() + article[1:] if word[0].isupper() else article
     return article + reading if article.endswith("'") else f"{article} {reading}"
@@ -1125,13 +1127,29 @@ class DateDayMonth:
                            keep=kept)
 
 
+ELISION_MARKS = "'\u2019"
+_ELIDED_ONE = re.compile("[A-Za-z]+['\u2019]1[:.][0-9][0-9]")
+
+
 @dataclass(frozen=True)
 class Clock(TimeClock):
     """The clock times of the core, with `:` or `.` between the hour and the minutes and a word of `time_words`
     before them. A word of `time_articles` with a form for the hour, right before a whole hour 0 or 12 or before the
-    hour 1, joins the span with its space in the field `prefix`: `alle 12:00`, `alle 1:30`."""
+    hour 1, joins the span with its space in the field `prefix`: `alle 12:00`, `alle 1:30`. The elided form of the
+    hour 1 in `time_articles`, written onto the digit with `'` or `’`, is evidence by itself and joins the span with
+    no space, as in `È l'1:30` and `all’1.15`."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        elided = {forms["1"].lower() for forms in request.data["time_articles"].values() if "1" in forms}
+        for match in _ELIDED_ONE.finditer(fold_digits(text)):
+            start, end = match.span()
+            word = match.group()[:match.group().index("1")]
+            if ((start and is_word_char(text[start - 1])) or (end < len(text) and is_word_char(text[end]))
+                    or word[:-1].lower() + "'" not in elided or int(match.group()[-2:]) > 59):
+                continue
+            yield Span(start, end, Form.TIME,
+                       FrozenMap({"hour": 1, "minute": int(match.group()[-2:]), "second": None, "period": None,
+                                  "prefix": text[start:start + len(word)], "suffix": ""}), recognizer=self.name)
         for span in super().find(text, tokens, request):
             fields = span.fields
             hour = day_hour(fields["hour"], fields["period"])

@@ -236,3 +236,9 @@ def test_the_noun_gender_parameter_keeps_a_number_with_no_noun_masculine():
 @pytest.mark.parametrize("text, expected", [("ver Figura II", "ver Figura Segundo"), ("o capítulo II", "o capítulo segundo")])
 def test_a_roman_ordinal_with_no_noun_gender_parameter_keeps_the_table_gender(text, expected):
     assert normalize(text, "pt-PT") == expected
+
+
+def test_a_determiner_before_the_number_comes_before_a_compound():
+    """`compound_noun_gender` comes after a determiner right before the number."""
+    assert normalize("Investiu as 2 capital social.", "pt-PT") == "Investiu as duas capital social."
+    assert normalize("Investiu 2 capital social.", "pt-PT") == "Investiu dois capital social."

@@ -28,14 +28,14 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 4, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Chinese 11, Galician 11, Catalan 11, Arabic 10, Tetun Dili 7, Greek 5, Japanese 4, Korean 3." src="img/forms-per-language.svg">
+  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 5, Kabyle 2, Hindi 3, Bengali 3, English 22, Basque 14, Russian 12, Catalan 12, Chinese 11, Galician 11, Arabic 10, Tetun Dili 7, Greek 5, Japanese 4, Korean 3." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 
-*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, Danish reads four, Bengali, Hindi, Japanese and Korean read three, and Kabyle reads two. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
+*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, Danish reads five, Bengali, Hindi, Japanese and Korean read three, and Kabyle reads two. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
 
-English reads all 22 forms that any file reads. Danish reads cardinals, decimals, clock times and the lexicon. Hindi, Japanese and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
+English reads all 22 forms that any file reads. Danish reads cardinals, decimals, clock times, years and the lexicon. Hindi, Japanese and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
 A tag with no language file reads only the forms that its number words give. When `ovos-number-parser` has a module for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 

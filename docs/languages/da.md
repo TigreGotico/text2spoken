@@ -12,7 +12,7 @@ The file `text2spoken/lang/da.py` reads Danish. It needs no extra, because its n
 
 ## What it reads
 
-The file reads cardinals, decimals, clock times and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
+The file reads cardinals, decimals, clock times, years and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -27,6 +27,9 @@ The file reads cardinals, decimals, clock times and lexicon entries. The decimal
 | `100,0` | `da-DK` | hundrede komma nul |
 | `-5` | `da-DK` | minus fem |
 | `Klassen har 27 elever.` | `da-DK` | Klassen har syvogtyve elever. |
+| `Det skete i 1972.` | `da-DK` | Det skete i nitten hundrede og tooghalvfjerds. |
+
+A number from 1100 to 1999 right after `i` reads as a year, in hundreds. A lowercase word after the number makes it a count, as in `i 1972 kommuner`. A number with no `i` before it reads as a cardinal, as in `1972 kroner`, and so does a number with a group mark, as in `i 1.972`.
 
 ## Clock times
 
@@ -84,6 +87,8 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
 | Styrelsen for International Rekruttering og Integration, "Lær dansk", section "Tid", page 55 | "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)" |
 | Studieskolen, "Hvad er klokken?" | "Kvart over 12.", "Den er næsten kvart i 10" |
+| Dansk Sprognævn, Nyt fra Sprognævnet 1999/1 | A year in hundreds: "Et årstal som 1972 kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den traditionelle, og det er den der kan bruges ved alle årstal" |
+| Dansk Sprognævn, Nyt fra Sprognævnet 1986, marts | A count in full: "1900 kan udtales nitten hundrede eller et tusind ni hundrede (og nu er det kun tal, ikke årstal vi tænker på)" |
 | numtag | The words of each cardinal |
 
 The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Each row in `tests/data/da.tsv` cites a source. A native speaker, andlo, checked the rows of the gender of 1, of `1,5`, of `1001` and of `1000`.
