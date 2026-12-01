@@ -528,9 +528,11 @@ class Money:
 
 @dataclass(frozen=True)
 class BarePrice:
-    """A number of 1 or more with two decimals from 10 to 99 after a verb of `accusative_verbs` that ends its
-    clause, as in `Das kostet 1,50.`, is a price with no currency: Duden, "eins (Zahl)": "das kostet eins fünfzig
-    (einen Euro und fünfzig Cent)"."""
+    """A number from 1 to 999 with two decimals from 10 to 99 after a verb of `accusative_verbs` that ends its
+    clause, as in `Das kostet 1,50.`, is a price with no currency: Duden, "eins (Zahl)", marks this reading
+    umgangssprachlich: "das kostet eins fünfzig (einen Euro und fünfzig Cent)". The span has no currency and no
+    written symbol. From 1000 the reading is ambiguous: "eintausend fünfzig" also reads as 1050, so the amount keeps
+    its decimal reading."""
     name: str = "bare_price"
     form: Form = Form.MONEY
 
@@ -540,15 +542,15 @@ class BarePrice:
         breaks = clause_breaks(text)
         for number in numbers_in(text, request):
             fraction = number.fraction or ""
-            if (number.sign or not number.integer.strip("0") or len(fraction) != 2 or fraction[0] == "0"
-                    or not is_bounded(text, number.start, number.end)):
+            if (number.sign or not number.integer.strip("0") or bounded_integer(number.integer) >= 1000
+                    or len(fraction) != 2 or fraction[0] == "0" or not is_bounded(text, number.start, number.end)):
                 continue
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
             if (before and before[0].lower() in verbs
                     and not clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks)):
-                amount = FrozenMap({"integer": number.integer, "fraction": fraction, "sign": ""})
                 yield Span(number.start, number.end, Form.MONEY,
-                           FrozenMap({"amount": amount, "currency": None, "scale": None}), recognizer=self.name)
+                           FrozenMap({"amount": number.amount(), "currency": None, "written_symbol": "",
+                                      "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
