@@ -42,6 +42,7 @@ The file reads cardinals, ordinals, decimals, fractions, expressions, telephone 
 | `Anno 2026.` | `nl-BE` | Anno tweeduizend zesentwintig. |
 | `De grens is 10 000 km lang.` | `nl-NL` | De grens is tienduizend kilometer lang. |
 | `Hij liep 5 km.` | `nl-NL` | Hij liep vijf kilometer. |
+| `De wind is 15 km/h vandaag.` | `nl-NL` | De wind is vijftien kilometer per uur vandaag. |
 | `Het is 25 °C.` | `nl-SR` | Het is vijfentwintig graden Celsius. |
 | `2 + 2 = 4` | `nl-NL` | twee plus twee is vier |
 | `Ik sprak prof. dr. Jansen.` | `nl-NL` | Ik sprak professor doctor Jansen. |

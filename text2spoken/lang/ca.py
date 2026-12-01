@@ -16,9 +16,15 @@ because no source of the file gives that form. Every other feminine number stays
 ovos-number-parser writes another form, as "vinta" for 20.
 
 A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
-before a word does not agree with the word, because the file has no gender of a noun; `1 casa` reads "un casa", as
-on a tag with no file. A number with the group mark before a word, as `2.000 pessetes`, stays as written
-(`KeptGrouped`) when its words change in the feminine, because the gender of the word is not known.
+before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un una", "2 dos dues", "200 dos-cents
+dues-centes". `noun_gender` gives the gender of a noun and its plural, from DIEC2 of the IEC: "casa f.", "problema m.".
+Another singular noun in -a is feminine (`gender_suffixes`): GIEC section 7.2.1.2 names "una classe majoritària, amb
+la marca flexiva ‑a" of the feminine, and section 7.2.1.1 a minor class of the masculine "amb la marca ‑a
+(esdevinguda ‑e‑ en el plural)", which the table lists. A noun of `common_gender_nouns` is "m. i f." in DIEC2, as "poeta", so it gives no gender
+and the number reads as with no noun. A plural in -es is also the plural of a masculine noun with
+"la vocal de suport ‑e" (section 7.2.1.1), so only the table gives the gender of a plural. A word of `function_words`
+is no noun. A number with the group mark before a noun of unknown gender, as `2.000 llibres`, stays as written
+(`KeptGrouped`) when its words change in the feminine.
 
 A decimal reads the whole part through the cardinal speller, then "coma", then each digit of the decimal part, by the
 CLDR RBNF `ca` rule `x.x: ←← coma →→` of `spellout-numbering`, so the zero of `2,50` stays. The digit 1 reads "u", the
@@ -142,6 +148,32 @@ DATA = freeze({
                 "×": "measure"},
     "symbol_names": {"§": "paràgraf"},
     "operators": {},
+    "function_words": ["a", "de", "en", "amb", "per", "sense", "sobre", "sota", "contra", "cap", "fins", "entre",
+                       "i", "o", "ni", "que", "però", "la", "les", "el", "els", "una", "unes", "uns", "ja", "ara",
+                       "encara", "fora", "gairebé", "cada", "més", "menys", "molt", "massa", "prou", "sí", "no"],
+    "noun_gender": {"problema": "masculine", "problemes": "masculine", "tema": "masculine", "temes": "masculine",
+                    "programa": "masculine", "programes": "masculine", "dia": "masculine", "dies": "masculine",
+                    "mapa": "masculine", "mapes": "masculine", "idioma": "masculine", "idiomes": "masculine",
+                    "clima": "masculine", "climes": "masculine", "sistema": "masculine", "sistemes": "masculine",
+                    "planeta": "masculine", "planetes": "masculine", "poema": "masculine", "poemes": "masculine",
+                    "esquema": "masculine", "esquemes": "masculine", "dilema": "masculine", "dilemes": "masculine",
+                    "drama": "masculine", "drames": "masculine", "diagrama": "masculine",
+                    "diagrames": "masculine", "telegrama": "masculine", "telegrames": "masculine",
+                    "pijama": "masculine", "pijames": "masculine", "pa": "masculine", "pans": "masculine",
+                    "cinema": "masculine", "cinemes": "masculine", "fantasma": "masculine",
+                    "fantasmes": "masculine", "enigma": "masculine", "enigmes": "masculine",
+                    "panorama": "masculine", "panorames": "masculine", "carisma": "masculine",
+                    "carismes": "masculine", "trauma": "masculine", "traumes": "masculine",
+                    "cases": "feminine", "persones": "feminine", "pàgines": "feminine", "setmanes": "feminine",
+                    "vegades": "feminine", "dones": "feminine", "coses": "feminine", "cartes": "feminine",
+                    "paraules": "feminine", "taules": "feminine", "llengües": "feminine", "pessetes": "feminine",
+                    "escoles": "feminine", "hores": "feminine", "mà": "feminine", "mans": "feminine",
+                    "nit": "feminine", "nits": "feminine", "classe": "feminine", "classes": "feminine",
+                    "llei": "feminine", "lleis": "feminine", "flor": "feminine", "flors": "feminine",
+                    "imatge": "feminine", "imatges": "feminine", "font": "feminine", "fonts": "feminine",
+                    "mare": "feminine", "mares": "feminine", "ciutat": "feminine", "ciutats": "feminine"},
+    "gender_suffixes": {"a": "feminine"},
+    "common_gender_nouns": ["poeta", "poetes", "profeta", "profetes", "pirata", "pirates"],
 })
 
 VARIETIES = (
@@ -279,13 +311,42 @@ def speak_percent(span: Span, context: SpanContext) -> str:
     return core_speak_percent(span, context)
 
 
+def noun_gender(word: str, data: FrozenMap) -> GrammaticalGender | None:
+    """The gender of a noun from the `noun_gender` table, else from the endings of `gender_suffixes`."""
+    lower = word.lower()
+    if lower in data["common_gender_nouns"]:
+        return None
+    if lower in data["noun_gender"]:
+        return GrammaticalGender(data["noun_gender"][lower])
+    for suffix in sorted(data["gender_suffixes"], key=len, reverse=True):
+        if lower.endswith(suffix):
+            return GrammaticalGender(data["gender_suffixes"][suffix])
+    return None
+
+
+def counted_gender(digits: str, after: str, data: FrozenMap) -> GrammaticalGender | None:
+    """The gender of the noun that a number counts: a lowercase word that is no word of `function_words`, and for a
+    number other than 1 a plural in -s."""
+    if not (after[:1].islower() and after.isalpha()) or after in data["function_words"]:
+        return None
+    if bounded_integer(digits) != 1 and not after.endswith("s"):
+        return None
+    return noun_gender(after, data)
+
+
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A cardinal in the gender of `default_gender`, through the core verbalizer for the masculine."""
+    """A cardinal in the gender of the noun after it, else of `default_gender`, through the core verbalizer for the
+    masculine. A feminine number before "mil" stays as written."""
     fields, request = span.fields, context.request
-    gender = request.params.default_gender.get(LANGUAGE.code)
     digits = fields["digits"]
-    if gender != F or fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
+    if fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
         return core_speak_cardinal(span, context)
+    gender = counted_gender(digits, context.after[0] if context.after else "", request.data) \
+        or request.params.default_gender.get(LANGUAGE.code)
+    if gender != F:
+        return core_speak_cardinal(span, context)
+    if feminine(SPELLER.cardinal(digits, Features(), request)) is None:
+        raise DeclinedReading("no source gives the feminine before mil")
     return signed(SPELLER.cardinal(digits, Features(gender=F), request), fields["sign"], request)
 
 
@@ -422,7 +483,9 @@ class KeptGrouped:
             if number.fraction is not None or group not in text[number.start:number.end] \
                     or not (text.startswith(" ", number.end) and text[number.end + 1:number.end + 2].islower()):
                 continue
-            if gendered(SPELLER.cardinal(number.integer, Features(), request)):
+            after = text[number.end + 1:].split(maxsplit=1)[0].rstrip(".,;:!?")
+            if counted_gender(number.integer, after, request.data) is None \
+                    and gendered(SPELLER.cardinal(number.integer, Features(), request)):
                 yield Span(number.start, number.end, Form.CARDINAL,
                            FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
                                       "suffix": "", "script": number.script}), recognizer=self.name, keep=True)

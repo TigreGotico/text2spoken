@@ -15,23 +15,30 @@ dot”)." The CLDR rule set `spellout-cardinal-financial` of `ja` writes the sam
 `spellout-cardinal` writes the mark as ・ ("x.x: ←←・→→→;"), a sign with no reading, so the speller writes 点 in its
 place. The digits after the mark read one by one, as the rule `→→→` writes them: 3.14 reads 三点一四.
 
-A number next to a kanji or a kana, as in 3個, 2024年 and 3.5キロ, stays as written, as for a language with no file.
-The Japanese phonemizer of the speech stack, pyopenjtalk-plus (0.4.1.post10), reads such a number with the sound of
-its counter (3本 サンボン, 1杯 イッパイ). In kanji numerals it reads some numbers as other words: 八百 as ヤオ, 九十九 as
-ツクモ and 千歳 as チトセ.
+Japanese writes a number next to the word after it, with no space, as in 3個, 2024年 and 3.5キロ. Each recognizer of
+this file reads the text with every kanji and kana as a space (`ja_view`), so such a number reads in kanji numerals
+and the word after it stays as written. The English Wikipedia, "Japanese numerals" (revision 1380227850): "the
+Chinese numerals are more common in vertical writing", and of a number before a counter: "Counters and ordinal
+numbers are typically written in Arabic numbers, such as [...] 3人 [...], 7月 [...], 20歳 [...] etc., although 三人,
+七月 and 二十歳 are also acceptable to write (albeit less common)."
+
+The file writes no kana. The Japanese phonemizer of the speech stack, pyopenjtalk-plus (0.4.1.post10), reads a kanji
+numeral with the sound of the word after it: 三本 サンボン, 三月一日 サンガツツイタチ, 三月二十日 サンガツハツカ, 二十歳
+ハタチ. It reads some numbers as other words: 八百 as ヤオ, 九十九 as ツクモ and 千歳 as チトセ.
 """
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Iterator, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, OrdinalStop, Written,
-                                          speak_cldr_date, speak_lexicon, speak_rbnf_cardinal, speak_rbnf_decimal,
-                                          written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Span
+from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, DateNumeric, OrdinalStop,
+                                          Written, speak_cldr_date, speak_lexicon, speak_rbnf_cardinal,
+                                          speak_rbnf_decimal, written_shapes)
+from text2spoken.core.spans import FIELDS, Features, Recognizer, Span
 from text2spoken.core.spellers import RbnfSpeller
-from text2spoken.core.tokens import Token
+from text2spoken.core.tokens import Token, is_digit
 from text2spoken.params import OPTIONS, Form, freeze
 
 DATA = freeze({
@@ -55,6 +62,45 @@ SPELLER = JaSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Feature
 KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
 
 
+KANA_KANJI = ("CJK UNIFIED IDEOGRAPH", "CJK COMPATIBILITY IDEOGRAPH", "IDEOGRAPHIC ITERATION MARK", "HIRAGANA",
+              "KATAKANA", "HALFWIDTH KATAKANA")
+"""The starts of the Unicode names of a kanji or a kana, with 々 and ー (KATAKANA-HIRAGANA PROLONGED SOUND MARK)."""
+
+
+def ja_view(text: str, memo: dict) -> str:
+    """The text with each kanji and kana as a space. The length and every offset stay the same. `memo`, the memo of
+    the request, keeps the view for the rest of the call."""
+    key = ("ja view", text)
+    if key not in memo:
+        memo[key] = "".join(" " if unicodedata.name(char, "").startswith(KANA_KANJI) or char == "ー" else char
+                            for char in text)
+    return memo[key]
+
+
+@dataclass(frozen=True)
+class JaView:
+    """A recognizer that reads `ja_view` of the text. A span of a number that a single kanji or kana joins to another
+    number, as 年 in 2025年3月, holds that character, so that the core does not hold the two numbers as one run."""
+    shape: Recognizer
+
+    @property
+    def name(self) -> str:
+        return self.shape.name
+
+    @property
+    def form(self) -> Form:
+        return self.shape.form
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        view = ja_view(text, request.memo)
+        for span in self.shape.find(view, tokens, request):
+            end = span.end
+            if not span.keep and view[end:end + 1] == " " != text[end] and is_digit(text[end + 1:end + 2]):
+                suffix = span.fields["suffix"] + text[end]
+                span = replace(span, end=end + 1, fields=freeze({**span.fields, "suffix": suffix}))
+            yield span
+
+
 class Kept(Written):
     """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
     form of its recognizer."""
@@ -64,6 +110,18 @@ class Kept(Written):
             yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
 
 
+KEPT = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["fraction"], OrdinalStop(bare_stop=False))
+
+
+class JaDate(DateNumeric):
+    """A numeric date with the year first, read in the CLDR long date pattern."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            if span.fields["written_order"] == "YMD":
+                yield span
+
+
 # `ja` has the RBNF rule set `digits-ordinal`, so a number with a full stop after it is no ordinal.
 LANGUAGE = LanguageSpec(
     code="ja",
@@ -71,9 +129,9 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=(Variety("ja-JP"),),
     data=DATA,
-    recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
-                                       SHARED["fraction"], OrdinalStop(bare_stop=False))),
-                 RBNF_CARDINAL, RBNF_DECIMAL),
+    recognizers=(LEXICON, *(JaView(Kept(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
+                 JaView(RBNF_DECIMAL)),
+    # chronologia.spoken takes over the ja-JP date when it writes ja (CHRONOLOGIA_TAGS in core/parsers.py).
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_rbnf_cardinal, Form.DECIMAL: speak_rbnf_decimal,
                  Form.DATE: speak_cldr_date},
     writers=("unicode-rbnf",),
