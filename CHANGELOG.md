@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a214](https://github.com/TigreGotico/text2spoken/tree/0.0.2a214) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a213...0.0.2a214)
+
+**Merged pull requests:**
+
+- fix\(gl\): read ordinals in figures [\#837](https://github.com/TigreGotico/text2spoken/pull/837) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read a clock time as a digital clock shows it [\#833](https://github.com/TigreGotico/text2spoken/pull/833) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a213](https://github.com/TigreGotico/text2spoken/tree/0.0.2a213) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a212...0.0.2a213)
