@@ -93,8 +93,8 @@ because it is also the initial of a name. Cadernos de Lingua gives "aproximado, 
 for one abbreviation, so `aprox.` stays as written.
 
 An ordinal in figures, as `1.º`, `2.ª` or `11ª`, reads the ordinal of numtag in the gender of its mark: `º` is
-masculine and `ª` feminine. A bare `º` is also the degree sign, so it reads only before a lowercase word that is no
-function word (`2º andar`); a number with group marks stays as written. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
+masculine and `ª` feminine. A bare `º` is also the degree sign, so it stays as written; NOMIG writes `.º`. A number
+with group marks stays as written. Sources for the written form: Xunta SXPL manual p. 44 "1ª planta"; NOMIG p. 4 "23ª
 edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are those of NOMIG section 16.2:
 "primeiro", "segundo", [...] "sétimo", [...] "décimo", "undécimo / décimo primeiro", [...] "vixésimo", "vixésimo
 primeiro", [...] "sesaxésimo", [...] "centésimo", "milésimo", "millonésimo". "Todas estas formas admiten morfemas de
@@ -451,24 +451,19 @@ class KeptGrouped:
 
 def ordinal_marks(text: str, request: Request) -> Iterator[tuple[object, str, bool]]:
     """Each whole number with an ordinal mark of `ordinal_marks`, its mark, and whether it reads. A bare `º` is
-    also the degree sign, so it reads only before a lowercase word that is no function word, as in `2º andar` or
-    `1º de maio`. A number with group marks takes no ordinal."""
+    also the degree sign and never reads; a number with group marks takes no ordinal."""
     marks = request.data["ordinal_marks"]
     for number in numbers_in(text, request):
         mark = next((mark for mark in marks if text.startswith(mark, number.end)), None)
         if mark is None or number.fraction is not None:
             continue
-        reads = not number.sign and text[number.start:number.end].isdigit()
-        if mark == "º":
-            word = re.match(" ([^ ,.;:!?]+)", text[number.end + 1:])
-            reads = reads and word is not None and word.group(1).islower() \
-                and word.group(1) not in request.data["function_words"]
+        reads = mark != "º" and not number.sign and text[number.start:number.end].isdigit()
         yield number, mark, reads
 
 
 @dataclass(frozen=True)
 class Ordinal:
-    """An ordinal in figures that reads, as `1.º`, `11ª` or `2º andar`. The mark gives the gender."""
+    """An ordinal in figures that reads, as `1.º` or `11ª`. The mark gives the gender."""
     name: str = "ordinal"
     form: Form = Form.ORDINAL
 

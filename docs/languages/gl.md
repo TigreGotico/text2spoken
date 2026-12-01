@@ -50,7 +50,7 @@ The conjunction "e" joins the tens and the units, as the Normas ortográficas e 
 
 A decimal reads the whole part, "coma" and the decimal part. A fraction reads with the names of the NOMIG, from "medio", "terzo" and "cuarto" to "décimo", and "centésimo" and "milésimo", before `de`, `do`, `da`, `dos` or `das`, or at the end of a clause. From 11 to 99, the name of the part is the cardinal and "-avo", as in "dezaseisavo".
 
-An ordinal in figures, a number and `ª`, `.º` or `.ª`, reads the NOMIG ordinal. A number and a bare `º` reads only before a lowercase word that is no function word, because `º` is also written for the degree sign. `º` gives the masculine and `ª` the feminine. A compound ordinal takes the gender only on its last element, as NOMIG section 16.2 states.
+An ordinal in figures, a number and `ª`, `.º` or `.ª`, reads the NOMIG ordinal. A number and a bare `º` stays as written, because `º` is also the degree sign. `º` gives the masculine and `ª` the feminine. A compound ordinal takes the gender only on its last element, as NOMIG section 16.2 states.
 
 An amount reads in the gender of its currency. The file gives the euro and the dollar the masculine. A unit takes its gender from the Dicionario da Real Academia Galega, so the hour takes the feminine, as the table above shows. A number with the group mark before a word with no known gender reads only when its words are the same in both genders. A scale word before the currency takes "de", as in "vinte millóns de euros".
 
@@ -98,7 +98,7 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | --- | --- | --- | --- |
 | `Hai 21 veces.` | `gl-ES` | Hai vinte e un veces. | A noun whose ending gives no gender, and which the table does not hold, takes the masculine. |
 | `Viñeron 2.000 persoas.` | `gl-ES` | stays as written | No source of the file gives the gender of a number before "mil", so such a number stays as written before a word. |
-| `Estamos a 30º.` | `gl-ES` | stays as written | A bare `º` is also written for the degree sign, so it reads only before a lowercase word that is no function word. |
+| `Estamos a 30º.` | `gl-ES` | stays as written | A bare `º` stays as written, because it is also the degree sign. The NOMIG form of the ordinal mark is `.º`. |
 | `O 2.000º visitante.` | `gl-ES` | stays as written | No source of the file gives an ordinal in figures with group marks. |
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
 | `Chega o 3/4.` | `gl-ES` | stays as written | After `o`, `do` and the other date words, a fraction may be a date, so it stays as written. |
