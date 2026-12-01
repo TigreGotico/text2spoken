@@ -548,10 +548,10 @@ def test_clause_12_checks_the_dependency_of_each_core_speller():
     contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=['ovos-number-parser; extra == "qac"'])
 
 
-@pytest.mark.parametrize("name", [name for name in FILES if name != "pt"])
+@pytest.mark.parametrize("name", FILES)
 def test_a_language_file_reads_with_the_base_install(name):
-    """Issue #153: every language but pt reads with no extra. The base install holds each distribution that the file
-    imports and each one that its core spellers import. pt alone takes its extra, for tugalex."""
+    """Issue #153: every language reads with no extra. The base install holds each distribution that the file imports
+    and each one that its core spellers import."""
     spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
     top, nested = contract._imports((files("text2spoken.lang") / f"{name}.py").read_text(encoding="utf-8"))
     wanted = {contract.DISTRIBUTIONS[m] for m in top | nested if m in contract.DISTRIBUTIONS}

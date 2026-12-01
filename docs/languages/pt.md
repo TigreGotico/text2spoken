@@ -225,12 +225,12 @@ A clause in capitals is the text between two marks of a clause where every word 
 | `A EM é uma doença.` | A é éme é uma doença. | Words in lower case make no clause, so the initialism is spelled. |
 | `A ANS propõe regras.` | A á éne ésse propõe regras. | The table spells it. |
 | `Eu LI o livro.` | Eu éle i o livro. | Limit: a run of two letters outside a clause in capitals reads letter by letter, so a word written in capitals for stress is spelled. |
-| `DEPARTAMENTO DE TI` | DEPARTAMENTO de tê i | `letter_words` does not hold `TI`, so the acronym is spelled. |
+| `DEPARTAMENTO DE TI` | stays as written | Limit: `known_words` holds the pronoun `ti`, so the acronym `TI` reads as a word in a clause in capitals. |
 | `EPI e ODE.` | stays as written | Limit: the rule reads some runs that Wiktionary spells, such as `EPI` ({{pt-IPA\|ê-pê-i}}) and `ODE` ({{pt-IPA\|ó-dê-é}}). |
-| `AR CONDICIONADO` | á érre CONDICIONADO | Limit: `letter_words` does not hold `AR`, so the word "ar" is spelled. |
-| `O AR` | O á érre | Limit: `letter_words` does not hold `AR`. |
-| `A RTP NO AR` | A érre tê pê no á érre | Limit: `letter_words` does not hold `AR`. |
-| `A AIDS chegou.` | A á i dê ésse chegou. | Limit: the syllable rule spells `AIDS`, and no word list of the language file holds it. |
+| `AR CONDICIONADO` | stays as written | `known_words` holds `ar`, so the word reads in a clause in capitals. |
+| `O AR` | stays as written | `known_words` holds `ar`. |
+| `A RTP NO AR` | A érre tê pê no ar | `RTP` is spelled, so the words of the clause are written in lower case. |
+| `A AIDS chegou.` | stays as written | `known_words` holds `aids`, and a run of three letters or more that it holds reads as a word anywhere. |
 | `DÓ RÉ MI` | DÓ RÉ éme i | Limit: `letter_words` does not hold `MI`. |
 | `A WAN.` | A dâblio á éne. | Limit: the rule spells some runs that Wiktionary reads as words, because `w` starts no Portuguese syllable. |
 
@@ -250,10 +250,9 @@ The limits that Portuguese shares with English are on the [Addresses, letters an
 | `8 ÷ 2` | `pt-PT` | oito sinal de divisão dois | A symbol name is the CLDR name, with no agreement and no context. |
 | `PAGUEI 2 CÓRDOBAS.` | `pt-PT` | PAGUEI duas CÓRDOBAS. | Text in capitals cannot tell the city Córdoba from the currency, because the currency gender entry matches the word as written. |
 | `Paguei 2 córdobas.` | `pt-PT` | Paguei dois córdobas. | The comparison for the row above. |
-| `Ligações para a Região III.` | `pt-PT` | Ligações para a Região Terceiro. | The `noun_gender` table does not name "região", so the numeral takes the masculine. |
 | `Paguei 2 T$.` | `pt-PT` | Paguei duas paʻangas tonganesas. | The paʻanga reads as a feminine noun, and the CLDR adjective "tonganesas" agrees with it. Priberam gives a masculine noun: "paanga": "nome masculino [...] Unidade monetária de Tonga (código: TOP)". |
 
-Other limits are the rows of `tests/data/pt.tsv` that `NO_OWN_DATA` in `tests/conftest.py` marks as strict xfail: the language data does not hold the noun gender, the given-name gender or the word that they need.
+A noun that the `noun_gender` table does not hold takes the gender of its ending in `gender_suffixes`, else the masculine. A word in capitals that neither `letter_words` nor `known_words` holds reads by the syllable rule.
 
 The limits that Portuguese shares with English are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.
 
