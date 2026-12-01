@@ -69,7 +69,7 @@ DE_ENTRIES = {
     "accusative_prepositions": "für", "two_way_prepositions": "in", "determiners": "am", "noun_genders": "auge",
     "noun_endings": ("e", "feminine"), "patterns": "date_day_month", "genitive_prepositions": "wegen",
     "temporal_prepositions": "vor", "time_nouns": "stunde", "accusative_verbs": "kostet",
-    "count_verbs": "hat", "noun_frames": ("ge[^aeiouäöüy]+[aeiouäöüy].*e", "neuter"),
+    "date_verbs": "starb", "noun_frames": ("ge[^aeiouäöüy]+[aeiouäöüy].*e", "neuter"),
     "clock_marks": freeze({"mark": ":", "seconds": True, "needs": "evidence"}),
 }
 FR_ENTRIES = {
