@@ -184,6 +184,16 @@ small letter (Acordo Ortográfico de 1990, Base XIX, 1.º a: "A letra minúscula
 em todos os vocábulos da língua nos usos correntes"), so a currency name reads with a small first letter: "euros",
 "rupias indianas". CLDR gives a currency no gender, so the noun rules give the gender of the first word of the name, as
 they give the gender of a unit with no CLDR gender: `2 £` reads "duas libras" and `2 €` "dois euros".
+`compound_noun_gender` names the compounds of two or three words whose gender is not the gender that the tables
+give their first noun. It comes before the other tables, and a determiner right before the number comes before it.
+Priberam gives "capital" as a "nome feminino" in the senses "Lugar onde reside o governo central de uma nação" and
+"Letra maiúscula", and as a "nome masculino" in the senses "Dinheiro que constitui o fundo de uma indústria ou de um
+rendimento" and "Valores, dinheiro, numerário". It lists the money compounds under this entry: "capital social",
+"Quantia que corresponde à soma dos valores trazidos pelos sócios a uma empresa"; "capital de risco", "Valor
+investido num projeto, sem garantia de retorno"; "capital de giro", "Conjunto de bens e valores necessários para
+manter a atividade de uma empresa ou de um negócio". So `1 capital social` reads "um capital social", and `2
+capitais europeias` reads "duas capitais europeias". A mark between the words ends the compound, so `1 capital,
+social` reads "uma capital, social".
 `currency_noun_gender` names the currency nouns that end in "a" and are masculine: Priberam, "taka": "nome masculino
 [...] Unidade monetária do Bangladeche (código: BDT)"; "córdoba": "nome masculino [...] Unidade monetária da
 Nicarágua (código: NIO)". The table matches a word only as written. A word with a capital is a proper noun (AO1990,
@@ -723,6 +733,9 @@ DATA = freeze({
         "mãe": "feminine", "mães": "feminine",
         "Elizabeth": "feminine",
     },
+    "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
+                             "capital de risco": "masculine", "capitais de risco": "masculine",
+                             "capital de giro": "masculine", "capitais de giro": "masculine"},
     "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
                              "córdobas": "masculine"},
     "gender_suffixes": [["dade", "feminine"], ["dades", "feminine"], ["agem", "feminine"], ["agens", "feminine"],
@@ -836,6 +849,17 @@ def _listed_gender(word: str, data: FrozenMap) -> str | None:
         or data["noun_gender"].get(word.lower())
 
 
+def _compound_gender(after: Sequence[str], data: FrozenMap) -> GrammaticalGender | None:
+    """The gender that `compound_noun_gender` gives the longest compound of three or two words at the start of
+    `after`, in lower case."""
+    words = [word.lower() for word in after[:3]]
+    for size in (3, 2):
+        entry = data["compound_noun_gender"].get(" ".join(words[:size])) if len(words) >= size else None
+        if entry is not None:
+            return GrammaticalGender(entry)
+    return None
+
+
 def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
     """The gender that the `noun_gender` parameter gives the word as written or its lower case."""
     caller = lexicon_entries(request.tag, request.params.noun_gender)
@@ -881,7 +905,8 @@ def _label_role(context: SpanContext) -> str | None:
     return None
 
 
-def _counted_gender(context: SpanContext, role: str | None = None, one: bool = False) -> GrammaticalGender:
+def _counted_gender(context: SpanContext, role: str | None = None, one: bool = False,
+                    run: int = 0) -> GrammaticalGender:
     """The gender of the noun that the number counts, or of the noun that the text leaves out.
 
     A number before `da tarde` and the other words of `hour_periods` counts the hours that the text leaves out. A
@@ -911,7 +936,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
         # A noun that the number counts follows the second number, so `vezes` is the noun, not a factor.
     after = list(context.after)
     if after and after[0].lower() == "mil":
-        after = after[1:]
+        after, run = after[1:], run - 1
     noun = after[0] if after else ""
     if noun.lower() in _PARTITIVES:
         return GrammaticalGender(data["determiners"][noun.lower()])
@@ -922,12 +947,13 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
     singular_determiner = noun.lower() in data["determiners"] and not noun.lower().endswith("s")
     if singular_determiner and one:
         return GrammaticalGender(data["determiners"][noun.lower()])
-    found = _gender_of(noun, request) if noun and not singular_determiner else None
+    found = _compound_gender(after[:run], data) \
+        or (_gender_of(noun, request) if noun and not singular_determiner else None)
     gender = (GrammaticalGender(determiner) if determiner else None) or found
     return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
 
-def agreement(context: SpanContext, role: str | None = None, one: bool = False) -> GrammaticalGender:
+def agreement(context: SpanContext, role: str | None = None, one: bool = False, run: int = 0) -> GrammaticalGender:
     """The gender of a number (design section 5.6): the hint, then the masculine of a number that counts no noun,
     then the noun that it counts. The `role` is `year` or `list` when `Cardinal.find` found one (the module docstring
     gives the sources), and a number after a label noun has the role `label`."""
@@ -935,7 +961,7 @@ def agreement(context: SpanContext, role: str | None = None, one: bool = False) 
         return context.hint.gender
     if role not in _UNCOUNTED:
         role = _label_role(context) or role
-    return MASCULINE if role in _UNCOUNTED else _counted_gender(context, role, one)
+    return MASCULINE if role in _UNCOUNTED else _counted_gender(context, role, one, run)
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
@@ -951,8 +977,9 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     else:
         role = request.memo.get(_ROLES, {}).get(span.start)
         counted = request.memo.get(_SCALED_NOUNS, {}).get(span.start)
+        run = 0 if counted else request.memo.get(_WORD_RUNS, {}).get(span.start, 0)
         words = _cardinal(digits, request, agreement(replace(context, after=(counted,)) if counted else context, role,
-                                                         digits == "1"))
+                                                         digits == "1", run))
         _check_pair(digits, context, role == "after_phone")
         if _SCALE_WORD.fullmatch(words.split()[-1]) and context.after \
                 and context.after[0].lower() not in request.data["function_words"]:
@@ -1552,6 +1579,9 @@ def _spaced(pattern: re.Pattern[str], text: str, tokens: Sequence[Token], reques
 
 _ROLES = "pt_roles"
 _SCALED_NOUNS = "pt_scaled_nouns"
+_WORD_RUNS = "pt_word_runs"
+# The words after a number that only spaces part, so that a mark ends a compound of `compound_noun_gender`.
+_WORD_RUN = re.compile("(?:[ \u00a0]+[^ \t\n\u00a0,;:.!?()]+){0,4}")
 _AFTER_SCALE = re.compile("[ \u00a0]+mil[ \u00a0]+e[ \u00a0]+[0-9]+[ \u00a0]+([^ \t\n\u00a0,;:.!?()]+)")
 _YEAR_MARKS = frozenset(",:)")
 _FOUR_DIGITS = re.compile("[0-9]{4}")
@@ -1603,6 +1633,7 @@ number
                 role = "after_stop"
             if role:
                 request.memo.setdefault(_ROLES, {})[span.start] = role
+            request.memo.setdefault(_WORD_RUNS, {})[span.start] = len(_WORD_RUN.match(text, span.end).group().split())
             if scaled := _AFTER_SCALE.match(text, span.end):
                 request.memo.setdefault(_SCALED_NOUNS, {})[span.start] = scaled.group(1)
             yield span
