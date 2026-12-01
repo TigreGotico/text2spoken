@@ -483,12 +483,12 @@ number form reads it, the words of the clause are written in lower case, "A érr
 them as words. Outside a clause in capitals, a run of two letters reads letter by letter, so
 `Vi a TV` spells `TV`.
 
-`known_words` is the word check of the language: the words in lower case that read as words in capitals. A run of
+`KNOWN_WORDS` is the word check of the language: the words in lower case that read as words in capitals. A run of
 two letters that it holds reads as a word in a clause in capitals, so `VAMOS IR` keeps `IR` and `DE MIM OU DE TI` keeps
 `TI`. A run of three letters or more that it holds reads as a word anywhere, so `Combater a AIDS.` keeps `AIDS`.
 Priberam gives each word its class: "ar" a "nome masculino", "ir" a "verbo", "ti" a "pronome pessoal", "aids" a
 "nome feminino" [Brasil], "indústria" a "nome feminino", and the weekdays "segunda", "terça", "quarta", "quinta",
-"sexta", "sábado" and "domingo" each a "nome". A capitalised word that `known_words` holds is no name of a product, so
+"sexta", "sábado" and "domingo" each a "nome". A capitalised word that `KNOWN_WORDS` holds is no name of a product, so
 the number after it stays as written, as in `Na Sexta 10.02 abre a loja.`
 
 `ç` has a name for a run that reads letter by letter: Priberam, "cê": "cê cedilhado • Nome da letra Ç ou ç". A run
@@ -727,8 +727,6 @@ DATA = freeze({
     "letter_names": {**_pt_electronic.ELECTRONIC["letter_names"], "ç": "cê cedilhado"},
     "letter_words": ["A", "E", "O", "À", "É", "DA", "DO", "AO", "NO", "NA", "OS", "AS", "ÀS", "UM", "EM", "DE", "SE",
                      "OU", "EU", "TU", "ME", "TE", "LHE", "VI", "LI"],
-    "known_words": ["ar", "ir", "ti", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta", "sábado",
-                    "domingo"],
     "letter_vowels": [*"aeiouáéíóúâêôàãõ"],
     "letter_onsets": [*"bcçdfghjlmnpqrstvxz", "ch", "lh", "nh",
                       *(first + second for first in "pbcgtdfv" for second in "lr")],
@@ -1763,17 +1761,19 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     lower = word.lower()
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
-                                               *request.data["known_words"]) \
+                                               *KNOWN_WORDS) \
         and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
 
 
-_KNOWN_WORDS = frozenset(DATA["known_words"])
+KNOWN_WORDS = frozenset({"ar", "ir", "ti", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
+                         "sábado", "domingo"})
+"""The word check of the language, in lower case (module docstring)."""
 
 
 def _known_word(word: str, request: Request) -> bool:
-    """Whether `known_words` holds the word in lower case."""
-    return word in _KNOWN_WORDS
+    """Whether `KNOWN_WORDS` holds the word in lower case."""
+    return word in KNOWN_WORDS
 
 
 def _clock_like(amount: FrozenMap) -> bool:

@@ -232,7 +232,7 @@ def test_numerals_text_in_capitals_and_codes_are_idempotent(seed):
 
 
 def test_a_portuguese_run_of_a_clause_in_capitals_reads_as_a_word_from_letter_words_or_known_words():
-    """Design section 4.6: a run of a clause in capitals reads as a word when `letter_words` or `known_words` holds
+    """Design section 4.6: a run of a clause in capitals reads as a word when `letter_words` or `KNOWN_WORDS` holds
     it, and a run in neither reads by the syllable rule."""
     assert normalize("A RTP NO AR", "pt-PT", LETTERS_ON) == "A érre tê pê no ar"
     assert normalize("EU VI O AR", "pt-BR", LETTERS_ON) == "EU VI O AR"

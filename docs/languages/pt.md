@@ -225,12 +225,12 @@ A clause in capitals is the text between two marks of a clause where every word 
 | `A EM é uma doença.` | A é éme é uma doença. | Words in lower case make no clause, so the initialism is spelled. |
 | `A ANS propõe regras.` | A á éne ésse propõe regras. | The table spells it. |
 | `Eu LI o livro.` | Eu éle i o livro. | Limit: a run of two letters outside a clause in capitals reads letter by letter, so a word written in capitals for stress is spelled. |
-| `DEPARTAMENTO DE TI` | stays as written | Limit: `known_words` holds the pronoun `ti`, so the acronym `TI` reads as a word in a clause in capitals. |
+| `DEPARTAMENTO DE TI` | stays as written | Limit: `KNOWN_WORDS` holds the pronoun `ti`, so the acronym `TI` reads as a word in a clause in capitals. |
 | `EPI e ODE.` | stays as written | Limit: the rule reads some runs that Wiktionary spells, such as `EPI` ({{pt-IPA\|ê-pê-i}}) and `ODE` ({{pt-IPA\|ó-dê-é}}). |
-| `AR CONDICIONADO` | stays as written | `known_words` holds `ar`, so the word reads in a clause in capitals. |
-| `O AR` | stays as written | `known_words` holds `ar`. |
+| `AR CONDICIONADO` | stays as written | `KNOWN_WORDS` holds `ar`, so the word reads in a clause in capitals. |
+| `O AR` | stays as written | `KNOWN_WORDS` holds `ar`. |
 | `A RTP NO AR` | A érre tê pê no ar | `RTP` is spelled, so the words of the clause are written in lower case. |
-| `A AIDS chegou.` | stays as written | `known_words` holds `aids`, and a run of three letters or more that it holds reads as a word anywhere. |
+| `A AIDS chegou.` | stays as written | `KNOWN_WORDS` holds `aids`, and a run of three letters or more that it holds reads as a word anywhere. |
 | `DÓ RÉ MI` | DÓ RÉ éme i | Limit: `letter_words` does not hold `MI`. |
 | `A WAN.` | A dâblio á éne. | Limit: the rule spells some runs that Wiktionary reads as words, because `w` starts no Portuguese syllable. |
 
@@ -252,7 +252,7 @@ The limits that Portuguese shares with English are on the [Addresses, letters an
 | `Paguei 2 córdobas.` | `pt-PT` | Paguei dois córdobas. | The comparison for the row above. |
 | `Paguei 2 T$.` | `pt-PT` | Paguei duas paʻangas tonganesas. | The paʻanga reads as a feminine noun, and the CLDR adjective "tonganesas" agrees with it. Priberam gives a masculine noun: "paanga": "nome masculino [...] Unidade monetária de Tonga (código: TOP)". |
 
-A noun that the `noun_gender` table does not hold takes the gender of its ending in `gender_suffixes`, else the masculine. A word in capitals that neither `letter_words` nor `known_words` holds reads by the syllable rule.
+A noun that the `noun_gender` table does not hold takes the gender of its ending in `gender_suffixes`, else the masculine. A word in capitals that neither `letter_words` nor `KNOWN_WORDS` holds reads by the syllable rule.
 
 The limits that Portuguese shares with English are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.
 
