@@ -211,7 +211,7 @@ ENTRIES = {
         "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
         "noun_gender": "problema", "gender_suffixes": "a", "common_gender_nouns": "poeta",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_words": "les",
-        "time_suffixes": " h", "minute_phrases": "30",
+        "time_vetoes": "km", "minute_phrases": "30",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",

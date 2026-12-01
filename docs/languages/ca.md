@@ -35,6 +35,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Són les 20.05.` | `ca-ES` | Són les vuit i cinc. |
 | `Són les 20.30.` | `ca-ES` | Són dos quarts de nou. |
 | `Va arribar a les 5.15 del matí.` | `ca-ES` | Va arribar a un quart de sis del matí. |
+| `Són les 5.15.` | `ca-ES` | És un quart de sis. |
 | `Fa 2 h que espere.` | `ca-ES` | Fa dues hores que espere. |
 | `Som a 19 °C.` | `ca-AD` | Som a dinou graus Celsius. |
 | `Va a 20 km/h.` | `ca-ES` | Va a vint quilòmetres per hora. |
@@ -125,6 +126,7 @@ The file reads no dates, ranges, telephone numbers, identifiers, words in capita
 | `Vegeu ∞.` | `ca-ES` | stays as written | A CLDR name with the apostrophe ’, as "signe d’infinit", does not read. |
 | `El 12/03/2024.` | `ca-ES` | stays as written | ovos-date-parser reads no Catalan date, so a numeric date stays as written. |
 | `Les 20.30 és l'hora.` | `ca-ES` | Les vuit i trenta és l'hora. | A quarter reads in the quarter system only after a lowercase "les". After "Les" it reads as minutes. |
+| `Va fer les 3.15 km.` | `ca-ES` | stays as written | A unit or a currency after the number shows that it is no time. |
 | `Són les 1.05.` | `ca-ES` | stays as written | One o'clock takes the article "la", so "les" with the hour 1 or 13 and minutes other than a quarter stays as written. |
 | `Hi ha 1 000 000 de persones.` | `ca-ES` | stays as written | A number with spaces between its groups stays as written. |
 | `Truca al 93 123 45 67.` | `ca-ES` | Truca al 93 123 quaranta-cinc seixanta-set. | The file reads no telephone numbers. Two groups that a space parts stay as written, and each other group reads as a cardinal. |

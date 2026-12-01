@@ -120,7 +120,7 @@ from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
-from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
+from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
@@ -140,7 +140,8 @@ DATA = freeze({
     "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
                     {"mark": ".", "seconds": False, "needs": "evidence"}],
     "time_words": ["les"],
-    "time_suffixes": [" h"],
+    "time_vetoes": ["km", "m", "cm", "kg", "g", "l", "min", "€", "$", "£", "%", "metres", "metre", "quilòmetres",
+                    "euros", "euro", "dòlars", "cèntims", "per"],
     "minute_phrases": {"15": "un quart", "30": "dos quarts", "45": "tres quarts"},
     "currency_symbols": ["EUR", "USD"],
     "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"}},
@@ -436,16 +437,29 @@ def speak_money(span: Span, context: SpanContext) -> str:
 class Clock:
     """The shared clock recognizer after "les". A quarter of the hour takes a lowercase "les" into its span, because
     the quarter names the next hour with no article: "a les 5.15" reads "a un quart de sis". After "Les" the
-    quarter reads as minutes, so that the sentence keeps its capital. The symbol h after the time does not read:
-    "les 5.15 h són un quart de sis del matí"."""
+    quarter reads as minutes, so that the sentence keeps its capital. One quarter is singular, so "són" before it
+    reads "és": IEC, Taula 2, "és un quart de nou del vespre". The symbol h right after the time does not read:
+    "les 5.15 h són un quart de sis del matí". A unit or a currency after the number is no time (`time_vetoes`)."""
     name: str = "time_clock"
     form: Form = Form.TIME
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         phrases = request.data["minute_phrases"]
+        vetoes = request.data["time_vetoes"]
         for span in SHARED["time_clock"].find(text, tokens, request):
-            quarter = str(span.fields["minute"]) in phrases and text.endswith("les ", 0, span.start)
-            yield replace(span, start=span.start - 4 * quarter, fields=FrozenMap({**span.fields, "suffix": ""}))
+            start, end, prefix = span.start, span.end, ""
+            after = text[end:].split(maxsplit=1)
+            if after and after[0].rstrip(".,;:") in vetoes:
+                continue
+            if text.startswith(" h", end) and not (end + 2 < len(text) and is_word_char(text[end + 2])):
+                end += 2
+            minute = str(span.fields["minute"])
+            if minute in phrases and text.endswith("les ", 0, start):
+                start -= 4
+                verb = text[start - 4:start]
+                if minute == "15" and verb in ("són ", "Són ") and (start == 4 or not is_word_char(text[start - 5])):
+                    start, prefix = start - 4, "És " if verb[0] == "S" else "és "
+            yield replace(span, start=start, end=end, fields=FrozenMap({**span.fields, "prefix": prefix}))
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
