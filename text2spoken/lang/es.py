@@ -512,13 +512,18 @@ def speak_time(span: Span, context: SpanContext) -> str:
     the symbol `h` reads `horas` except after `la una` (DPD «hora», 5.4). A full hour reads `horas`: "a las
     diecinueve horas" (DPD «hora», 3.d).
 
+    An hour from 1 to 12 with minutes and no `h` is the 12-hour model of DPD «hora», 2.1.1: up to the half the
+    minutes follow `y` ("las dos y diez"), after it `menos` and the next hour ("tres menos veinte"). `12:31` to
+    `12:59` keep the 24-hour reading, because "la una" does not agree with a written `las`.
+
     A written `a. m.` or `p. m.`, or `minute_style="phrase"`, gives the 12-hour model of DPD «hora», 2.1: `y
     cuarto`, `y media`, `menos cuarto`, `y diez`, `menos veinte`, and the part of the day."""
     request = context.request
     data = request.data
     fields = span.fields
     hour, minute, period = fields["hour"], fields["minute"], fields["period"]
-    if period is None and request.params.minute_style != "phrase":
+    twelve = 1 <= hour <= 12 and minute and not (hour == 12 and minute > 30) and not fields["suffix"]
+    if period is None and request.params.minute_style != "phrase" and not twelve:
         words = [_hour(hour, request)]
         if minute:
             words.append(_plain_cardinal(str(minute), request) if minute >= 10
