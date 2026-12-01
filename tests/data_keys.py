@@ -166,6 +166,7 @@ SHAPES: dict[str, Shape] = {
     "symbol_names": map_of(character, word),
     "time_suffixes": WORDS,
     "time_symbols": WORDS,
+    "time_vetoes": WORDS,
     "time_words": WORDS,
     "titles": map_of(word, reading),
     "unit_symbols": WORDS,
@@ -193,7 +194,8 @@ READERS: dict[str, frozenset[str]] = {
     "idiom": frozenset({"idioms", "proclitics", "case_suffixes"}),
     "range": frozenset({"number_marks", "range_marks", "symbols", "proclitics", "case_suffixes"}),
     "date_numeric": frozenset({"symbols", "proclitics", "case_suffixes"}),
-    "time_clock": frozenset({"range_word", "range_marks", "clock_marks", "time_words", "day_periods", "time_suffixes"}),
+    "time_clock": frozenset({"range_word", "range_marks", "clock_marks", "time_words", "day_periods", "time_suffixes",
+                            "time_vetoes"}),
     "percent": frozenset({"number_marks", "number_gaps", "percent", "range_word", "range_marks", "proclitics",
                         "case_suffixes"}),
     "money": frozenset({"number_marks", "number_gaps", "currencies", "currency_symbols", "scales", "range_word",
@@ -253,7 +255,7 @@ PHONE_SHAPE_KEYS = ("phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "n
 """The tables of regexes that the shared telephone recognizer compiles."""
 
 OPTIONAL = frozenset({
-    "proclitics", "case_suffixes", "time_suffixes", "time_symbols", "range_marks", "range_word", "day_periods",
+    "proclitics", "case_suffixes", "time_suffixes", "time_vetoes", "time_symbols", "range_marks", "range_word", "day_periods",
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
     "decimal_unit_symbols", "unit_aliases",
