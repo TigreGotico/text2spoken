@@ -674,10 +674,13 @@ class NamedEuroAmount:
         for number in numbers_in(text, request):
             if number.sign or number.fraction is None or len(number.fraction) != 2:
                 continue
-            word = re.match(r" (euros?)(?!\w)", text[number.end:])
+            word = re.match(r" (euros?)", text[number.end:])
             if word is None or (number.start and is_word_char(text[number.start - 1])):
                 continue
-            yield Span(number.start, number.end + word.end(), Form.MONEY,
+            end = number.end + word.end()
+            if end < len(text) and is_word_char(text[end]):
+                continue
+            yield Span(number.start, end, Form.MONEY,
                        FrozenMap({"amount": number.amount(), "currency": "EUR", "written_symbol": word.group(1),
                                   "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
 
