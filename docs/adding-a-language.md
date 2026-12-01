@@ -388,7 +388,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `lexicon` | `LEXICON` | none | none |
 | `cardinal` | `CARDINAL` | `leads`, `number_marks`, `sign_words`, `symbols` | `case_suffixes`, `proclitics` |
 | `decimal` | `DECIMAL` | `number_marks`, `symbols` | `case_suffixes`, `proclitics` |
-| `fraction` | `FRACTION` | `currencies`, `currency_symbols`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `fraction_denominators`, `number_gaps`, `proclitics` |
+| `fraction` | `FRACTION` | `currencies`, `currency_symbols`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `fraction_denominators`, `number_gaps`, `proclitics`, `unit_aliases` |
 | `idiom` | `IDIOM` | `idioms` | `case_suffixes`, `proclitics` |
 | `range` | `RANGE` | `number_marks`, `symbols` | `case_suffixes`, `proclitics`, `range_marks` |
 | `date_numeric` | `DATE` | `symbols` | `case_suffixes`, `proclitics` |
@@ -396,16 +396,16 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `percent` | `PERCENT` | `number_marks`, `percent` | `case_suffixes`, `number_gaps`, `proclitics`, `range_marks`, `range_word` |
 | `money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `scales` | `case_suffixes`, `number_gaps`, `proclitics`, `range_marks`, `range_word` |
 | `kept_money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `symbols` | `case_suffixes`, `number_gaps`, `proclitics`, `symbol_names` |
-| `measure` | `MEASURE` | `dimension_marks`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `decimal_unit_symbols`, `elision_marks`, `number_gaps`, `proclitics`, `range_marks`, `unjoined_symbols` |
-| `telephone` | `TELEPHONE` | `clock_marks`, `currencies`, `currency_symbols`, `digit_words`, `leads`, `list_links`, `no_phone_shapes`, `operators`, `patterns`, `phone_kept_shapes`, `phone_shapes`, `phone_unit_shapes`, `phone_words`, `short_codes`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `day_periods`, `function_words`, `proclitics`, `symbol_names`, `time_suffixes`, `time_symbols` |
+| `measure` | `MEASURE` | `dimension_marks`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `decimal_unit_symbols`, `elision_marks`, `number_gaps`, `proclitics`, `range_marks`, `unit_aliases`, `unjoined_symbols` |
+| `telephone` | `TELEPHONE` | `clock_marks`, `currencies`, `currency_symbols`, `digit_words`, `leads`, `list_links`, `no_phone_shapes`, `operators`, `patterns`, `phone_kept_shapes`, `phone_shapes`, `phone_unit_shapes`, `phone_words`, `short_codes`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `day_periods`, `function_words`, `proclitics`, `symbol_names`, `time_suffixes`, `time_symbols`, `unit_aliases` |
 | `expression` | `EXPRESSION` | `number_marks`, `operators`, `patterns`, `symbols` | none |
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |
 | `space_groups` | `CARDINAL` | none | none |
 | `color` | `COLOR` | `color_words` | none |
 | `electronic` | `ELECTRONIC` | none | `electronic_schemes`, `electronic_tlds` |
 | `letters` | `LETTERS` | `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_label_nouns`, `letter_runs`, `letter_words` |
-| `symbol` | `SYMBOL` | `currencies`, `currency_symbols`, `leads`, `operators`, `symbols`, `unit_symbols`, `units` | `symbol_names` |
-| `emoji` | `EMOJI` | `currencies`, `currency_symbols`, `leads`, `operators`, `symbols`, `unit_symbols`, `units` | `symbol_names` |
+| `symbol` | `SYMBOL` | `currencies`, `currency_symbols`, `leads`, `operators`, `symbols`, `unit_symbols`, `units` | `symbol_names`, `unit_aliases` |
+| `emoji` | `EMOJI` | `currencies`, `currency_symbols`, `leads`, `operators`, `symbols`, `unit_symbols`, `units` | `symbol_names`, `unit_aliases` |
 
 The `fraction` recognizer reads a fraction with a denominator from 2 to 100. `fraction_denominators` lists more denominators that read as a fraction, as digit strings. Portuguese lists `"1000"`, so `7/1000` reads as a fraction, and `3/250` stays as written.
 
@@ -419,7 +419,7 @@ The shared verbalizers read these keys:
 | --- | --- | --- |
 | `speak_cardinal` | `digit_words`, `leads`, `sign_words` | none |
 | `speak_lexicon` | none | none |
-| `speak_electronic` | `digit_words`, `electronic_schemes`, `electronic_symbols`, `electronic_vowels`, `letter_names` | `electronic_labels`, `symbol_names` |
+| `speak_electronic` | `digit_words`, `electronic_symbols`, `electronic_vowels`, `letter_names` | `electronic_labels`, `electronic_schemes`, `symbol_names` |
 | `speak_letters` | `digit_words`, `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_runs` |
 | `speak_decimal` | `sign_words` | none |
 | `speak_fraction` | `sign_words` | `mixed_half`, `mixed_word` |

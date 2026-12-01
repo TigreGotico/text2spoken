@@ -24,7 +24,7 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "it": {"phone_kept_shapes"},
-          "nl": {"clock_marks", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
+          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
 (the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
@@ -208,22 +208,26 @@ ENTRIES = {
         "of_words": "dels", "date_words": "el", "percent": "word", "currency_symbols": "EUR",
         "currencies": "USD", "currency_genders": "EUR", "scales": "milions", "unit_symbols": "kg",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
-        "number_abbreviations": "núm.", "symbol_names": "§",
+        "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
+        "noun_gender": "problema", "gender_suffixes": "a", "common_gender_nouns": "poeta",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",
         "of_words": "da", "date_words": "o", "percent": "word", "currency_symbols": "EUR", "currencies": "USD",
         "currency_genders": "EUR", "scales": "millóns", "unit_symbols": "m", "unit_genders": "h",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
-        "number_abbreviations": "núm.", "symbol_names": "§",
+        "number_abbreviations": "núm.", "symbol_names": "§", "noun_gender": "día",
+        "gender_suffixes": freeze(["a", "feminine"]), "function_words": "a",
     },
     "nl": {
         "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "leads": "nr. ",
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
-        "scales": "miljoen", "unit_symbols": "km", "dimension_marks": "×", "operators": "=", "patterns": "expression",
+        "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",
         "currency_words": "euro", "year_words": "in het jaar", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
+        "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
+        "time_words": "om",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
     },
     "ru": {

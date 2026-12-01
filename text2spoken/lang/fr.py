@@ -495,7 +495,9 @@ DATA = freeze(
         },
         "range_word": "à",
         "range_marks": ["-", "–"],
-        "ordinal_nouns": ["page", "l'an", "les années", "des années", "aux années", "numéro", "paragraphe", "article"],
+        "ordinal_nouns": [
+            "page", "l'an", "les années", "des années", "aux années", "numéro", "numéros", "paragraphe", "article",
+        ],
         "scale_nouns": [
             "million", "millions", "milliard", "milliards", "billion", "billions", "billiard", "billiards",
             "trillion", "trillions",
@@ -1015,6 +1017,7 @@ def _noun_after(words: Sequence[str], data: FrozenMap) -> GrammaticalGender | No
     "un des", "une de ses", in which "une, forme féminine du pronom numéral un" agrees with the noun after it:
     "une des sculptrices", and "le féminin une ne peut être associé à un nom masculin" (Office québécois de la
     langue française, Banque de dépannage linguistique, "Accord du verbe avec un des… qui, un de ceux qui…").
+    A number in digits after "des" counts the same noun, so the noun after it gives the gender: "1 des 3 voitures".
 
     An adjective of `preposed_adjectives` that marks a gender gives it, and one that marks none, or a link of
     `adjective_links` between two of them, passes to the next word, as in "une grande et belle maison" and "une
@@ -1032,6 +1035,8 @@ def _noun_after(words: Sequence[str], data: FrozenMap) -> GrammaticalGender | No
         start = 1
     elif lowers[:1] == ["de"] and len(lowers) > 1 and data["determiners"].get(lowers[1]) == "plural":
         start = 2
+    if start and start < len(lowers) and lowers[start].isdigit():
+        start += 1
     for index in range(start, len(words)):
         lower = lowers[index]
         if lower in adjectives:

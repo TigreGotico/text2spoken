@@ -169,6 +169,7 @@ SHAPES: dict[str, Shape] = {
     "time_words": WORDS,
     "titles": map_of(word, reading),
     "unit_symbols": WORDS,
+    "unit_aliases": map_of(word, word),
     "unjoined_symbols": list_of(capitals),
     "decimal_unit_symbols": WORDS,
     "units": map_of(word, anything),
@@ -176,8 +177,8 @@ SHAPES: dict[str, Shape] = {
 """Each key that the core reads, with its shape. A shape names only what the core reads: the value of a unit is
 for the verbalizers of the file, so the core reads the unit names only."""
 
-SYMBOL_KEYS = frozenset({"symbols", "units", "unit_symbols", "operators", "currencies", "currency_symbols",
-                         "symbol_names", "leads"})
+SYMBOL_KEYS = frozenset({"symbols", "units", "unit_symbols", "unit_aliases", "operators", "currencies",
+                         "currency_symbols", "symbol_names", "leads"})
 """The keys that the `SYMBOL` form reads: the tables that give a character to another form, which the form then does
 not read, the names of the language file for a character, and the leads, before which a name takes a space. The
 `EMOJI` form reads the same keys, because it shares the spacing of `SYMBOL`, and a name of either form touches the
@@ -187,8 +188,8 @@ READERS: dict[str, frozenset[str]] = {
     "lexicon": frozenset(),
     "cardinal": frozenset({"number_marks", "leads", "sign_words", "symbols", "proclitics", "case_suffixes"}),
     "decimal": frozenset({"number_marks", "symbols", "proclitics", "case_suffixes"}),
-    "fraction": frozenset({"number_marks", "symbols", "units", "unit_symbols", "number_gaps", "proclitics",
-                            "case_suffixes", "currencies", "currency_symbols", "fraction_denominators"}),
+    "fraction": frozenset({"number_marks", "symbols", "units", "unit_symbols", "unit_aliases", "number_gaps",
+                            "proclitics", "case_suffixes", "currencies", "currency_symbols", "fraction_denominators"}),
     "idiom": frozenset({"idioms", "proclitics", "case_suffixes"}),
     "range": frozenset({"number_marks", "range_marks", "symbols", "proclitics", "case_suffixes"}),
     "date_numeric": frozenset({"symbols", "proclitics", "case_suffixes"}),
@@ -200,7 +201,7 @@ READERS: dict[str, frozenset[str]] = {
     "kept_money": frozenset({"number_marks", "number_gaps", "proclitics", "case_suffixes", "symbols", "symbol_names",
                            "currencies", "currency_symbols"}),
     "measure": frozenset({"number_marks", "number_gaps", "elision_marks", "symbols", "units", "unit_symbols",
-                        "unjoined_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
+                        "unit_aliases", "unjoined_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
     "telephone": frozenset({"phone_words", "clock_marks", "day_periods", "phone_shapes", "phone_unit_shapes",
                           "phone_kept_shapes", "no_phone_shapes", "short_codes", "list_links", "operators", "symbols",
                           "proclitics", "case_suffixes", "function_words", "time_suffixes", "time_symbols",
@@ -255,7 +256,7 @@ OPTIONAL = frozenset({
     "proclitics", "case_suffixes", "time_suffixes", "time_symbols", "range_marks", "range_word", "day_periods",
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
-    "decimal_unit_symbols",
+    "decimal_unit_symbols", "unit_aliases",
     "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
     "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
 })

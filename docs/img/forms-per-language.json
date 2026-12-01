@@ -1,12 +1,12 @@
 {
  "order": [
-  "ja",
   "ko",
+  "ja",
   "el",
   "tdt",
   "ar",
-  "gl",
   "ca",
+  "gl",
   "zh",
   "ru",
   "eu",
@@ -193,6 +193,7 @@
    "lexicon",
    "measure",
    "money",
+   "ordinal",
    "percent",
    "symbol"
   ],
@@ -220,6 +221,7 @@
   ],
   "ja": [
    "cardinal",
+   "date",
    "decimal",
    "lexicon"
   ],
@@ -246,6 +248,7 @@
    "percent",
    "symbol",
    "telephone",
+   "time",
    "year"
   ],
   "pt": [
