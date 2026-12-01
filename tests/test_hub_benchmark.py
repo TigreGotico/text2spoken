@@ -2,10 +2,13 @@
 only the standard library and is cached in the pytest cache, keyed by the revision. Without network access, the
 test skips."""
 import json
+import os
 import re
+import tempfile
 import unicodedata
 import urllib.request
-from urllib.error import URLError
+from http.client import HTTPException
+from pathlib import Path
 
 import pytest
 
@@ -38,8 +41,13 @@ KNOWN_BENCH_FAILURES: dict[str, str] = {
 
 
 def _load_rows(config) -> list[dict] | str:
-    """The rows of all locales, or the reason why the download failed."""
-    cache = config.cache.mkdir(f"text2spoken-benchmark-{BENCHMARK_REVISION}")
+    """The rows of all locales, or the reason why the download or the parse failed."""
+    folder = f"text2spoken-benchmark-{BENCHMARK_REVISION}"
+    if getattr(config, "cache", None) is None:
+        cache = Path(tempfile.gettempdir()) / folder
+        cache.mkdir(exist_ok=True)
+    else:
+        cache = config.cache.mkdir(folder)
     rows = []
     for locale in BENCHMARK_LOCALES:
         path = cache / f"{locale}.jsonl"
@@ -49,10 +57,16 @@ def _load_rows(config) -> list[dict] | str:
             try:
                 with urllib.request.urlopen(url, timeout=30) as response:
                     data = response.read()
-            except (URLError, TimeoutError, OSError) as error:
-                return f"cannot download {url}: {error}"
-            path.write_bytes(data)
-        rows += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            except (OSError, HTTPException) as error:
+                return f"cannot download {url}: {error!r}"
+            partial = path.with_suffix(".tmp")
+            partial.write_bytes(data)
+            os.replace(partial, path)
+        try:
+            rows += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            path.unlink()
+            return f"cached {path} does not parse, deleted for the next run: {error}"
     return rows
 
 
