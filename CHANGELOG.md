@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a228](https://github.com/TigreGotico/text2spoken/tree/0.0.2a228) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a227...0.0.2a228)
+
+**Merged pull requests:**
+
+- fix\(eu\): read quarter and half hours and a time before dira [\#883](https://github.com/TigreGotico/text2spoken/pull/883) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a227](https://github.com/TigreGotico/text2spoken/tree/0.0.2a227) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a226...0.0.2a227)
@@ -367,10 +375,6 @@
 ## [0.0.2a181](https://github.com/TigreGotico/text2spoken/tree/0.0.2a181) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a180...0.0.2a181)
-
-**Merged pull requests:**
-
-- docs: link the demo Space after the opening paragraph [\#749](https://github.com/TigreGotico/text2spoken/pull/749) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a180](https://github.com/TigreGotico/text2spoken/tree/0.0.2a180) (2026-11-28)
 
