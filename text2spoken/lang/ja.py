@@ -114,12 +114,19 @@ KEPT = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["fraction"
 
 
 class JaDate(DateNumeric):
-    """A numeric date with the year first, read in the CLDR long date pattern."""
+    """A numeric date with the year first, read in the CLDR long date pattern. A span after a letter, a slash or a
+    full stop, or before a slash or a full stop and a letter or digit, is part of a version or a path, as in
+    `v2025.3.4` and `example.com/2025/3/4`, and stays as written."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for span in super().find(text, tokens, request):
-            if span.fields["written_order"] == "YMD":
-                yield span
+            before = text[span.start - 1:span.start]
+            after = text[span.end:span.end + 2]
+            if span.fields["written_order"] != "YMD" or before in ("/", ".") or before.isascii() and before.isalpha():
+                continue
+            if len(after) == 2 and after[0] in "/." and after[1].isascii() and after[1].isalnum():
+                continue
+            yield span
 
 
 # `ja` has the RBNF rule set `digits-ordinal`, so a number with a full stop after it is no ordinal.
