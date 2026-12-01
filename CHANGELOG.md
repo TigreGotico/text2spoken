@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a217](https://github.com/TigreGotico/text2spoken/tree/0.0.2a217) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a216...0.0.2a217)
+
+**Merged pull requests:**
+
+- fix\(ca\): a scale noun takes de before the counted noun [\#842](https://github.com/TigreGotico/text2spoken/pull/842) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a216](https://github.com/TigreGotico/text2spoken/tree/0.0.2a216) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a215...0.0.2a216)
@@ -366,10 +374,6 @@
 ## [0.0.2a169](https://github.com/TigreGotico/text2spoken/tree/0.0.2a169) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a168...0.0.2a169)
-
-**Merged pull requests:**
-
-- feat: read pt-BR dates and times through chronologia [\#720](https://github.com/TigreGotico/text2spoken/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a168](https://github.com/TigreGotico/text2spoken/tree/0.0.2a168) (2026-11-27)
 
