@@ -208,7 +208,8 @@ ENTRIES = {
         "of_words": "dels", "date_words": "el", "percent": "word", "currency_symbols": "EUR",
         "currencies": "USD", "currency_genders": "EUR", "scales": "milions", "unit_symbols": "kg",
         "dimension_marks": "×", "titles": "Dr.", "abbreviations": "p. ex.", "sentence_final": "etc.",
-        "number_abbreviations": "núm.", "symbol_names": "§",
+        "number_abbreviations": "núm.", "symbol_names": "§", "function_words": "fora",
+        "noun_gender": "problema", "gender_suffixes": "a", "common_gender_nouns": "poeta",
     },
     "gl": {
         "number_marks": "Latn", "sign_words": "-", "ordinal_marks": ".º",
@@ -221,7 +222,7 @@ ENTRIES = {
     "nl": {
         "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "leads": "nr. ",
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
-        "scales": "miljoen", "unit_symbols": "km", "dimension_marks": "×", "operators": "=", "patterns": "expression",
+        "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",
         "currency_words": "euro", "year_words": "in het jaar", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
