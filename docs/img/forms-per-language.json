@@ -82,6 +82,7 @@
    "cardinal",
    "decimal",
    "lexicon",
+   "ordinal",
    "time",
    "year"
   ],
