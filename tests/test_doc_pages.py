@@ -29,6 +29,7 @@ def test_rows_figure_is_off_the_pr_check(monkeypatch, argv, runs_rows):
     sys.path.insert(0, str(ROOT / "scripts"))
     import docs_figures
     scripts = []
+    monkeypatch.setattr(docs_figures, "BLOCKS", {})
     monkeypatch.setattr(docs_figures.subprocess, "run", lambda command, **kwargs: scripts.append(Path(command[1]).name))
     assert docs_figures.main(argv) == 0
     assert ("plot_rows_per_language.py" in scripts) is runs_rows
