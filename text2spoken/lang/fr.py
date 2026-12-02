@@ -923,10 +923,14 @@ class FrenchSpeller:
         return _invariable(self.cardinal(digits, Features(), request))
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
-        """ "trois virgule cinq", "trois virgule quatorze", "trois virgule zéro cinq". A fraction of three digits or
-        more reads digit by digit, as in "trois virgule un quatre un"."""
+        """ "trois virgule cinq", "trois virgule cent quarante et un", "trois virgule zéro cinq". A fraction of one to
+        four digits reads as one number after its leading zeros, each said "zéro": Bolon, « L'enseignement des
+        décimaux à l'école élémentaire », Grand N 52, « six virgule vingt-cinq » (one to three digits), and Wiktionnaire,
+        « virgule », « trois virgule quatorze cent seize » (four digits). The zero is eSpeak NG behaviour, and
+        Eduscol keeps it in « 3 virgule 08 ». A longer fraction reads digit by digit, as no usage source shows a
+        longer one as a number."""
         whole = self.cardinal(integer or "0", Features(), request)
-        if len(fraction) <= 2:
+        if len(fraction) <= 4:
             rest = fraction.lstrip("0")
             zeros = ["zéro"] * (len(fraction) - len(rest))
             tail = " ".join([*zeros, *([self.cardinal(rest, Features(), request)] if rest else [])])

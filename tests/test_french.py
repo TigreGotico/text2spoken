@@ -126,7 +126,7 @@ def test_the_decimal_mark_param_makes_the_dot_the_canonical_mark():
         normalize("3.5 et 3,5 et 1 234.5", "fr", dot)
         == "trois virgule cinq et trois virgule cinq et mille deux cent trente-quatre virgule cinq"
     )
-    assert normalize("1,500", "fr", dot) == "1,500" and normalize("1,500", "fr") == "un virgule cinq zéro zéro"
+    assert normalize("1,500", "fr", dot) == "1,500" and normalize("1,500", "fr") == "un virgule cinq cents"
 
 
 @pytest.mark.parametrize(
@@ -639,11 +639,11 @@ def test_an_ordinal_marker_that_does_not_fit_the_number_stays_as_written(written
         ("3,10", "trois virgule dix"),
         ("3,01", "trois virgule zéro un"),
         ("3,00", "trois virgule zéro zéro"),
-        ("3,100", "trois virgule un zéro zéro"),
+        ("3,100", "trois virgule cent"),
         ("21,21", "vingt et un virgule vingt et un"),
         ("-0,5", "moins zéro virgule cinq"),
         ("+2,5", "plus deux virgule cinq"),
-        ("1 234,567", "mille deux cent trente-quatre virgule cinq six sept"),
+        ("1 234,567", "mille deux cent trente-quatre virgule cinq cent soixante-sept"),
         (",5", "zéro virgule cinq"),
     ],
 )
