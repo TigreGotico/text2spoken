@@ -77,7 +77,7 @@ A tag that does not parse as a BCP 47 tag raises `InvalidLanguageTagError`, in b
 not a BCP 47 language tag: 'en-GB!'
 ```
 
-A tag that parses, but names a language with no number words, raises nothing. It reads only the lexicon, so every number stays as written and the log shows the warning of the section above:
+In the default mode, a tag that parses, but names a language with no number words, raises nothing. It reads only the lexicon, so every number stays as written and the log shows the warning of the section above:
 
 ```python
 >>> supports("tlh").forms
@@ -85,6 +85,17 @@ frozenset({<Form.LEXICON: 'lexicon'>})
 >>> normalize("Tenho 5 anos.", "tlh")
 unread written form '5' for tlh
 'Tenho 5 anos.'
+```
+
+In strict mode the same call raises `UnreadFormError`, because the number stays as written:
+
+```python
+>>> from text2spoken import NormalizationParams, UnreadFormError
+>>> try:
+...     normalize("Tenho 5 anos.", "tlh", NormalizationParams(strict=True))
+... except UnreadFormError as error:
+...     print(error.unread)
+('5',)
 ```
 
 `supports(tag)` shows the same result without a text. The library standardizes the tag first, so the case and the underscore of a tag do not matter:
@@ -96,7 +107,7 @@ unread written form '5' for tlh
 
 ## A library is missing
 
-text2spoken needs seven packages, and a normal install brings all of them. Its extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl`, `pt` and `ru` add nothing. The library imports its number and date libraries on first use, so a missing library shows as `ModuleNotFoundError` at the first number or date of a language, not at `import text2spoken`. A pip install that is not given `--prerelease=allow` fails earlier, because the packages pin alpha releases; [Quickstart](quickstart.md#step-1-install-the-library) gives the install command.
+text2spoken needs seven packages, and a normal install brings all of them. Its extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl`, `pt` and `ru` add nothing. The library imports its number and date libraries on first use, so a missing library shows as `ModuleNotFoundError` at the first number or date of a language, not at `import text2spoken`. One case gives no error: in a run of letters and digits that the library spells, a number library that is not installed makes it read the digits one by one. A pip install that is not given `--prerelease=allow` fails earlier, because the packages pin alpha releases; [Quickstart](quickstart.md#step-1-install-the-library) gives the install command.
 
 This example blocks the import of the date library of `pt-PT`, to show what a call does when that library is missing:
 

@@ -24,7 +24,7 @@ The benchmark reads one sentence for each of five tags. The sentence holds an ab
 
 ## What the numbers say
 
-All numbers are process time: the CPU time of the Python process. A busy machine moves process time less than wall time. The numbers come from one machine, and the file `benchmarks/results/performance.json` holds them. `python scripts/bench_performance.py` measures again on your machine and writes that file. The tables below come from it.
+All numbers are process time: the CPU time of the Python process. Each first-call number is the median of 3 fresh processes. A busy machine moves process time less than wall time. The numbers come from one machine, and the file `benchmarks/results/performance.json` holds them. `python scripts/bench_performance.py` measures again on your machine and writes that file. The tables below come from it.
 
 <!-- performance-table -->
 `import text2spoken` takes 123 ms of process time.

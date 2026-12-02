@@ -38,7 +38,7 @@ The `test` extra installs the test tools. CI runs the same `pytest tests` on Pyt
 7. `scripts/extract_cldr.py` writes `text2spoken/data/cldr/`. Change the script and run it again. See [the CLDR data](docs/development.md#the-cldr-data).
 8. A pull request does not change `text2spoken/version.py`, because the release workflows set the version from the conventional commit titles. See [CI](docs/development.md#ci).
 
-9. The SVG figures in `docs/img/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the forms of a language file needs `python scripts/docs_figures.py` and the SVG files that it writes. A change of the rows needs no new figure, because the workflow `docs-figures.yml` writes the rows figure again after each push to `dev`. The row columns of the support table in `docs/coverage.md` change with the rows, and the same script writes them. See [Languages at a glance](docs/coverage.md).
+9. The SVG figures in `docs/img/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the forms of a language file needs `python scripts/docs_figures.py` and the SVG files that it writes. A pull request that adds a form runs `python scripts/docs_figures.py` and commits what it writes. A change of the rows needs no new figure: the workflow `docs-figures.yml` runs the same script after each push to `dev` and opens a pull request that rewrites the rows figure and the row counts of the support table in `docs/coverage.md`. See [Languages at a glance](docs/coverage.md).
 
 ## Before a push
 
