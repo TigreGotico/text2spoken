@@ -375,8 +375,8 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quince euros", "un euro". A scale
     word comes between them, with de: "dous millóns de euros". Two non-zero decimals after a whole part of one or
-    more are the minor unit, after `e`, when the currency names one: "trescentos dezaseis euros e setenta e
-    dous céntimos" (Xunta SXPL manual, p. 112, note 42: the note attests «e» and «con» with no preference and gives no reading rule; «e» is the first form shown). Any other decimals stay as written."""
+    more are the minor unit, after `con`, when the currency names one: "trescentos dezaseis euros con setenta e
+    dous céntimos" (Xunta SXPL manual, p. 112, note 42 attests «e» and «con» with no preference; corpus usage favours «con»). Any other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
     currency = currency_table(request)[fields["currency"]]
@@ -390,7 +390,7 @@ def speak_money(span: Span, context: SpanContext) -> str:
         cents = str(int(fraction))
         minor = before_noun(counted(cents, M.value, request),
                             currency_name(currency["minor"], plural_category(request, cents)))
-        return signed(f"{major} e {minor}", amount["sign"], request)
+        return signed(f"{major} con {minor}", amount["sign"], request)
     if fields["scale"]:
         scale = request.data["scales"][fields["scale"]]
         words = f"{SPELLER.cardinal(integer, Features(), request)} {scale} de {currency_name(currency, 'other')}"
