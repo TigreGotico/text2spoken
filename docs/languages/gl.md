@@ -22,6 +22,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Na parroquia somos 117 veciños.` | `gl-ES` | Na parroquia somos cento dezasete veciños. |
 | `No ano 2024.` | `gl-ES` | No ano dous mil vinte e catro. |
 | `Custa 1.234 €.` | `gl-ES` | Custa mil douscentos trinta e catro euros. |
+| `A cantidade é de 316,72 €.` | `gl-ES` | A cantidade é de trescentos dezaseis euros e setenta e dous céntimos. |
 | `Deixoume 1.000 euros.` | `gl-ES` | Deixoume mil euros. |
 | `Tocoulle 1.000.000 de euros.` | `gl-ES` | Tocoulle un millón de euros. |
 | `Hai 1 000 000 de persoas.` | `gl-ES` | Hai un millón de persoas. |
@@ -103,7 +104,8 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
 | `Chega o 3/4.` | `gl-ES` | stays as written | After `o`, `do` and the other date words, a fraction may be a date, so it stays as written. |
 | `Mide 2 1/2 m.` | `gl-ES` | stays as written | A mixed number stays as written. |
-| `Custa 2,50 €.` | `gl-ES` | stays as written | An amount with cents stays as written. |
+| `Custa 0,50 €.` | `gl-ES` | stays as written | No source gives the reading of cents with a whole part of zero, of one decimal digit or of `00`, so such an amount stays as written. |
+| `Custa 2,50 $.` | `gl-ES` | stays as written | Cents read only for a currency that has a name for its minor unit, as the euro. |
 | `Custa 21 £.` | `gl-ES` | stays as written | CLDR gives the pound no gender, so an amount whose words change in the feminine stays as written. |
 | `Custa 20 M€.` | `gl-ES` | Custa vinte M€. | `M€` does not read as "millóns de euros". |
 | `Fai -5 €.` | `gl-ES` | Fai menos cinco €. | A negative amount reads the number and keeps the sign. |
