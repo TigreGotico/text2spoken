@@ -12,7 +12,7 @@ The file `text2spoken/lang/da.py` reads Danish. It needs no extra, because its n
 
 ## What it reads
 
-The file reads cardinals, decimals, ordinals, years and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
+The file reads cardinals, decimals, ordinals, clock times, years and lexicon entries. The decimal mark is the comma and the group mark is the full stop. A number under 100 is one word, and a number over 100 is two or more words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -28,11 +28,23 @@ The file reads cardinals, decimals, ordinals, years and lexicon entries. The dec
 | `-5` | `da-DK` | minus fem |
 | `Klassen har 27 elever.` | `da-DK` | Klassen har syvogtyve elever. |
 | `Det skete i 1972.` | `da-DK` | Det skete i nitten hundrede og tooghalvfjerds. |
-
-A number from 1100 to 1999 right after `i` reads as a year, in hundreds. A lowercase word after the number makes it a count, as in `i 1972 kommuner`. A number with no `i` before it reads as a cardinal, as in `1972 kroner`, and so does a number with a group mark, as in `i 1.972`.
 | `Det er den 21. gang.` | `da-DK` | Det er den enogtyvende gang. |
 
+A number from 1100 to 1999 right after `i` reads as a year, in hundreds. A lowercase word after the number makes it a count, as in `i 1972 kommuner`. A number with no `i` before it reads as a cardinal, as in `1972 kroner`, and so does a number with a group mark, as in `i 1.972`.
+
 A number with a full stop reads as an ordinal when a space and a lowercase word that is no month name follow it. A number at the end of a sentence reads as a cardinal, as in `Vi var 21.`
+
+## Clock times
+
+A clock time reads after `klokken` or `klokken er`, with `.` or `:` between the hour and the minutes. It reads on the 12-hour face: a whole hour reads the hour, `30` reads `halv` and the next hour, `15` reads `kvart over` and the hour, and `45` reads `kvart i` and the next hour. A unit or a currency after the time, as `kr`, makes it no time.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Vi mødes klokken 13.30.` | `da-DK` | Vi mødes klokken halv to. |
+| `Vi ses klokken 17.00.` | `da-DK` | Vi ses klokken fem. |
+| `Toget kører klokken 12:15.` | `da-DK` | Toget kører klokken kvart over tolv. |
+| `Vi spiser klokken 9.45.` | `da-DK` | Vi spiser klokken kvart i ti. |
+| `Klokken er 7:30.` | `da-DK` | Klokken er halv otte. |
 
 ## Gender
 
@@ -77,6 +89,8 @@ A number that ends in 1 takes the gender of the noun after it. Before a neuter n
 | andlo, native Danish answers on text2spoken issue 709 | The form of 1 follows the noun: "en bil", "hundrede og en bil", but "et hus", "tusind og et hus", and "en" with no noun. The readings "en komma fem", "tusind og en" and "tusind" |
 | English Wiktionary, "Danish common-gender nouns", "Danish neuter nouns" and "Danish nouns with multiple genders" (CC BY-SA 4.0) | The gender of each noun in `da_noun_genders.json`: 10,682 common-gender and 3,417 neuter category members |
 | English Wiktionary, "nul" | The Danish example "nul komma fem" |
+| Styrelsen for International Rekruttering og Integration, "Lær dansk", section "Tid", page 55 | "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)". Page 63: "Klokken er 7.30." |
+| Studieskolen, "Hvad er klokken?" | "Kvart over 12.", "Den er næsten kvart i 10" |
 | Dansk Sprognævn, Nyt fra Sprognævnet 1999/1 | A year in hundreds: "Et årstal som 1972 kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds. Den lange udtale er den traditionelle, og det er den der kan bruges ved alle årstal" |
 | Dansk Sprognævn, Nyt fra Sprognævnet 1986, marts | A count in full: "1900 kan udtales nitten hundrede eller et tusind ni hundrede (og nu er det kun tal, ikke årstal vi tænker på)" |
 | Dansk Sprognævn, Retskrivningsordbogen, «enogtyvende» | The ordinal of 21 as one word, a talord |
@@ -92,6 +106,8 @@ The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Eac
 | `20%` | `da-DK` | stays as written | A percentage stays as written, as in a language with no file. |
 | `5 €` | `da-DK` | stays as written | A sum of money stays as written. |
 | `25/12/2024` | `da-DK` | stays as written | A numeric date stays as written. |
+| `klokken 18.20` | `da-DK` | stays as written | A minute other than 0, 15, 30 or 45 stays as written. |
+| `klokken 13.00` | `da-DK` | stays as written | An hour 1 on the 12-hour face stays as written, because no source gives its word, `en` or `et`. |
 | `1 postkontor` | `da-DK` | en postkontor | A neuter noun that is not in the noun list, as the compound "postkontor", reads `en`, not `et`. |
 
 ---

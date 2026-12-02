@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a234...0.0.2a235)
+
+**Merged pull requests:**
+
+- test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: score normalize against the pinned Hub regression set [\#878](https://github.com/TigreGotico/text2spoken/pull/878) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a234](https://github.com/TigreGotico/text2spoken/tree/0.0.2a234) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a233...0.0.2a234)
+
+**Merged pull requests:**
+
+- fix\(es\): read "1234,25 euros" as euros con céntimos [\#873](https://github.com/TigreGotico/text2spoken/pull/873) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a233](https://github.com/TigreGotico/text2spoken/tree/0.0.2a233) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a232...0.0.2a233)
+
+## [0.0.2a232](https://github.com/TigreGotico/text2spoken/tree/0.0.2a232) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a231...0.0.2a232)
+
+**Merged pull requests:**
+
+- fix\(ca\): read euro cents as "amb ... cèntims" [\#880](https://github.com/TigreGotico/text2spoken/pull/880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read a year after the preposition in [\#874](https://github.com/TigreGotico/text2spoken/pull/874) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a231](https://github.com/TigreGotico/text2spoken/tree/0.0.2a231) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a230...0.0.2a231)
@@ -329,41 +360,21 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a189...0.0.2a190)
 
-**Merged pull requests:**
-
-- fix\(say-as\): read a time in hms24 on the 24-hour clock [\#771](https://github.com/TigreGotico/text2spoken/pull/771) ([goldyfruit](https://github.com/goldyfruit))
-
 ## [0.0.2a189](https://github.com/TigreGotico/text2spoken/tree/0.0.2a189) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a188...0.0.2a189)
-
-**Merged pull requests:**
-
-- fix\(en\): decade and vulgar fraction edge cases [\#770](https://github.com/TigreGotico/text2spoken/pull/770) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a188](https://github.com/TigreGotico/text2spoken/tree/0.0.2a188) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a187...0.0.2a188)
 
-**Merged pull requests:**
-
-- fix\(zh\): read emoji by their CLDR names [\#767](https://github.com/TigreGotico/text2spoken/pull/767) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a187](https://github.com/TigreGotico/text2spoken/tree/0.0.2a187) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a186...0.0.2a187)
 
-**Merged pull requests:**
-
-- fix\(emoji\): split CLDR names at full-width punctuation [\#765](https://github.com/TigreGotico/text2spoken/pull/765) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a186](https://github.com/TigreGotico/text2spoken/tree/0.0.2a186) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a185...0.0.2a186)
-
-**Merged pull requests:**
-
-- fix\(en\): read Unicode vulgar fractions [\#762](https://github.com/TigreGotico/text2spoken/pull/762) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a185](https://github.com/TigreGotico/text2spoken/tree/0.0.2a185) (2026-11-28)
 

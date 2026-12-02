@@ -70,8 +70,9 @@ Currency names come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the 
 euros". CLDR gives a currency no gender, so `currency_genders` gives the gender of the euro (DNV "euro", "m. [...]
 [símbol € ]") and of the dollar (DNV "dòlar", "m."). Another currency, such as the pound, reads only an amount whose
 words are the same in both genders. `$` reads "dòlar": DNV "dòlar", "Unitat monetària dels Estats Units, del Canadà,
-d'Austràlia i d'altres països". An amount with decimals stays as written, because no source of the file gives the
-reading of the cents. A scale word after the amount, or the scale noun of a number in digits, takes "de" before the
+d'Austràlia i d'altres països". Two decimals of the euro read as cèntims after "amb", GIEC section 17.2.1.2:
+"trenta-set euros amb cinc cèntims (37,05 €)"; below one euro only the cèntims read, "cinquanta-cinc cèntims (0,55 €
+= 55 ȼ)". Other decimals stay as written. A scale word after the amount, or the scale noun of a number in digits, takes "de" before the
 currency name: "Abreviacions" reads "costa 20 MEUR (o M€)" as "costa 20 milions d'euros". The preposition takes the
 form d' before a vowel, "precedida o no de h", but not before i or u "amb valor semivocàlic" (OIEC sections 4.1.1 and
 4.1.2d). A unit name takes "de" after a scale noun in the same way, and so does any other noun (`ScaleNoun`).
@@ -144,7 +145,8 @@ DATA = freeze({
                     "euros", "euro", "dòlars", "cèntims", "per"],
     "minute_phrases": {"15": "un quart", "30": "dos quarts", "45": "tres quarts"},
     "currency_symbols": ["EUR", "USD"],
-    "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"}},
+    "currencies": {"USD": {"symbols": ["$"], "one": "dòlar", "other": "dòlars"},
+                   "EUR": {"minor": {"one": "cèntim", "other": "cèntims"}}},
     "currency_genders": {"EUR": "masculine", "USD": "masculine"},
     "scales": {"milió": "milió", "milions": "milions", "miliard": "miliard", "miliards": "miliards"},
     "unit_symbols": ["kg", "g", "km", "cm", "l", "h", "min"],
@@ -416,20 +418,25 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quinze euros", "un euro". A scale
-    word comes between them, with de: "dos milions d'euros". An amount with decimals stays as written."""
+    word comes between them, with de: "dos milions d'euros". Two decimals read as the minor unit after amb, and
+    an amount below one reads the minor unit only (GIEC section 17.2.1.2): "trenta-set euros amb cinc cèntims"
+    (37,05 €), "cinquanta-cinc cèntims" (0,55 €). Other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
-    if amount["fraction"]:
-        raise DeclinedReading("no source gives the reading of the cents")
     currency = currency_table(request)[fields["currency"]]
-    integer = amount["integer"] or "0"
+    integer, fraction = amount["integer"] or "0", amount["fraction"]
+    if fraction and (fields["scale"] or len(fraction) != 2 or "minor" not in currency):
+        raise DeclinedReading("no source gives the reading of these decimals")
     if fields["scale"]:
         scale = request.data["scales"][fields["scale"]]
         words = f"{SPELLER.cardinal(integer, Features(), request)} {scale} {of(currency_name(currency, 'other'))}"
-    else:
-        gender = request.data["currency_genders"].get(fields["currency"])
-        name = currency_name(currency, plural_category(request, integer))
-        words = before_noun(counted(integer, gender, request), name)
+        return signed(words, amount["sign"], request)
+    gender = request.data["currency_genders"].get(fields["currency"])
+    words = before_noun(counted(integer, gender, request), currency_name(currency, plural_category(request, integer)))
+    if fraction and int(fraction):
+        cents = str(int(fraction))
+        minor = f"{counted(cents, M.value, request)} {currency['minor'][plural_category(request, cents)]}"
+        words = minor if bounded_integer(integer) == 0 else f"{words} amb {minor}"
     return signed(words, amount["sign"], request)
 
 
