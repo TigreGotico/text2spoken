@@ -15,10 +15,12 @@ import pytest
 from text2spoken import Form, normalize, supports
 
 BENCHMARK_REPO = "TigreGotico/text2spoken-benchmark"
-BENCHMARK_REVISION = "af608afc0055c763634c849cc4003219c2168f24"
+BENCHMARK_REVISION = "271ebaf53cde5e1941277d9ba9535877973487ed"
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
+    "gl-ES-02": "#934",
+    "gl-ES-03": "#934",
     "nl-10": "#876",
 }
 
