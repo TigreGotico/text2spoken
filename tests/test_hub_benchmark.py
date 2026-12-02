@@ -15,12 +15,11 @@ import pytest
 from text2spoken import normalize, supports
 
 BENCHMARK_REPO = "TigreGotico/text2spoken-benchmark"
-BENCHMARK_REVISION = "62796a030f51e5e50c25433f300adf5202c8e79f"
-BENCHMARK_LOCALES = ("es-CO", "fr-FR", "de-DE", "nl-NL", "da-DK")
+BENCHMARK_REVISION = "af608afc0055c763634c849cc4003219c2168f24"
+BENCHMARK_LOCALES = ("es-CO", "fr-FR", "de-DE", "nl-NL", "da-DK", "it-IT", "pt-BR")
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
-    "fr-25": "#896",
     "nl-10": "#876",
 }
 
