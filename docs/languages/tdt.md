@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/tdt.md`
 see: pt.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/tdt.py` reads Tetun Dili, the Tetun of Dili and Timor-Leste. It needs no extra. Its Portuguese words come from the `pt-PT` reading of the Portuguese file and from `ovos-date-parser`, which the base install holds.
+The file `text2spoken/lang/tdt.py` reads Tetun Dili, the Tetun of Dili and Timor-Leste. It needs no extra. Its Portuguese words come from the `pt-PT` reading of the Portuguese file and from `chronologia`, which the base install holds.
 
 ## What it reads
 

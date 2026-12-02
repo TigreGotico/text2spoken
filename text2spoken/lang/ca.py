@@ -4,16 +4,16 @@ The sources are the Ortografia catalana of the Institut d'Estudis Catalans (OIEC
 valencià of the Acadèmia Valenciana de la Llengua (DNV), the guide "Abreviacions" of the Generalitat de Catalunya
 (Criteris lingüístics 28, third edition, 2021), which the Optimot service publishes, and CLDR 49.
 
-Cardinals come from ovos-number-parser (design section 5.4), as for a tag with no file. The masculine words follow the
+Cardinals come from numtag (design section 5.4). The masculine words follow the
 rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents, centes", as in
 "vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of a number,
 only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes" and DNV
 "dos-cents dos-centes (o dos-cents dues-centes)". A number before mil and a number before a scale noun take no other
-rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". So a feminine number reads only when the words of
-ovos-number-parser follow this rule: un and dos become una and dues, also at the end of a compound, as "vint-i-una",
+rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". So the file changes the numtag words of a
+feminine number by this rule: un and dos become una and dues, also at the end of a compound, as "vint-i-una",
 and a word in -cents becomes -centes, with dues for dos. A number with a feminine form before mil stays as written,
-because no source of the file gives that form. Every other feminine number stays as written too, because
-ovos-number-parser writes another form, as "vinta" for 20.
+because no source of the file gives that form. A number with no un, dos or -cents word reads as numtag writes it,
+as "vint" for 20.
 
 A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
 before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un una", "2 dos dues", "200 dos-cents
@@ -99,9 +99,9 @@ sis del matí" (5.15). A numeric date stays as written: ovos-date-parser has no 
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
 17.5).
 
-The three varieties read the same words. The DNV gives the Valencian forms first and the forms of the OIEC as
-variants: "cinqué -ena (o cinquè)", "vuit", "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". ovos-number-parser
-writes the forms of the OIEC for each variety, so ca-ES-valencia reads "vuit" and "cinquè", which the DNV accepts.
+The DNV gives the Valencian forms first and the forms of the OIEC as variants: "cinqué -ena (o cinquè)", "vuit",
+"adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag writes the Valencian forms for ca-ES-valencia ("huit",
+"dèsset", "cinqué") and the forms of the OIEC for the other varieties ("vuit", "disset", "cinquè").
 """
 from __future__ import annotations
 

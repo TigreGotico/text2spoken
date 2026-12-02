@@ -298,10 +298,10 @@ presença da consoante «H», em qualquer posição"), so HIV reads letter by le
 numeral, which `ROMAN` declines in its context, takes no free consonant (design section 4.6). So `XIV` reads letter
 by letter where `ROMAN` does not read it, and `CIC`, which is no Roman numeral, reads as a word.
 
-The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4), read with the
+The words of a date, a clock time and a year come from `chronologia.spoken` (design section 5.4), read with the
 variety tag: `1/5/2024` reads "primeiro de maio de dois mil e vinte e quatro", `14:30` "catorze e trinta" and
 `17h30` "dezassete horas e trinta minutos". text2spoken recognises the written form and gives the parser its fields.
-A field that the parser refuses (`UnsupportedForm` or `ValueError`) keeps the written text. The maintainer ruled
+A field that the parser refuses with `ValueError` (`UnsupportedForm` is a subclass) keeps the written text. The maintainer ruled
 that spoken text says "meia-noite" for 00:00 and "meio-dia" for 12:00, and that the preposition before the time
 agrees with the noun. So a whole hour written as a clock with no `h`, at 0 or 12, reads the 12-hour form of the
 parser, and the article in the word before it agrees: "às 0:00" reads "à meia-noite", "das 12:00" "do meio-dia" and
@@ -1241,7 +1241,7 @@ def speak_date(span: Span, context: SpanContext) -> str:
         return parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                    year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
 
 
 def _day_point(fields: FrozenMap) -> int | None:
@@ -1284,7 +1284,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         else:
             reading = parsers.spoken_time(tag, hour, minute)
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no time {hour}:{minute:02}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no time {hour}:{minute:02}: {error}") from error
     prefix = fields["prefix"] or ""
     verb = prefix.rstrip()
     if verb.lower() in request.data["article_time_verbs"]:

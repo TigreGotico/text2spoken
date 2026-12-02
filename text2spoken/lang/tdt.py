@@ -83,7 +83,7 @@ that number and not the next one, so in `$ 5 milhaun $ 6` the second amount read
 of money only. A time, a percentage or a measure next to such a word still reads, as `9h30 militár` ‘9:30 military’.
 
 The Portuguese words come from the `pt-PT` recognizers and verbalizers of the Portuguese file, which the file takes
-from the loader when it reads a text, and from `spoken_date` of ovos-date-parser for `pt-PT`. So this file holds no
+from the loader when it reads a text, and from `spoken_date` of chronologia for `pt-PT`. So this file holds no
 Portuguese table. CLDR 48 `parentLocales.json` gives Portuguese in Timor-Leste the European norm: "pt-TL": "pt-PT".
 The day comes before the month: CLDR 48 `pt-TL/ca-gregorian.json` writes the `medium` date "dd/MM/y" and the `long`
 date "d 'de' MMMM 'de' y", and the examples of the paper put the day first, as "loron lima fulan rua (lit. day 5.T
@@ -208,7 +208,7 @@ def speak_date(span: Span, context: SpanContext) -> str:
     try:
         return parsers.spoken_date(PORTUGUESE, day=fields["day"], month=fields["month"], year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
 
 
 READ_IN_PORTUGUESE = (Form.TIME, Form.MONEY, Form.TELEPHONE, Form.PERCENT, Form.MEASURE)

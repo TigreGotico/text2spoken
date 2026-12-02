@@ -43,7 +43,7 @@ def test_rows_cover_every_form_and_variety(code):
 
     table = rows(code)
     language = language_file(code)
-    # A lexicon row needs params, so test_lexicon.py holds the LEXICON rows.
+    # A LEXICON row needs a lexicon in its params, which row_params does not give.
     assert {r["form"] for r in table} >= {str(f) for f in supports(code).forms - {Form.LEXICON}}
     assert {r["tag"] for r in table} >= {v.tag for v in language.varieties}
     unread = {r["text"] for r in table if r["text"] == r["expected"]}
