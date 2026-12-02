@@ -158,4 +158,4 @@ Italian leaves these forms as written, or reads them as shown:
 | `Una temperatura di -1 gradi.` | `it-IT` | Una temperatura di meno uno gradi. | 1 with a sign reads "uno". The reading "meno un grado" needs the singular noun, and the file changes no word outside a number. |
 
 ---
-[← Hindi](hi.md) · [Home](../index.md) · [Japanese →](ja.md)
+[← French](fr.md) · [Home](../index.md) · [German →](de.md)

@@ -119,4 +119,4 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `O rei Afonso X.` | `gl-ES` | stays as written | A Roman numeral stays as written. |
 
 ---
-[← French](fr.md) · [Home](../index.md) · [Hindi →](hi.md)
+[← Basque](eu.md) · [Home](../index.md) · [Japanese →](ja.md)

@@ -258,4 +258,4 @@ python -m text2spoken.export en
 If the tag is not valid, or if no language file reads the tag, the command writes one error line and exits with code 1.
 
 ---
-[← How it works](how-it-works.md) · [Home](index.md) · [Errors and warnings →](errors.md)
+[← Threads and servers](threads-and-servers.md) · [Home](index.md) · [Errors and warnings →](errors.md)

@@ -39,7 +39,9 @@ The second argument is a BCP 47 tag. It selects the language file and the variet
 | Read a form that SSML `say-as` markup names | [API, say_as](docs/api.md#say_as) |
 | Know why a text reads as it does | [How it reads text](docs/how-it-reads.md) |
 | See which forms each language reads | [Languages at a glance](docs/coverage.md) |
-| See how a text goes through the library, and what a call costs | [How it works](docs/how-it-works.md) |
+| See how a text goes through the library | [How it works](docs/how-it-works.md) |
+| See what a call costs, and warm up a server | [Performance](docs/performance.md), [Threads and servers](docs/threads-and-servers.md) |
+| Find out why a text stayed as written | [Troubleshooting](docs/troubleshooting.md) |
 | Add your language, step by step | [Adding a language](docs/adding-a-language.md) |
 | Look up a function, a param or an error | [API](docs/api.md), [Errors and warnings](docs/errors.md) |
 | Know which installed versions write the output of a language | [API, revision](docs/api.md#revision) |

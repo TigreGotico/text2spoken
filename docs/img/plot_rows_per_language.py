@@ -2,27 +2,23 @@
 
     python docs/img/plot_rows_per_language.py
 
-The counts come from tests/data/<code>.tsv. A row is silver when its source column holds the word `silver`.
+The counts come from tests/data/<code>.tsv. A row is silver when its source column holds the word `silver`, in any case.
 """
-import csv
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from leaders import leaders_first  # noqa: E402
 from plot_style import save  # noqa: E402
-
-DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
+from rows import codes, read_rows, silver  # noqa: E402
 
 
 def row_counts() -> dict[str, list[int]]:
     counts = {}
-    for path in sorted(DATA.glob("*.tsv")):
-        with open(path, encoding="utf-8", newline="") as handle:
-            rows = list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
-        silver = sum(bool(re.search(r"\bsilver\b", row["source"])) for row in rows)
-        counts[path.stem] = [len(rows) - silver, silver]
+    for code in codes():
+        rows = read_rows(code)
+        count = sum(map(silver, rows))
+        counts[code] = [len(rows) - count, count]
     return counts
 
 

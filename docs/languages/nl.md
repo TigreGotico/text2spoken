@@ -117,4 +117,4 @@ The file reads no ranges, dates, identifiers, words in capitals letter by letter
 | `Ik sprak Mr. Smith.` | `nl-NL` | stays as written | `Mr.` with a capital is also the English title, so only the lowercase `mr.` reads "meester". |
 
 ---
-[← Korean](ko.md) · [Home](../index.md) · [Portuguese →](pt.md)
+[← German](de.md) · [Home](../index.md) · [Danish →](da.md)

@@ -96,4 +96,4 @@ unread cardinal span '1000000000000000000000000000000000000000001' at 4: 43 digi
 Every error in this page is a subclass of `Text2SpokenError`, and so of `ValueError`. `ArgumentTypeError` is also a subclass of `TypeError`. `UndefinedGrammaticalGender` is a subclass of `UnsupportedParameterError`. Every warning is a subclass of `Text2SpokenWarning`, which is a `UserWarning`. A defect in a speller or a verbalizer raises its own error, with a note that names the language, the form and the text.
 
 ---
-[← API](api.md) · [Home](index.md) · [Arabic →](languages/ar.md)
+[← API](api.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)

@@ -33,14 +33,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- docs/img; then
+          if git diff --quiet -- docs/img docs/coverage.md; then
             echo "The figures are current." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add docs/img
+          git add docs/img docs/coverage.md
           git commit -m "chore: write the docs figures again"
           git push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number')" ]; then

@@ -89,4 +89,4 @@ The docstring of [`bn.py`](../../text2spoken/lang/bn.py) quotes each source. Eac
 | `25/12/2024` | `bn-BD` | stays as written | A numeric date stays as written. |
 
 ---
-[← Arabic](ar.md) · [Home](../index.md) · [Catalan →](ca.md)
+[← Hindi](hi.md) · [Home](../index.md) · [Arabic →](ar.md)

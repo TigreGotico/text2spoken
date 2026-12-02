@@ -134,4 +134,4 @@ The file reads no dates, ranges, telephone numbers, identifiers, words in capita
 | `El rei Lluís XIV.` | `ca-ES` | stays as written | A Roman numeral stays as written. |
 
 ---
-[← Bengali](bn.md) · [Home](../index.md) · [Danish →](da.md)
+[← Arabic](ar.md) · [Home](../index.md) · [Greek →](el.md)

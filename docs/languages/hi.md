@@ -72,4 +72,4 @@ The docstring of [`hi.py`](../../text2spoken/lang/hi.py) quotes each source. Eac
 A say-as ordinal of 99 reads निन्यानबेवाँ, the CLDR word, and not the standard निन्यानवे with the suffix.
 
 ---
-[← Galician](gl.md) · [Home](../index.md) · [Italian →](it.md)
+[← Kabyle](kab.md) · [Home](../index.md) · [Bengali →](bn.md)

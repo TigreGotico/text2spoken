@@ -111,4 +111,4 @@ The docstring of [`da.py`](../../text2spoken/lang/da.py) quotes each source. Eac
 | `1 postkontor` | `da-DK` | en postkontor | A neuter noun that is not in the noun list, as the compound "postkontor", reads `en`, not `et`. |
 
 ---
-[← Catalan](ca.md) · [Home](../index.md) · [German →](de.md)
+[← Dutch](nl.md) · [Home](../index.md) · [Kabyle →](kab.md)

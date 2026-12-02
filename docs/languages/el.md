@@ -104,4 +104,4 @@ Greek leaves these forms as written, or reads them as shown:
 | `Οι σελίδες 5-10 λείπουν.` | `el-GR` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. |
 
 ---
-[← German](de.md) · [Home](../index.md) · [English →](en.md)
+[← Catalan](ca.md) · [Home](../index.md) · [English →](en.md)

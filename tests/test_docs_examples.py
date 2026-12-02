@@ -36,7 +36,7 @@ from tests.conftest import DATA
 from tests.contract import SHARED_VERBALIZERS
 from tests.data_keys import OPTIONAL, READERS
 from text2spoken import Form, FrozenMap, GrammaticalGender, NormalizationParams, effective_params, normalize, supports
-from text2spoken.core import language, recognizers
+from text2spoken.core import language, parsers, recognizers
 
 ROOT = Path(__file__).parent.parent
 PAGES = sorted([ROOT / "README.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "docs" / "languages").glob("*.md")])
@@ -47,7 +47,8 @@ ENTRIES_FILE = "tests/test_table_mutation.py"
 MINIMUM = {
     "README.md": 3, "index.md": 0, "quickstart.md": 8, "usage.md": 16, "how-it-reads.md": 3, "numbers.md": 26,
     "dates-and-times.md": 24, "money-units-and-symbols.md": 45, "addresses-letters-and-emoji.md": 92, "api.md": 20,
-    "errors.md": 8, "how-it-works.md": 5, "coverage.md": 3, "adding-a-language.md": 7, "development.md": 0, "ar.md": 36,
+    "errors.md": 8, "how-it-works.md": 5, "coverage.md": 3, "performance.md": 3, "threads-and-servers.md": 6,
+    "troubleshooting.md": 22, "adding-a-language.md": 7, "development.md": 0, "ar.md": 36,
     "ca.md": 63, "de.md": 51, "en.md": 50, "es.md": 50, "eu.md": 28, "fr.md": 131, "gl.md": 40, "nl.md": 55, "pt.md": 46,
     "ru.md": 49,
 }
@@ -260,6 +261,7 @@ class Records(logging.Handler):
 @pytest.mark.parametrize("page", [p for p in PAGES if any(">>>" in body for _, _, body in fences(p))],
                          ids=lambda p: p.name)
 def test_doctests(page, monkeypatch):
+    parsers._date_writers.cache_clear()
     registry = shipped()
     monkeypatch.setattr(language, "_registry", lambda: registry)
     source, namespace, logged = "", {}, []
