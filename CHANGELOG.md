@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a246...0.0.2a247)
+
+**Merged pull requests:**
+
+- fix\(gl\): read an amount of money with cents [\#942](https://github.com/TigreGotico/text2spoken/pull/942) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a246](https://github.com/TigreGotico/text2spoken/tree/0.0.2a246) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a245...0.0.2a246)
 
 **Merged pull requests:**
 
-- fix\(gl\): read an amount of money with cents [\#942](https://github.com/TigreGotico/text2spoken/pull/942) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: resolve a tag without changing the global warning filters [\#941](https://github.com/TigreGotico/text2spoken/pull/941) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a245](https://github.com/TigreGotico/text2spoken/tree/0.0.2a245) (2026-12-02)
