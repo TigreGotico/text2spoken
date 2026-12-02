@@ -121,7 +121,10 @@ jaar 1998`, reads as a count of hundreds from 1100 to 1999, "negentienhonderdach
 RBNF `nl` rule `spellout-numbering-year`: "tweeduizend zesentwintig". Taaladvies.net, "Uitspraak 2020: twintig twintig /
 tweeduizend twintig", gives the count of hundreds: "Jaartallen uit de twaalfde tot en met de twintigste eeuw worden
 vrijwel altijd uitgesproken als een honderdtal [...] 1914 als 'negentienhonderdveertien'". Onze Taal, "Hoe spreek je
-2026 uit?", gives "Sinds 2000 gebruiken we weinig verkorte vormen meer [...] 'tweeduizend zesentwintig'". Taaladvies.net, "Jaartallen voluit", writes a year by the rules of other numbers, so a year
+2026 uit?", gives "Sinds 2000 gebruiken we weinig verkorte vormen meer [...] 'tweeduizend zesentwintig'". The short
+form "negentien veertien" is an accepted variant that the file does not write: Onze Taal, "Jaartallen tot 2000, zoals
+1940 en 1998, spreek je vaak verkort uit [...] Die verkorte vormen zijn bij jaartallen de standaarduitspraak geworden",
+and Taaladvies.net, "Vaak wordt het woorddeel honderd in de uitspraak weggelaten". Taaladvies.net, "Jaartallen voluit", writes a year by the rules of other numbers, so a year
 takes the space after "duizend" too: "Jaartallen volgen dezelfde regels voor aaneenschrijven als gewone telwoorden". The
 same Onze Taal page reads the number in full in other contexts, "1940 euro klinkt bijvoorbeeld als
 'negentienhonderdveertig euro'", so a number with no year word before it reads as a cardinal. After `jaar` alone, after
@@ -329,8 +332,8 @@ class DutchSpeller:
         year = bounded_integer(digits)
         if 1100 <= year <= 1999:
             hundreds, rest = divmod(year, 100)
-            return (self.cardinal(str(hundreds), features, request) + "honderd"
-                    + (self.cardinal(str(rest), features, request) if rest else ""))
+            # The cardinal of 100 + rest is "honderd" plus the compound form of rest ("honderdeen", not "één").
+            return self.cardinal(str(hundreds), features, request) + self.cardinal(str(100 + rest), features, request)
         return space_after_thousand(self.rbnf.year(digits, features, request))
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
