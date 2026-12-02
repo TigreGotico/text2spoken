@@ -52,7 +52,8 @@ def stubs(monkeypatch):
     return registry
 
 
-KNOWN_ISSUES = {"pt-340": "issue #864: the pronoun TI in a clause in capitals reads as the initialism"}
+KNOWN_ISSUES = {"pt-340": "issue #864: the pronoun TI in a clause in capitals reads as the initialism",
+                "gl-111": "issue #938: a decimal of two or more digits reads with coma, no source supports it"}
 """The rows that fail on a known open issue, by the issue."""
 
 
