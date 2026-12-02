@@ -150,8 +150,8 @@ The first ending of `gender_suffixes` that matches gives the gender. Said Ali, G
 Portugueza (2nd edition, 1931), pages 57 to 61, and Gramática Elementar (9th edition, 1966), pages 28 to 30, give the
 rules. Grammatica Historica, page 58: "os innumeros termos abstractos em -ção, -são, -zão" are feminine, as are
 "multidão, solidão, fortidão", and "Usam-se, pelo contrario, no masculino os nomes concretos em -ão, exceptuando a
-mão". The table holds -ção, -idão and the endings of -são after a consonant or a vowel that names no concrete noun
-(-ssão, -nsão, -isão, -usão, -rsão, -osão), because `são` is also a verb and "diapasão" is masculine. No ending tells
+mão". The table holds -ção, -idão and six longer endings in place of -são (-ssão, -nsão, -isão, -usão, -rsão,
+-osão), because `são` is also a verb and the page gives "diapasão" as a concrete masculine noun. No ending tells
 an abstract noun in -ião or -zão from "avião", so `noun_gender` holds "razão", "opinião", "ocasião", "legião" and
 "rebelião", which the page names, and it holds the masculine "coração". Gramática Elementar, page 30: "Os nomes
 abstratos formados por meio das terminações -dade, -ez, -ice, -ície, -ude são do gênero feminino". The table holds
