@@ -99,9 +99,9 @@ sis del matí" (5.15). A numeric date stays as written: ovos-date-parser has no 
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
 17.5).
 
-The three varieties read the same words. The DNV gives the Valencian forms first and the forms of the OIEC as
-variants: "cinqué -ena (o cinquè)", "vuit", "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag
-writes the forms of the OIEC for each variety, so ca-ES-valencia reads "vuit" and "cinquè", which the DNV accepts.
+The DNV gives the Valencian forms first and the forms of the OIEC as variants: "cinqué -ena (o cinquè)", "vuit",
+"adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag writes the Valencian forms for ca-ES-valencia ("huit",
+"dèsset", "cinqué") and the forms of the OIEC for the other varieties ("vuit", "disset", "cinquè").
 """
 from __future__ import annotations
 
