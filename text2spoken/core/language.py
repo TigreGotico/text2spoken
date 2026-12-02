@@ -139,19 +139,32 @@ def primary_subtag(tag: str) -> str:
     return subtags(tag)[0]
 
 
+LANGUAGE_MODULES = {
+    **{code: code for code in ("ar", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fr", "gl", "hi", "it", "ja",
+                               "kab", "ko", "nl", "pt", "ru", "tdt", "zh")},
+    **dict.fromkeys(("aao", "abh", "abv", "acm", "acq", "acw", "acx", "adf", "aeb", "aec", "afb", "apc", "apd", "arb",
+                     "arq", "ars", "ary", "arz", "auz", "avl", "ayh", "ayl", "ayn", "ayp", "shu", "ssh"), "ar"),
+    "cmn": "zh",
+}
+"""The module of `text2spoken.lang` for each code that a language file reads: its own code and each code in `serves`."""
+
+
+class _Registry(Mapping):
+    """The language files by code. A lookup imports one module; iterating the values imports them all."""
+
+    def __getitem__(self, code: str) -> LanguageSpec:
+        return import_module(f"text2spoken.lang.{LANGUAGE_MODULES[code]}").LANGUAGE
+
+    def __iter__(self):
+        return iter(LANGUAGE_MODULES)
+
+    def __len__(self) -> int:
+        return len(LANGUAGE_MODULES)
+
+
 @cache
-def _registry() -> dict[str, LanguageSpec]:
-    """Every language file in `text2spoken.lang`, by its code and by each code it serves."""
-    index: dict[str, LanguageSpec] = {}
-    names = sorted(entry.name[:-3] for entry in files("text2spoken.lang").iterdir()
-                   if entry.name.endswith(".py") and not entry.name.startswith("_"))
-    for name in names:
-        spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
-        for code in (spec.code, *spec.serves):
-            if code in index:
-                raise RuntimeError(f"two language files read {code!r}: {index[code].code} and {spec.code}")
-            index[code] = spec
-    return index
+def _registry() -> Mapping[str, LanguageSpec]:
+    return _Registry()
 
 
 def language_file(code: str) -> LanguageSpec | None:

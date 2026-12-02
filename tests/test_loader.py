@@ -541,3 +541,30 @@ def test_no_icelandic_number_reads_the_word_for_sea(tag):
 def test_a_language_with_no_file_and_no_rbnf_reads_only_the_lexicon():
     assert supports("tlh").forms == {"lexicon"}
     assert normalize("jIH 3", "tlh") == "jIH 3"
+
+
+def test_the_module_table_lists_every_code_of_every_language_file():
+    from importlib import import_module
+    from importlib.resources import files
+
+    from text2spoken.core.language import LANGUAGE_MODULES
+
+    names = sorted(e.name[:-3] for e in files("text2spoken.lang").iterdir()
+                   if e.name.endswith(".py") and not e.name.startswith("_"))
+    expected = {}
+    for name in names:
+        spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
+        for code in (spec.code, *spec.serves):
+            assert code not in expected, code
+            expected[code] = name
+    assert LANGUAGE_MODULES == expected
+
+
+def test_a_call_imports_only_the_language_file_that_it_reads():
+    import subprocess
+    import sys
+
+    probe = ("import sys; from text2spoken import normalize; normalize('12 euros', 'pt-PT'); normalize('3', 'xx'); "
+             "print(sorted(m for m in sys.modules if m.startswith('text2spoken.lang.')))")
+    out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "['text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"
