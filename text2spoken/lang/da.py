@@ -21,6 +21,15 @@ is the full stop, as in "1.234 (et tusinde to hundrede og fire og tredive)" of t
 `digit_words` holds the words of 0 to 9. The sources above give "nul", "en", "to", "tre", "fire", "fem" and
 "syv"; "seks", "otte" and "ni" are the words of numtag. The sign word of the minus sign is "minus".
 
+A clock time with `.` or `:` between the hour and the minutes reads after "klokken" or "klokken er" (`time_leads`),
+on the 12-hour face. The same course book, page 63: "Det er tirsdag morgen. Klokken er 7.30."
+Styrelsen for International Rekruttering og Integration, "Lær dansk" (course book for course participants), section
+"Tid", page 55: "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)". Studieskolen,
+"Hvad er klokken?": "Kvart over 12.", "Den er næsten kvart i 10". `clock_readings` holds these four readings by the
+minute, with `{0}` for the hour and `{1}` for the next hour. Any other minute, an hour 1 of the face, whose word
+("en" or "et") no source gives, and a time with seconds stay as written. A word of `time_vetoes` after the time, as
+in `klokken 8.30 kr.`, makes it no time.
+
 A year after "i" reads in hundreds, as the class `Year` says. Money, percentages, measures, numeric dates, fractions
 and ordinals stay as written, as for a language with no file
 (design section 6.1). A say-as ordinal and a say-as date read as in a language with no file: the ordinal through the
@@ -42,6 +51,7 @@ from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop
                                           written_shapes)
 from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller
+from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, is_bounded
 from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
 
@@ -52,6 +62,12 @@ DATA = freeze({
     "digit_words": ["nul", "en", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni"],
     "leads": {},
     "noun_one": {"en": "et"},
+    "clock_marks": [{"mark": ".", "seconds": False, "needs": "evidence"},
+                    {"mark": ":", "seconds": False, "needs": "evidence"}],
+    "time_words": ["klokken"],
+    "time_leads": ["klokken er"],
+    "time_vetoes": ["kr", "kroner", "øre", "euro", "procent", "kg", "g", "km", "m", "cm", "mm", "l"],
+    "clock_readings": {"0": "{0}", "15": "kvart over {0}", "30": "halv {1}", "45": "kvart i {1}"},
     "year_prepositions": ["i"],
 })
 
@@ -102,6 +118,24 @@ def speak_da_cardinal(span: Span, context: SpanContext) -> str:
         *head, last = words.split(" ")
         words = " ".join([*head, context.request.data["noun_one"].get(last, last)])
     return words
+
+def speak_time(span: Span, context: SpanContext) -> str:
+    """The reading of `clock_readings` for the minute, with the hour and the next hour on the 12-hour face:
+    `13.30` reads "halv to"."""
+    fields = span.fields
+    request = context.request
+    pattern = request.data["clock_readings"].get(str(fields["minute"]))
+    if pattern is None or fields["second"] is not None:
+        raise DeclinedReading(f"no Danish source gives the reading of the minute {fields['minute']}")
+    hour = day_hour(fields["hour"], fields["period"])
+    for step in (0, 1):
+        if f"{{{step}}}" in pattern:
+            face = twelve_hour(hour + step)
+            if face == 1:
+                raise DeclinedReading("no Danish source gives the word of the hour 1")
+            pattern = pattern.replace(f"{{{step}}}", SPELLER.cardinal(str(face), Features(), request))
+    return pattern
+
 
 @dataclass(frozen=True)
 class Year:
@@ -154,11 +188,11 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=(Variety("da-DK"),),
     data=DATA,
-    recognizers=(LEXICON, Year(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, SHARED["time_clock"], Year(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  SHARED["decimal"], CARDINAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_da_cardinal, Form.DECIMAL: speak_decimal,
-                 Form.DATE: speak_cldr_date, Form.YEAR: speak_year},
+                 Form.DATE: speak_cldr_date, Form.YEAR: speak_year, Form.TIME: speak_time},
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: ORDINAL, Form.YEAR: SPELLER},
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset(),
