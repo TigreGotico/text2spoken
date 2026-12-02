@@ -136,7 +136,8 @@ DATA = freeze({
     "date_words": ["o", "do", "ao", "no", "polo", "día"],
     "percent": {"signs": ["%"], "position": "after", "word": "por cento"},
     "currency_symbols": ["EUR", "USD"],
-    "currencies": {"USD": {"symbols": ["$"], "one": "dólar", "other": "dólares"}},
+    "currencies": {"EUR": {"minor": {"one": "céntimo", "other": "céntimos"}},
+                   "USD": {"symbols": ["$"], "one": "dólar", "other": "dólares"}},
     "currency_genders": {"EUR": "masculine", "USD": "masculine"},
     "scales": {"millón": "millón", "millóns": "millóns"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml", "h", "min"],
@@ -373,13 +374,23 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quince euros", "un euro". A scale
-    word comes between them, with de: "dous millóns de euros". An amount with decimals stays as written."""
+    word comes between them, with de: "dous millóns de euros". Two non-zero decimals after a whole part of one or
+    more are the minor unit, after `e`, when the currency names one: "trescentos dezaseis euros e setenta e
+    dous céntimos" (Xunta SXPL manual, p. 112, note 42: the note attests «e» and «con» with no preference and gives no reading rule; «e» is the first form shown). Any other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
-    if amount["fraction"]:
-        raise DeclinedReading("no source gives the reading of the cents")
     currency = currency_table(request)[fields["currency"]]
-    integer = amount["integer"] or "0"
+    integer, fraction = amount["integer"] or "0", amount["fraction"]
+    if fraction:
+        if len(fraction) != 2 or fraction == "00" or fields["scale"] or int(integer) == 0 or "minor" not in currency:
+            raise DeclinedReading("no source gives the reading of these decimals")
+        gender = request.data["currency_genders"].get(fields["currency"])
+        major = before_noun(counted(integer, gender, request),
+                            currency_name(currency, plural_category(request, integer)))
+        cents = str(int(fraction))
+        minor = before_noun(counted(cents, M.value, request),
+                            currency_name(currency["minor"], plural_category(request, cents)))
+        return signed(f"{major} e {minor}", amount["sign"], request)
     if fields["scale"]:
         scale = request.data["scales"][fields["scale"]]
         words = f"{SPELLER.cardinal(integer, Features(), request)} {scale} de {currency_name(currency, 'other')}"
