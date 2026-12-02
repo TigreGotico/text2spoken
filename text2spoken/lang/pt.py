@@ -156,10 +156,16 @@ an abstract noun in -ião or -zão from "avião", so `noun_gender` holds "razão
 "rebelião", which the page names, and it holds the masculine "coração". Gramática Elementar, page 30: "Os nomes
 abstratos formados por meio das terminações -dade, -ez, -ice, -ície, -ude são do gênero feminino". The table holds
 -ice, -tude and -idez; "talvez" and "xadrez" keep -ez out, and Grammatica Historica, page 59, names the masculine
-"açude, alaude, ataude, almude, embude, grude, talude", which -tude does not match. `noun_gender` holds the nouns in
--ice that Priberam gives as a "nome masculino", such as "índice" and "vértice". Grammatica Historica, page 60: "os
-terminados em -ie: effigie, serie, especie, congerie" are feminine, as are the words in "-ose"; the table holds -cie,
--rie and -ose. Pages 57 and 58 give the Greek nouns in -ma as masculine, with "os compostos de -gramma (diagramma,
+"açude, alaude, ataude, almude, embude, grude, talude", which -tude does not match. Priberam gives "grude" as a
+"nome feminino", and the table keeps it masculine, as page 59 lists it. `noun_gender` holds the nouns in -ice that
+Priberam gives as a "nome masculino", such as "índice", "vértice", "défice" and "coice", and the masculine nouns in
+-ão that the endings -ssão, -isão, -usão, -osão and -idão match, such as "blusão", "faisão", "travessão", "bidão" and
+"guidão". Said Ali, page 58, gives the nouns in -ão that name a concrete thing as masculine, so the augmentatives of a
+masculine noun hold the masculine: "maridão", "partidão". Grammatica Historica, page 60: "os terminados em -ie:
+effigie, serie, especie, congerie" are feminine, as are the words in "-ose". Every noun in -ie of these classes has
+an accent (série, espécie, cárie, barbárie), so the table holds -ície, -écie, -érie and -árie, which leave out
+English plurals such as "stories" and verb forms such as "crie". The table holds the English loans in -ice by name,
+as "service" and "device": no spelling tells them from "tolice". Priberam gives "slice" as a "nome feminino". Pages 57 and 58 give the Greek nouns in -ma as masculine, with "os compostos de -gramma (diagramma,
 epigramma, telegramma, monogramma, etc.)", so the table holds -grama, and `noun_gender` holds the other Greek nouns
 of that list and of the list of Gramática Elementar, page 28 ("o dogma", "o drama", "o clima", "o cometa", "o
 poema"), because "cama" and "forma" are feminine. Pages 59 to 61 of Grammatica Historica name the feminine nouns that
@@ -858,6 +864,34 @@ DATA = freeze({
         "colher": "feminine", "colheres": "feminine", "cor": "feminine", "cores": "feminine", "dor": "feminine",
         "dores": "feminine", "nau": "feminine", "naus": "feminine", "grei": "feminine", "greis": "feminine",
         "fezes": "feminine",
+        "blusão": "masculine", "blusões": "masculine", "faisão": "masculine", "faisões": "masculine",
+        "bisão": "masculine", "bisões": "masculine", "pisão": "masculine", "pisões": "masculine",
+        "travessão": "masculine", "travessões": "masculine", "bosão": "masculine", "bosões": "masculine",
+        "bidão": "masculine", "bidões": "masculine", "guidão": "masculine", "guidões": "masculine",
+        "busão": "masculine", "busões": "masculine", "camisão": "masculine", "camisões": "masculine",
+        "tosão": "masculine", "tosões": "masculine", "frisão": "masculine", "frisões": "masculine",
+        "sansão": "masculine", "sansões": "masculine", "partidão": "masculine", "partidões": "masculine",
+        "sabidão": "masculine", "sabidões": "masculine", "doidão": "masculine", "doidões": "masculine",
+        "gostosão": "masculine", "gostosões": "masculine", "peidão": "masculine", "peidões": "masculine",
+        "pidão": "masculine", "pidões": "masculine", "vaidosão": "masculine", "vaidosões": "masculine",
+        "proibidão": "masculine", "proibidões": "masculine", "mirmidão": "masculine", "mirmidões": "masculine",
+        "vidão": "masculine", "vidões": "masculine", "défice": "masculine", "défices": "masculine",
+        "coice": "masculine", "coices": "masculine", "vice": "masculine", "vices": "masculine", "óbice": "masculine",
+        "óbices": "masculine", "múrice": "masculine", "múrices": "masculine", "arúspice": "masculine",
+        "arúspices": "masculine", "córtice": "masculine", "córtices": "masculine", "sílice": "masculine",
+        "sílices": "masculine", "device": "masculine", "devices": "masculine", "service": "masculine",
+        "services": "masculine", "office": "masculine", "offices": "masculine", "backoffice": "masculine",
+        "backoffices": "masculine", "webservice": "masculine", "webservices": "masculine",
+        "microservice": "masculine", "microservices": "masculine", "price": "masculine", "prices": "masculine",
+        "invoice": "masculine", "invoices": "masculine", "voice": "masculine", "voices": "masculine",
+        "notice": "masculine", "notices": "masculine", "choice": "masculine", "choices": "masculine",
+        "spice": "masculine", "spices": "masculine", "juice": "masculine", "juices": "masculine",
+        "maridão": "masculine", "maridões": "masculine", "vestidão": "masculine", "vestidões": "masculine",
+        "sorrisão": "masculine", "sorrisões": "masculine", "ursão": "masculine", "ursões": "masculine",
+        "passão": "masculine", "passões": "masculine", "raposão": "masculine", "raposões": "masculine",
+        "bandidão": "masculine", "bandidões": "masculine",
+        "áries": "masculine", "slice": "feminine", "slices": "feminine",
+        "lingerie": "feminine", "lingeries": "feminine",
     },
     "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
                              "capital de risco": "masculine", "capitais de risco": "masculine",
@@ -870,8 +904,9 @@ DATA = freeze({
                         ["nsões", "feminine"], ["isão", "feminine"], ["isões", "feminine"], ["usão", "feminine"],
                         ["usões", "feminine"], ["rsão", "feminine"], ["rsões", "feminine"], ["osão", "feminine"],
                         ["osões", "feminine"], ["idão", "feminine"], ["idões", "feminine"], ["tude", "feminine"],
-                        ["tudes", "feminine"], ["ice", "feminine"], ["ices", "feminine"], ["cie", "feminine"],
-                        ["cies", "feminine"], ["rie", "feminine"], ["ries", "feminine"], ["ose", "feminine"],
+                        ["tudes", "feminine"], ["ice", "feminine"], ["ices", "feminine"], ["ície", "feminine"],
+                        ["ícies", "feminine"], ["écie", "feminine"], ["écies", "feminine"], ["érie", "feminine"],
+                        ["éries", "feminine"], ["árie", "feminine"], ["áries", "feminine"], ["ose", "feminine"],
                         ["oses", "feminine"], ["idez", "feminine"], ["idezes", "feminine"], ["a", "feminine"],
                         ["as", "feminine"], ["ã", "feminine"], ["ãs", "feminine"]],
     "symbols": {"%": "percent", "€": "money", "$": "money", "°": "measure", "×": "measure"},
