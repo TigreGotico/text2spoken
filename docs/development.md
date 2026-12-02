@@ -55,6 +55,18 @@ Each expected value comes from a cited rule, from arithmetic done by hand, or fr
 | `tests/test_docs_examples.py` | That each example in `README.md` and `docs/` is the output of a real run, and that each link resolves |
 | `tests/test_doc_pages.py` | That each page with an agent hint calls `scripts/check_doc_page.py` from its `verify` line, and that the script passes on the page |
 
+## The Hub regression set
+
+`tests/test_hub_benchmark.py` runs each row of the Hub dataset `TigreGotico/text2spoken-benchmark` at one revision. The constant `BENCHMARK_REVISION` holds that revision as a full commit sha. The test downloads the row files with the standard library and keeps them in the pytest cache, in a folder named after the revision. If the download fails, the test skips.
+
+The test compares the output of `normalize` with each expected value after NFC and after it collapses runs of spaces. Case and punctuation must agree. A row of a form that `supports(tag).forms` does not declare is a non-strict xfail. A row in `KNOWN_BENCH_FAILURES` is a strict xfail, and its value names the issue or the pull request that tracks the defect.
+
+To update the pin:
+
+1. Copy the full sha of the new dataset revision into `BENCHMARK_REVISION`.
+2. Run `pytest tests/test_hub_benchmark.py`.
+3. Add each new failure of a declared form to `KNOWN_BENCH_FAILURES`, with its issue. Remove each entry that passes.
+
 ## Keep the docs true
 
 `tests/test_docs_examples.py` runs every example of the docs, so CI fails when a change of the code changes an output that a page shows. When the change is on purpose, run the example and paste its new output into the page.
