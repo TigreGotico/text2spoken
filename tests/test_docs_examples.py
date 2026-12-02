@@ -36,7 +36,7 @@ from tests.conftest import DATA
 from tests.contract import SHARED_VERBALIZERS
 from tests.data_keys import OPTIONAL, READERS
 from text2spoken import Form, FrozenMap, GrammaticalGender, NormalizationParams, effective_params, normalize, supports
-from text2spoken.core import language, recognizers
+from text2spoken.core import language, parsers, recognizers
 
 ROOT = Path(__file__).parent.parent
 PAGES = sorted([ROOT / "README.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "docs" / "languages").glob("*.md")])
@@ -261,6 +261,7 @@ class Records(logging.Handler):
 @pytest.mark.parametrize("page", [p for p in PAGES if any(">>>" in body for _, _, body in fences(p))],
                          ids=lambda p: p.name)
 def test_doctests(page, monkeypatch):
+    parsers._date_writers.cache_clear()
     registry = shipped()
     monkeypatch.setattr(language, "_registry", lambda: registry)
     source, namespace, logged = "", {}, []
