@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a242](https://github.com/TigreGotico/text2spoken/tree/0.0.2a242) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a241...0.0.2a242)
+
+**Merged pull requests:**
+
+- test: pin the Hub regression set at af608afc [\#930](https://github.com/TigreGotico/text2spoken/pull/930) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): read D. as Dom or Dona by the name, not by noun endings [\#926](https://github.com/TigreGotico/text2spoken/pull/926) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: support table, performance, threads and troubleshooting pages [\#922](https://github.com/TigreGotico/text2spoken/pull/922) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a241](https://github.com/TigreGotico/text2spoken/tree/0.0.2a241) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a240...0.0.2a241)
@@ -332,17 +342,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a199...0.0.2a200)
 
-**Merged pull requests:**
-
-- docs: correct it number sources and pt four-digit citation scope [\#798](https://github.com/TigreGotico/text2spoken/pull/798) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a199](https://github.com/TigreGotico/text2spoken/tree/0.0.2a199) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a198...0.0.2a199)
-
-**Merged pull requests:**
-
-- feat: noun\_gender parameter for caller noun genders [\#797](https://github.com/TigreGotico/text2spoken/pull/797) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a198](https://github.com/TigreGotico/text2spoken/tree/0.0.2a198) (2026-11-29)
 
