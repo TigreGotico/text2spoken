@@ -1,4 +1,4 @@
-"""Scores `normalize` against the pinned Hub regression set TigreGotico/text2spoken-benchmark. The download uses
+"""Scores `normalize` against the pinned Hub regression set TigreGotico/text2spoken-benchmark. Every locale file of the revision runs, and a locale without support fails. The download uses
 only the standard library and is cached in the pytest cache, keyed by the revision. Without network access, the
 test skips."""
 import json
@@ -12,11 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from text2spoken import normalize, supports
+from text2spoken import Form, normalize, supports
 
 BENCHMARK_REPO = "TigreGotico/text2spoken-benchmark"
 BENCHMARK_REVISION = "af608afc0055c763634c849cc4003219c2168f24"
-BENCHMARK_LOCALES = ("es-CO", "fr-FR", "de-DE", "nl-NL", "da-DK", "it-IT", "pt-BR")
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
@@ -32,8 +31,23 @@ def _load_rows(config) -> list[dict] | str:
         cache.mkdir(exist_ok=True)
     else:
         cache = config.cache.mkdir(folder)
+    index = cache / "index.json"
+    if not index.exists():
+        url = f"https://huggingface.co/api/datasets/{BENCHMARK_REPO}/tree/{BENCHMARK_REVISION}/data"
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                listing = response.read()
+        except (OSError, HTTPException) as error:
+            return f"cannot download {url}: {error!r}"
+        index.write_bytes(listing)
+    try:
+        locales = sorted(Path(entry["path"]).stem for entry in json.loads(index.read_text(encoding="utf-8"))
+                         if entry["path"].endswith(".jsonl"))
+    except (json.JSONDecodeError, UnicodeDecodeError, KeyError) as error:
+        index.unlink()
+        return f"cached {index} does not parse, deleted for the next run: {error}"
     rows = []
-    for locale in BENCHMARK_LOCALES:
+    for locale in locales:
         path = cache / f"{locale}.jsonl"
         if not path.exists():
             url = (f"https://huggingface.co/datasets/{BENCHMARK_REPO}/resolve/{BENCHMARK_REVISION}"
@@ -68,7 +82,9 @@ def pytest_generate_tests(metafunc):
     params = []
     for row in rows:
         marks = []
-        if row["form"] not in supports(row["tag"]).forms:
+        if supports(row["tag"]).forms <= {Form.LEXICON}:
+            pass
+        elif row["form"] not in supports(row["tag"]).forms:
             marks.append(pytest.mark.xfail(strict=False, reason="form not claimed"))
         elif row["id"] in KNOWN_BENCH_FAILURES:
             marks.append(pytest.mark.xfail(strict=True, reason=KNOWN_BENCH_FAILURES[row["id"]]))
@@ -77,5 +93,6 @@ def pytest_generate_tests(metafunc):
 
 
 def test_benchmark_row(row):
+    assert supports(row["tag"]).forms - {Form.LEXICON}, f"{row['tag']} is in the dataset but unsupported"
     spoken = _clean(normalize(row["text"], row["tag"]))
     assert spoken in [_clean(expected) for expected in row["expected"]]
