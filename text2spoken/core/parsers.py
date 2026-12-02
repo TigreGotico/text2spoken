@@ -6,6 +6,7 @@ language pays for the import at its first number or date. When the writers move 
 """
 from __future__ import annotations
 
+from functools import cache
 from importlib import import_module
 
 WRITERS = {
@@ -30,16 +31,17 @@ def date_distribution(tag: str) -> str:
     return "chronologia" if tag in CHRONOLOGIA_TAGS else "ovos-date-parser"
 
 
-def _date_writers(tag: str):
-    return import_module("chronologia.spoken" if tag in CHRONOLOGIA_TAGS else "ovos_date_parser.spoken")
+@cache
+def _date_writers(distribution: str):
+    return import_module(f"{distribution.replace('-', '_')}.spoken")
 
 
 def spoken_date(tag: str, **fields) -> str:
-    return _date_writers(tag).spoken_date(tag, **fields)
+    return _date_writers(date_distribution(tag)).spoken_date(tag, **fields)
 
 
 def spoken_time(tag: str, *clock, **options) -> str:
-    return _date_writers(tag).spoken_time(tag, *clock, **options)
+    return _date_writers(date_distribution(tag)).spoken_time(tag, *clock, **options)
 
 
 def __getattr__(name: str):

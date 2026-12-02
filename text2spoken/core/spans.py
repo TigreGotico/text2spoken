@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING, Literal, Protocol
 
 from text2spoken.core.emoji import emoji_view, sequences_in
 from text2spoken.core.numbers import GROUP_SPACES, SPACE_GROUPS, WHOLE_GROUPS, number_marks
-from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, fold_digits, is_digit, is_letter, is_mark,
-                                     is_punctuation, is_word_char, next_visible)
+from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, fold_digits, is_mark, is_punctuation,
+                                     is_word_char, next_visible)
 from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning, InvalidHintError, Text2SpokenError,
                                 UndefinedGrammaticalGender, UnreadFormError, require_type)
 from text2spoken.params import Animacy, FrozenMap, Form, GrammaticalGender
@@ -129,7 +129,7 @@ def _boundary_allowed(text: str, position: int) -> bool:
     """A digit next to a non-digit, or a punctuation character on either side, such as the apostrophe of
     `l'ACME` or the dash of `9am-5pm`."""
     before, after = text[position - 1], text[position]
-    return is_digit(before) != is_digit(after) or is_punctuation(before) or is_punctuation(after)
+    return before.isdecimal() != after.isdecimal() or is_punctuation(before) or is_punctuation(after)
 
 
 def splits_token(span: Span, tokens: Sequence[Token], text: str) -> bool:
@@ -146,7 +146,7 @@ def splits_token(span: Span, tokens: Sequence[Token], text: str) -> bool:
 
 
 def _joiner(char: str) -> bool:
-    return not (char.isspace() or is_digit(char))
+    return not (char.isspace() or char.isdecimal())
 
 
 def _sides(span: Span, before: Mapping[int, int], after: Mapping[int, int]) -> tuple[tuple[int, int], ...]:
@@ -214,7 +214,7 @@ def _joined(text: str, span: Span, read: bytearray, holder: list[Span | None],
         if partner is not None and partner.form is span.form:
             return False
         waiting = holder[beyond]
-        return is_digit(text[beyond]) or (waiting is not None and waiting.form is not span.form)
+        return text[beyond].isdecimal() or (waiting is not None and waiting.form is not span.form)
     return any(side(joiner, beyond) for joiner, beyond in sides)
 
 
@@ -230,7 +230,17 @@ SAY_AS_SPANS = "say_as_spans"
 
 
 def classify(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]], request: Request) -> tuple[Span, ...]:
-    """The spans that the recognizers claim, in claim order, by the rules of sections 2.1 and 4.2.
+    """The spans that the recognizers claim, in claim order (`_claim`)."""
+    return _claim(text, tokens, blocks, request)[0]
+
+
+def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]], request: Request,
+           groups: bool = True) -> tuple[tuple[Span, ...], tuple[Span, ...], tuple[Span, ...]]:
+    """The claimed spans, every span that holds characters (claimed, kept as written, or waiting), and the spans
+    that hold characters as written, by the rules of sections 2.1 and 4.2. With `groups` false, no space joins
+    groups of digits: say-as `telephone`, `digits` and `characters` ask for every digit, so the say-as and the plain
+    analysis under it read a run group by group, as in `912 345 678` with no-break spaces (design section 17.4
+    step 3).
 
     A span that one character joins to a digit run waits while no span reads that run, and no other span claims a
     character of a waiting span. A claimed span wakes the waiting spans next to it, which are checked again in
@@ -273,15 +283,6 @@ def classify(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int
     (`written_text`). A sequence joins as one character when it holds U+FE0E, U+FE0F or U+20E3, and with `EMOJI` on,
     any sequence does.
     """
-    return _claim(text, tokens, blocks, request)[0]
-
-
-def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]], request: Request,
-           groups: bool = True) -> tuple[tuple[Span, ...], tuple[Span, ...], tuple[Span, ...]]:
-    """The claimed spans, every span that holds characters (claimed, kept as written, or waiting), and the spans
-    that hold characters as written. With `groups` false, no space joins groups of digits: say-as `telephone`,
-    `digits` and `characters` ask for every digit, so the say-as and the plain analysis under it read a run group by
-    group, as in `912 345 678` with no-break spaces (design section 17.4 step 3)."""
     emoji = Form.EMOJI in request.params.forms
     sequences = [(start, end) for start, end in sequences_in(text, request.memo)
                  if emoji or any(char in EMOJI_MARKS for char in text[start:end])]
@@ -339,7 +340,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
                  for span in first]
         # A span that a mark joins to a digit reads only with that digit, so it supports no other span.
         alone = [not any(0 <= joiner < len(view) and 0 <= beyond < len(view) and _joiner(view[joiner])
-                         and is_digit(view[beyond]) for joiner, beyond in _sides(span, before, after))
+                         and view[beyond].isdecimal() for joiner, beyond in _sides(span, before, after))
                  for span in first]
         first = _supported(first, keeps, held, alone) if telephone else [span for span, kept_spans in zip(first, keeps)
                                                                           if not kept_spans]
@@ -368,7 +369,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
             last = span.end - 1
             while last > span.start and is_mark(view[last]):
                 last -= 1
-            sides = tuple(side for side, edge in zip(sides, (span.start, last)) if not is_letter(view[edge]))
+            sides = tuple(side for side, edge in zip(sides, (span.start, last)) if not view[edge].isalpha())
         elif span.form is Form.ABBREVIATION and next_visible(view, span.end).isdigit() \
                 and request.data.get("number_abbreviations", {}).get(span.fields["key"]) is not None:
             sides = ()
@@ -606,7 +607,7 @@ def _unread_runs(segment: str, seen: str, symbols: frozenset[str], read_digits: 
     """The runs of the segment that hold a digit or a form symbol, as the view `seen` of the segment shows them, so
     the digit of `1️⃣` is no unread digit."""
     return [run for run, view in zip(segment.split(), seen.split())
-            if any((read_digits and is_digit(c)) or c in symbols for c in view)]
+            if any((read_digits and c.isdecimal()) or c in symbols for c in view)]
 
 
 DECLINED = (DeclinedReading, NotImplementedError)

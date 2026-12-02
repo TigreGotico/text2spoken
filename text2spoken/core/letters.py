@@ -36,7 +36,7 @@ from typing import Literal
 from text2spoken.core.language import Request
 from text2spoken.core.roman import value as roman_value
 from text2spoken.core.spans import DECLINED, Features, Span, SpanContext, context_words
-from text2spoken.core.tokens import Token, is_letter, is_word_char
+from text2spoken.core.tokens import Token, is_word_char
 from text2spoken.params import FrozenMap, Form
 
 _DIGITS = "0123456789"
@@ -101,7 +101,7 @@ def reading(run: str, data: FrozenMap, known: bool = False) -> Literal["word", "
     is no such run or when a letter of a run that reads letter by letter has no name. `letter_runs` decides first.
     Else, with `known`, the run is a word of the language in its context, and it reads as a word."""
     head, letters, tail = _parts(run)
-    if len(run) < 2 or not letters or not all(is_letter(char) and char.isupper() for char in letters):
+    if len(run) < 2 or not letters or not all(char.isalpha() and char.isupper() for char in letters):
         return None
     read = data.get("letter_runs", FrozenMap()).get(letters)
     if read is None and known:
@@ -120,15 +120,14 @@ def reading(run: str, data: FrozenMap, known: bool = False) -> Literal["word", "
 
 def _digits(digits: str, word: bool, request: Request) -> list[str]:
     """The words of the digits of a run: a cardinal after letters that read as a word, or for one to three digits
-    with no leading zero, else the word of each digit. A speller whose number library is not installed reads the
-    word of each digit too."""
+    with no leading zero, else the word of each digit."""
     if not digits:
         return []
     speller = request.language.spellers.get(Form.CARDINAL)
     if speller is not None and not digits.startswith("0") and (word or len(digits) <= 3):
         try:
             return [speller.cardinal(digits, Features(), request)]
-        except (*DECLINED, ImportError):
+        except DECLINED:
             pass
     return [request.data["digit_words"][int(char)] for char in digits]
 
@@ -170,7 +169,7 @@ def _label_letters(text: str, tokens: Sequence[Token], label_nouns: frozenset[st
         position = word.end
         while position < len(text) and text[position].isspace():
             position += 1
-        if position >= len(text) or not is_letter(text[position]) or not text[position].isupper():
+        if position >= len(text) or not text[position].isalpha() or not text[position].isupper():
             continue
         if text[position].lower() not in names:
             continue
@@ -195,7 +194,7 @@ def _word_runs(text: str) -> Iterator[tuple[int, int]]:
 
 def _in_capitals(run: str) -> bool:
     """Whether a run holds a letter and every letter of it is a capital."""
-    letters = [char for char in run if is_letter(char)]
+    letters = [char for char in run if char.isalpha()]
     return bool(letters) and all(char.isupper() for char in letters)
 
 
@@ -222,7 +221,7 @@ def _capital_stretches(runs: Sequence[tuple[int, int]], text: str, words: Sequen
             stretch, count, capitals = [], 0, True
         previous_end = end
         stretch.append(index)
-        if any(is_letter(char) for char in text[start:end]):
+        if any(char.isalpha() for char in text[start:end]):
             count += words[index]
             capitals = capitals and _in_capitals(text[start:end])
     if capitals and count > 1:
@@ -241,7 +240,7 @@ def _run_words(text: str, request: Request) -> tuple[list[tuple[int, int]], list
     letters = next((r for r in request.language.recognizers if isinstance(r, Letters)), Letters())
     runs = list(_word_runs(text))
     words = [text[start:end] for start, end in runs]
-    capitals = [all(is_letter(char) and char.isupper() for char in word) for word in words]
+    capitals = [all(char.isalpha() and char.isupper() for char in word) for word in words]
     knows = [capitals[i] and len(word) > 1 and letters.known_word is not None
              and letters.known_word(word.lower(), request)
              for i, word in enumerate(words)]
@@ -270,7 +269,7 @@ def _runs_in_context(text: str, request: Request) -> list[tuple[tuple[int, int],
     clauses: list[Clause] = [()] * len(runs)
 
     def kind(i: int) -> str:
-        if not any(is_letter(char) for char in words[i]):
+        if not any(char.isalpha() for char in words[i]):
             return "digits"
         return "spelled" if reading(words[i], data, anywhere[i] or needs[i]) == "letters" else "stays"
 

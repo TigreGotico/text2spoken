@@ -492,12 +492,11 @@ def _closest_variety(tag: str, language: LanguageSpec) -> Variety:
     return next((v for v in language.varieties if v.tag == match), language.varieties[0])
 
 
-def _not_honoured(lang: str, option: str, asked, applied, strict: bool):
-    message = f"{lang!r} cannot produce {option}={asked!r}; {applied!r} applies"
+def not_honoured(message: str, strict: bool, stacklevel: int) -> None:
+    """Raise in strict mode, else warn with `ParameterNotHonouredWarning`."""
     if strict:
         raise UnsupportedParameterError(message)
-    warnings.warn(message, ParameterNotHonouredWarning, stacklevel=4)
-    return applied
+    warnings.warn(message, ParameterNotHonouredWarning, stacklevel=stacklevel)
 
 
 def _effective(tag: str, language: LanguageSpec, variety: Variety, params: NormalizationParams) -> NormalizationParams:
@@ -511,14 +510,13 @@ def _effective(tag: str, language: LanguageSpec, variety: Variety, params: Norma
         if option == "phone_regions":
             region = subtags(tag)[2]
             default = frozenset({region}) if region in language.options[option] else frozenset()
-            if asked is None:
-                changes[option] = default
-            elif not asked <= language.options[option]:
-                changes[option] = _not_honoured(tag, option, asked, default, params.strict)
-        elif asked is None:
+            honoured = asked is None or asked <= language.options[option]
+        else:
+            honoured = asked is None or asked in language.options[option]
+        if not honoured:
+            not_honoured(f"{tag!r} cannot produce {option}={asked!r}; {default!r} applies", params.strict, 4)
+        if not honoured or asked is None:
             changes[option] = default
-        elif asked not in language.options[option]:
-            changes[option] = _not_honoured(tag, option, asked, default, params.strict)
     entry = params.default_gender.get(language.code)
     if entry is not None and language.genders and entry not in language.genders:
         raise UndefinedGrammaticalGender(tag, str(entry), frozenset(str(g) for g in language.genders))

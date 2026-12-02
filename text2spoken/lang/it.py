@@ -294,7 +294,7 @@ from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import day_hour
-from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_letter, is_word_char
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
@@ -966,7 +966,7 @@ class KeptDecimal:
                 if number.fraction is None:
                     continue
                 if may_be_clock(number) if self.clock else (
-                        len(number.fraction) == 3 or (number.end < len(text) and is_letter(text[number.end]))):
+                        len(number.fraction) == 3 or (number.end < len(text) and text[number.end].isalpha())):
                     yield Span(number.start, number.end, Form.DECIMAL, number.amount(), recognizer=self.name,
                                keep=True)
 

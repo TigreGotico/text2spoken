@@ -29,8 +29,7 @@ from text2spoken.core.recognizers import (SHARED, DateNumeric, _sentence_period,
 from text2spoken.core.spans import Features, Span, SpanContext, Word, context_words
 from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
 from text2spoken.core.times import clock_fields
-from text2spoken.core.tokens import (Token, fold_digits, is_bounded, is_letter, is_word_char, next_visible,
-                                     one_digit_set)
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, next_visible, one_digit_set
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import Form, FrozenMap, GrammaticalGender, freeze
 
@@ -307,7 +306,7 @@ def noun_gender(word: str, case: str, category: str) -> GrammaticalGender | None
     -и after no и the feminine of the third declension. A prepositional in -е or -ии has any gender: "о нож-е",
     "о карт-е" (§ 1185), "о лини-и" (§ 1186)."""
     word = word.lower()
-    if not word or not all(is_letter(char) for char in word):
+    if not word or not all(char.isalpha() for char in word):
         return None
     if (gender := _lexical_gender(word)) is not None:
         return gender
@@ -783,7 +782,7 @@ class HyphenOrdinal:
         for match in digit_run_matches("([0-9]{1,3}(?:[ \u00a0][0-9]{3})+|[0-9]+)-", fold_digits(text)):
             start, stop = match.span()
             end = stop
-            while end < len(text) and is_letter(text[end]):
+            while end < len(text) and text[end].isalpha():
                 end += 1
             if end == stop or not is_bounded(text, start, end) or not one_digit_set(text[start:stop - 1]) \
                     or (start and text[start - 1] in ".,/-"):
