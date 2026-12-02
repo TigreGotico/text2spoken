@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.0.2a240](https://github.com/TigreGotico/text2spoken/tree/0.0.2a240) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a239...0.0.2a240)
+
+**Merged pull requests:**
+
+- refactor: remove forwarders and hoist regexes in core [\#923](https://github.com/TigreGotico/text2spoken/pull/923) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(fr\): read a decimal part of one to four digits as one number [\#916](https://github.com/TigreGotico/text2spoken/pull/916) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a239](https://github.com/TigreGotico/text2spoken/tree/0.0.2a239) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a238...0.0.2a239)
+
+**Merged pull requests:**
+
+- fix\(nl\): read a year from 1100 to 1999 as a count of hundreds [\#915](https://github.com/TigreGotico/text2spoken/pull/915) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): give the gender of nouns by ending and by name [\#913](https://github.com/TigreGotico/text2spoken/pull/913) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a238](https://github.com/TigreGotico/text2spoken/tree/0.0.2a238) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a237...0.0.2a238)
@@ -327,25 +345,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a197...0.0.2a198)
 
-**Merged pull requests:**
-
-- fix\(pt\): keep a spaced group run after a digit and a space apart [\#791](https://github.com/TigreGotico/text2spoken/pull/791) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a197](https://github.com/TigreGotico/text2spoken/tree/0.0.2a197) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a196...0.0.2a197)
 
-**Merged pull requests:**
-
-- fix\(pt\): drop tugalex [\#789](https://github.com/TigreGotico/text2spoken/pull/789) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a196](https://github.com/TigreGotico/text2spoken/tree/0.0.2a196) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a195...0.0.2a196)
-
-**Merged pull requests:**
-
-- fix\(pt\): read a spaced four-digit number before a plural noun in pt-PT [\#786](https://github.com/TigreGotico/text2spoken/pull/786) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a195](https://github.com/TigreGotico/text2spoken/tree/0.0.2a195) (2026-11-29)
 

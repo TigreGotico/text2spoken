@@ -68,6 +68,17 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Voir Me Dupond, bd Haussmann.` | `fr-FR` | Voir Maître Dupond, boulevard Haussmann. |
 | `Il pèse env. 3 kg (cf. p. 2).` | `fr-FR` | Il pèse environ trois kilogrammes (confer page deux). |
 
+### Decimals
+
+The part after the comma reads as one number when it has one to four digits. Each leading zero reads as *zéro*. A part of five digits or more reads digit by digit, as no usage source shows a longer part read as one number. The part follows the variety, as the whole part does.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `La valeur est 3,141 ici.` | `fr-FR` | La valeur est trois virgule cent quarante et un ici. |
+| `La valeur est 3,05 ici.` | `fr-FR` | La valeur est trois virgule zéro cinq ici. |
+| `La valeur est 3,171 ici.` | `fr-CH` | La valeur est trois virgule cent septante et un ici. |
+| `Pi vaut 3,14159 ici.` | `fr-FR` | Pi vaut trois virgule un quatre un cinq neuf ici. |
+
 ### Numbers grouped with a space
 
 A space, a no-break space, a narrow no-break space and an apostrophe group the digits of a number, three at a time, in every variety. A comma and a full stop both mark a decimal, and a full stop that repeats groups digits. A range and an expression read a number grouped with a space as one number.

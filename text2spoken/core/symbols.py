@@ -45,7 +45,7 @@ from text2spoken.core.currencies import cldr_part, currency_signs, words_only
 from text2spoken.core.emoji import emoji_reading, sequence_at, sequences_in, touches_word, written_text
 from text2spoken.core.language import Request
 from text2spoken.core.spans import Span, SpanContext
-from text2spoken.core.tokens import Token, is_digit
+from text2spoken.core.tokens import Token
 from text2spoken.core.units import unit_table
 from text2spoken.params import FrozenMap, Form
 
@@ -145,7 +145,7 @@ def _spacing(text: str, start: int, end: int, leads: Sequence[str], request: Req
     opens = unicodedata.category(before) in _OPENING or (
         before in _QUOTES and (start < 2 or text[start - 2].isspace()))
     lead = "" if before.isspace() or opens else " "
-    number = any(text.startswith(word, end) and end + len(word) < len(text) and is_digit(text[end + len(word)])
+    number = any(text.startswith(word, end) and end + len(word) < len(text) and text[end + len(word)].isdecimal()
                  for word in leads)
     closes = after.isspace() or (unicodedata.category(after) in _CLOSING and not number)
     trail = "" if closes or reads_symbol(text, end, request) or reads_emoji(text, end, request) else " "

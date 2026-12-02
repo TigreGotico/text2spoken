@@ -129,7 +129,7 @@ from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Meas
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
 from text2spoken.core.spellers import OvosNumberSpeller, bounded_integer
 from text2spoken.core.times import day_hour, twelve_hour
-from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_letter, one_digit_set
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
 
@@ -849,7 +849,7 @@ class Money(CoreMoney):
             first = written.startswith(span.fields["prefix"] + symbol)
             edge = text[max(0, span.start - 2):span.start][::-1] if first else text[span.end:span.end + 2]
             mark, letter = edge[:1], edge[1:2]
-            joined = is_letter(letter) and (mark == "." or mark == "/" and letter.isascii())
+            joined = letter.isalpha() and (mark == "." or mark == "/" and letter.isascii())
             if joined or (span.fields["amount"]["fraction"] and not has_sign(symbol)):
                 continue
             first_digit = next(index for index, char in enumerate(written) if char.isdigit())

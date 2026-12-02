@@ -217,7 +217,7 @@ from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, c
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
-from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_letter, is_word_char, one_digit_set
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, one_digit_set
 from text2spoken.core.units import unit_reading, unit_table
 from text2spoken.params import FrozenMap, Form, freeze
 
@@ -758,10 +758,10 @@ class Year:
             while stop < len(text) and not text[stop].isspace():
                 stop += 1
             follower = text[start:stop].rstrip(".,;:!?)")
-            if (text[start] in signs and not is_letter(text[start])) or follower in units or follower.lower() in listed:
+            if (text[start] in signs and not text[start].isalpha()) or follower in units or follower.lower() in listed:
                 return False
             stop = start
-            while stop < len(text) and is_letter(text[stop]):
+            while stop < len(text) and text[stop].isalpha():
                 stop += 1
             word = text[start:stop]
             return not word.islower() or word in function_words

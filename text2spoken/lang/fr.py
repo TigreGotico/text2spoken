@@ -164,8 +164,6 @@ from text2spoken.core.tokens import (
     Token,
     fold_digits,
     is_bounded,
-    is_digit,
-    is_letter,
     is_word_char,
     next_visible,
     one_digit_set,
@@ -890,10 +888,10 @@ def _clock_edge(text: str, start: int, end: int) -> bool:
     continue it, so `9h-17h` is a range of two times. A slash after it does not either: the claim waits on the
     digit that the slash joins, so `4h/2` stays as written and `9h/17h` reads both times."""
     before = start == 0 or not (
-        is_digit(text[start - 1]) or (text[start - 1] in "/:.," and start > 1 and is_digit(text[start - 2]))
+        text[start - 1].isdecimal() or (text[start - 1] in "/:.," and start > 1 and text[start - 2].isdecimal())
     )
     after = end == len(text) or not (
-        is_digit(text[end]) or (text[end] in ":.," and end + 1 < len(text) and is_digit(text[end + 1]))
+        text[end].isdecimal() or (text[end] in ":.," and end + 1 < len(text) and text[end + 1].isdecimal())
     )
     return before and after
 
@@ -925,10 +923,14 @@ class FrenchSpeller:
         return _invariable(self.cardinal(digits, Features(), request))
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
-        """ "trois virgule cinq", "trois virgule quatorze", "trois virgule zéro cinq". A fraction of three digits or
-        more reads digit by digit, as in "trois virgule un quatre un"."""
+        """ "trois virgule cinq", "trois virgule cent quarante et un", "trois virgule zéro cinq". A fraction of one to
+        four digits reads as one number after its leading zeros, each said "zéro": Bolon, « L'enseignement des
+        décimaux à l'école élémentaire », Grand N 52, « six virgule vingt-cinq » (one to three digits), and Wiktionnaire,
+        « virgule », « trois virgule quatorze cent seize » (four digits). The zero is eSpeak NG behaviour, and
+        Eduscol keeps it in « 3 virgule 08 ». A longer fraction reads digit by digit, as no usage source shows a
+        longer one as a number."""
         whole = self.cardinal(integer or "0", Features(), request)
-        if len(fraction) <= 2:
+        if len(fraction) <= 4:
             rest = fraction.lstrip("0")
             zeros = ["zéro"] * (len(fraction) - len(rest))
             tail = " ".join([*zeros, *([self.cardinal(rest, Features(), request)] if rest else [])])
@@ -1108,7 +1110,7 @@ def _word_before(text: str, start: int) -> tuple[str, int]:
     if end == start:
         return "", start
     begin = end
-    while begin and (is_letter(text[begin - 1]) or text[begin - 1] in "'\u2019"):
+    while begin and (text[begin - 1].isalpha() or text[begin - 1] in "'\u2019"):
         begin -= 1
     return text[begin:end].replace("\u2019", "'"), begin
 
@@ -1142,7 +1144,7 @@ def _word_after(text: str, end: int) -> str:
     """The word, with its hyphens, that follows text[:end] after spaces, or ""."""
     after = text[end:].lstrip(GROUP_SPACES)
     stop = 0
-    while stop < len(after) and (is_letter(after[stop]) or after[stop] == "-"):
+    while stop < len(after) and (after[stop].isalpha() or after[stop] == "-"):
         stop += 1
     return after[:stop]
 
@@ -1223,7 +1225,7 @@ def _counted(text: str, end: int, data: FrozenMap) -> tuple[str, bool] | None:
             break
     stop = position
     while stop < len(text) and (
-        is_letter(text[stop]) or text[stop] == "-" and stop + 1 < len(text) and is_letter(text[stop + 1])
+        text[stop].isalpha() or text[stop] == "-" and stop + 1 < len(text) and text[stop + 1].isalpha()
     ):
         stop += 1
     word = text[position:stop].lower()
@@ -1673,10 +1675,10 @@ class Year:
             while stop < len(text) and not text[stop].isspace():
                 stop += 1
             follower = text[start:stop].rstrip(".,;:!?)")
-            if (text[start] in signs and not is_letter(text[start])) or follower.lower() in units:
+            if (text[start] in signs and not text[start].isalpha()) or follower.lower() in units:
                 return False
             stop = start
-            while stop < len(text) and is_letter(text[stop]):
+            while stop < len(text) and text[stop].isalpha():
                 stop += 1
             word = text[start:stop]
             return not word.islower() or word in function_words
@@ -1764,7 +1766,7 @@ class Roman:
         if gap == start or gap == 0:
             return False
         first = gap
-        while first > 0 and (is_letter(text[first - 1]) or text[first - 1] in "-'\u2019"):
+        while first > 0 and (text[first - 1].isalpha() or text[first - 1] in "-'\u2019"):
             first -= 1
         word = text[first:gap]
         if not word:
@@ -1932,7 +1934,7 @@ class Abbreviation:
             return False
         following = text[position + len(key):].lstrip(GROUP_SPACES)
         stop = 0
-        while stop < len(following) and is_letter(following[stop]):
+        while stop < len(following) and following[stop].isalpha():
             stop += 1
         word = following[:stop].lower()
         elided = following[stop:stop + 1] in tuple(data["elision_marks"])
@@ -1960,7 +1962,7 @@ class Abbreviation:
             anchored = rate_end == begin
             if amount:
                 head = text[:begin - len(amount)].rstrip(GROUP_SPACES)
-                anchored = anchored or bool(head) and is_digit(head[-1])
+                anchored = anchored or bool(head) and head[-1].isdecimal()
             if anchored:
                 for word in words:
                     end = after + len(word)
@@ -1974,7 +1976,7 @@ class Abbreviation:
     @staticmethod
     def _name_follows(text: str, end: int, particles: tuple[str, ...]) -> bool:
         """Whether a capitalised word, or a particle and more text, or a hyphen and a capital, follows text[:end]."""
-        if end < len(text) and is_letter(text[end]):
+        if end < len(text) and text[end].isalpha():
             return False
         if text.startswith("-", end) and text[end + 1:end + 2].isupper():
             return True
@@ -1986,7 +1988,7 @@ class Abbreviation:
         stop = index
         # an elided particle may be written with the typographic apostrophe
         # ("d’Ornano"), as the elision_marks of the language list it
-        while stop < len(text) and (is_letter(text[stop]) or text[stop] in "'\u2019"):
+        while stop < len(text) and (text[stop].isalpha() or text[stop] in "'\u2019"):
             stop += 1
         word = text[index:stop].replace("\u2019", "'")
         elided = word[:word.find("'") + 1] if "'" in word else word

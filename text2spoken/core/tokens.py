@@ -45,15 +45,6 @@ def is_mark(char: str) -> bool:
     return unicodedata.category(char).startswith("M") and char not in EMOJI_MARKS
 
 
-# is_word_char and context_word call str.isalpha and str.isdecimal directly, to save a call on every character.
-def is_letter(char: str) -> bool:
-    return char.isalpha()
-
-
-def is_digit(char: str) -> bool:
-    return char.isdecimal()
-
-
 def is_punctuation(char: str) -> bool:
     return unicodedata.category(char).startswith("P")
 
@@ -120,7 +111,7 @@ def join_split_words(tokens: Sequence[Token], text: str, number_marks: frozenset
             marks_only = gap != "" and all(is_mark(c) or (unicodedata.category(c) == "Cf" and c not in _WORD_SEPARATORS)
                                            for c in gap)
             number_join = (len(gap) == 1 and gap in number_marks
-                           and is_digit(text[last.end - 1]) and is_digit(text[token.start]))
+                           and text[last.end - 1].isdecimal() and text[token.start].isdecimal())
             if marks_only or number_join:
                 joined[-1] = Token(last.start, token.end, text[last.start:token.end], clause_end=token.clause_end)
                 continue
@@ -182,7 +173,7 @@ def fold_digits(text: str) -> str:
     """The text with every decimal digit (category Nd) as its ASCII digit; the length does not change."""
     if text.isascii():
         return text
-    return "".join(str(unicodedata.decimal(c)) if is_digit(c) else c for c in text)
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
 
 
 _SCRIPT_OF_DIGIT_BLOCK = {
@@ -196,10 +187,10 @@ _SCRIPT_OF_DIGIT_BLOCK = {
 def one_digit_set(text: str) -> bool:
     """Whether the decimal digits of the text come from one set of ten: `０3` mixes the fullwidth set and the ASCII
     set, so it is no number, although both sets are Latin."""
-    return len({ord(c) - unicodedata.decimal(c) for c in text if is_digit(c)}) <= 1
+    return len({ord(c) - unicodedata.decimal(c) for c in text if c.isdecimal()}) <= 1
 
 
 def digit_script(digits: str) -> str | None:
     """The ISO 15924 code of the script of a run of digits, `Zyyy` for an unlisted block, None for mixed scripts."""
-    scripts = {_SCRIPT_OF_DIGIT_BLOCK.get(unicodedata.name(c).split()[0], "Zyyy") for c in digits if is_digit(c)}
+    scripts = {_SCRIPT_OF_DIGIT_BLOCK.get(unicodedata.name(c).split()[0], "Zyyy") for c in digits if c.isdecimal()}
     return scripts.pop() if len(scripts) == 1 else None

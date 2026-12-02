@@ -101,7 +101,7 @@ from text2spoken.core.recognizers import (SHARED, Cardinal, DateNumeric, Decimal
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import RbnfSpeller, bounded_integer
 from text2spoken.core.symbols import speak_emoji
-from text2spoken.core.tokens import Token, is_digit
+from text2spoken.core.tokens import Token
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, Form, freeze
@@ -244,7 +244,7 @@ def _role(text: str, span: Span, request: Request) -> tuple[Span, str]:
         role = "kept"
     else:
         role = "plain"
-    if role != "kept" and not gap and len(after) > 1 and is_han(after[0]) and is_digit(after[1]):
+    if role != "kept" and not gap and len(after) > 1 and is_han(after[0]) and after[1].isdecimal():
         span = replace(span, end=span.end + 1, fields=freeze({**span.fields, "suffix": after[0]}))
     return span, role
 

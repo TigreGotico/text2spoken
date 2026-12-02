@@ -29,11 +29,6 @@ def hex_fields(code: str) -> FrozenMap | None:
     return None
 
 
-def spell_hex(written: str, request: Request) -> str:
-    """The hex digits of a colour as the text writes them: each digit by its word, each letter as a capital."""
-    return " ".join(spell_digits(c, request) if c.isdigit() else c.upper() for c in written)
-
-
 def speak_color(span: Span, context: SpanContext) -> str:
     """The name of the six `rgb` digits in the `colors` table of the language, else the hex digits as the text
     writes them. The alpha has no reading, so it is logged as unread (design section 12)."""
@@ -41,7 +36,10 @@ def speak_color(span: Span, context: SpanContext) -> str:
     if span.fields["alpha"] is not None:
         LOG.warning("unread alpha %r of colour #%s for %s", span.fields["alpha"], span.fields["rgb"], request.tag)
     name = request.data.get("colors", FrozenMap()).get(span.fields["rgb"])
-    return name if name is not None else spell_hex(span.fields["hex"], request)
+    if name is not None:
+        return name
+    # Each hex digit by its word, each letter as a capital.
+    return " ".join(spell_digits(c, request) if c.isdigit() else c.upper() for c in span.fields["hex"])
 
 
 def _is_color_word(word: str, color_words: frozenset[str]) -> bool:
