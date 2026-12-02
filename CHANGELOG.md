@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a239](https://github.com/TigreGotico/text2spoken/tree/0.0.2a239) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a238...0.0.2a239)
+
+**Merged pull requests:**
+
+- fix\(nl\): read a year from 1100 to 1999 as a count of hundreds [\#915](https://github.com/TigreGotico/text2spoken/pull/915) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): give the gender of nouns by ending and by name [\#913](https://github.com/TigreGotico/text2spoken/pull/913) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a238](https://github.com/TigreGotico/text2spoken/tree/0.0.2a238) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a237...0.0.2a238)
@@ -342,10 +351,6 @@
 ## [0.0.2a196](https://github.com/TigreGotico/text2spoken/tree/0.0.2a196) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a195...0.0.2a196)
-
-**Merged pull requests:**
-
-- fix\(pt\): read a spaced four-digit number before a plural noun in pt-PT [\#786](https://github.com/TigreGotico/text2spoken/pull/786) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a195](https://github.com/TigreGotico/text2spoken/tree/0.0.2a195) (2026-11-29)
 
