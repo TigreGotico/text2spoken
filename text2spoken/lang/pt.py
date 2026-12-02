@@ -143,10 +143,9 @@ noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then th
 of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
-pt.wiktionary gives the nouns in -ã the class "{{gramática|f}}" ("maçã", "lã", "irmã", "romã", "manhã"), so
-`gender_suffixes` holds -ã and -ãs: `Comprei 2 maçãs.` reads "Comprei duas maçãs.". The `noun_gender` table holds the
-masculine nouns in -ã: "clã", "talismã" and "ímã" are "{{gramática|m}}" in pt.wiktionary, and "afã", "divã" and
-"tobogã" are "{{pt-noun|m}}" in en.wiktionary.
+Priberam gives the nouns in -ã as a "nome feminino" ("maçã", "lã", "irmã", "romã", "manhã"), so `gender_suffixes`
+holds -ã and -ãs: `Comprei 2 maçãs.` reads "Comprei duas maçãs.". The `noun_gender` table holds the nouns in -ã that
+Priberam gives as a "nome masculino": "clã", "talismã", "ímã", "afã", "divã" and "tobogã".
 The `noun_gender` table holds the nouns whose ending gives the wrong gender, each with its class in Priberam: "ponte",
 "árvore", "mão", "mãe", "tribo", "região", "reda" and "edição" are a "nome feminino"; "capital" is a "nome feminino",
 "4. Lugar onde reside o governo central de uma nação."; "bienal" is a "nome feminino", "4. Evento que se realiza
