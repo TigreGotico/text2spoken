@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a234](https://github.com/TigreGotico/text2spoken/tree/0.0.2a234) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a233...0.0.2a234)
+
+**Merged pull requests:**
+
+- fix\(es\): read "1234,25 euros" as euros con céntimos [\#873](https://github.com/TigreGotico/text2spoken/pull/873) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a233](https://github.com/TigreGotico/text2spoken/tree/0.0.2a233) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a232...0.0.2a233)
+
 ## [0.0.2a232](https://github.com/TigreGotico/text2spoken/tree/0.0.2a232) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a231...0.0.2a232)
@@ -361,10 +373,6 @@
 ## [0.0.2a187](https://github.com/TigreGotico/text2spoken/tree/0.0.2a187) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a186...0.0.2a187)
-
-**Merged pull requests:**
-
-- fix\(emoji\): split CLDR names at full-width punctuation [\#765](https://github.com/TigreGotico/text2spoken/pull/765) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a186](https://github.com/TigreGotico/text2spoken/tree/0.0.2a186) (2026-11-28)
 
