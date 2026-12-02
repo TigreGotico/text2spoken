@@ -376,7 +376,7 @@ def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quince euros", "un euro". A scale
     word comes between them, with de: "dous millóns de euros". Two non-zero decimals after a whole part of one or
     more are the minor unit, after `e`, when the currency names one: "trescentos dezaseis euros e setenta e
-    dous céntimos" (Xunta SXPL, Linguaxe administrativa, nota 42). Any other decimals stay as written."""
+    dous céntimos" (Xunta SXPL manual, p. 112, note 42: the note attests «e» and «con» with no preference and gives no reading rule; «e» is the first form shown). Any other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
     currency = currency_table(request)[fields["currency"]]
