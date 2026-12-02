@@ -6,6 +6,8 @@ from importlib.metadata import requires
 import pytest
 from packaging.requirements import Requirement
 
+from tests.contract import language_files, module_table
+
 from text2spoken import (Form, InvalidLanguageTagError, NormalizationParams, UnreadFormError, normalize,
                          supports)
 from text2spoken.core.language import (check_tag, cldr_locale, language_file, plural_locales, rbnf_locales, select,
@@ -541,3 +543,36 @@ def test_no_icelandic_number_reads_the_word_for_sea(tag):
 def test_a_language_with_no_file_and_no_rbnf_reads_only_the_lexicon():
     assert supports("tlh").forms == {"lexicon"}
     assert normalize("jIH 3", "tlh") == "jIH 3"
+
+
+def test_the_module_table_lists_every_code_of_every_language_file():
+    from importlib import import_module
+
+    from text2spoken.core.language import LANGUAGE_MODULES
+
+    modules = {name: import_module(f"text2spoken.lang.{name}").LANGUAGE for name in language_files()}
+    assert LANGUAGE_MODULES == module_table(modules)
+
+
+def test_a_module_that_raises_a_key_error_at_import_is_not_an_unknown_code(monkeypatch):
+    from text2spoken.core import language
+
+    def broken(name):
+        raise KeyError("inside the module")
+
+    monkeypatch.setitem(language.LANGUAGE_MODULES, "qaz", "qaz")
+    monkeypatch.setattr(language, "import_module", broken)
+    with pytest.raises(KeyError, match="inside the module"):
+        language_file("qaz")
+    assert language_file("qay") is None
+    assert "qaz" in language._Registry() and "qay" not in language._Registry()
+
+
+def test_a_call_imports_only_the_language_file_that_it_reads():
+    import subprocess
+    import sys
+
+    probe = ("import sys; from text2spoken import normalize; normalize('12 euros', 'pt-PT'); normalize('3', 'xx'); "
+             "print(sorted(m for m in sys.modules if m.startswith('text2spoken.lang.')))")
+    out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "['text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"

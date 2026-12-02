@@ -85,6 +85,16 @@ def clause_2(name: str, spec: LanguageSpec) -> None:
         assert check_tag(tag) == tag and linguatag.standardize_lang(tag) == tag, f"{tag!r} is not a standard tag"
 
 
+def module_table(modules: dict[str, LanguageSpec]) -> dict[str, str]:
+    """The file name that reads each code of the files; a code in two files fails."""
+    table = {}
+    for name, spec in modules.items():
+        for code in (spec.code, *spec.serves):
+            assert code not in table, f"{code} belongs to {table[code]} and to {name}"
+            table[code] = name
+    return table
+
+
 def clause_3(name: str, spec: LanguageSpec, registry: dict | None = None) -> None:
     registry = loader._registry() if registry is None else registry
     served = {code for code, other in registry.items() if other is spec}

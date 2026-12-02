@@ -12,7 +12,7 @@ This page shows how to make text2spoken read numbers and dates in your language.
 
 ## Before you start
 
-A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader finds each file in `text2spoken/lang/` whose name does not start with `_`, so a language that you add needs no change to the core.
+A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader reads each code from the table `LANGUAGE_MODULES` in `text2spoken/core/language.py`, which names the file of the code and of each code in `serves`. A language that you add needs one entry in that table for each of its codes, and no other change to the core.
 
 Every rule cites its source where the rule lives, in the docstring of the language file. A source is a reference grammar, an academy norm, a dictionary entry or CLDR. Another normaliser's output is not a source. This is how the Spanish file cites the rule that reads a date:
 
@@ -88,6 +88,8 @@ Each part has one job:
 - `verbalizers` gives one verbalizer for each form that a recognizer claims, and `spellers` one speller for each form that speaks a number.
 - `writers` names the distributions that write the words, as `unicode-rbnf` for an `RbnfSpeller`. Add `parsers.DATES` when dates read through `parsers.spoken_date`. `revision` gives the version of each.
 - Indonesian has no grammatical gender, so `genders` is empty and `default_gender` is `None`. The file offers no option yet, so every option is in `not_applicable`.
+
+Add the code of the file, and each code in `serves`, to `LANGUAGE_MODULES` in `text2spoken/core/language.py`, as `"id": "id"`. The loader reads a code only through that table.
 
 Run it. The file reads the same numbers, with the group mark of its own table:
 
@@ -453,7 +455,7 @@ The shared verbalizers read these keys:
 | 9 | For each two values of a declared gender, animacy, noun class or numeral system, the cardinal speller gives a different word for 1 or 2, in at least one case. A test row holds a word that only that value gives. | A declared distinction is then real, and a row shows each value. |
 | 10 | With `context_words=False`, each test row gives the same output when the context words are empty. | The file then reads no context words, as it declares. |
 | 11 | For each variety, the core finds CLDR plural rules, and it finds an RBNF locale for each RBNF speller that the file names. | The data that the file needs then exists for each variety, and a call does not fail on a missing locale. |
-| 12 | Importing the file reads no file, opens no network connection and changes no state outside the module. It imports only the core, its own private modules such as `_pt_electronic`, the standard library and the declared dependencies. It never imports another language file. An optional dependency is imported inside a function, behind the extra of the language. | The loader imports every language file, so one file that needs a missing package or the network would break every language. |
+| 12 | Importing the file reads no file, opens no network connection and changes no state outside the module. It imports only the core, its own private modules such as `_pt_electronic`, the standard library and the declared dependencies. It never imports another language file. An optional dependency is imported inside a function, behind the extra of the language. | A call imports the file of its code, so a file that needs a missing package or the network breaks that language. |
 
 ---
 [← Chinese](languages/zh.md) · [Home](index.md) · [Development →](development.md)

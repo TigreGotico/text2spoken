@@ -60,12 +60,10 @@ def test_clause_3_bites(en):
         contract.clause_3("en", replace(en, serves=("en-US",)), registry={"en": en})
 
 
-def test_clause_3_loader_refuses_two_files_for_one_code(monkeypatch, en):
-    loader._registry.cache_clear()
-    monkeypatch.setattr(loader, "import_module", lambda name: type("M", (), {"LANGUAGE": replace(en, serves=("en",))}))
-    with pytest.raises(RuntimeError, match="two language files"):
-        loader._registry()
-    loader._registry.cache_clear()
+def test_clause_3_no_code_belongs_to_two_files(en):
+    other = replace(en, code="qaa", serves=("en",))
+    with pytest.raises(AssertionError, match="belongs to en and to qaa"):
+        contract.module_table({"en": en, "qaa": other})
 
 
 def test_clause_4_bites(en):

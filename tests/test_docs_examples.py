@@ -348,6 +348,10 @@ def test_walkthrough(tmp_path):
         (copy / name).unlink(missing_ok=True)
     entries = copy / ENTRIES_FILE
     entries.write_text(re.sub(r'(?m)^    "id": \{.*\},\n', "", entries.read_text(encoding="utf-8")), encoding="utf-8")
+    step = re.search(r"to `LANGUAGE_MODULES` in `([^`]+)`, as `([^`]+)`", WALKTHROUGH.read_text(encoding="utf-8"))
+    table = copy / step[1]
+    table.write_text(re.sub(r"(?m)^LANGUAGE_MODULES = \{\n", lambda m: f"{m.group()}    {step[2]},\n",
+                            table.read_text(encoding="utf-8"), count=1), encoding="utf-8")
     source, output, commands, outputs = "", "", 0, 0
     for lang, info, body in fences(WALKTHROUGH):
         target = info.lstrip("+")
