@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a241](https://github.com/TigreGotico/text2spoken/tree/0.0.2a241) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a240...0.0.2a241)
+
+**Merged pull requests:**
+
+- fix\(fr\): read a decimal part of one to four digits as one number [\#916](https://github.com/TigreGotico/text2spoken/pull/916) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a240](https://github.com/TigreGotico/text2spoken/tree/0.0.2a240) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a239...0.0.2a240)
@@ -7,7 +15,6 @@
 **Merged pull requests:**
 
 - refactor: remove forwarders and hoist regexes in core [\#923](https://github.com/TigreGotico/text2spoken/pull/923) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(fr\): read a decimal part of one to four digits as one number [\#916](https://github.com/TigreGotico/text2spoken/pull/916) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a239](https://github.com/TigreGotico/text2spoken/tree/0.0.2a239) (2026-12-02)
 
@@ -320,10 +327,6 @@
 ## [0.0.2a201](https://github.com/TigreGotico/text2spoken/tree/0.0.2a201) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a200...0.0.2a201)
-
-**Merged pull requests:**
-
-- fix\(pt\): keep "D." as written before an article [\#794](https://github.com/TigreGotico/text2spoken/pull/794) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a200](https://github.com/TigreGotico/text2spoken/tree/0.0.2a200) (2026-11-29)
 
