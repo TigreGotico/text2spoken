@@ -577,12 +577,14 @@ noun, as `1 500 pessoas`, reads as that number; `1 500` alone stays as written.
 """
 from __future__ import annotations
 
+import json
 import re
 import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
+from importlib.resources import files
 
 from text2spoken.core import parsers
 from text2spoken.core.color import speak_color
@@ -719,6 +721,8 @@ DATA = freeze({
                "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
+    "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
+                                  "sr.ª": "feminine", "srª": "feminine"},
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
     "sentence_final": ["etc."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número"},
@@ -1357,6 +1361,32 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     return pattern.replace("{0}", f" {link} ".join(amount_words(a, request, features) for a in amounts))
 
 
+@cache
+def _honorific_names() -> dict[str, frozenset[str]]:
+    """The lists of `text2spoken/data/pt/honorific_names.json`, read on first use, because importing a language file
+    reads no file (contract clause 12). `feminine` holds the names of the IRN list of admitted given names that
+    only Femininos lists and that do not end in -a; `masculine_a` holds those that only Masculinos lists and that
+    end in -a."""
+    path = files("text2spoken") / "data" / "pt" / "honorific_names.json"
+    names = json.loads(path.read_text(encoding="utf-8"))
+    return {key: frozenset(names[key]) for key in ("feminine", "masculine_a")}
+
+
+def _honorific_gender(name: str, request: Request) -> GrammaticalGender:
+    """The gender of the name after `D.`: the `noun_gender` parameter, then the IRN lists, then the ending -a for
+    feminine; any other name reads masculine. Noun endings do not apply to names."""
+    caller = _caller_gender(name, request)
+    if caller is not None:
+        return caller
+    lists = _honorific_names()
+    word = name.lower()
+    if word in lists["masculine_a"]:
+        return MASCULINE
+    if word in lists["feminine"] or word.endswith("a"):
+        return FEMININE
+    return MASCULINE
+
+
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
     """A title keeps the case of the written form: `Dr.` reads `Doutor`, and `dr.` reads `doutor`. `D.` reads `Dom`
     or `Dona` by the gender of the name after it (Priberam, "D.": "Abreviatura de dom e de dona")."""
@@ -1365,7 +1395,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     honorific = data["honorific_before_name"].get(key)
     if honorific is not None:
         name = context.after[0] if context.after else ""
-        return honorific[str(_gender_of(name, context.request) or MASCULINE)]
+        return honorific[context.request.memo.get("pt_honorific_agrees", {}).get(span.start)
+                         or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"]):
@@ -2322,10 +2353,16 @@ class Abbreviation(CoreAbbreviation):
     frase"). A line break is no end of the text, because the name can follow on the next line."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        titles = {*request.data["titles"], *request.data["abbreviations_any_case"]}
+        data = request.data
+        titles = {*data["titles"], *data["abbreviations_any_case"]}
         for span in super().find(text, tokens, request):
             if span.fields["key"] in titles and not text[span.end:].strip():
                 span = replace(span, trail=".")
+            if span.fields["key"] in data["honorific_before_name"]:
+                words = text[:span.start].split()
+                agreeing = data["honorific_agreeing_titles"].get(words[-1].lower()) if words else None
+                if agreeing:
+                    request.memo.setdefault("pt_honorific_agrees", {})[span.start] = agreeing
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:

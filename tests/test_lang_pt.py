@@ -242,3 +242,15 @@ def test_a_determiner_before_the_number_comes_before_a_compound():
     """`compound_noun_gender` comes after a determiner right before the number."""
     assert normalize("Investiu as 2 capital social.", "pt-PT") == "Investiu as duas capital social."
     assert normalize("Investiu 2 capital social.", "pt-PT") == "Investiu dois capital social."
+
+
+_NAME_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
+    "Mauro": GrammaticalGender.FEMININE, "Nicola": GrammaticalGender.MASCULINE})}))
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("D. Mauro chegou.", "Dona Mauro chegou."),
+    ("D. Nicola chegou.", "Dom Nicola chegou."),
+])
+def test_the_noun_gender_parameter_gives_the_honorific_its_gender(text, expected):
+    assert normalize(text, "pt-PT", _NAME_GENDERS) == expected
