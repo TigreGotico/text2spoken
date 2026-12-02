@@ -577,12 +577,14 @@ noun, as `1 500 pessoas`, reads as that number; `1 500` alone stays as written.
 """
 from __future__ import annotations
 
+import json
 import re
 import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
+from importlib.resources import files
 
 from text2spoken.core import parsers
 from text2spoken.core.color import speak_color
@@ -719,11 +721,6 @@ DATA = freeze({
                "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
-    # Feminine given names that do not end in -a (IRN list, column GÉNERO), and surnames that read Dom after `D.`.
-    "honorific_feminine_names": [
-        "Alice", "Berenice", "Beatriz", "Inês", "Luz", "Paz", "Dores", "Mercês", "Lourdes", "Matilde", "Violante",
-        "Dulce", "Soledad", "Elizabeth", "Carmen", "Raquel", "Ester", "Miriam", "Rute", "Ingrid", "Isabel", "Leonor"],
-    "honorific_surnames": ["Cruz", "Neves", "Torres", "Chaves", "Fontes", "Pontes", "Silva"],
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
     "sentence_final": ["etc."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número"},
@@ -1362,17 +1359,28 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     return pattern.replace("{0}", f" {link} ".join(amount_words(a, request, features) for a in amounts))
 
 
+@cache
+def _honorific_names() -> dict[str, frozenset[str]]:
+    """The lists of `text2spoken/data/pt/honorific_names.json`, read on first use, because importing a language file
+    reads no file (contract clause 12). `feminine` holds the names of the IRN list of admitted given names that
+    only Femininos lists and that do not end in -a; `masculine_a` holds those that only Masculinos lists and that
+    end in -a."""
+    path = files("text2spoken") / "data" / "pt" / "honorific_names.json"
+    names = json.loads(path.read_text(encoding="utf-8"))
+    return {key: frozenset(names[key]) for key in ("feminine", "masculine_a")}
+
+
 def _honorific_gender(name: str, request: Request) -> GrammaticalGender:
-    """The gender of the name after `D.`: a listed surname reads masculine, a listed given name or a name that ends
-    in -a reads feminine, any other name masculine. Noun endings do not apply to names."""
-    data = request.data
+    """The gender of the name after `D.`: the `noun_gender` parameter, then the IRN lists, then the ending -a for
+    feminine; any other name reads masculine. Noun endings do not apply to names."""
     caller = _caller_gender(name, request)
     if caller is not None:
         return caller
-    written = name.capitalize()
-    if written in data["honorific_surnames"]:
+    lists = _honorific_names()
+    word = name.lower()
+    if word in lists["masculine_a"]:
         return MASCULINE
-    if written in data["honorific_feminine_names"] or name.lower().endswith("a"):
+    if word in lists["feminine"] or word.endswith("a"):
         return FEMININE
     return MASCULINE
 
