@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a234...0.0.2a235)
+
+**Merged pull requests:**
+
+- test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: score normalize against the pinned Hub regression set [\#878](https://github.com/TigreGotico/text2spoken/pull/878) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a234](https://github.com/TigreGotico/text2spoken/tree/0.0.2a234) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a233...0.0.2a234)
@@ -350,25 +360,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a189...0.0.2a190)
 
-**Merged pull requests:**
-
-- fix\(say-as\): read a time in hms24 on the 24-hour clock [\#771](https://github.com/TigreGotico/text2spoken/pull/771) ([goldyfruit](https://github.com/goldyfruit))
-
 ## [0.0.2a189](https://github.com/TigreGotico/text2spoken/tree/0.0.2a189) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a188...0.0.2a189)
 
-**Merged pull requests:**
-
-- fix\(en\): decade and vulgar fraction edge cases [\#770](https://github.com/TigreGotico/text2spoken/pull/770) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a188](https://github.com/TigreGotico/text2spoken/tree/0.0.2a188) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a187...0.0.2a188)
-
-**Merged pull requests:**
-
-- fix\(zh\): read emoji by their CLDR names [\#767](https://github.com/TigreGotico/text2spoken/pull/767) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a187](https://github.com/TigreGotico/text2spoken/tree/0.0.2a187) (2026-11-28)
 
