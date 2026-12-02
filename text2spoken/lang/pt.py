@@ -143,6 +143,10 @@ noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then th
 of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
+pt.wiktionary gives the nouns in -ã the class "{{gramática|f}}" ("maçã", "lã", "irmã", "romã", "manhã"), so
+`gender_suffixes` holds -ã and -ãs: `Comprei 2 maçãs.` reads "Comprei duas maçãs.". The `noun_gender` table holds the
+masculine nouns in -ã: "clã", "talismã" and "ímã" are "{{gramática|m}}" in pt.wiktionary, and "afã", "divã" and
+"tobogã" are "{{pt-noun|m}}" in en.wiktionary.
 The `noun_gender` table holds the nouns whose ending gives the wrong gender, each with its class in Priberam: "ponte",
 "árvore", "mão", "mãe", "tribo", "região", "reda" and "edição" are a "nome feminino"; "capital" is a "nome feminino",
 "4. Lugar onde reside o governo central de uma nação."; "bienal" is a "nome feminino", "4. Evento que se realiza
@@ -732,6 +736,9 @@ DATA = freeze({
         "congresso": "masculine", "congressos": "masculine",
         "mãe": "feminine", "mães": "feminine",
         "Elizabeth": "feminine",
+        "clã": "masculine", "clãs": "masculine", "talismã": "masculine", "talismãs": "masculine",
+        "ímã": "masculine", "ímãs": "masculine", "afã": "masculine", "afãs": "masculine", "divã": "masculine",
+        "divãs": "masculine", "tobogã": "masculine", "tobogãs": "masculine",
     },
     "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
                              "capital de risco": "masculine", "capitais de risco": "masculine",
@@ -739,7 +746,8 @@ DATA = freeze({
     "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
                              "córdobas": "masculine"},
     "gender_suffixes": [["dade", "feminine"], ["dades", "feminine"], ["agem", "feminine"], ["agens", "feminine"],
-                        ["ção", "feminine"], ["ções", "feminine"], ["a", "feminine"], ["as", "feminine"]],
+                        ["ção", "feminine"], ["ções", "feminine"], ["a", "feminine"], ["as", "feminine"],
+                        ["ã", "feminine"], ["ãs", "feminine"]],
     "symbols": {"%": "percent", "€": "money", "$": "money", "°": "measure", "×": "measure"},
     "letter_names": {**_pt_electronic.ELECTRONIC["letter_names"], "ç": "cê cedilhado"},
     "letter_words": ["A", "E", "O", "À", "É", "DA", "DO", "AO", "NO", "NA", "OS", "AS", "ÀS", "UM", "EM", "DE", "SE",

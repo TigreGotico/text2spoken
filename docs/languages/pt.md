@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/pt.md`
 see: es.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/pt.py` reads Portuguese. The gender of a number comes from the determiner right before it, such as `as` or `outras`. With no determiner, it comes from the noun after the number: the `noun_gender` table and the endings of `gender_suffixes`. Else the number takes the default gender, the masculine. A noun that none of them gives, such as `maçãs`, takes the masculine.
+The file `text2spoken/lang/pt.py` reads Portuguese. The gender of a number comes from the determiner right before it, such as `as` or `outras`. With no determiner, it comes from the noun after the number: the `noun_gender` table and the endings of `gender_suffixes`. Else the number takes the default gender, the masculine. A noun in -ã, such as `maçãs`, is feminine, and the table holds the masculine ones, such as `clã`.
 
 ## What it reads
 
