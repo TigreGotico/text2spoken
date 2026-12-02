@@ -721,6 +721,8 @@ DATA = freeze({
                "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
+    "honorific_agreeing_titles": {"sr": "masculine", "senhor": "masculine", "sra": "feminine", "senhora": "feminine",
+                                  "sr.ª": "feminine", "srª": "feminine"},
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
     "sentence_final": ["etc."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número"},
@@ -1393,7 +1395,7 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     honorific = data["honorific_before_name"].get(key)
     if honorific is not None:
         name = context.after[0] if context.after else ""
-        return honorific[str(_honorific_gender(name, context.request))]
+        return honorific[span.fields.get("agrees") or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"]):
@@ -2350,10 +2352,16 @@ class Abbreviation(CoreAbbreviation):
     frase"). A line break is no end of the text, because the name can follow on the next line."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        titles = {*request.data["titles"], *request.data["abbreviations_any_case"]}
+        data = request.data
+        titles = {*data["titles"], *data["abbreviations_any_case"]}
         for span in super().find(text, tokens, request):
             if span.fields["key"] in titles and not text[span.end:].strip():
                 span = replace(span, trail=".")
+            if span.fields["key"] in data["honorific_before_name"]:
+                words = text[:span.start].split()
+                agreeing = data["honorific_agreeing_titles"].get(words[-1].lower().rstrip(".")) if words else None
+                if agreeing:
+                    span = replace(span, fields=FrozenMap({**span.fields, "agrees": agreeing}))
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
