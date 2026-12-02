@@ -120,14 +120,15 @@ def reading(run: str, data: FrozenMap, known: bool = False) -> Literal["word", "
 
 def _digits(digits: str, word: bool, request: Request) -> list[str]:
     """The words of the digits of a run: a cardinal after letters that read as a word, or for one to three digits
-    with no leading zero, else the word of each digit."""
+    with no leading zero, else the word of each digit. A speller whose number library is not installed reads the
+    word of each digit too."""
     if not digits:
         return []
     speller = request.language.spellers.get(Form.CARDINAL)
     if speller is not None and not digits.startswith("0") and (word or len(digits) <= 3):
         try:
             return [speller.cardinal(digits, Features(), request)]
-        except DECLINED:
+        except (*DECLINED, ImportError):
             pass
     return [request.data["digit_words"][int(char)] for char in digits]
 
