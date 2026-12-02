@@ -202,3 +202,11 @@ def test_a_levantine_number_above_three_has_no_gender(number):
     """Wikipedia, "Levantine Arabic grammar" (oldid 1368977674), silver: "Numbers larger than 3 do not have gender"."""
     masculine = normalize(f"عندي {number} كتاب.", "apc")
     assert normalize(f"عندي {number} قطة.", "apc") == masculine.replace("كتاب", "قطة")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("العدد 1000000000000", "العدد تريليون"),  # numtag declines 10**12; Wiktionary, تريليون
+    ("العدد 2000000000000", "العدد تريليونان"),
+])
+def test_a_trillion_reads_when_numtag_declines(text, expected):
+    assert normalize(text, "ar") == expected

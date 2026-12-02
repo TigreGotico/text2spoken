@@ -127,7 +127,7 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, plural_cat
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
                                          TimeClock, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import OvosNumberSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
@@ -387,6 +387,12 @@ def _lect_variety(code: str, region: str) -> Variety:
 LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGIONS.items())
 
 
+def _groups(number: str) -> list[str]:
+    """The groups of three digits of a number, from the right; the first may be shorter."""
+    head = len(number) % 3
+    return ([number[:head]] if head else []) + [number[i:i + 3] for i in range(head, len(number), 3)]
+
+
 class ArabicSpeller:
     """ovos-number-parser, with the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and
     with the tag `ar` for every other request: the formal register reads the literary words. A decimal reads the
@@ -394,7 +400,9 @@ class ArabicSpeller:
     denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
     def __init__(self):
-        self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
+        genders = {MASCULINE: "masculine", FEMININE: "feminine"}
+        self.numtag = NumtagSpeller(genders)
+        self.ovos = OvosNumberSpeller(genders)
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -403,7 +411,16 @@ class ArabicSpeller:
         return replace(request, tag=code if lect else "ar")
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.ovos.cardinal(digits, features, self._writer(request))
+        """numtag writes the nominative of Modern Standard Arabic. The oblique form and the words of a lect come
+        from ovos-number-parser, which numtag does not read. So do a number from 10**12, which numtag declines, and
+        a hundred from 300 to 900, which numtag writes as two words ("ثلاث مئة") where the rows of this file write
+        one ("ثلاثمئة")."""
+        writer = self._writer(request)
+        number = str(int(digits))
+        spaced = any(group[0] in "3456789" for group in _groups(number) if len(group) == 3)
+        if writer.tag == "ar" and features.case in (None, NOMINATIVE) and not spaced and len(number) < 13:
+            return self.numtag.cardinal(digits, features, writer)
+        return self.ovos.cardinal(digits, features, writer)
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         return self.ovos.ordinal(digits, features, self._writer(request))
@@ -966,7 +983,7 @@ LANGUAGE = LanguageSpec(
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction,
         Form.RANGE: speak_range, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("ovos-number-parser",),
+    writers=("numtag", "ovos-number-parser"),
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
