@@ -499,7 +499,8 @@ def not_honoured(message: str, strict: bool, stacklevel: int) -> None:
     warnings.warn(message, ParameterNotHonouredWarning, stacklevel=stacklevel)
 
 
-def _effective(tag: str, language: LanguageSpec, variety: Variety, params: NormalizationParams) -> NormalizationParams:
+def _effective(tag: str, language: LanguageSpec, variety: Variety, params: NormalizationParams,
+               warn: bool = True) -> NormalizationParams:
     defaults = merged_data(language.data, variety.data).get("defaults", FrozenMap())
     changes = {}
     for option in OPTIONS:
@@ -513,7 +514,7 @@ def _effective(tag: str, language: LanguageSpec, variety: Variety, params: Norma
             honoured = asked is None or asked <= language.options[option]
         else:
             honoured = asked is None or asked in language.options[option]
-        if not honoured:
+        if not honoured and (warn or params.strict):
             not_honoured(f"{tag!r} cannot produce {option}={asked!r}; {default!r} applies", params.strict, 4)
         if not honoured or asked is None:
             changes[option] = default
@@ -565,9 +566,7 @@ def resolve(lang: str, params: NormalizationParams, say_as: SayAs | None = None)
         resolved, read_params = read(say_as, tag, language, merged_data(language.data, variety.data), params)
         effective = _effective(tag, language, variety, read_params)
         if resolved is not None and read_params is not params:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                resolved = replace(resolved, plain=_effective(tag, language, variety, params))
+            resolved = replace(resolved, plain=_effective(tag, language, variety, params, warn=False))
         elif resolved is not None:
             resolved = replace(resolved, plain=effective)
     else:
