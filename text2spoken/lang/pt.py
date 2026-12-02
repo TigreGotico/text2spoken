@@ -1395,7 +1395,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     honorific = data["honorific_before_name"].get(key)
     if honorific is not None:
         name = context.after[0] if context.after else ""
-        return honorific[span.fields.get("agrees") or str(_honorific_gender(name, context.request))]
+        return honorific[context.request.memo.get("pt_honorific_agrees", {}).get(span.start)
+                         or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"]):
@@ -2361,7 +2362,7 @@ class Abbreviation(CoreAbbreviation):
                 words = text[:span.start].split()
                 agreeing = data["honorific_agreeing_titles"].get(words[-1].lower()) if words else None
                 if agreeing:
-                    span = replace(span, fields=FrozenMap({**span.fields, "agrees": agreeing}))
+                    request.memo.setdefault("pt_honorific_agrees", {})[span.start] = agreeing
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
