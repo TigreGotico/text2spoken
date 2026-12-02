@@ -434,6 +434,9 @@ def speak_money(span: Span, context: SpanContext) -> str:
     currency: "zwei Millionen Franken" (Regelwerk § 101: "Mio. (= Million(en))")."""
     request = context.request
     fields = span.fields
+    if fields["currency"] is None:
+        integer, fraction = fields["amount"]["integer"] or "0", fields["amount"]["fraction"]
+        return f"{SPELLER.cardinal(integer, Features(), request)} {SPELLER.cardinal(fraction, Features(), request)}"
     amount = FrozenMap({**fields["amount"], "sign": ""})
     currency = request.data["currencies"][fields["currency"]]
     gender = _features(context, GrammaticalGender(currency["gender"]), price=True)
@@ -523,6 +526,34 @@ class Money:
             if text[span.end - 1] == "." and not span.trail and (following == "" or following.isupper()):
                 span = replace(span, trail=".")
             yield span
+
+
+@dataclass(frozen=True)
+class BarePrice:
+    """A number from 1 to 999 with two decimals from 10 to 99 after a verb of `accusative_verbs` that ends its
+    clause, as in `Das kostet 1,50.`, is a price with no currency: Duden, "eins (Zahl)", marks this reading
+    umgangssprachlich: "das kostet eins fünfzig (einen Euro und fünfzig Cent)". The span has no currency and no
+    written symbol. From 1000 the reading is ambiguous: "eintausend fünfzig" also reads as 1050, so the amount keeps
+    its decimal reading."""
+    name: str = "bare_price"
+    form: Form = Form.MONEY
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        verbs = frozenset(request.data["accusative_verbs"])
+        words = context_words(tokens)
+        breaks = clause_breaks(text)
+        for number in numbers_in(text, request):
+            fraction = number.fraction or ""
+            value = bounded_integer(number.integer) if number.integer else 0
+            if (number.sign or not value or value >= 1000
+                    or len(fraction) != 2 or fraction[0] == "0" or not is_bounded(text, number.start, number.end)):
+                continue
+            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
+            if (before and before[0].lower() in verbs
+                    and not clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks)):
+                yield Span(number.start, number.end, Form.MONEY,
+                           FrozenMap({"amount": number.amount(), "currency": None, "written_symbol": "",
+                                      "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -733,7 +764,8 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["color"], SHARED["idiom"], DateNamed(),
-                 SHARED["date_numeric"], Time(), TELEPHONE, Money(), SHARED["kept_money"], SHARED["percent"],
+                 SHARED["date_numeric"], Time(), TELEPHONE, Money(), BarePrice(), SHARED["kept_money"],
+                 SHARED["percent"],
                  SHARED["measure"], Year(), SHARED["expression"], Fraction(), SHARED["range"], Ordinal(),
                  TitleAbbreviation(), SHARED["decimal"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon,
