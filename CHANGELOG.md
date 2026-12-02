@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a244](https://github.com/TigreGotico/text2spoken/tree/0.0.2a244) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a243...0.0.2a244)
+
+**Merged pull requests:**
+
+- test\(gl\): sourced reading of a decimal with unit orders [\#939](https://github.com/TigreGotico/text2spoken/pull/939) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: name chronologia and numtag where they read and write [\#937](https://github.com/TigreGotico/text2spoken/pull/937) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: pin the Hub regression set at 271ebaf5 [\#935](https://github.com/TigreGotico/text2spoken/pull/935) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a243](https://github.com/TigreGotico/text2spoken/tree/0.0.2a243) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a242...0.0.2a243)
@@ -330,17 +340,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a202...0.0.2a203)
 
-**Merged pull requests:**
-
-- fix\(pt\): stronger agreement signals beat the noun\_gender parameter [\#807](https://github.com/TigreGotico/text2spoken/pull/807) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a202](https://github.com/TigreGotico/text2spoken/tree/0.0.2a202) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a201...0.0.2a202)
-
-**Merged pull requests:**
-
-- fix\(pt\): adverbs in -a keep the masculine count; noun\_gender sets the Roman ordinal gender [\#802](https://github.com/TigreGotico/text2spoken/pull/802) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a201](https://github.com/TigreGotico/text2spoken/tree/0.0.2a201) (2026-11-29)
 
