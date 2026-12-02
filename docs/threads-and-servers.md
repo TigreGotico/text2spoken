@@ -35,7 +35,7 @@ The reasons, from the code:
 - Each call builds its own `Request`. Its `memo` dict holds the results of that call only, so no two calls share it.
 - `NormalizationParams`, `FrozenMap`, the language files and their data are frozen. No call changes them.
 - The caches (`functools.cache` and `lru_cache`) are safe to use from threads. Two threads that miss the same key at the same moment can both compute the value. The two values are equal, so the only cost is the repeated work.
-- The registry of language files (`_registry`) fills on the first call. Python locks each import, so two threads that fill it at once read the same module objects.
+- The registry of language files (`_registry`) imports the file of a code on the first call that reads it. Python locks each import, so two threads that read the same code at once get the same module object.
 
 ## What is not safe
 
@@ -62,7 +62,7 @@ The lock costs nothing that threads would have given: `normalize` is Python code
 
 ## Warm up
 
-The first call of a process imports every language file once, and the first call of a tag fills the caches of that tag. [Performance](performance.md) gives the cost. A server that serves its first request from a cold library makes that request slow, and starts the import in a request thread. Call `normalize` once for each tag at start, with a text that holds the forms that you use:
+The first call of a tag imports the language file of that tag and fills the caches of that tag. [Performance](performance.md) gives the cost. A server that serves its first request from a cold library makes that request slow, and starts the import in a request thread. Call `normalize` once for each tag at start, with a text that holds the forms that you use:
 
 ```python
 from text2spoken import normalize

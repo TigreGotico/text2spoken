@@ -155,6 +155,12 @@ class _Registry(Mapping):
     def __getitem__(self, code: str) -> LanguageSpec:
         return import_module(f"text2spoken.lang.{LANGUAGE_MODULES[code]}").LANGUAGE
 
+    def __contains__(self, code: object) -> bool:
+        return code in LANGUAGE_MODULES
+
+    def get(self, code: str, default=None):
+        return self[code] if code in LANGUAGE_MODULES else default
+
     def __iter__(self):
         return iter(LANGUAGE_MODULES)
 

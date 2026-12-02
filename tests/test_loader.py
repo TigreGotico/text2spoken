@@ -6,6 +6,8 @@ from importlib.metadata import requires
 import pytest
 from packaging.requirements import Requirement
 
+from tests.contract import language_files, module_table
+
 from text2spoken import (Form, InvalidLanguageTagError, NormalizationParams, UnreadFormError, normalize,
                          supports)
 from text2spoken.core.language import (check_tag, cldr_locale, language_file, plural_locales, rbnf_locales, select,
@@ -545,19 +547,25 @@ def test_a_language_with_no_file_and_no_rbnf_reads_only_the_lexicon():
 
 def test_the_module_table_lists_every_code_of_every_language_file():
     from importlib import import_module
-    from importlib.resources import files
 
     from text2spoken.core.language import LANGUAGE_MODULES
 
-    names = sorted(e.name[:-3] for e in files("text2spoken.lang").iterdir()
-                   if e.name.endswith(".py") and not e.name.startswith("_"))
-    expected = {}
-    for name in names:
-        spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
-        for code in (spec.code, *spec.serves):
-            assert code not in expected, code
-            expected[code] = name
-    assert LANGUAGE_MODULES == expected
+    modules = {name: import_module(f"text2spoken.lang.{name}").LANGUAGE for name in language_files()}
+    assert LANGUAGE_MODULES == module_table(modules)
+
+
+def test_a_module_that_raises_a_key_error_at_import_is_not_an_unknown_code(monkeypatch):
+    from text2spoken.core import language
+
+    def broken(name):
+        raise KeyError("inside the module")
+
+    monkeypatch.setitem(language.LANGUAGE_MODULES, "qaz", "qaz")
+    monkeypatch.setattr(language, "import_module", broken)
+    with pytest.raises(KeyError, match="inside the module"):
+        language_file("qaz")
+    assert language_file("qay") is None
+    assert "qaz" in language._Registry() and "qay" not in language._Registry()
 
 
 def test_a_call_imports_only_the_language_file_that_it_reads():
