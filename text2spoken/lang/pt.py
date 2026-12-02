@@ -719,6 +719,11 @@ DATA = freeze({
                "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
+    # Feminine given names that do not end in -a (IRN list, column GÉNERO), and surnames that read Dom after `D.`.
+    "honorific_feminine_names": [
+        "Alice", "Berenice", "Beatriz", "Inês", "Luz", "Paz", "Dores", "Mercês", "Lourdes", "Matilde", "Violante",
+        "Dulce", "Soledad", "Elizabeth", "Carmen", "Raquel", "Ester", "Miriam", "Rute", "Ingrid", "Isabel", "Leonor"],
+    "honorific_surnames": ["Cruz", "Neves", "Torres", "Chaves", "Fontes", "Pontes", "Silva"],
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
     "sentence_final": ["etc."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número"},
@@ -1357,6 +1362,21 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     return pattern.replace("{0}", f" {link} ".join(amount_words(a, request, features) for a in amounts))
 
 
+def _honorific_gender(name: str, request: Request) -> GrammaticalGender:
+    """The gender of the name after `D.`: a listed surname reads masculine, a listed given name or a name that ends
+    in -a reads feminine, any other name masculine. Noun endings do not apply to names."""
+    data = request.data
+    caller = _caller_gender(name, request)
+    if caller is not None:
+        return caller
+    written = name.capitalize()
+    if written in data["honorific_surnames"]:
+        return MASCULINE
+    if written in data["honorific_feminine_names"] or name.lower().endswith("a"):
+        return FEMININE
+    return MASCULINE
+
+
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
     """A title keeps the case of the written form: `Dr.` reads `Doutor`, and `dr.` reads `doutor`. `D.` reads `Dom`
     or `Dona` by the gender of the name after it (Priberam, "D.": "Abreviatura de dom e de dona")."""
@@ -1365,7 +1385,7 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     honorific = data["honorific_before_name"].get(key)
     if honorific is not None:
         name = context.after[0] if context.after else ""
-        return honorific[str(_gender_of(name, context.request) or MASCULINE)]
+        return honorific[str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"]):
