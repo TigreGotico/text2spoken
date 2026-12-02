@@ -22,7 +22,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Na parroquia somos 117 veciños.` | `gl-ES` | Na parroquia somos cento dezasete veciños. |
 | `No ano 2024.` | `gl-ES` | No ano dous mil vinte e catro. |
 | `Custa 1.234 €.` | `gl-ES` | Custa mil douscentos trinta e catro euros. |
-| `A cantidade é de 316,72 €.` | `gl-ES` | A cantidade é de trescentos dezaseis euros e setenta e dous céntimos. |
+| `A cantidade é de 316,72 €.` | `gl-ES` | A cantidade é de trescentos dezaseis euros con setenta e dous céntimos. |
 | `Deixoume 1.000 euros.` | `gl-ES` | Deixoume mil euros. |
 | `Tocoulle 1.000.000 de euros.` | `gl-ES` | Tocoulle un millón de euros. |
 | `Hai 1 000 000 de persoas.` | `gl-ES` | Hai un millón de persoas. |
