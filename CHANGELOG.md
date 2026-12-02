@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.2a246](https://github.com/TigreGotico/text2spoken/tree/0.0.2a246) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a245...0.0.2a246)
+
+**Merged pull requests:**
+
+- fix\(gl\): read an amount of money with cents [\#942](https://github.com/TigreGotico/text2spoken/pull/942) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: resolve a tag without changing the global warning filters [\#941](https://github.com/TigreGotico/text2spoken/pull/941) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a245](https://github.com/TigreGotico/text2spoken/tree/0.0.2a245) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a244...0.0.2a245)
+
 ## [0.0.2a244](https://github.com/TigreGotico/text2spoken/tree/0.0.2a244) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a243...0.0.2a244)
@@ -316,25 +329,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a205...0.0.2a206)
 
-**Merged pull requests:**
-
-- fix\(it\): keep a slash pair that may be a range and a measure after a detached sign [\#811](https://github.com/TigreGotico/text2spoken/pull/811) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a205](https://github.com/TigreGotico/text2spoken/tree/0.0.2a205) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a204...0.0.2a205)
 
-**Merged pull requests:**
-
-- fix\(it\): a slash pair before an operator stays as written, and the operator reads [\#810](https://github.com/TigreGotico/text2spoken/pull/810) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a204](https://github.com/TigreGotico/text2spoken/tree/0.0.2a204) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a203...0.0.2a204)
-
-**Merged pull requests:**
-
-- fix\(it\): day 1 after an elided article reads "uno" [\#809](https://github.com/TigreGotico/text2spoken/pull/809) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a203](https://github.com/TigreGotico/text2spoken/tree/0.0.2a203) (2026-11-29)
 
