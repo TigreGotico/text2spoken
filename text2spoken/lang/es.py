@@ -699,6 +699,29 @@ class Ordinal:
                                   "script": number.script}), recognizer=self.name, keep=contradicted)
 
 
+@dataclass(frozen=True)
+class NamedEuroAmount:
+    """`1234,25 euros`: a number with two decimals and the word `euro` or `euros` after one space reads as an amount
+    of euros and céntimos, "mil doscientos treinta y cuatro euros con veinticinco céntimos" (DPD «números», e). The
+    DPD gives this reading only for the euro."""
+    name: str = "named_euro"
+    form: Form = Form.MONEY
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for number in numbers_in(text, request):
+            if number.sign or number.fraction is None or len(number.fraction) != 2:
+                continue
+            word = re.match(r" (euros?)", text[number.end:])
+            if word is None or (number.start and is_word_char(text[number.start - 1])):
+                continue
+            end = number.end + word.end()
+            if end < len(text) and is_word_char(text[end]):
+                continue
+            yield Span(number.start, end, Form.MONEY,
+                       FrozenMap({"amount": number.amount(), "currency": "EUR", "written_symbol": word.group(1),
+                                  "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+
+
 def _ordinal_context(text: str, start: int, end: int, request: Request) -> bool:
     """Whether a word of `ordinal_leads` stands right before text[start:end], or a word of `ordinal_follows` stands
     right after it with only spaces between and a month name after it, as in `el 1º de mayo`."""
@@ -770,7 +793,7 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["date_numeric"], Clock(), Telephone(),
-                 SHARED["money"],
+                 SHARED["money"], NamedEuroAmount(),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
                  SHARED["range"], Ordinal(), CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
                  SHARED["cardinal"]),
