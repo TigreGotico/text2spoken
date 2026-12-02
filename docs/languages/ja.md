@@ -68,4 +68,4 @@ In kanji numerals, pyopenjtalk-plus reads some numbers as other words, as 八百
 | `残高: -50 €` | `ja-JP` | stays as written | Money stays as written, as in a language with no file. |
 
 ---
-[← Italian](it.md) · [Home](../index.md) · [Kabyle →](kab.md)
+[← Galician](gl.md) · [Home](../index.md) · [Korean →](ko.md)

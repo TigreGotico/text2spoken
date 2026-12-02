@@ -45,40 +45,44 @@ Find the page for your question below. The pages are in reading order, from a fi
 | How does it read money, units, percentages and symbols? | [Money, units and symbols](money-units-and-symbols.md) |
 | How does it read addresses, capital letters, abbreviations and emoji? | [Addresses, letters and emoji](addresses-letters-and-emoji.md) |
 | Which forms does each language read, and how well are its rows sourced? | [Languages at a glance](coverage.md) |
-| How does a text go through the library, and what does a call cost? | [How it works](how-it-works.md) |
+| How does a text go through the library? | [How it works](how-it-works.md) |
+| What does a call cost, and how long does the first call take? | [Performance](performance.md) |
+| What is safe from several threads, and how do I warm up a server? | [Threads and servers](threads-and-servers.md) |
 | What does each function, param and field do? | [API](api.md) |
 | What does each error and warning mean? | [Errors and warnings](errors.md) |
+| Why did my text stay as written, and what do an unknown tag or a missing library do? | [Troubleshooting](troubleshooting.md) |
 | How do I add my language? | [Adding a language](adding-a-language.md) |
 | How do I run the tests, write the row files, or release? | [Development](development.md) |
 
 ## Languages
 
-Each language page gives what the language reads, its varieties and the codes that it serves, its options, its sources and its limits. `supports(lang)` gives the same facts from code.
+The leader languages come first, in this order: Portuguese, Spanish, French, Italian, German, Dutch, Danish, Kabyle, Hindi, Bengali and Marwari. The other languages follow in code order. Each language page gives what the language reads, its varieties and the codes that it serves, its options, its sources and its limits. `supports(lang)` gives the same facts from code.
 
 | Language | Varieties |
 | --- | --- |
-| [Arabic](languages/ar.md) | `ar-001`, the regional `ar-*` tags, and the spoken lects of ISO 639-3, such as `arz` |
-| [Bengali](languages/bn.md) | `bn-BD`, `bn-IN` |
-| [Catalan](languages/ca.md) | `ca-ES`, `ca-AD`, `ca-ES-valencia` |
-| [Danish](languages/da.md) | `da-DK` |
+| [Portuguese](languages/pt.md) | `pt-PT`, `pt-BR` |
+| [Spanish](languages/es.md) | `es-ES`, `es-419` and the American varieties, such as `es-MX` |
+| [French](languages/fr.md) | `fr-FR`, `fr-CA`, `fr-CH`, and each other `fr-*` tag with the number words of its CLDR locale |
+| [Italian](languages/it.md) | `it-IT`, `it-CH`, `it-SM` |
 | [German](languages/de.md) | `de-DE`, `de-AT`, `de-CH` |
+| [Dutch](languages/nl.md) | `nl-NL`, `nl-BE`, `nl-SR` |
+| [Danish](languages/da.md) | `da-DK` |
+| [Kabyle](languages/kab.md) | `kab-DZ` |
+| [Hindi](languages/hi.md) | `hi-IN` |
+| [Bengali](languages/bn.md) | `bn-BD`, `bn-IN` |
+| Marwari (`mwr`) | No language file and no page. It reads only the lexicon, and a number stays as written ([Languages at a glance](coverage.md#forms-that-each-language-reads)) |
+| [Arabic](languages/ar.md) | `ar-001`, the regional `ar-*` tags, and the spoken lects of ISO 639-3, such as `arz` |
+| [Catalan](languages/ca.md) | `ca-ES`, `ca-AD`, `ca-ES-valencia` |
 | [Greek](languages/el.md) | `el-GR` |
 | [English](languages/en.md) | `en-GB`, `en-US` |
-| [Spanish](languages/es.md) | `es-ES`, `es-419` and the American varieties, such as `es-MX` |
 | [Basque](languages/eu.md) | `eu-ES` |
-| [French](languages/fr.md) | `fr-FR`, `fr-CA`, `fr-CH`, and each other `fr-*` tag with the number words of its CLDR locale |
 | [Galician](languages/gl.md) | `gl-ES` |
-| [Hindi](languages/hi.md) | `hi-IN` |
-| [Italian](languages/it.md) | `it-IT`, `it-CH`, `it-SM` |
 | [Japanese](languages/ja.md) | `ja-JP` |
-| [Kabyle](languages/kab.md) | `kab-DZ` |
 | [Korean](languages/ko.md) | `ko-KR` |
-| [Dutch](languages/nl.md) | `nl-NL`, `nl-BE`, `nl-SR` |
-| [Portuguese](languages/pt.md) | `pt-PT`, `pt-BR` |
 | [Russian](languages/ru.md) | `ru-RU` |
 | [Tetun Dili](languages/tdt.md) | `tdt-TL` |
 | [Chinese](languages/zh.md) | `zh-CN`, `zh-TW`, and `cmn` |
 
 A tag with no language file reads cardinal numbers, decimals and a minus, with the words of ovos-number-parser or of the CLDR spell-out rules, in the decimal and group marks of CLDR for the locale. The page [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
-The language pages come after [Errors and warnings](errors.md) in the reading order.
+The language pages come after [Troubleshooting](troubleshooting.md) in the reading order.

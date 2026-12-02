@@ -144,9 +144,9 @@ The time of a call grows in proportion to the length of the text. The figure sho
 
 Other shapes of text, such as plain words, groups of digits, phone numbers, dates, capital words and web addresses, give the same straight line, with a different cost for each character. The cost per character depends on the form that the text holds.
 
-The first call for a language is slower than the later calls, because the library imports the language files and keeps what it reads. It makes no network request and loads no model. Its number and date words come from Python packages that the install brings, and from data files in the wheel.
+The first call for a language is slower than the later calls, and [Performance](performance.md) gives the numbers. It is slower because the library imports the language files and keeps what it reads. It makes no network request and loads no model. Its number and date words come from Python packages that the install brings, and from data files in the wheel.
 
 [Adding a language](adding-a-language.md) shows how a language file declares its recognizers, in the order that the claim step uses.
 
 ---
-[← Languages at a glance](coverage.md) · [Home](index.md) · [API →](api.md)
+[← Languages at a glance](coverage.md) · [Home](index.md) · [Performance →](performance.md)

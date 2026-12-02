@@ -7,7 +7,7 @@ the check of the page compares the values of the sentences and tables below with
 are true, and 1 with the first mismatch. The `verify` line of each agent hint calls it.
 
 - README.md: the Python floor.
-- docs/index.md: the page links, the sentence that places the language pages, the footer of each page, the variety tags of the Languages table, and the sentence "A tag with no language file reads ...".
+- docs/index.md: the page links, the sentence that places the language pages, the footer of each page, the variety tags and the leader order of the Languages table, and the sentence "A tag with no language file reads ...".
 - docs/quickstart.md: the empty extras and the Python floor.
 - docs/how-it-reads.md: the Default column of the forms table.
 - docs/numbers.md, docs/dates-and-times.md: each "the `FORM` form, such as ..., reads" sentence, and in
@@ -19,8 +19,10 @@ are true, and 1 with the first mismatch. The `verify` line of each agent hint ca
 - docs/errors.md: each class name in backticks, and each sentence that names a subclass.
 - docs/how-it-works.md: that the committed timing figure is current, and that the stage list of the page names each
   stage.
-- docs/coverage.md: that the committed figures are current, and the sentences that name the languages with the
-  most forms, the fewest forms, the most rows and the silver rows.
+- docs/coverage.md: that the committed figures and tables are current, and the sentences that name the languages
+  with the most forms, the fewest forms and the most rows.
+- docs/performance.md: that the committed figure and tables are current, and that the alt text gives the numbers of
+  the result file.
 - docs/development.md: the CI Python versions, the CLDR and Unicode pins, the scripts/ and tests/ paths, and the
   test extra.
 - docs/languages/<code>.md: the forms of the sentence "The file reads ...", and the forms that each sentence
@@ -48,6 +50,9 @@ from text2spoken.core.language import _registry, core_language, rbnf_locales
 from text2spoken.core.revision import FORMAT
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "docs" / "img"))
+from leaders import LANGUAGE_NAMES as NAMES, leaders_in_order  # noqa: E402
+from rows import codes as row_codes, read_rows, silver  # noqa: E402
 
 # The word that a "The file reads" sentence of a language page uses for each form, as a regex. `mentions` adds the
 # word boundaries and a plural ending.
@@ -109,6 +114,9 @@ def check_readme(page: str, text: str):
 def check_languages(page: str, text: str):
     """The variety tags of the Languages table, and the sentence "A tag with no language file reads ..."."""
     registry = _registry()
+    listed = re.findall(r"languages/(\w+)\.md\) \| ", text)
+    if listed != leaders_in_order(listed):
+        fail(page, f"the Languages table is not in leader order: {listed}")
     for code, cell in re.findall(r"languages/(\w+)\.md\) \| (.*) \|", text):
         tags = {variety.tag for variety in registry[code].varieties}
         for tag in re.findall(r"`([a-z]{2,3}(?:-[\w-]+)?)`", cell):
@@ -242,18 +250,12 @@ def check_errors(page: str, text: str):
             fail(page, f"{child} is not a subclass of {parent}")
 
 
-NAMES = {"ar": "Arabic", "bn": "Bengali", "ca": "Catalan", "da": "Danish", "de": "German", "el": "Greek", "en": "English",
-         "es": "Spanish", "eu": "Basque", "fr": "French", "gl": "Galician", "hi": "Hindi", "it": "Italian", "ja": "Japanese",
-         "kab": "Kabyle", "ko": "Korean",
-         "nl": "Dutch", "pt": "Portuguese", "ru": "Russian", "tdt": "Tetun Dili", "zh": "Chinese"}
-
-
 def figure_data(stem: str) -> dict:
     return json.loads(read(f"docs/img/{stem}.json"))
 
 
 def alt_forms(data: dict) -> str:
-    order = data["order"][::-1]
+    order = leaders_in_order(data["read"])
     counts = ", ".join(f"{NAMES[code]} {len(data['read'][code])}" for code in order[1:])
     return (f"Matrix of {len(order)} language files by {len(data['forms'])} forms. "
             f"{NAMES[order[0]]} reads {len(data['read'][order[0]])}, {counts}.")
@@ -276,7 +278,14 @@ def alt_timing(data: dict) -> str:
     return f"A straight line from the origin: {shown}, on an {cpu}."
 
 
-ALT_TEXTS = {("docs/coverage.md", "forms-per-language"): alt_forms,
+def alt_performance(data: dict) -> str:
+    cpu = re.sub(r"^\d+\w+ Gen |\((?:R|TM)\)| @ .*$", "", data["cpu"])
+    shown = ", ".join(f"{point['characters']:,} characters take {point['milliseconds']:,} ms" for point in data["points"])
+    return f"Process time of one normalize call for {data['tag']} text: {shown}, on an {cpu}."
+
+
+ALT_TEXTS = {("docs/performance.md", "performance"): alt_performance,
+             ("docs/coverage.md", "forms-per-language"): alt_forms,
              ("docs/index.md", "forms-per-language"): alt_forms_short,
              ("docs/how-it-works.md", "time-by-length"): alt_timing}
 
@@ -308,10 +317,9 @@ def check_how_it_works(page: str, text: str):
 
 def rows_by_language() -> dict[str, tuple[int, int]]:
     counts = {}
-    for path in sorted((ROOT / "tests/data").glob("*.tsv")):
-        with open(path, encoding="utf-8", newline="") as handle:
-            rows = list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
-        counts[path.stem] = (len(rows), sum(bool(re.search(r"\bsilver\b", row["source"])) for row in rows))
+    for code in row_codes():
+        rows = read_rows(code)
+        counts[code] = (len(rows), sum(map(silver, rows)))
     return counts
 
 
@@ -329,18 +337,12 @@ def check_coverage(page: str, text: str):
     biggest = sorted(counts, key=lambda code: -counts[code][0])[:3]
     if biggest != ["pt", "fr", "en"] or "Portuguese, French and English hold the most rows" not in text:
         fail(page, f"the files with the most rows are {biggest}")
-    cited_only = [code for code, (_, silver) in counts.items() if not silver]
-    if len(cited_only) != 10 or "ten files hold only cited rows" not in text:
-        fail(page, f"{len(cited_only)} files hold only cited rows")
-    silver_names = {code: NAMES[code] for code in ("bn", "da", "hi", "kab", "nl", "de", "it", "pt", "ru", "es", "tdt")}
-    silvered = sorted(code for code, (_, silver) in counts.items() if silver)
-    if silvered != sorted(silver_names) or "Eleven files hold silver rows" not in text:
-        fail(page, f"the files with silver rows are {silvered}")
-    listed = re.search(r"^Eleven files hold silver rows: those of (.+?)\.", text, re.M)[1]
-    if sorted(re.split(r", | and ", listed)) != sorted(silver_names.values()):
-        fail(page, "the silver sentence names other languages")
     if "(22, 4)" not in text or (len(supports("en-GB").forms), len(supports("ja").forms)) != (22, 4):
         fail(page, "the doctest counts of en-GB and ja are not 22 and 4")
+
+
+def check_performance(page: str, text: str):
+    check_figures(page)
 
 
 def check_development(page: str, text: str):
@@ -395,6 +397,7 @@ CHECKS = {
     "docs/addresses-letters-and-emoji.md": check_addresses,
     "docs/how-it-works.md": check_how_it_works,
     "docs/coverage.md": check_coverage,
+    "docs/performance.md": check_performance,
     "docs/api.md": check_api,
     "docs/errors.md": check_errors,
     "docs/development.md": check_development,

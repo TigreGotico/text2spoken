@@ -12,7 +12,7 @@ This page shows how to make text2spoken read numbers and dates in your language.
 
 ## Before you start
 
-A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader finds each file in `text2spoken/lang/` whose name does not start with `_`, so a new language needs no change to the core.
+A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader finds each file in `text2spoken/lang/` whose name does not start with `_`, so a language that you add needs no change to the core.
 
 Every rule cites its source where the rule lives, in the docstring of the language file. A source is a reference grammar, an academy norm, a dictionary entry or CLDR. Another normaliser's output is not a source. This is how the Spanish file cites the rule that reads a date:
 
@@ -26,7 +26,7 @@ A wrong reading is worse than none. If the file cannot read a form for sure, the
 
 Set up a checkout with the test extra, as [Development](development.md#set-up-and-run-the-tests) shows. The commands on this page run from the root of the checkout.
 
-## Step 1: see what your language reads now
+## Step 1: see what your language reads before the file
 
 A language with no file reads cardinal numbers and decimals, from `ovos-number-parser` where it has a module for the language and from the CLDR spell-out rules elsewhere. It also reads the lexicon entries of the caller, and no other form. It reads the decimal mark `,` and the group mark `.` that CLDR gives `id`, so `1.250` reads. The date stays as written:
 
@@ -100,7 +100,7 @@ Run it. The file reads the same numbers, with the group mark of its own table:
 
 A date needs the month names and a verbalizer that puts the words in order. The shared recognizer `date_numeric` finds `12/03/2024` and `2024-03-12`, and gives the day, the month and the year as fields. The [shared recognizers](#the-shared-recognizers-and-verbalizers) table lists the other forms that the core can find for you.
 
-This block holds only the parts of the file that change. Each part replaces the part of the same name in your file: the docstring, the import from `text2spoken.core.spans`, `DATA` and `LANGUAGE`. `speak_date` is new, so put it above `LANGUAGE`. Add to `text2spoken/lang/id.py`:
+This block holds only the parts of the file that change. Each part replaces the part of the same name in your file: the docstring, the import from `text2spoken.core.spans`, `DATA` and `LANGUAGE`. `speak_date` is not in your file yet, so put it above `LANGUAGE`. Add to `text2spoken/lang/id.py`:
 
 ```python +text2spoken/lang/id.py
 """Indonesian: id-ID.
@@ -184,7 +184,7 @@ Clause 6 failed. The shared `cardinal` recognizer and `speak_cardinal` read four
 
 `sign_words` gives the word of the minus sign, and `leads` gives the words that a number can follow, such as `No. `. `digit_words` reads a number with a leading zero after a lead, digit by digit. `symbols` gives the characters that belong to other forms, and it stays empty here.
 
-This block holds the docstring, with the sources of the new tables, and `DATA`, with the four tables. Each replaces the part of the same name in your file. Add to `text2spoken/lang/id.py`:
+This block holds the docstring, with the sources of the added tables, and `DATA`, with the four tables. Each replaces the part of the same name in your file. Add to `text2spoken/lang/id.py`:
 
 ```python +text2spoken/lang/id.py
 """Indonesian: id-ID.
@@ -215,7 +215,7 @@ DATA = freeze({
 'Kamar nomor nol nol tujuh.'
 ```
 
-Each new table needs a row that reads it. Add to `tests/data/id.tsv`:
+Each table that you add needs a row that reads it. Add to `tests/data/id.tsv`:
 
 ```text +tests/data/id.tsv
 id-003	id-ID	cardinal	Ada 1.250 buku.	Ada seribu dua ratus lima puluh buku.	CLDR 49 id: the group mark .; CLDR 49 RBNF id: spellout-cardinal	unchecked
@@ -293,7 +293,7 @@ pytest tests/test_table_mutation.py -k "[id] or id-"
 
 1. A file that reads with `RbnfSpeller` or `OvosNumberSpeller` needs no extra, because the base install holds `unicode-rbnf`, `ovos-number-parser` and `ovos-date-parser`. If the file imports another package, add it to an extra with the name of the language code in `pyproject.toml`, and to the `test` extra. Import it inside a function. Clause 12 accepts only the modules that `tests/contract.py` names, so add the module to `LAZY_ONLY` and to `DISTRIBUTIONS` in that file.
 2. Run the whole suite with `pytest tests`. Every test passes.
-3. Add a page for the language to `docs/languages/`, in the template of the other language pages: what it reads, its varieties, its options, its sources and its limits. Give what it reads and its limits in tables with a `Written` column, and give all eight options in the options table. The docs check runs these examples, and a new language page needs at least 10 of them. Then run `pytest tests` again.
+3. Add a page for the language to `docs/languages/`, in the template of the other language pages: what it reads, its varieties, its options, its sources and its limits. Give what it reads and its limits in tables with a `Written` column, and give all eight options in the options table. The docs check runs these examples, and the page of a language that you add needs at least 10 of them. Then run `pytest tests` again.
 4. Add the language to the tables of `README.md` and `docs/index.md`.
 
 ## The finished file

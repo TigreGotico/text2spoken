@@ -74,4 +74,4 @@ The docstring of [`kab.py`](../../text2spoken/lang/kab.py) quotes each source. E
 | `25/12/2024` | `kab-DZ` | stays as written | A numeric date stays as written. |
 
 ---
-[← Japanese](ja.md) · [Home](../index.md) · [Korean →](ko.md)
+[← Danish](da.md) · [Home](../index.md) · [Hindi →](hi.md)

@@ -21,7 +21,7 @@ uv pip install --prerelease=allow -e ".[test]"
 pytest tests
 ```
 
-The `test` extra installs the test tools. `source .venv/bin/activate` puts `pytest` on your path. In a new shell, run it again before you run the tests.
+The `test` extra installs the test tools. `source .venv/bin/activate` puts `pytest` on your path. In each fresh shell, run it again before you run the tests.
 
 ## The row files
 
@@ -48,7 +48,7 @@ Each expected value comes from a cited rule, from arithmetic done by hand, or fr
 | Test | What it checks |
 | --- | --- |
 | `tests/test_contract.py` | Each clause of the [language file contract](adding-a-language.md#the-contract), on every file, and that each clause check fails on a broken file |
-| `tests/test_table_mutation.py` | That dropping one entry of each table of a language file fails a row. A new language file adds its entries to `ENTRIES` |
+| `tests/test_table_mutation.py` | That dropping one entry of each table of a language file fails a row. A language file that you add puts its entries to `ENTRIES` |
 | `tests/test_properties.py` | Determinism, inline blocks byte for byte, text outside the spans unchanged, params that do not affect each other, and an import that loads no language file |
 | `tests/test_errors.py`, `tests/test_effective_params.py`, `tests/test_gender.py` | The errors and warnings of [Errors and warnings](errors.md): the failure policy and the lexicon, a param value that a language cannot produce, and the genders |
 | `tests/test_round_trip.py` | That `ovos-number-parser` parses each English cardinal back to its number. This proves self-consistency only, and never replaces a cited row |
@@ -63,13 +63,13 @@ The test compares the output of `normalize` with each expected value after NFC a
 
 To update the pin:
 
-1. Copy the full sha of the new dataset revision into `BENCHMARK_REVISION`.
+1. Copy the full sha of the dataset revision into `BENCHMARK_REVISION`.
 2. Run `pytest tests/test_hub_benchmark.py`.
-3. Add each new failure of a declared form to `KNOWN_BENCH_FAILURES`, with its issue. Remove each entry that passes.
+3. Add each failure of a declared form that is not listed yet to `KNOWN_BENCH_FAILURES`, with its issue. Remove each entry that passes.
 
 ## Keep the docs true
 
-`tests/test_docs_examples.py` runs every example of the docs, so CI fails when a change of the code changes an output that a page shows. When the change is on purpose, run the example and paste its new output into the page.
+`tests/test_docs_examples.py` runs every example of the docs, so CI fails when a change of the code changes an output that a page shows. When the change is on purpose, run the example and paste its output into the page.
 
 These are the examples that the test runs:
 
@@ -81,7 +81,7 @@ The test also holds the docs to these rules:
 
 - A table with a `Spoken` or `Second pass` column must have a `Written` column, because the test runs only the rows of such a table.
 - An output claim in prose fails: a written form in backticks, the word `reads`, and then words in quotes or guillemets. Put the example in a table instead.
-- Each page holds at least the number of examples that `MINIMUM` gives for it, so a page that loses its examples fails. A new page in `docs/` needs an entry in `MINIMUM`. A language page that `MINIMUM` does not list needs at least `LANGUAGE_MINIMUM` examples: one row of what the file reads, the values of the eight options and one limit.
+- Each page holds at least the number of examples that `MINIMUM` gives for it, so a page that loses its examples fails. A page that you add to `docs/` needs an entry in `MINIMUM`. A language page that `MINIMUM` does not list needs at least `LANGUAGE_MINIMUM` examples: one row of what the file reads, the values of the eight options and one limit.
 - A language page gives no number of rows of its file in `tests/data`, so a pull request that adds rows does not change the page.
 - Each relative link names a file that exists, and each anchor a heading of that file.
 
@@ -93,7 +93,7 @@ python scripts/check_doc_page.py docs/numbers.md
 
 `docs/adding-a-language.md` builds the example language `id`. The test follows the page on a copy of the checkout:
 
-- A code block whose info string is `python text2spoken/lang/id.py` holds the whole file. An info string with a `+` before the path, such as `python +text2spoken/lang/id.py`, holds a part of the file, and the paragraph before the block says "Add to" and the path in backticks. The test puts each statement of the part in place of the statement of the same name, and a statement with a new name before `LANGUAGE`. A `text tests/data/id.tsv` block writes the test rows, and a `text +tests/data/id.tsv` block adds rows. A `python +tests/test_table_mutation.py` block adds a line to `ENTRIES`.
+- A code block whose info string is `python text2spoken/lang/id.py` holds the whole file. An info string with a `+` before the path, such as `python +text2spoken/lang/id.py`, holds a part of the file, and the paragraph before the block says "Add to" and the path in backticks. The test puts each statement of the part in place of the statement of the same name, and a statement with a name that the file lacks before `LANGUAGE`. A `text tests/data/id.tsv` block writes the test rows, and a `text +tests/data/id.tsv` block adds rows. A `python +tests/test_table_mutation.py` block adds a line to `ENTRIES`.
 - Each doctest runs with the file as it stands at that step, and each test row must read as its expected value.
 - A `bash` block that starts with `pytest` runs in the copy. The `text output` block after it holds lines of the real output: the `E` lines, the start of the `FAILED` lines and the counts of the last line. Each command has one output block.
 - The last whole file must equal the sum of the steps.

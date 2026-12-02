@@ -109,4 +109,4 @@ These cases come from tests that feed the library unusual text. A reader of ordi
 | `el Sr. D. Juan` | el señor Don Juan | A title after a title takes a capital, because a full stop and a capital letter end the context of the second title. |
 
 ---
-[← English](en.md) · [Home](../index.md) · [Basque →](eu.md)
+[← Portuguese](pt.md) · [Home](../index.md) · [French →](fr.md)
