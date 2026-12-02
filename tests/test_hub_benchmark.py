@@ -15,7 +15,7 @@ import pytest
 from text2spoken import Form, normalize, supports
 
 BENCHMARK_REPO = "TigreGotico/text2spoken-benchmark"
-BENCHMARK_REVISION = "271ebaf53cde5e1941277d9ba9535877973487ed"
+BENCHMARK_REVISION = "fc2419ac9d96c611c649bc9a10ed632603ae9842"
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
