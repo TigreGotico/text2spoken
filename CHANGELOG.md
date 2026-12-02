@@ -1,5 +1,55 @@
 # Changelog
 
+## [0.0.2a232](https://github.com/TigreGotico/text2spoken/tree/0.0.2a232) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a231...0.0.2a232)
+
+**Merged pull requests:**
+
+- fix\(ca\): read euro cents as "amb ... cèntims" [\#880](https://github.com/TigreGotico/text2spoken/pull/880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read a year after the preposition in [\#874](https://github.com/TigreGotico/text2spoken/pull/874) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a231](https://github.com/TigreGotico/text2spoken/tree/0.0.2a231) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a230...0.0.2a231)
+
+**Merged pull requests:**
+
+- fix\(it\): read a clock time after an elided l' on the hour 1 [\#886](https://github.com/TigreGotico/text2spoken/pull/886) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a230](https://github.com/TigreGotico/text2spoken/tree/0.0.2a230) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a229...0.0.2a230)
+
+**Merged pull requests:**
+
+- fix\(es\): keep la una after a written la, read para after the half in America [\#882](https://github.com/TigreGotico/text2spoken/pull/882) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(de\): read a bare year 1100-1999 in hundreds [\#871](https://github.com/TigreGotico/text2spoken/pull/871) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a229](https://github.com/TigreGotico/text2spoken/tree/0.0.2a229) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a228...0.0.2a229)
+
+**Merged pull requests:**
+
+- fix\(da\): read a year 1100-1999 after "i" in hundreds [\#893](https://github.com/TigreGotico/text2spoken/pull/893) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a228](https://github.com/TigreGotico/text2spoken/tree/0.0.2a228) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a227...0.0.2a228)
+
+**Merged pull requests:**
+
+- fix\(eu\): read quarter and half hours and a time before dira [\#883](https://github.com/TigreGotico/text2spoken/pull/883) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a227](https://github.com/TigreGotico/text2spoken/tree/0.0.2a227) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a226...0.0.2a227)
+
+**Merged pull requests:**
+
+- fix\(ca\): read clock times after "les" in the quarter system [\#881](https://github.com/TigreGotico/text2spoken/pull/881) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a226](https://github.com/TigreGotico/text2spoken/tree/0.0.2a226) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a225...0.0.2a226)
@@ -320,65 +370,33 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a185...0.0.2a186)
 
-**Merged pull requests:**
-
-- fix\(en\): read Unicode vulgar fractions [\#762](https://github.com/TigreGotico/text2spoken/pull/762) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a185](https://github.com/TigreGotico/text2spoken/tree/0.0.2a185) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a184...0.0.2a185)
-
-**Merged pull requests:**
-
-- fix\(ru\): read a minus before space-grouped digits [\#756](https://github.com/TigreGotico/text2spoken/pull/756) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a184](https://github.com/TigreGotico/text2spoken/tree/0.0.2a184) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a183...0.0.2a184)
 
-**Merged pull requests:**
-
-- fix\(es\): read billón and billones before the currency in money [\#755](https://github.com/TigreGotico/text2spoken/pull/755) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a183](https://github.com/TigreGotico/text2spoken/tree/0.0.2a183) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a182...0.0.2a183)
-
-**Merged pull requests:**
-
-- fix\(en\): read lowercase month dates and decades [\#754](https://github.com/TigreGotico/text2spoken/pull/754) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a182](https://github.com/TigreGotico/text2spoken/tree/0.0.2a182) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a181...0.0.2a182)
 
-**Merged pull requests:**
-
-- chore: take the rows figure out of the PR test path [\#752](https://github.com/TigreGotico/text2spoken/pull/752) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a181](https://github.com/TigreGotico/text2spoken/tree/0.0.2a181) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a180...0.0.2a181)
-
-**Merged pull requests:**
-
-- docs: link the demo Space after the opening paragraph [\#749](https://github.com/TigreGotico/text2spoken/pull/749) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a180](https://github.com/TigreGotico/text2spoken/tree/0.0.2a180) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a179...0.0.2a180)
 
-**Merged pull requests:**
-
-- docs: link the Hugging Face Space from the README [\#747](https://github.com/TigreGotico/text2spoken/pull/747) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a179](https://github.com/TigreGotico/text2spoken/tree/0.0.2a179) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a178...0.0.2a179)
-
-**Merged pull requests:**
-
-- fix: warn once when pt reads a noun gender without tugalex [\#746](https://github.com/TigreGotico/text2spoken/pull/746) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a178](https://github.com/TigreGotico/text2spoken/tree/0.0.2a178) (2026-11-28)
 

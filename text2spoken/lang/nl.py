@@ -128,6 +128,13 @@ same Onze Taal page reads the number in full in other contexts, "1940 euro klink
 another preposition or after a mark, a number is often a count, as in `vorig jaar 1450 verkeersdoden`, `gedurende het
 jaar 1450 bezoekers` and `het jaar, 1450 mensen`, so `jaar` needs `in het` right before it.
 
+A number from 1100 to 2099 after the preposition `in` (`year_prepositions`) reads as a year too, as in `Dat was in 1914.`
+Taaladvies.net, "Uitspraak 2020: twintig twintig / tweeduizend twintig", reads these years as years: "Jaartallen uit de
+twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal [...] 1914 als
+‘negentienhonderdveertien’", and "2001 (’tweeduizend (en) een’)". After `in`, a number is also a count, as in `in
+1914 gevallen`, `in 1993 huizen` and `in 2000 euro`. Thus a lowercase word that is not in `function_words`, or a word of
+`time_vetoes`, after the number makes it a cardinal.
+
 A numeric date stays as written, because the plain reading has no evidence of its field order. With an SSML say-as
 `date`, the markup gives that evidence, and the date reads through `ovos_date_parser.spoken_date`: `09-11-2026` reads
 "negen november tweeduizend zesentwintig".
@@ -233,6 +240,7 @@ DATA = freeze({
     "subunits": {"EUR": "cent"},
     "currency_words": {"euro": "EUR", "Euro": "EUR", "EURO": "EUR"},
     "year_words": ["in het jaar", "anno"],
+    "year_prepositions": ["in"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
     "unit_aliases": {"km/h": "km/u"},
@@ -471,6 +479,20 @@ class KeptDate:
                        recognizer=self.name, keep=True)
 
 
+def counted(text: str, end: int, request: Request) -> bool:
+    """True when the word after the number at `end` is a lowercase word outside `function_words` or a word of
+    `time_vetoes`, as in `in 1914 gevallen`, `in 2000 euro` and `in 2000 EUR`: then the number is a count."""
+    if text[end:end + 1] != " ":
+        return False
+    stop = end + 1
+    while stop < len(text) and text[stop].isalpha():
+        stop += 1
+    word = text[end + 1:stop]
+    if not word:
+        return False
+    return word in request.data["time_vetoes"] or word.islower() and word not in request.data["function_words"]
+
+
 @dataclass(frozen=True)
 class Year:
     """A year from 1000 to 2099 right after an entry of the `year_words` table, in any case, with one space, one
@@ -490,6 +512,13 @@ class Year:
                     and any(text[max(0, number.start - len(phrase) - 1):number.start - 1].lower() == phrase
                             and is_bounded(text, number.start - len(phrase) - 1, number.start - 1)
                             for phrase in request.data["year_words"]):
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                           recognizer=self.name)
+            elif 1100 <= int(number.integer) and text[number.start - 1:number.start] == " " \
+                    and any(text[max(0, number.start - len(word) - 1):number.start - 1].lower() == word
+                            and is_bounded(text, number.start - len(word) - 1, number.start - 1)
+                            for word in request.data["year_prepositions"]) \
+                    and not counted(text, number.end, request):
                 yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
                            recognizer=self.name)
 
