@@ -108,5 +108,6 @@ def test_portuguese_takes_the_gender_from_the_endings():
 
 
 def test_portuguese_noun_with_no_gender_keeps_the_default():
-    """Issue 733: `maçãs` has no gender in pt.py, so the number takes the masculine."""
-    assert normalize("Comprei 2 maçãs e 1 laranja.", "pt-PT") == "Comprei dois maçãs e uma laranja."
+    """Issue 733: `zorgs` has no gender in pt.py, so the number takes the masculine."""
+    assert normalize("Comprei 2 zorgs e 1 laranja.", "pt-PT") == "Comprei dois zorgs e uma laranja."
+    assert normalize("Comprei 2 maçãs e 1 laranja.", "pt-PT") == "Comprei duas maçãs e uma laranja."

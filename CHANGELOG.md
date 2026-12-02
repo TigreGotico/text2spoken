@@ -1,13 +1,24 @@
 # Changelog
 
+## [0.0.2a236](https://github.com/TigreGotico/text2spoken/tree/0.0.2a236) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a235...0.0.2a236)
+
+**Merged pull requests:**
+
+- test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): read nouns in -ã as feminine \(duas maçãs\) [\#910](https://github.com/TigreGotico/text2spoken/pull/910) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(ca\): feminine agreement before common feminine plurals [\#889](https://github.com/TigreGotico/text2spoken/pull/889) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(da\): read clock times after klokken [\#885](https://github.com/TigreGotico/text2spoken/pull/885) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(de\): read a bare price after kostet as eins fünfzig [\#872](https://github.com/TigreGotico/text2spoken/pull/872) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a234...0.0.2a235)
 
 **Merged pull requests:**
 
-- test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: score normalize against the pinned Hub regression set [\#878](https://github.com/TigreGotico/text2spoken/pull/878) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a234](https://github.com/TigreGotico/text2spoken/tree/0.0.2a234) (2026-12-02)
@@ -344,17 +355,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a191...0.0.2a192)
 
-**Merged pull requests:**
-
-- refactor: it and ca scale nouns come from numtag [\#777](https://github.com/TigreGotico/text2spoken/pull/777) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a191](https://github.com/TigreGotico/text2spoken/tree/0.0.2a191) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a190...0.0.2a191)
-
-**Merged pull requests:**
-
-- fix\(en\): read a percent sign after a spaced fraction character [\#776](https://github.com/TigreGotico/text2spoken/pull/776) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a190](https://github.com/TigreGotico/text2spoken/tree/0.0.2a190) (2026-11-28)
 
