@@ -4,7 +4,7 @@ The sources are the Ortografia catalana of the Institut d'Estudis Catalans (OIEC
 valencià of the Acadèmia Valenciana de la Llengua (DNV), the guide "Abreviacions" of the Generalitat de Catalunya
 (Criteris lingüístics 28, third edition, 2021), which the Optimot service publishes, and CLDR 49.
 
-Cardinals come from ovos-number-parser (design section 5.4), as for a tag with no file. The masculine words follow the
+Cardinals come from numtag (design section 5.4). The masculine words follow the
 rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents, centes", as in
 "vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of a number,
 only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes" and DNV
@@ -100,7 +100,7 @@ say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a
 17.5).
 
 The three varieties read the same words. The DNV gives the Valencian forms first and the forms of the OIEC as
-variants: "cinqué -ena (o cinquè)", "vuit", "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". ovos-number-parser
+variants: "cinqué -ena (o cinquè)", "vuit", "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag
 writes the forms of the OIEC for each variety, so ca-ES-valencia reads "vuit" and "cinquè", which the DNV accepts.
 """
 from __future__ import annotations

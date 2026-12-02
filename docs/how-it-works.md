@@ -18,7 +18,7 @@ text2spoken is the normalisation stage before a phonemizer or a voice. These lib
 - the voice library phoonnx,
 - the `TextFrontend` of scriptconv. `uv pip install --prerelease=allow "scriptconv[normalize]"` installs text2spoken with it.
 
-text2spoken calls numtag for the numbers of Portuguese. It also calls ovos-number-parser, ovos-date-parser, unicode-rbnf, linguatag and quebra-frases.
+Each language file lists its word writers in `writers`. Most languages use numtag for numbers. Arabic and Basque use ovos-number-parser. Dates and times use chronologia for the variety tags in `CHRONOLOGIA_TAGS` (pt-PT and pt-BR). Other varieties that read dates use ovos-date-parser. text2spoken also calls unicode-rbnf, linguatag and quebra-frases.
 
 ## The stages
 

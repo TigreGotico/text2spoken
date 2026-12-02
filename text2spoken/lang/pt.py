@@ -298,7 +298,7 @@ presença da consoante «H», em qualquer posição"), so HIV reads letter by le
 numeral, which `ROMAN` declines in its context, takes no free consonant (design section 4.6). So `XIV` reads letter
 by letter where `ROMAN` does not read it, and `CIC`, which is no Roman numeral, reads as a word.
 
-The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4), read with the
+The words of a date, a clock time and a year come from `chronologia.spoken` (design section 5.4), read with the
 variety tag: `1/5/2024` reads "primeiro de maio de dois mil e vinte e quatro", `14:30` "catorze e trinta" and
 `17h30` "dezassete horas e trinta minutos". text2spoken recognises the written form and gives the parser its fields.
 A field that the parser refuses (`UnsupportedForm` or `ValueError`) keeps the written text. The maintainer ruled
