@@ -721,7 +721,7 @@ DATA = freeze({
                "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
-    "honorific_agreeing_titles": {"sr": "masculine", "senhor": "masculine", "sra": "feminine", "senhora": "feminine",
+    "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
     "sentence_final": ["etc."],
@@ -2359,7 +2359,7 @@ class Abbreviation(CoreAbbreviation):
                 span = replace(span, trail=".")
             if span.fields["key"] in data["honorific_before_name"]:
                 words = text[:span.start].split()
-                agreeing = data["honorific_agreeing_titles"].get(words[-1].lower().rstrip(".")) if words else None
+                agreeing = data["honorific_agreeing_titles"].get(words[-1].lower()) if words else None
                 if agreeing:
                     span = replace(span, fields=FrozenMap({**span.fields, "agrees": agreeing}))
             yield span
