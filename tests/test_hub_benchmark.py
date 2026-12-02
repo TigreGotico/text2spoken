@@ -22,8 +22,6 @@ BENCHMARK_LOCALES = ("es-CO", "fr-FR", "de-DE", "nl-NL", "da-DK")
 KNOWN_BENCH_FAILURES: dict[str, str] = {
     "fr-25": "#896",
     "nl-10": "#876",
-    "nl-13": "#877",
-    "nl-14": "#877",
 }
 
 
