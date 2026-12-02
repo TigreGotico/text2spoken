@@ -1,14 +1,21 @@
 # Changelog
 
+## [0.0.2a238](https://github.com/TigreGotico/text2spoken/tree/0.0.2a238) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a237...0.0.2a238)
+
+**Merged pull requests:**
+
+- fix\(pt\): say e before a round last class \(dois milhões e trezentos mil\) [\#918](https://github.com/TigreGotico/text2spoken/pull/918) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(da\): read an ordinal before a lowercase word [\#894](https://github.com/TigreGotico/text2spoken/pull/894) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a237](https://github.com/TigreGotico/text2spoken/tree/0.0.2a237) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a236...0.0.2a237)
 
 **Merged pull requests:**
 
-- fix\(pt\): say e before a round last class \(dois milhões e trezentos mil\) [\#918](https://github.com/TigreGotico/text2spoken/pull/918) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(pt\): read nouns in -ã as feminine \(duas maçãs\) [\#910](https://github.com/TigreGotico/text2spoken/pull/910) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(da\): read an ordinal before a lowercase word [\#894](https://github.com/TigreGotico/text2spoken/pull/894) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(ca\): feminine agreement before common feminine plurals [\#889](https://github.com/TigreGotico/text2spoken/pull/889) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a236](https://github.com/TigreGotico/text2spoken/tree/0.0.2a236) (2026-12-02)
