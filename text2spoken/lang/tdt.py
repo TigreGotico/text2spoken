@@ -114,7 +114,7 @@ from text2spoken.core import parsers
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, merged_data, resolve
 from text2spoken.core.recognizers import LEXICON, SHARED, speak_lexicon, written_shapes
 from text2spoken.core.spans import Span, SpanContext
-from text2spoken.core.tokens import Token, is_digit, is_word_char
+from text2spoken.core.tokens import Token, is_word_char
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, Form, NormalizationParams, freeze
 
@@ -190,7 +190,7 @@ class Portuguese:
                         lead = before
                         while lead and text[lead - 1] in SEPARATORS:
                             lead -= 1
-                        counts = is_scale_word(text[before:start]) and not (lead and is_digit(text[lead - 1]))
+                        counts = is_scale_word(text[before:start]) and not (lead and text[lead - 1].isdecimal())
                         if counts or is_scale_word(text[end:after]):
                             span = replace(span, keep=True)
                     yield span

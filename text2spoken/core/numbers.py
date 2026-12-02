@@ -12,7 +12,7 @@ import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
-from text2spoken.core.tokens import digit_script, fold_digits, is_digit, is_word_char, one_digit_set
+from text2spoken.core.tokens import digit_script, fold_digits, is_word_char, one_digit_set
 from text2spoken.params import FrozenMap
 
 SIGNS = {"-": "-", "−": "-", "+": "+"}
@@ -112,10 +112,10 @@ def _grouped(text: str, start: int, end: int) -> bool:
     and no more, and the digits before it are one to three at the start of the number, else exactly three. So
     `1 000` is one number and `70 90 80` is three."""
     after = text[end + 1:end + 4]
-    if len(after) < 3 or not all(map(is_digit, after)) or (end + 4 < len(text) and is_digit(text[end + 4])):
+    if len(after) < 3 or not all(map(str.isdecimal, after)) or (end + 4 < len(text) and text[end + 4].isdecimal()):
         return False
     first = end
-    while first > start and is_digit(text[first - 1]):
+    while first > start and text[first - 1].isdecimal():
         first -= 1
     return end - first <= 3 if first == start else end - first == 3
 
@@ -140,19 +140,19 @@ def _clusters(text: str, marks: Marks, declared: frozenset[str]) -> Iterator[tup
     leading = joiners - {mark for _, _, group in marks if group and len(group) > 1 for mark in group}
     i = 0
     while i < len(text):
-        leading_mark = (text[i] in leading and text[i] != "'" and i + 1 < len(text) and is_digit(text[i + 1])
+        leading_mark = (text[i] in leading and text[i] != "'" and i + 1 < len(text) and text[i + 1].isdecimal()
                         and (i == 0 or text[i - 1] in spaces
                              or not (is_word_char(text[i - 1]) or text[i - 1] in joiners)))
-        if not (is_digit(text[i]) or leading_mark):
+        if not (text[i].isdecimal() or leading_mark):
             i += 1
             continue
         start = end = i
         end += 1
         grouping = []
         while end < len(text):
-            if is_digit(text[end]):
+            if text[end].isdecimal():
                 end += 1
-            elif text[end] in joiners and end + 1 < len(text) and is_digit(text[end + 1]):
+            elif text[end] in joiners and end + 1 < len(text) and text[end + 1].isdecimal():
                 if text[end] in spaces:
                     if not _grouped(text, start, end):
                         break

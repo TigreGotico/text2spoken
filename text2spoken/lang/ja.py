@@ -38,7 +38,7 @@ from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, 
                                           speak_rbnf_decimal, written_shapes)
 from text2spoken.core.spans import FIELDS, Features, Recognizer, Span
 from text2spoken.core.spellers import RbnfSpeller
-from text2spoken.core.tokens import Token, is_digit
+from text2spoken.core.tokens import Token
 from text2spoken.params import OPTIONS, Form, freeze
 
 DATA = freeze({
@@ -95,7 +95,7 @@ class JaView:
         view = ja_view(text, request.memo)
         for span in self.shape.find(view, tokens, request):
             end = span.end
-            if not span.keep and view[end:end + 1] == " " != text[end] and is_digit(text[end + 1:end + 2]):
+            if not span.keep and view[end:end + 1] == " " != text[end] and text[end + 1:end + 2].isdecimal():
                 suffix = span.fields["suffix"] + text[end]
                 span = replace(span, end=end + 1, fields=freeze({**span.fields, "suffix": suffix}))
             yield span

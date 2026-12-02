@@ -16,22 +16,20 @@ from __future__ import annotations
 
 import logging
 import re
-import warnings
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from text2spoken.core.dates import is_valid, resolve as resolve_date
+from text2spoken.core.language import not_honoured
 from text2spoken.core.recognizers import (_DATE, PHONE_PLANS, Telephone, _cluster_edge, _edge, _period_after,
                                           _sentence_period, digit_run_matches, numbers_in, whole_part)
 from text2spoken.core.spans import SAY_AS_SPANS, Features, Recognizer, Span, SpanContext
 from text2spoken.core.spellers import bounded_integer, cardinal_digit_words
 from text2spoken.core.times import clock_fields
-from text2spoken.core.tokens import (Token, fold_digits, is_bounded, is_digit, is_letter, is_mark, is_word_char,
-                                     one_digit_set)
-from text2spoken.errors import (ArgumentTypeError, DeclinedReading, ParameterNotHonouredWarning,
-                                UnsupportedParameterError, require_type)
+from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_mark, is_word_char, one_digit_set
+from text2spoken.errors import ArgumentTypeError, DeclinedReading, require_type
 from text2spoken.params import FrozenMap, Form, NormalizationParams
 
 if TYPE_CHECKING:
@@ -131,7 +129,7 @@ class NumericDate:
             start, end = match.span()
             if not (_edge(text, start, end) and one_digit_set(text[start:end])):
                 continue
-            fields = tuple(re.split("[/.-]", match.group()))
+            fields = tuple(_DATE_SEPARATORS.split(match.group()))
             resolved = (_fields_in_order(fields, self.order) if self.order is not None
                         else resolve_date(fields, request.params.date_order))
             if resolved is None:
@@ -200,6 +198,11 @@ class BareClock:
                                       "prefix": "", "suffix": ""}), trail=trail, recognizer=self.name)
 
 
+_PLAN_FORMAT = re.compile("[0-9]{1,3}")
+_DATE_SEPARATORS = re.compile("[/.-]")
+_PHONE_SEPARATORS = re.compile("[ .()-]")
+_DECIMAL_START = re.compile("[.,][0-9]")
+_DIGIT_RUN = re.compile("[0-9]+")
 _TELEPHONE = re.compile("(?:[+]?[(][0-9]+[)] ?|[+][0-9]{1,3} ?[(][0-9]+[)] ?|[+])?[0-9]+(?:[ .-][0-9]+)*")
 """Digit groups, with a `+`, a country code and an area code in brackets as in `+1 (212) 555-0199`."""
 
@@ -231,10 +234,10 @@ class BareTelephone:
             if first < start and cut > 0 and not _edge(text, start, end) and _edge(text, start, start + cut):
                 end, written = start + cut, written[:cut]
             if not (_edge(text, start, end) and _edge(text, min(first, start), end)
-                    and not re.match("[.,][0-9]", folded[max(last, end):])
+                    and not _DECIMAL_START.match(folded[max(last, end):])
                     and one_digit_set(text[start:end])):
                 continue
-            groups = [group for group in re.split("[ .()-]", written.lstrip("+")) if group]
+            groups = [group for group in _PHONE_SEPARATORS.split(written.lstrip("+")) if group]
             country_code = ""
             if written.startswith("+"):
                 if len(groups) > 1 and len(groups[0]) <= 3:
@@ -280,7 +283,7 @@ class DigitRun:
     form: Form = Form.IDENTIFIER
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for match in re.finditer("[0-9]+", fold_digits(text)):
+        for match in _DIGIT_RUN.finditer(fold_digits(text)):
             if one_digit_set(text[match.start():match.end()]):
                 yield Span(match.start(), match.end(), Form.IDENTIFIER,
                            FrozenMap({"head": "", "digits": match.group()}), recognizer=self.name)
@@ -298,9 +301,9 @@ class CharacterRun:
         start = None
         for index, char in enumerate((*text, "")):
             if names is None:
-                named = bool(char) and (is_digit(char) or is_letter(char) or (start is not None and is_mark(char)))
+                named = bool(char) and (char.isdecimal() or char.isalpha() or (start is not None and is_mark(char)))
             else:
-                named = bool(char) and (is_digit(char) or char.casefold() in names)
+                named = bool(char) and (char.isdecimal() or char.casefold() in names)
             if named and start is None:
                 start = index
             elif not named and start is not None:
@@ -380,7 +383,7 @@ def speak_characters(span: Span, context: SpanContext) -> str:
     language with no `letter_names`, a letter stays as written, alone, so a phonemizer reads it as one letter."""
     request = context.request
     names, digits = request.data.get("letter_names"), digit_words(request.tag, request.language, request.data)
-    return " ".join(digits[int(fold_digits(char))] if is_digit(char[0]) else char if names is None
+    return " ".join(digits[int(fold_digits(char))] if char[0].isdecimal() else char if names is None
                     else names[char.casefold()] for char in _characters(span.fields["letters"]))
 
 
@@ -431,12 +434,6 @@ class ResolvedSayAs:
         return any(self.claims(span, request) for span in spans)
 
 
-def _not_honoured(message: str, strict: bool) -> None:
-    if strict:
-        raise UnsupportedParameterError(message)
-    warnings.warn(message, ParameterNotHonouredWarning, stacklevel=6)
-
-
 def _reads(value: str, tag: str, language: LanguageSpec, data: FrozenMap) -> bool:
     """Whether the language reads the value with no format. `digits`, `telephone` and `characters` read in each
     language with a word for each digit, and `ordinal` in each language with an ordinal speller."""
@@ -482,15 +479,15 @@ def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
     value = _clean(say_as.interpret_as) or ""
     value = ALIASES.get(value, value)
     if value not in VALUES or not _reads(value, tag, language, data):
-        _not_honoured(f"{tag!r} reads no say-as {say_as.interpret_as!r}; the text reads as if no say-as were given",
-                      strict)
+        not_honoured(f"{tag!r} reads no say-as {say_as.interpret_as!r}; the text reads as if no say-as were given",
+                     strict, 6)
         return None, params
     attributes = {"format": _clean(say_as.format), "detail": _clean(say_as.detail)}
 
     def ignore(name: str, written: str) -> None:
         attributes[name] = None
-        _not_honoured(f"{tag!r} cannot honour the {name} {written!r} of the say-as {value!r}; the say-as reads "
-                      "without it", strict)
+        not_honoured(f"{tag!r} cannot honour the {name} {written!r} of the say-as {value!r}; the say-as reads "
+                     "without it", strict, 6)
 
     forms, forced = VALUES[value], None
     format, detail = attributes["format"], attributes["detail"]
@@ -517,15 +514,15 @@ def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
                     and "24h" in language.options.get("clock", ())):
                 params = replace(params, clock="24h")
         elif value == "telephone":
-            if format is not None and not re.fullmatch("[0-9]{1,3}", format):
+            if format is not None and not _PLAN_FORMAT.fullmatch(format):
                 ignore("format", format)
             forced = BareTelephone()
         elif value == "characters":
             if format is not None and format != "characters":
                 ignore("format", format)
             if "letter_names" not in data:
-                _not_honoured(f"{tag!r} has no letter_names table; each letter of the say-as {value!r} reads alone, "
-                              "as written", strict)
+                not_honoured(f"{tag!r} has no letter_names table; each letter of the say-as {value!r} reads alone, "
+                             "as written", strict, 6)
             forced = CharacterRun()
         elif format is not None:
             ignore("format", format)

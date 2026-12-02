@@ -13,7 +13,6 @@ from functools import lru_cache
 from importlib.resources import files
 
 from text2spoken.core.language import Request
-from text2spoken.core.tokens import is_letter
 from text2spoken.params import FrozenMap, freeze
 
 MICRO = "µμ"
@@ -134,7 +133,7 @@ def _by_length(table: FrozenMap) -> tuple[str, ...]:
 def elided(text: str, end: int) -> bool:
     """Whether an apostrophe and a letter follow text[:end]: the letters before it are an elided word, as `l'` in
     `l'anno`, and no unit symbol."""
-    return text[end:end + 1] in ("'", "’") and end + 1 < len(text) and is_letter(text[end + 1])
+    return text[end:end + 1] in ("'", "’") and end + 1 < len(text) and text[end + 1].isalpha()
 
 
 def units_at(text: str, start: int, request: Request) -> Iterator[str]:

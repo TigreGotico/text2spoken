@@ -21,7 +21,7 @@ from text2spoken.core.emoji import emoji_reading, sequence_at, written_text
 from text2spoken.core.language import Request
 from text2spoken.core.spans import Span, SpanContext, splits_token
 from text2spoken.core.symbols import symbol_name
-from text2spoken.core.tokens import Token, is_digit, is_letter, is_mark, protect_blocks
+from text2spoken.core.tokens import Token, is_mark, protect_blocks
 from text2spoken.params import FrozenMap, Form
 
 _LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
@@ -62,8 +62,8 @@ def tld_after(text: str, dot: int, end: int, tlds: Iterable[str]) -> bool:
     follows."""
     for tld in tlds:
         after = dot + 1 + len(tld)
-        if text.startswith(tld, dot + 1, end) and (after == len(text) or not (is_letter(text[after])
-                                                                              or is_digit(text[after]))):
+        if text.startswith(tld, dot + 1, end) and (after == len(text) or not (text[after].isalpha()
+                                                                              or text[after].isdecimal())):
             return True
     return False
 
@@ -184,7 +184,7 @@ def _pieces(written: str) -> Iterator[str]:
     label, index = None, 0
     while index < len(written):
         char, found = written[index], sequence_at(written, index)
-        if found is None and (is_letter(char) or is_mark(char)):
+        if found is None and (char.isalpha() or is_mark(char)):
             if label is None:
                 label = index
             index += 1
@@ -211,9 +211,9 @@ def _words(written: str, request: Request) -> list[str]:
         found = emoji_reading(piece, 0, request) if emoji else None
         if found is not None and found[0] == len(piece) and found[1] is not None:
             words.append(found[1])
-        elif is_letter(piece[0]) or is_mark(piece[0]):
+        elif piece[0].isalpha() or is_mark(piece[0]):
             words += _label(piece, data)
-        elif len(piece) == 1 and is_digit(piece):
+        elif len(piece) == 1 and piece.isdecimal():
             words.append(data["digit_words"][int(piece)])
         elif piece in data["electronic_symbols"]:
             words.append(data["electronic_symbols"][piece])

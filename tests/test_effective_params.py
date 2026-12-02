@@ -4,7 +4,7 @@ import warnings
 import pytest
 
 from text2spoken import (Form, NormalizationParams, ParameterNotHonouredWarning, UnreadFormError,
-                         UnsupportedParameterError, analyze, effective_params, normalize)
+                         SayAs, UnsupportedParameterError, analyze, effective_params, normalize)
 
 
 def test_none_becomes_the_variety_default():
@@ -31,6 +31,14 @@ def test_a_value_the_language_cannot_produce_warns_and_the_default_applies():
         assert effective_params("en", NormalizationParams(scale="long")).scale == "short"
     with pytest.warns(ParameterNotHonouredWarning):
         assert normalize("It is 1000000000.", "en", NormalizationParams(scale="long")) == "It is one billion."
+
+
+def test_the_warning_for_a_value_the_language_cannot_produce_points_at_the_caller():
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        effective_params("en", NormalizationParams(scale="long"))
+        normalize("It is 3.", "en", say_as=SayAs(interpret_as="no-such-value"))
+    assert [(w.category, w.filename) for w in caught] == [(ParameterNotHonouredWarning, __file__)] * 2
 
 
 def test_strict_raises_for_a_value_the_language_cannot_produce():

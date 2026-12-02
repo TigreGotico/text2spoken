@@ -67,7 +67,7 @@ from text2spoken.core.recognizers import (SHARED, Range, SpaceGroups, _affixes, 
 from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
 from text2spoken.core.spellers import OvosNumberSpeller, _integer
 from text2spoken.core.times import clock_fields, day_hour, twelve_hour
-from text2spoken.core.tokens import (Token, digit_script, fold_digits, is_bounded, is_letter, is_mark, is_word_char,
+from text2spoken.core.tokens import (Token, digit_script, fold_digits, is_bounded, is_mark, is_word_char,
                                      next_visible)
 from text2spoken.params import FrozenMap, Form, freeze
 
@@ -340,13 +340,13 @@ def _symbol_suffix(text: str, end: int, symbol: str, data) -> tuple[int, str] | 
     of one letter are no ending, because the symbol and the letters may be one word: `0033 sei` holds no unit `s`."""
     if text.startswith("-", end):
         stop = end + 1
-        while stop < len(text) and (is_letter(text[stop]) or is_mark(text[stop])):
+        while stop < len(text) and (text[stop].isalpha() or is_mark(text[stop])):
             stop += 1
         ending = text[end + 1:stop]
         if ending in data["case_suffixes"] and not (stop < len(text) and is_word_char(text[stop])):
             return stop, ending
     after = _suffix(text, end, data, ())
-    if after is not None and after[1] and len(symbol) == 1 and is_letter(symbol):
+    if after is not None and after[1] and len(symbol) == 1 and symbol.isalpha():
         return None
     return after
 
@@ -356,7 +356,7 @@ def _ordinal_follower(text: str, stop: int, data) -> tuple[int, str] | None:
     `3.ak`, a space and a lowercase word, as in `27. orrialdea`, or the comma of a list, as in `XIX., XX. eta XXI.
     mendeetan`. A capital letter or the end of the text after the stop ends a sentence."""
     end = stop
-    while end < len(text) and (is_letter(text[end]) or is_mark(text[end])):
+    while end < len(text) and (text[end].isalpha() or is_mark(text[end])):
         end += 1
     if end > stop:
         if text[stop:end] in data["case_suffixes"] and not (end < len(text) and is_word_char(text[end])):
@@ -407,7 +407,7 @@ def _noun_after(text: str, stop: int, nouns: Sequence[str], data) -> bool:
     if text[stop:stop + 1] != " ":
         return False
     end = stop + 1
-    while end < len(text) and is_letter(text[end]):
+    while end < len(text) and text[end].isalpha():
         end += 1
     word = text[stop + 1:end]
     endings = ("", *data["case_suffixes"])
@@ -418,12 +418,12 @@ def _one_after_noun(text: str, stop: int, data) -> bool:
     """Whether the word after the noun that starts at text[stop + 1] is `bat`, bare or with a case ending of the
     `case_suffixes` table: `batean`, `batan`, `batekin`. The measure verbalizer writes this order for one unit."""
     end = stop + 1
-    while end < len(text) and is_letter(text[end]):
+    while end < len(text) and text[end].isalpha():
         end += 1
     if text[end:end + 1] != " ":
         return False
     last = end + 1
-    while last < len(text) and is_letter(text[last]):
+    while last < len(text) and text[last].isalpha():
         last += 1
     word = text[end + 1:last]
     return word.startswith("bat") and word[3:] in ("", *data["case_suffixes"])
@@ -432,10 +432,10 @@ def _one_after_noun(text: str, stop: int, data) -> bool:
 def _name_before(text: str, start: int) -> bool:
     """Whether a capitalised word and one space come right before text[start:], as `Elisabet` in `Elisabet I.a`."""
     end = start - 1
-    if end < 1 or text[end] != " " or not is_letter(text[end - 1]):
+    if end < 1 or text[end] != " " or not text[end - 1].isalpha():
         return False
     first = end
-    while first > 0 and is_letter(text[first - 1]):
+    while first > 0 and text[first - 1].isalpha():
         first -= 1
     return text[first].isupper()
 
@@ -510,7 +510,7 @@ class LetterCode:
         for match in _HYPHEN_DIGITS.finditer(folded):
             hyphen, end = match.span()
             start = hyphen
-            while start > 0 and is_letter(text[start - 1]):
+            while start > 0 and text[start - 1].isalpha():
                 start -= 1
             letters = text[start:hyphen]
             if (not letters or (len(letters) == 1 and letters.isupper()) or (start and is_word_char(text[start - 1]))
@@ -623,7 +623,7 @@ def _amount_spans(text: str, request: Request, symbols: Sequence[str]) -> Iterat
     data = request.data
     ordered = sorted(symbols, key=len, reverse=True)
     for number in numbers_in(text, request):
-        if number.sign and number.start and (text[number.start - 1] in symbols or is_letter(text[number.start - 1])):
+        if number.sign and number.start and (text[number.start - 1] in symbols or text[number.start - 1].isalpha()):
             number = replace(number, start=number.start + 1, sign="")
         found = None
         for gap in GAPS:

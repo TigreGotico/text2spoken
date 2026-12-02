@@ -32,11 +32,20 @@ from text2spoken.core.spellers import bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
 from text2spoken.core.times import clock_fields
 from text2spoken.core.tokens import past_dropped_scheme
-from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_script, fold_digits, is_bounded, is_digit,
-                                     is_letter, is_mark, is_word_char, next_visible, one_digit_set)
+from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_script, fold_digits, is_bounded,
+                                     is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import FrozenMap, Form
+
+_DATE_SEPARATORS = re.compile("[/.-]")
+_PLUS_CODE = re.compile("[(]?[+] ?[(]?([0-9]+)")
+_NON_DIGITS = re.compile("[^0-9]")
+_AREA_MARK = re.compile(" [/–-] ?|[/–-] ")
+_AREA_CODE = re.compile("[(]?0[0-9() ]*")
+_RUN_PARTS = re.compile("[-–/()]")
+_ZERO_GROUP = re.compile("000[^0-9]")
+_SPACE_RUN = re.compile(" {2,}")
 
 PHONE_PLANS = FrozenMap({
     "AE": FrozenMap({"country_code": "971", "trunk": "0", "lengths": (8, 9)}),
@@ -113,7 +122,7 @@ def _suffix(text: str, end: int, data, symbols=None) -> tuple[int, str] | None:
     """The end of the span with a declared case ending after text[:end], or None when other letters touch it."""
     symbols = data.get("symbols", FrozenMap()) if symbols is None else symbols
     letters = end
-    while letters < len(text) and (is_letter(text[letters]) or is_mark(text[letters])):
+    while letters < len(text) and (text[letters].isalpha() or is_mark(text[letters])):
         letters += 1
     suffix = text[end:letters]
     if suffix and suffix not in data.get("case_suffixes", ()):
@@ -134,7 +143,7 @@ def _lead(text: str, start: int, leads) -> str:
         if not text.endswith(lead, 0, start):
             continue
         before = start - len(lead) - 1
-        if before < 0 or not (is_digit(text[before])
+        if before < 0 or not (text[before].isdecimal()
                               or any(leads[other] and text.endswith(other, 0, before + 1) for other in leads)
                               or (leads[lead] and is_word_char(text[before]))):
             return lead
@@ -145,7 +154,7 @@ def _continued(text: str, end: int) -> bool:
     """Whether the run goes on after text[:end]: a format character, such as the zero-width joiner of
     `7pm\u200d9`, or one character that is not a space or a digit and then a digit."""
     return end < len(text) and (unicodedata.category(text[end]) == "Cf" or (
-        end + 1 < len(text) and not text[end].isspace() and not is_digit(text[end]) and is_digit(text[end + 1])))
+        end + 1 < len(text) and not text[end].isspace() and not text[end].isdecimal() and text[end + 1].isdecimal()))
 
 
 def _sentence_period(text: str, end: int) -> bool:
@@ -239,13 +248,10 @@ class Cardinal:
     name: str = "cardinal"
     form: Form = Form.CARDINAL
 
-    def numbers(self, text: str, request: Request) -> Sequence[Number]:
-        return numbers_in(text, request)
-
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         leads = request.data.get("leads", FrozenMap())
         sign_words = request.data.get("sign_words", FrozenMap())
-        for number in self.numbers(text, request):
+        for number in numbers_in(text, request):
             if number.fraction is not None or (number.sign and number.sign not in sign_words) \
                     or _currency_sign_touches(text, number.start, number.end, request):
                 continue
@@ -285,7 +291,7 @@ def _rbnf_spans(text: str, tokens: Sequence[Token], request: Request) -> tuple[S
     kept = set()
     for index, span in enumerate(spans):
         minus = _SPACED_MINUS.match(text, span.end)
-        if minus and minus.end() < len(text) and is_digit(text[minus.end()]):
+        if minus and minus.end() < len(text) and text[minus.end()].isdecimal():
             kept.add(index)
         if not span.fields["sign"]:
             continue
@@ -296,9 +302,9 @@ def _rbnf_spans(text: str, tokens: Sequence[Token], request: Request) -> tuple[S
         after = text[number_end:].lstrip()
         group = text[number_end:number_end + 2]
         neighbours = []
-        if before and is_digit(before[-1]):
+        if before and before[-1].isdecimal():
             neighbours.append((index - 1, line_start + len(before) - 1))
-        if len(group) == 2 and group[0] in GROUP_SPACES and is_digit(group[1]):
+        if len(group) == 2 and group[0] in GROUP_SPACES and group[1].isdecimal():
             neighbours.append((index + 1, number_end + 1))
         if neighbours or (before and (before[-1] in _DASHES or before[-1] in symbols)) or after[:1] in symbols:
             kept.add(index)
@@ -358,7 +364,7 @@ class RbnfDecimal(Decimal):
 
     def numbers(self, text: str, request: Request) -> Sequence[Number]:
         sign_words = request.data.get("sign_words", FrozenMap())
-        return tuple(number for number in RBNF_CARDINAL.numbers(text, request)
+        return tuple(number for number in numbers_in(text, request)
                      if not (number.sign and number.sign not in sign_words)
                      and not (len(number.integer) > 1 and number.integer[0] == "0")
                      and (number.fraction is None or number.fraction.strip("0")))
@@ -371,6 +377,7 @@ _FRACTION = re.compile("[-+−]?[0-9]+/[0-9]+")
 _DATE = re.compile("[0-9]+/[0-9]+/[0-9]+|[0-9]+-[0-9]+-[0-9]+|[0-9]+[.][0-9]+[.][0-9]+")
 _HOUR = re.compile("[0-9][0-9]?")
 _JOINERS = "/:.,-–"
+_JOINER_DIGIT = re.compile(f"[{re.escape(_JOINERS)}][0-9]")
 _OPENERS = "([{«\"'“‘"
 """The opening brackets and quotes that may stand right before a word."""
 _DIGIT_RUN = re.compile("[0-9]+")
@@ -390,16 +397,21 @@ def _phone_pattern(spaces: str) -> re.Pattern:
     return re.compile(f"{wide}|(?:[+] ?)?{lead}[0-9]+(?:(?:{joiner})[0-9]+)*")
 
 
+@lru_cache(maxsize=8)
+def _grouped_number(spaces: str) -> re.Pattern:
+    return re.compile(f"0|[1-9][0-9]*|[1-9][0-9]{{0,2}}(?:[{re.escape(spaces)}][0-9]{{3}})+")
+
+
 def _cluster_edge(text: str, start: int, end: int) -> bool:
     """Whether no digit, and no cluster mark between two digits, continues text[start:end] on either side.
 
     A mark before a sign joins no two digits, so `-1/2` in `$12.-1/2` has an edge. `classify` holds it until a
     span reads `12`, as on a second pass."""
-    before_ok = start == 0 or not (is_digit(text[start - 1])
-                                   or (text[start - 1] in _JOINERS and start > 1 and is_digit(text[start - 2])
-                                       and is_digit(text[start])))
-    after_ok = end == len(text) or not (is_digit(text[end])
-                                        or (text[end] in _JOINERS and end + 1 < len(text) and is_digit(text[end + 1])))
+    before_ok = start == 0 or not (text[start - 1].isdecimal()
+                                   or (text[start - 1] in _JOINERS and start > 1 and text[start - 2].isdecimal()
+                                       and text[start].isdecimal()))
+    after_ok = end == len(text) or not (text[end].isdecimal()
+                                        or (text[end] in _JOINERS and end + 1 < len(text) and text[end + 1].isdecimal()))
     return before_ok and after_ok
 
 
@@ -514,13 +526,13 @@ def whole_part(text: str, start: int, end: int, gaps: Sequence[str] = MIXED_GAPS
     cluster mark between two digits touches it, as in `A2 1/2`, `1,2 1/2`, `1:2 1/2` and `3-2 1/2`, or when another
     group of digits and a gap stand before it or after the fraction, as in `5 1 1/2` and `1 1/2 3`."""
     gap = start - 1
-    if gap < 1 or text[gap] not in gaps or not is_digit(text[gap - 1]):
+    if gap < 1 or text[gap] not in gaps or not text[gap - 1].isdecimal():
         return None
     begin = gap - 1
-    while begin and is_digit(text[begin - 1]):
+    while begin and text[begin - 1].isdecimal():
         begin -= 1
-    longer = (begin >= 2 and text[begin - 1] in gaps and is_digit(text[begin - 2])) \
-        or (end + 1 < len(text) and text[end] in gaps and is_digit(text[end + 1]))
+    longer = (begin >= 2 and text[begin - 1] in gaps and text[begin - 2].isdecimal()) \
+        or (end + 1 < len(text) and text[end] in gaps and text[end + 1].isdecimal())
     if longer or (begin and is_word_char(text[begin - 1])) or not _cluster_edge(text, begin, gap):
         return None
     return begin
@@ -566,7 +578,7 @@ class Fraction:
                                    and not (reads and any(reads_symbol(text, index, request)
                                                           for index in range(*match.span(symbol))))
                                    for match, symbol, other in beside)
-                signed_whole = begin and text[begin - 1] in SIGNS and not (begin > 1 and is_digit(text[begin - 2]))
+                signed_whole = begin and text[begin - 1] in SIGNS and not (begin > 1 and text[begin - 2].isdecimal())
                 keep = ("0" in (fold_digits(text[begin]), numerator[0], denominator[0]) or signed_whole or unit
                         or not (_free_before(text, begin, symbols) and _free_after(text, end, symbols))
                         or currency
@@ -601,6 +613,13 @@ class Idiom:
                 position = text.find(key, end)
 
 
+@lru_cache(maxsize=16)
+def _range_patterns(marks: tuple[str, ...]) -> tuple[re.Pattern, re.Pattern]:
+    """The pattern of two numbers that one of the marks joins, and the pattern of the marks."""
+    mark = "|".join(map(re.escape, marks))
+    return re.compile(f"[0-9]+(?:{mark})[0-9]+"), re.compile(mark)
+
+
 @dataclass(frozen=True)
 class Range:
     name: str = "range"
@@ -612,10 +631,9 @@ class Range:
         marks = request.data.get("range_marks", ())
         if not marks:
             return
-        mark = "|".join(map(re.escape, marks))
-        for written, matched_start, matched_end, start, end, prefix, suffix in _affixed_matches(
-                re.compile(f"[0-9]+(?:{mark})[0-9]+"), text, request):
-            low, high = re.split(mark, written)
+        pattern, split = _range_patterns(marks)
+        for written, matched_start, matched_end, start, end, prefix, suffix in _affixed_matches(pattern, text, request):
+            low, high = split.split(written)
             low_value, high_value = bounded_integer(low), bounded_integer(high)
             descending = high_value is not None and (low_value is None or low_value >= high_value)
             yield Span(start, end, Form.RANGE,
@@ -634,7 +652,7 @@ class DateNumeric:
             start, end = match.span()
             if not (_cluster_edge(text, start, end) and one_digit_set(text[start:end])):
                 continue
-            fields = tuple(re.split("[/.-]", match.group()))
+            fields = tuple(_DATE_SEPARATORS.split(match.group()))
             resolved = resolve_date(fields, request.params.date_order)
             bounds = _affixes(text, match.start(), match.end(), request.data)
             if resolved is None or bounds is None:
@@ -659,6 +677,15 @@ def _period_after(text: str, end: int, periods) -> tuple[str, int] | None:
             if text.startswith(spelling, end + gap) and (stop == len(text) or not is_word_char(text[stop])):
                 return period, stop
     return None
+
+
+@lru_cache(maxsize=32)
+def _clock_pattern(mark: str, seconds: bool, closes_hour: bool) -> re.Pattern:
+    mark = re.escape(mark)
+    minutes = "[0-9][0-9]" + (f"(?:{mark}[0-9][0-9])?" if seconds else "")
+    if closes_hour:
+        minutes = f"(?:{minutes})?"
+    return re.compile(f"[0-9][0-9]?{mark}{minutes}")
 
 
 @dataclass(frozen=True)
@@ -692,11 +719,8 @@ class TimeClock:
         folded = fold_digits(text)
         clocks = []
         for clock in data.get("clock_marks", ()):
-            mark = re.escape(clock["mark"])
-            minutes = "[0-9][0-9]" + (f"(?:{mark}[0-9][0-9])?" if clock["seconds"] else "")
-            if clock.get("closes_hour", False):
-                minutes = f"(?:{minutes})?"
-            clocks.append((re.compile(f"[0-9][0-9]?{mark}{minutes}"), clock["mark"], clock["needs"]))
+            pattern = _clock_pattern(clock["mark"], clock["seconds"], clock.get("closes_hour", False))
+            clocks.append((pattern, clock["mark"], clock["needs"]))
         for pattern, mark, needs in (*clocks, (_HOUR, "", "day_period")):
             for match in pattern.finditer(folded):
                 start, end = match.span()
@@ -743,7 +767,7 @@ def _starts_word(text: str, start: int) -> bool:
     it, or a dash right after a digit, which joins a range as in `%10-%20`."""
     before = text[start - 1] if start else " "
     return before.isspace() or before in _OPENERS \
-        or before in "-\u2013" and start >= 2 and is_digit(text[start - 2])
+        or before in "-\u2013" and start >= 2 and text[start - 2].isdecimal()
 
 
 @dataclass(frozen=True)
@@ -805,7 +829,7 @@ class Money:
         it: `Call 999 £ 5 now.` reads "five pounds". A number with a decimal comma in a variety with the decimal
         point reads only next to `€` (`_comma_decimals`). The whole part of a mixed number, as `$2` in `$2 1/2`, is no
         amount."""
-        every_symbol = currency_symbols(request)
+        every_symbol = tuple(pair for pair in currency_symbols(request) if pair[0] in text)
         euro = tuple((symbol, code) for symbol, code in every_symbol if code == "EUR")
         scales = sorted(request.data.get("scales", FrozenMap()), key=len, reverse=True)
         numbers = [(number, every_symbol) for number in self.numbers(text, tokens, request)]
@@ -930,13 +954,13 @@ class Measure:
 
 def _per_unit(text: str, end: int) -> bool:
     """Whether a slash and a letter continue a unit, as in `m/s` when the table holds only `m`."""
-    return end + 1 < len(text) and text[end] == "/" and is_letter(text[end + 1])
+    return end + 1 < len(text) and text[end] == "/" and text[end + 1].isalpha()
 
 
 def _elided(text: str, end: int, data) -> bool:
     """Whether a mark of `elision_marks` and a letter continue a unit, as in `l'eau` after `3 l` in French: the
     unit symbol is the first letter of an elided word."""
-    return end + 1 < len(text) and text[end] in data.get("elision_marks", ()) and is_letter(text[end + 1])
+    return end + 1 < len(text) and text[end] in data.get("elision_marks", ()) and text[end + 1].isalpha()
 
 
 def _linked(text: str, end: int, marks: Sequence[str], by_start: dict[int, Number]) -> Number | None:
@@ -992,7 +1016,7 @@ _HOUR_GROUP = re.compile("([0-9]{1,2})(?:[.][0-9]{2})?")
 def _clean_start(text: str, start: int) -> bool:
     """Whether no word character, and no mark after a digit, touches the run from the left."""
     return start == 0 or not (is_word_char(text[start - 1])
-                              or (text[start - 1] in _JOINERS and start > 1 and is_digit(text[start - 2])))
+                              or (text[start - 1] in _JOINERS and start > 1 and text[start - 2].isdecimal()))
 
 
 def _clean_end(text: str, end: int) -> bool:
@@ -1002,18 +1026,18 @@ def _clean_end(text: str, end: int) -> bool:
     if end == len(text) or text[end].isspace():
         return True
     return text[end] in _CLOSERS and (end + 1 == len(text) or text[end + 1] in _CLOSERS
-                                      or not (is_digit(text[end + 1]) or text[end + 1] in _JOINERS + "+"))
+                                      or not (text[end + 1].isdecimal() or text[end + 1] in _JOINERS + "+"))
 
 
 def _glued_extent(text: str, start: int, end: int, symbols: frozenset[int] = frozenset()) -> tuple[int, int]:
     """The run and the digits and marks glued to it on each side, up to a space, a letter or a symbol that reads as
     words after it, less the opening marks before it and the closing marks after it."""
     first, last = start, end
-    while first and not (text[first - 1].isspace() or is_letter(text[first - 1])):
+    while first and not (text[first - 1].isspace() or text[first - 1].isalpha()):
         first -= 1
     while first < start and text[first] in _OPENERS:
         first += 1
-    while last < len(text) and not (text[last].isspace() or is_letter(text[last]) or last in symbols):
+    while last < len(text) and not (text[last].isspace() or text[last].isalpha() or last in symbols):
         last += 1
     while last > end and text[last - 1] in _CLOSERS:
         last -= 1
@@ -1092,7 +1116,7 @@ class Telephone:
         """The country code after a written `+` or `00`, or "". After `+`, alone or in brackets, a first group of up to
         three digits is the country code as written. After `00`, only a country code of the numbering plans counts,
         so `ISBN 0061959502` has none."""
-        plus = re.match("[(]?[+] ?[(]?([0-9]+)", written)
+        plus = _PLUS_CODE.match(written)
         if plus:
             first = plus[1]
             if 1 <= len(first) <= 3 and len(first) < len(digits):
@@ -1106,7 +1130,7 @@ class Telephone:
         """Whether a run of 7 to 15 digits holds its own evidence: a country code, a phone shape, or a trunk prefix
         and a length of a numbering plan of the region. A national number after the trunk prefix does not start with
         `0`, so `000 000 000` has no trunk evidence."""
-        digits = re.sub("[^0-9]", "", written)
+        digits = _NON_DIGITS.sub("", written)
         if not 7 <= len(digits) <= 15:
             return False
         # An area code in brackets with no `0` before other groups, as `(30) 22 48 93 52`, less a year, as
@@ -1123,18 +1147,18 @@ class Telephone:
         """Whether a run opens with an area code of 2 to 6 digits that starts with `0`, in any groups, then a slash or a
         dash with a space beside it, and a number of 5 digits or more, as in `0 40 / 33 44 11 33 50`. So
         `0930 – 1500`, `ISSN 0717 - 2877` and `010 001 001 - 3 7 1` have no such evidence."""
-        mark = re.search(" [/–-] ?|[/–-] ", written)
-        if not mark or not re.fullmatch("[(]?0[0-9() ]*", written[:mark.start()]):
+        mark = _AREA_MARK.search(written)
+        if not mark or not _AREA_CODE.fullmatch(written[:mark.start()]):
             return False
-        area, number = (re.sub("[^0-9]", "", part) for part in (written[:mark.start()], written[mark.end():]))
+        area, number = (_NON_DIGITS.sub("", part) for part in (written[:mark.start()], written[mark.end():]))
         return 2 <= len(area) <= 6 and len(number) >= 5
 
     def _grouped(self, written: str) -> bool:
         """Whether each part of a run between its dashes, slashes and brackets reads as one number: one group, or a
         head of 1 to 3 digits and groups of 3 that a group space joins, as `1 500 000` and `2010-2020`."""
-        number = re.compile(f"0|[1-9][0-9]*|[1-9][0-9]{{0,2}}(?:[{re.escape(self.spaces)}][0-9]{{3}})+")
+        number = _grouped_number(self.spaces)
         return all(number.fullmatch(part.strip(self.spaces))
-                   for part in re.split("[-–/()]", written) if part.strip(self.spaces))
+                   for part in _RUN_PARTS.split(written) if part.strip(self.spaces))
 
     def _parts(self, written: str) -> Iterator[str]:
         """The parts of the run between its spaces that hold 7 to 15 digits, less the whole run and the parts that
@@ -1146,7 +1170,7 @@ class Telephone:
                 digits = sum(char.isdigit() for char in part)
                 if digits > 15:
                     break
-                if digits >= 7 and len(part) < len(written) and not re.match("000[^0-9]", part):
+                if digits >= 7 and len(part) < len(written) and not _ZERO_GROUP.match(part):
                     yield part
 
     def _runs(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[tuple[Span, bool]]:
@@ -1188,6 +1212,9 @@ class Telephone:
         clock_marks = "|".join(re.escape(clock["mark"]) for clock in data.get("clock_marks", ()))
         links = "|".join(map(re.escape, data.get("list_links", ())))
         listed = re.compile(f",? (?:{links}) |, " if links else ", ")
+        mark_patterns = [re.compile(f" ?{re.escape(mark)}(?![^\\W_])") for mark in marks]
+        clock_mark_pattern = re.compile(f"(?:{clock_marks})[0-9]{{2}}") if clock_marks else None
+        clock_hour_pattern = re.compile(f"(?:{clock_hour})(?![^\\W\\d_])") if clock_hour else None
         spoken = {span.end: span.fields["spoken"] for span in Lexicon().find(text, tokens, request)} \
             if Form.LEXICON in request.params.forms else {}
         reach = self._reach(text, words, symbols, phone_words, function_words, spoken)
@@ -1202,9 +1229,9 @@ class Telephone:
             # A last group that a clock mark of the language follows leaves the run and reads as the time, as `8`
             # in `0800 123 456 8am` and `9` in `Sep 01 2012 9:41 PM`.
             clock = bool(tail and _DIGIT_RUN.search(written, 0, cut) and (
-                any(re.match(f" ?{re.escape(mark)}(?![^\\W_])", text[end:]) for mark in marks)
-                or (clock_marks and re.match(f"(?:{clock_marks})[0-9]{{2}}", text[end:]))
-                or (clock_hour and (hour := re.match(f"(?:{clock_hour})(?![^\\W\\d_])", text[start + cut + 1:]))
+                any(pattern.match(text[end:]) for pattern in mark_patterns)
+                or (clock_mark_pattern and clock_mark_pattern.match(text[end:]))
+                or (clock_hour_pattern and (hour := clock_hour_pattern.match(text[start + cut + 1:]))
                     and hour.end() > len(tail[0]))))
             if clock:
                 end, written = start + cut, written[:cut]
@@ -1222,7 +1249,7 @@ class Telephone:
             loose, direct = self._named(text, words, reach, start, end, shaped, short_code, function_words)
             gap = "" if named_end is None else "".join(c for i, c in enumerate(text[named_end:start], named_end)
                                                        if i not in covered)
-            named = loose or (named_end is not None and listed.fullmatch(re.sub(" {2,}", " ", gap)) is not None)
+            named = loose or (named_end is not None and listed.fullmatch(_SPACE_RUN.sub(" ", gap)) is not None)
             named_end = end if named else None
             unreadable = (plus and not country_code) or len(digits) > 15
             before = _DIGIT_RUN.findall(written, 0, cut)
@@ -1258,7 +1285,7 @@ class Telephone:
                 # and `030-477 05 342` would give quantities that the text does not hold. Such a run keeps a last
                 # group that may be a count, so that a second pass sees the same run, and the run is such a run with
                 # or without that group, as `(01 60) 9 76`.
-                if re.match(f"[{re.escape(_JOINERS)}][0-9]", text[end:]):
+                if _JOINER_DIGIT.match(text[end:]):
                     continue
                 stop = next((stop for stop in (end, start + cut if tail else None) if stop and _clean_start(text, start)
                              and any(shape.fullmatch(text, start, stop) for shape in kept_shapes)), None)
@@ -1361,8 +1388,8 @@ def speak_cldr_date(span: Span, context: SpanContext) -> str:
         "day": lambda: cardinal(fields["day"]),
         "ordinal_day": lambda: ordinal("day"),
         "month": lambda: cardinal(fields["month"]),
-        "month_name": lambda: re.sub("[0-9]+", lambda number: cardinal(number.group()),
-                                     months[fields["month"] - 1]),
+        "month_name": lambda: _DIGIT_RUN.sub(lambda number: cardinal(number.group()),
+                                             months[fields["month"] - 1]),
         "year": lambda: cardinal(fields["year"]),
         "ordinal_year": lambda: ordinal("year"),
     }
@@ -1493,7 +1520,7 @@ class OrdinalStop:
                     or not _cluster_edge(text, number.start, stop):
                 continue
             end = stop + 1
-            while end < len(text) and (is_letter(text[end]) or is_mark(text[end])):
+            while end < len(text) and (text[end].isalpha() or is_mark(text[end])):
                 end += 1
             if end > stop + 1 or (self.bare_stop and text[end:end + 1].isspace() and next_visible(text, end)):
                 yield Span(number.start, end, Form.ORDINAL,
@@ -1596,6 +1623,14 @@ _OPERAND_SIGNS = "-−+"
 """The signs that an operand of an expression may carry."""
 
 
+@lru_cache(maxsize=8)
+def _expression_patterns(operators: str) -> tuple[re.Pattern, re.Pattern, re.Pattern]:
+    """The patterns of an open operator, of the first operand and of an operator with its operand."""
+    operators = re.escape(operators)
+    return (re.compile(f" ?[{operators}]"), re.compile(f"[{_OPERAND_SIGNS}]?[0-9]+"),
+            re.compile(f"([{operators}])([{_OPERAND_SIGNS}]*[0-9]+)"))
+
+
 @dataclass(frozen=True)
 class Expression:
     """`5+3`, `2 × 2 = 4`, `-2+3=1`: operators between integers, with no letter on either side. Each integer may
@@ -1611,16 +1646,15 @@ class Expression:
     form: Form = Form.EXPRESSION
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        operators = re.escape("".join(request.data["operators"]))
-        open_operator = re.compile(f" ?[{operators}]")
+        open_operator, first_operand, pair = _expression_patterns("".join(request.data["operators"]))
         symbols = request.data["symbols"]
         for written, start, end in grouped_matches(request.data["patterns"]["expression"], text, request):
             if (not (is_bounded(text, start, end) and one_digit_set(text[start:end]))
                     or open_operator.match(text, end)):
                 continue
             written = written.replace(" ", "")
-            first = re.match(f"[{_OPERAND_SIGNS}]?[0-9]+", written).group()
-            pairs = re.findall(f"([{operators}])([{_OPERAND_SIGNS}]*[0-9]+)", written[len(first):])
+            first = first_operand.match(written).group()
+            pairs = pair.findall(written[len(first):])
             if not pairs:
                 continue
             signs, others = zip(*pairs)
@@ -1698,7 +1732,7 @@ class SpaceGroups:
             script = digit_script(text[start:end])
             if script is None or (start and is_word_char(text[start - 1])) or not _cluster_edge(text, start, end):
                 continue
-            digits = re.sub("[^0-9]", "", match.group())
+            digits = _NON_DIGITS.sub("", match.group())
             yield Span(start, end, Form.CARDINAL,
                        FrozenMap({"digits": digits, "sign": "", "lead": "", "prefix": "", "suffix": "",
                                   "script": script}), recognizer=self.name, keep=True)
