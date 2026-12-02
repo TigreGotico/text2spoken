@@ -30,8 +30,9 @@ minute, with `{0}` for the hour and `{1}` for the next hour. Any other minute, a
 ("en" or "et") no source gives, and a time with seconds stay as written. A word of `time_vetoes` after the time, as
 in `klokken 8.30 kr.`, makes it no time.
 
-A year after "i" reads in hundreds, as the class `Year` says. Money, percentages, measures, numeric dates, fractions
-and ordinals stay as written, as for a language with no file
+A year after "i" reads in hundreds, as the class `Year` says. An ordinal before a lowercase word that is no
+month name reads as an ordinal, as the class `Ordinal` says. Money, percentages, measures, numeric dates, fractions
+and other ordinals stay as written, as for a language with no file
 (design section 6.1). A say-as ordinal and a say-as date read as in a language with no file: the ordinal through the
 RBNF `da` rule set `spellout-ordinal-common`, with the corrections of `data/rbnf_corrections.json`, and the date by
 the CLDR `long` pattern.
@@ -48,7 +49,7 @@ from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import LanguageSpec, Request, Variety
 from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, Written, numbers_in,
                                           speak_cardinal, speak_cldr_date, speak_decimal, speak_lexicon,
-                                          written_shapes)
+                                          speak_ordinal, written_shapes)
 from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller
 from text2spoken.core.times import day_hour, twelve_hour
@@ -119,6 +120,38 @@ def speak_da_cardinal(span: Span, context: SpanContext) -> str:
         words = " ".join([*head, context.request.data["noun_one"].get(last, last)])
     return words
 
+@cache
+def month_names() -> frozenset[str]:
+    """The twelve CLDR month names of `data/cldr/da.dates.json`."""
+    path = files("text2spoken") / "data" / "cldr" / "da.dates.json"
+    return frozenset(json.loads(path.read_text(encoding="utf-8"))["months"])
+
+
+@dataclass(frozen=True)
+class Ordinal:
+    """Digits, a full stop, one space and a lowercase word that is no month name, as in `den 21. gang`: Danish
+    writes an ordinal as the number and a full stop (Retskrivningsordbogen, «enogtyvende», talord). A month name
+    after the stop shows a date, as in `21. maj`, and a capital or the end of the text can show the end of a
+    sentence, so these stay with the other recognizers."""
+    name: str = "ordinal"
+    form: Form = Form.ORDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        months = month_names()
+        for number in numbers_in(text, request):
+            stop = number.end
+            if number.fraction is not None or text[stop:stop + 2] != ". ":
+                continue
+            end = stop + 2
+            while end < len(text) and text[end].isalpha():
+                end += 1
+            word = text[stop + 2:end]
+            if word and word.islower() and word not in months:
+                yield Span(number.start, stop + 1, Form.ORDINAL,
+                           FrozenMap({"digits": number.integer, "marker": ".", "prefix": "", "suffix": "",
+                                      "script": number.script}), recognizer=self.name)
+
+
 def speak_time(span: Span, context: SpanContext) -> str:
     """The reading of `clock_readings` for the minute, with the hour and the next hour on the 12-hour face:
     `13.30` reads "halv to"."""
@@ -188,11 +221,11 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=(Variety("da-DK"),),
     data=DATA,
-    recognizers=(LEXICON, SHARED["time_clock"], Year(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, SHARED["time_clock"], Year(), Ordinal(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  SHARED["decimal"], CARDINAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_da_cardinal, Form.DECIMAL: speak_decimal,
-                 Form.DATE: speak_cldr_date, Form.YEAR: speak_year, Form.TIME: speak_time},
+                 Form.DATE: speak_cldr_date, Form.YEAR: speak_year, Form.ORDINAL: speak_ordinal, Form.TIME: speak_time},
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: ORDINAL, Form.YEAR: SPELLER},
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset(),
