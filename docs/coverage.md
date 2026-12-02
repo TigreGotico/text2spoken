@@ -33,9 +33,9 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 
-*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, Bengali, Danish, Hindi, Japanese and Korean read three, and Kabyle reads two. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
+*Figure: the forms that each language file reads. A large dot means the file reads the form. English reads the most forms, Danish and Japanese read four, Bengali, Hindi and Korean read three, and Kabyle reads two. The form `IDENTIFIER` has a column in no file, because no language file reads it, so the figure leaves it out.*
 
-English reads all 22 forms that any file reads. Danish, Hindi, Japanese and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
+English reads all 22 forms that any file reads. Danish reads cardinals, decimals, years and the lexicon. Japanese reads cardinals, dates, decimals and the lexicon. Hindi and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
 A tag with no language file reads only the forms that its number words give. When `ovos-number-parser` has a module for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
