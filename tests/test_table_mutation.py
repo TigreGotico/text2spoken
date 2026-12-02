@@ -171,7 +171,7 @@ ENTRIES = {
            "harmony_classifiers": "টে", "case_suffixes": "খানা", "year_words": "সালে"},
     "da": {"number_marks": "Latn", "sign_words": "-", "noun_one": "en", "year_prepositions": "i", "currencies": "Sc", "percent": "signs",
            "units": "kg", "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}),
-           "time_words": "klokken", "time_vetoes": "kr", "clock_readings": "15"},
+           "time_words": "klokken", "time_leads": "klokken er", "time_vetoes": "kr", "clock_readings": "15"},
     "hi": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "kab": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "ja": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},

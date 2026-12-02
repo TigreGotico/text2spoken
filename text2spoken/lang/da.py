@@ -21,7 +21,8 @@ is the full stop, as in "1.234 (et tusinde to hundrede og fire og tredive)" of t
 `digit_words` holds the words of 0 to 9. The sources above give "nul", "en", "to", "tre", "fire", "fem" and
 "syv"; "seks", "otte" and "ni" are the words of numtag. The sign word of the minus sign is "minus".
 
-A clock time with `.` or `:` between the hour and the minutes reads after "klokken", on the 12-hour face.
+A clock time with `.` or `:` between the hour and the minutes reads after "klokken" or "klokken er" (`time_leads`),
+on the 12-hour face. The same course book, page 63: "Det er tirsdag morgen. Klokken er 7.30."
 Styrelsen for International Rekruttering og Integration, "Lær dansk" (course book for course participants), section
 "Tid", page 55: "klokken fem (17.00)", "klokken halv to (13.30)", "klokken halv otte (7.30)". Studieskolen,
 "Hvad er klokken?": "Kvart over 12.", "Den er næsten kvart i 10". `clock_readings` holds these four readings by the
@@ -64,6 +65,7 @@ DATA = freeze({
     "clock_marks": [{"mark": ".", "seconds": False, "needs": "evidence"},
                     {"mark": ":", "seconds": False, "needs": "evidence"}],
     "time_words": ["klokken"],
+    "time_leads": ["klokken er"],
     "time_vetoes": ["kr", "kroner", "øre", "euro", "procent", "kg", "g", "km", "m", "cm", "mm", "l"],
     "clock_readings": {"0": "{0}", "15": "kvart over {0}", "30": "halv {1}", "45": "kvart i {1}"},
     "year_prepositions": ["i"],
