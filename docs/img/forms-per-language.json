@@ -149,6 +149,7 @@
    "ordinal",
    "percent",
    "range",
+   "roman",
    "telephone",
    "time"
   ],
@@ -219,6 +220,7 @@
    "money",
    "ordinal",
    "percent",
+   "roman",
    "symbol",
    "telephone",
    "time"

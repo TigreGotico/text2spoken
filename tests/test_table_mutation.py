@@ -23,11 +23,12 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
-          "it": {"phone_kept_shapes"},
+          "es": {"roman_nouns_before"},
+          "it": {"phone_kept_shapes", "roman_nouns_after"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Spanish `roman_nouns_before` and the Italian `roman_nouns_after`, which hold no noun, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
@@ -150,6 +151,7 @@ ES_ENTRIES = {
     "year_words": "en", "noun_gender": "día", "gender_suffixes": "a", "tonic_a": "arma", "patterns": "expression",
     "abbreviation_plurals": "vol.", "degree_marks": "º", "ordinal_leads": "el", "ordinal_follows": "de",
     "ordinal_determiners": "el", "feminine_determiners": "la",
+    "roman_nouns_after": "siglo", "roman_names": "Felipe", "roman_ordinal_limit": DELETE,
     "mixed_word": DELETE, "mixed_half": "other",
 }
 ENTRIES = {
@@ -194,6 +196,7 @@ ENTRIES = {
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",
+        "roman_nouns_before": "secolo", "roman_names": "Paolo", "roman_ordinal_limit": DELETE,
         "score_words": "a", "label_counted_nouns": "punto", "title_adjectives": "egregia",
         "adverb_verbs": "fa parte", "preposition_units": "secondo", "masculine_determiners": "lo",
         "kept_day_months": "24/7", "kept_links": "e", "partitive_words": "di", "time_words": "alle",

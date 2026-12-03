@@ -46,6 +46,10 @@ def digits(value, where: str) -> None:
     assert type(value) is str and value.isascii() and value.isdigit(), f"{where}: {value!r} is not ASCII digits"
 
 
+def count(value, where: str) -> None:
+    assert type(value) is int and value > 0, f"{where}: {value!r} is not a positive integer"
+
+
 def rgb(value, where: str) -> None:
     assert type(value) is str and len(value) == 6 and all(c in "0123456789abcdef" for c in value), \
         f"{where}: {value!r} is not six lowercase hex digits"
@@ -115,6 +119,7 @@ SHAPES: dict[str, Shape] = {
     "roman_nouns_after": WORDS,
     "roman_nouns_before": WORDS,
     "roman_names": WORDS,
+    "roman_ordinal_limit": count,
     "clock_marks": list_of(record(mark=word, seconds=boolean, needs=one_of("evidence", "day_period", "none"),
                                   optional={"closes_hour": boolean})),
     "color_words": WORDS,

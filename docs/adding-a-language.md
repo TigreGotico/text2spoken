@@ -403,6 +403,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `expression` | `EXPRESSION` | `number_marks`, `operators`, `patterns`, `symbols` | none |
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |
 | `space_groups` | `CARDINAL` | none | none |
+| `roman` | `ROMAN` | `roman_names`, `roman_nouns_after`, `roman_nouns_before`, `roman_ordinal_limit` | none |
 | `color` | `COLOR` | `color_words` | none |
 | `electronic` | `ELECTRONIC` | none | `electronic_schemes`, `electronic_tlds` |
 | `letters` | `LETTERS` | `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_label_nouns`, `letter_runs`, `letter_words` |
@@ -433,6 +434,7 @@ The shared verbalizers read these keys:
 | `speak_abbreviation` | `abbreviations`, `number_abbreviations`, `titles` | none |
 | `speak_idiom` | `idioms` | none |
 | `speak_color` | `digit_words` | `colors` |
+| `speak_roman` | none | none |
 
 `speak_fraction` reads a mixed number of a half, such as `2 1/2`, when the file gives `mixed_word` and `mixed_half`. `mixed_word` is the word between the two parts. `mixed_half` gives the half by gender, with the key `other` for any other gender or none. Portuguese gives `"mixed_word": "e"` and `"mixed_half": {"feminine": "meia", "other": "meio"}`. A file without these keys keeps every mixed number as written.
 
