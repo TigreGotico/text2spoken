@@ -137,6 +137,7 @@ AR_ENTRIES = {
 }
 ES_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_words": ",", "digit_words": "cero",
     "leads": "-", "range_word": DELETE, "range_marks": "-", "time_words": "las",
     "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}), "time_symbols": " h",
@@ -188,6 +189,7 @@ ENTRIES = {
     },
     "it": {
         "fraction_denominators": "1000",
+        "spaced_unit_symbols": "s",
         "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
         "scales": "milioni", "unit_symbols": "kg", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",

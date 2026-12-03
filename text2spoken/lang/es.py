@@ -126,6 +126,7 @@ DATA = freeze({
     },
     "scales": {"millones": "millones", "millón": "millón", "billones": "billones", "billón": "billón"},
     "percent": {"signs": ["%"], "position": "after", "word": "por ciento", "whole": "cien por cien"},
+    "spaced_unit_symbols": ["s"],
     "units": {
         "kg": {"one": "kilogramo", "other": "kilogramos", "many": "de kilogramos", "gender": "masculine"},
         "g": {"one": "gramo", "other": "gramos", "many": "de gramos", "gender": "masculine"},

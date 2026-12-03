@@ -217,3 +217,5 @@ es-260	es-MX	time	Salió a las 5:50.	Salió a diez para las seis.	RAE/ASALE, Dic
 es-261	es-ES	measure	Dura 30 s.	Dura treinta segundos.	CLDR 49 es units (Papers: cldr49_es_units.json): duration-second unitPattern-count-other {0} segundos	unchecked
 es-262	es-ES	measure	Dura 1 s.	Dura un segundo.	CLDR 49 es units (Papers: cldr49_es_units.json): duration-second unitPattern-count-one {0} segundo; RAE-ASALE, DPD 2.ª ed. provisional, «uno» 2.2: un before a masculine noun	unchecked
 es-263	es-ES	measure	Mide 25 m².	Mide veinticinco metros cuadrados.	CLDR 49 es units (Papers: cldr49_es_units.json): area-square-meter unitPattern-count-other {0} metros cuadrados	unchecked
+es-271	es-ES	none	Música de los 80s.	Música de los 80s.	design choice: the unit s reads only after a space (30 s); joined to digits, s is the English plural of a decade or an abbreviation, so the text stays as written	unchecked
+es-272	es-ES	none	Dura 30s.	Dura 30s.	design choice: the unit s reads only after a space (30 s); joined to digits, s is the English plural of a decade or an abbreviation, so the text stays as written	unchecked
