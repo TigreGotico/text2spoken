@@ -60,9 +60,10 @@ The raised letter gives the gender: the feminine is written "sustituyendo la º 
 «ordinales», 8). So `la 12.º generación` writes a feminine determiner and a masculine mark. No source chooses one of
 them, and the ordinal stays as written (design section 10).
 
-A Roman numeral after `siglo`, or after a masculine name of `roman_names`, reads as an ordinal up to ten and as a
+A Roman numeral after `siglo` or `siglos`, or after a masculine name of `roman_names`, reads as an ordinal up to ten and as a
 cardinal above it (DPD «números», 2.3 e, f): `siglo II` reads "siglo segundo", `Juan XXIII` "Juan veintitrés" and
-`siglo XXI` "siglo veintiuno". No source gives a feminine name an ordinal, so `Isabel II` stays as written.
+`siglo XXI` "siglo veintiuno". A numeral that `y` or `o` joins to one after `siglos` belongs to the noun, so `los siglos
+XIX y XX` reads "los siglos diecinueve y veinte". No source gives a feminine name an ordinal, so `Isabel II` stays as written.
 """
 from __future__ import annotations
 
@@ -157,7 +158,8 @@ DATA = freeze({
                "gender": "masculine"},
         "Hz": {"one": "hercio", "other": "hercios", "many": "de hercios", "gender": "masculine"},
     },
-    "roman_nouns_after": ["siglo"],
+    "roman_nouns_after": ["siglo", "siglos"],
+    "roman_feminine_nouns": [],
     "roman_nouns_before": [],
     "roman_names": ["Alejandro", "Alfonso", "Benedicto", "Carlos", "Clemente", "Eduardo", "Enrique", "Felipe",
                     "Fernando", "Francisco", "Gregorio", "Guillermo", "Inocencio", "Jaime", "Jorge", "Juan", "León",
