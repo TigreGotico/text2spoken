@@ -600,8 +600,9 @@ from text2spoken.core.recognizers import Decimal as CoreDecimal
 from text2spoken.core.recognizers import Measure as CoreMeasure
 from text2spoken.core.recognizers import Money as CoreMoney
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words, digit_run_matches,
-                                          numbers_in, signed, speak_decimal, speak_expression, speak_fraction,
+                                          numbers_in, signed, speak_decimal, speak_expression,
                                           speak_lexicon, speak_percent, speak_telephone)
+from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.spans import (Features, Span, SpanContext, Word, clause_breaks, clause_window,
                                     context_words)
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, spell_digits
@@ -1223,6 +1224,22 @@ def _range_word(before: Sequence[str], high: str, request: Request) -> str:
     horas`. With no article before the range, `a` stays (Ciberdúvidas 22241: "de cinco a seis horas")."""
     articles = request.data["range_articles"].get(before[-1].lower()) if before else None
     return _counted(articles, request, high) if articles is not None else request.data["range_word"]
+
+
+def speak_fraction(span: Span, context: SpanContext) -> str:
+    """`1/2` before a noun is the adjective `meio` or `meia`, which agrees with the noun (Priberam, "meio": "Que
+    indica a metade de um todo"; Ciberdúvidas 1102: "meio-dia e meia hora"), so `1/2 xícara` reads "meia xícara" and
+    `1/2 copo` "meio copo". The gender is the one of `_gender_of`, else masculine for a word in -o. Any other
+    fraction, and `1/2` before another word, reads as the core does."""
+    fields, request = span.fields, context.request
+    noun = context.after[0] if context.after else ""
+    gender = _gender_of(noun, request) if noun[:1].isalpha() else None
+    if gender is None and noun.lower().endswith(("o", "os")):
+        gender = MASCULINE
+    if fields["whole"] or gender is None or (fields["numerator"], fields["denominator"]) != ("1", "2"):
+        return core_speak_fraction(span, context)
+    halves = request.data["mixed_half"]
+    return signed(halves.get(gender.value, halves["other"]), fields["sign"], request)
 
 
 def speak_range(span: Span, context: SpanContext) -> str:
