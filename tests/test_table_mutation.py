@@ -287,6 +287,16 @@ def _failures(monkeypatch, spec) -> list[str]:
     return [r["id"] for r in rows(spec.code) if r["id"] not in KNOWN_ISSUES and _fails(r)]
 
 
+@pytest.fixture(autouse=True)
+def no_pt_lexicon(monkeypatch):
+    """The `pt` extra answers noun gender before `gender_suffixes`, which then decides no row. An install without
+    the extra reads the table, so the mutation runs without the lexicon."""
+    monkeypatch.setattr(import_module("text2spoken.lang.pt"), "_tugalex_noun_gender", lambda: None)
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
+    yield
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
+
+
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])
 def test_dropping_an_entry_fails_a_row(monkeypatch, code, table):
     spec = registry_with_stubs()[code]
