@@ -39,10 +39,13 @@ def test_the_usual_reading_of_midnight_names_the_night():
     assert normalize("00:00etan", "eu") == "gaueko hamabietan"
 
 
-def test_the_base_install_holds_the_basque_speller():
-    """`eu.py` reads cardinals with ovos-number-parser, which the base install holds (design section 12)."""
-    lines = [Requirement(line) for line in requires("text2spoken")]
-    assert "ovos-number-parser" in {line.name for line in lines if line.marker is None}
+def test_the_base_install_requires_a_numtag_with_basque_cardinals():
+    """`eu.py` reads cardinals through numtag, so the base install must exclude a numtag without Basque cardinals."""
+    numtag = [Requirement(line) for line in requires("text2spoken")]
+    numtag = [line for line in numtag if line.name == "numtag" and line.marker is None]
+    assert len(numtag) == 1
+    assert not numtag[0].specifier.contains("0.59.0", prereleases=True)
+    assert numtag[0].specifier.contains("0.59.1a2", prereleases=True)
 
 
 IDEMPOTENT = [
