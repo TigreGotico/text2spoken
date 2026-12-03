@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a255](https://github.com/TigreGotico/text2spoken/tree/0.0.2a255) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a254...0.0.2a255)
+
+**Merged pull requests:**
+
+- test\(pt-BR\): cite sources for the supported rows [\#982](https://github.com/TigreGotico/text2spoken/pull/982) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a254](https://github.com/TigreGotico/text2spoken/tree/0.0.2a254) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a253...0.0.2a254)
+
 ## [0.0.2a253](https://github.com/TigreGotico/text2spoken/tree/0.0.2a253) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a252...0.0.2a253)
