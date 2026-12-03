@@ -46,8 +46,9 @@ digit groups after a country code, `+34` or `0034`, stay as written. A fraction 
 `0,264 7`, stays as written, because the file reads no group in a fraction, and so does a run such as `3.141 592 6`,
 whose last group is short. Three digits before groups of two digits, as `981 12 34 56` or `400 00`, stay as written:
 CLDR 49 `gl` groups the digits of a number in threes (the pattern `#,##0.###`), so the run is no one number, and its
-first group read alone would give a wrong amount. A decimal reads as numtag writes it: the whole part, "coma" and
-the decimal part. A minus sign reads "menos": DRAG "menos", "Signo matemático que indica que un elemento
+first group read alone would give a wrong amount. A decimal with one digit after the comma reads "coma": DRAG
+"coma", "Dous coma cinco puntos (2,5)". A decimal with two or more digits reads the Xunta way, Xunta de Galicia,
+Números racionais, unidade 8, sec. 1.1: "16,725 → dezaseis unidades e setecentas vinte e cinco milésimas". A minus sign reads "menos": DRAG "menos", "Signo matemático que indica que un elemento
 se lle resta a outro. O signo menos represéntase cun trazo (-)".
 
 A fraction is a cardinal and the name of the part, from numtag, by NOMIG section 16.4 (Partitivos): "medio, -a",
@@ -186,7 +187,7 @@ class GalicianSpeller:
     section 16.1 (module docstring)."""
 
     def __init__(self):
-        self.numtag = NumtagSpeller({M: "masculine", F: "feminine"})
+        self.numtag = NumtagSpeller({M: "masculine", F: "feminine"}, fraction_from=2)
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         words = self.numtag.cardinal(digits, Features(), request)
