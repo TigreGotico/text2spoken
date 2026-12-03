@@ -322,7 +322,7 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min", "s"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "ml", "h", "min", "s"],
     "spaced_unit_symbols": ["s"],
     "roman_nouns_after": [],
     "roman_nouns_before": ["secolo"],
