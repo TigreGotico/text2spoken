@@ -647,3 +647,20 @@ def test_a_correction_replaces_whole_words_only():
 ])
 def test_galician_xunta_reading_is_for_a_bare_decimal_only(written, spoken):
     assert normalize(written, "gl-ES") == spoken
+
+
+@pytest.mark.parametrize("tag", ["en-GB", "pt-PT", "de-DE", "ru-RU"])
+def test_a_number_above_the_largest_scale_of_the_language_stays_as_written(tag, caplog):
+    """numtag raises a ValueError above its maximum, and the speller declines the span with one WARNING. """
+    huge = "7" + "0" * 129
+    with caplog.at_level(logging.WARNING, logger="text2spoken"):
+        assert normalize(f"n {huge} x", tag) == f"n {huge} x"
+    assert [record.getMessage().split(" at ")[0] for record in caplog.records] == [f"unread cardinal span '{huge}'"]
+    assert normalize("n 1000000000000000000000 x", tag) != "n 1000000000000000000000 x"
+
+
+def test_russian_declines_a_number_above_10_to_the_42_in_every_case_and_reads_the_one_below():
+    assert normalize("число " + "9" * 42, "ru") .startswith("число девятьсот девяносто девять дуодециллионов")
+    for digits in ("1" + "0" * 42, "1" + "0" * 49):
+        assert normalize(f"число {digits}", "ru") == f"число {digits}"
+        assert normalize(f"без {digits} рублей", "ru") == f"без {digits} рублей"
