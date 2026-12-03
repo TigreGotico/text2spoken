@@ -23,11 +23,12 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
-          "it": {"phone_kept_shapes"},
+          "es": {"roman_nouns_before"},
+          "it": {"phone_kept_shapes", "roman_nouns_after"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Spanish `roman_nouns_before` and the Italian `roman_nouns_after`, which hold no noun, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
@@ -74,6 +75,7 @@ DE_ENTRIES = {
 }
 FR_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zéro",
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
@@ -94,6 +96,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",
@@ -151,6 +154,7 @@ ES_ENTRIES = {
     "year_words": "en", "noun_gender": "día", "gender_suffixes": "a", "tonic_a": "arma", "patterns": "expression",
     "abbreviation_plurals": "vol.", "degree_marks": "º", "ordinal_leads": "el", "ordinal_follows": "de",
     "ordinal_determiners": "el", "feminine_determiners": "la",
+    "roman_nouns_after": "siglo", "roman_names": "Felipe", "roman_ordinal_limit": DELETE,
     "mixed_word": DELETE, "mixed_half": "other",
 }
 ENTRIES = {
@@ -196,6 +200,7 @@ ENTRIES = {
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",
+        "roman_nouns_before": "secolo", "roman_names": "Paolo", "roman_ordinal_limit": DELETE,
         "score_words": "a", "label_counted_nouns": "punto", "title_adjectives": "egregia",
         "adverb_verbs": "fa parte", "preposition_units": "secondo", "masculine_determiners": "lo",
         "kept_day_months": "24/7", "kept_links": "e", "partitive_words": "di", "time_words": "alle",
@@ -285,6 +290,16 @@ def _fails(row) -> bool:
 def _failures(monkeypatch, spec) -> list[str]:
     monkeypatch.setattr(loader, "_registry", lambda: dict.fromkeys((spec.code, *spec.serves), spec))
     return [r["id"] for r in rows(spec.code) if r["id"] not in KNOWN_ISSUES and _fails(r)]
+
+
+@pytest.fixture(autouse=True)
+def no_pt_lexicon(monkeypatch):
+    """The `pt` extra answers noun gender before `gender_suffixes`, which then decides no row. An install without
+    the extra reads the table, so the mutation runs without the lexicon."""
+    monkeypatch.setattr(import_module("text2spoken.lang.pt"), "_tugalex_noun_gender", lambda: None)
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
+    yield
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
 
 
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])

@@ -107,7 +107,7 @@ In strict mode the same call raises `UnreadFormError`, because the number stays 
 
 ## A library is missing
 
-text2spoken needs seven packages, and a normal install brings all of them. Its extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl`, `pt` and `ru` add nothing. The library imports its number and date libraries on first use, so a missing library shows as `ModuleNotFoundError` at the first number or date of a language, not at `import text2spoken`. One case gives no error: in a run of letters and digits that the library spells, a number library that is not installed makes it read the digits one by one. A pip install that is not given `--prerelease=allow` fails earlier, because the packages pin alpha releases; [Quickstart](quickstart.md#step-1-install-the-library) gives the install command.
+text2spoken needs seven packages, and a normal install brings all of them. Its extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl` and `ru` add nothing. The extra `pt` adds one package, tugalex, and Portuguese reads without it. The library imports its number and date libraries on first use, so a missing library shows as `ModuleNotFoundError` at the first number or date of a language, not at `import text2spoken`. One case gives no error: in a run of letters and digits that the library spells, a number library that is not installed makes it read the digits one by one. A pip install that is not given `--prerelease=allow` fails earlier, because the packages pin alpha releases; [Quickstart](quickstart.md#step-1-install-the-library) gives the install command.
 
 This example blocks the import of the date library of `pt-PT`, to show what a call does when that library is missing:
 

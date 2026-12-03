@@ -139,8 +139,8 @@ noun after the second number gives the first number another reading. No source g
 of such a pair, so the pair declines (design section 10).
 
 The gender of a number comes from the determiner right before it first, as in `as 2 melhores`. Else it comes from the
-noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the endings
-of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
+noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the
+`tugalex` noun lexicon when the `pt` extra is installed, then the endings of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
 Priberam gives the nouns in -ã as a "nome feminino" ("maçã", "lã", "irmã", "romã", "manhã"), so `gender_suffixes`
@@ -202,7 +202,8 @@ the prefix alone tells the two apart. A unit of `line_power_symbols` right after
 writes the exponent on the line, as a text with no superscript does, so `80 m2` reads as `80 m²`: "oitenta metros
 quadrados" (Priberam, "metro": "metro quadrado [...] Unidade de medida de superfície do Sistema Internacional (símbolo:
 m²)"). `unjoined_symbols` holds `ML`, the CLDR symbol of the megalitre, because CLDR also names `mL` the millilitre, so
-`ML` in capitals may be either unit, and `2ML` stays as written.
+`ML` in capitals may be either unit, and `2ML` stays as written. `spaced_unit_symbols` holds `s`, which reads as seconds only after a space, so `30 s`
+reads "trinta segundos" and a decade as `anos 80s` stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of pt-PT and pt), and
 a symbol with a currency sign reads with no list: `20 CHF` reads "vinte francos suíços" and `₹50` "cinquenta rupias
@@ -585,7 +586,7 @@ import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
-from functools import cache
+from functools import cache, lru_cache
 from importlib.resources import files
 
 from text2spoken.core import parsers
@@ -702,6 +703,7 @@ DATA = freeze({
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
+    "spaced_unit_symbols": ["s"],
     "decimal_unit_symbols": ["L"],
     "phone_words": ["telefone", "tel", "telemóvel", "telemóveis", "ligue", "ligar", "liga", "telefona", "fax",
                     "contacto", "contato", "celular"],
@@ -1042,9 +1044,35 @@ def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
     return (caller.get(word) or caller.get(word.lower())) if caller else None
 
 
-def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
+_LEXICON_GENDERS = {"m": MASCULINE, "f": FEMININE}
+
+
+@cache
+def _tugalex_noun_gender() -> Callable[[str], str | None] | None:
+    """`TugaLexicon.get_noun_gender` of the `pt` extra, or None when `tugalex` is not installed. The first call
+    imports it, and the answer stays for the process. A missing dependency of `tugalex` raises."""
+    try:
+        from tugalex import TugaLexicon
+    except ModuleNotFoundError as error:
+        if error.name != "tugalex":
+            raise
+        return None
+    return TugaLexicon.get_noun_gender
+
+
+@lru_cache(maxsize=4096)
+def _lexicon_gender(word: str) -> GrammaticalGender | None:
+    """The gender that `tugalex` gives the noun: masculine or feminine. A noun of both genders (`mf`) and an unknown
+    word give None, so that the tables of this file decide."""
+    lookup = _tugalex_noun_gender()
+    return _LEXICON_GENDERS.get(lookup(word)) if lookup else None
+
+
+def _gender_of(word: str, request: Request, lexicon: bool = True) -> GrammaticalGender | None:
     """The gender of a noun or a given name: `currency_noun_gender` for the word as written, then the `noun_gender`
-    parameter for the word or its lower case, then the `noun_gender` table, then the endings of `gender_suffixes`."""
+    parameter for the word or its lower case, then the `noun_gender` table, then `tugalex` when installed and
+    `lexicon` is true, then the endings of `gender_suffixes`. The lexicon lists a verb form that is also a noun, as
+    `são` is "saint", so a probe for a noun after a number passes `lexicon=False`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
@@ -1057,6 +1085,9 @@ def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
+    listed = _lexicon_gender(word) if lexicon else None
+    if listed is not None:
+        return listed
     for suffix, gender in data["gender_suffixes"]:
         if word.lower().endswith(suffix):
             return GrammaticalGender(gender)
@@ -1107,7 +1138,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
         return FEMININE
     if len(following) == 2 and following[0] in data["number_links"] and following[1].isdigit():
         third = context.after[2].lower() if len(context.after) > 2 else ""
-        if not third or _gender_of(third, request) is None:
+        if not third or _gender_of(third, request, lexicon=False) is None:
             return MASCULINE
         # A noun that the number counts follows the second number, so `vezes` is the noun, not a factor.
     after = list(context.after)
