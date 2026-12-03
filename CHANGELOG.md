@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a251...0.0.2a252)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a Roman list that starts with XL after a chapter noun [\#975](https://github.com/TigreGotico/text2spoken/pull/975) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a251](https://github.com/TigreGotico/text2spoken/tree/0.0.2a251) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a250...0.0.2a251)
@@ -304,17 +312,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a213...0.0.2a214)
 
-**Merged pull requests:**
-
-- fix\(gl\): read ordinals in figures [\#837](https://github.com/TigreGotico/text2spoken/pull/837) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a213](https://github.com/TigreGotico/text2spoken/tree/0.0.2a213) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a212...0.0.2a213)
-
-**Merged pull requests:**
-
-- fix\(gl\): masculine nouns in -a from DRAG [\#836](https://github.com/TigreGotico/text2spoken/pull/836) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a212](https://github.com/TigreGotico/text2spoken/tree/0.0.2a212) (2026-11-30)
 
