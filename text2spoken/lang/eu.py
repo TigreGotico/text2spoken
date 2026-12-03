@@ -2,10 +2,9 @@
 
 The rules come from the norms of Euskaltzaindia, the Basque academy (https://www.euskaltzaindia.eus/dok/arauak/):
 Araua 7 (cardinals), Araua 196 (abbreviations), Araua 197 (symbols) and Araua 203, "Zenbakizko adierazpenak",
-which holds the readings of cardinals, ordinals, fractions, decimals, percentages, times and dates. Section 5.4 of
-the design page `text2spoken-design.md` names ovos-number-parser for the Basque cardinal: it reads the 50 cardinals
-of the academy tables right. Ordinals, fractions and decimals follow the academy rules in this file, because
-ovos-number-parser misreads `milioigarren` and five of the 17 fractions of the tables.
+which holds the readings of cardinals, ordinals, fractions, decimals, percentages, times and dates. The Basque
+cardinal comes from numtag, which reads the 50 cardinals of the academy tables right. Ordinals, fractions and
+decimals follow the academy rules in this file.
 
 A Basque case ending joins the digits, as in `2024ko`, `25ean` and `15:00etan`, and a hyphen joins it to a symbol,
 as in `1 €-etik` (Araua 197, section 6.4). `attach` joins the ending to the last spoken word by the rules of
@@ -65,7 +64,7 @@ from text2spoken.core.recognizers import (SHARED, Range, SpaceGroups, _affixes, 
                                           digit_run_matches, numbers_in, signed, speak_cardinal, speak_decimal,
                                           speak_expression, speak_fraction, speak_lexicon, speak_ordinal)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
-from text2spoken.core.spellers import OvosNumberSpeller, _integer
+from text2spoken.core.spellers import NumtagSpeller, _integer
 from text2spoken.core.times import clock_fields, day_hour, twelve_hour
 from text2spoken.core.tokens import (Token, digit_script, fold_digits, is_bounded, is_mark, is_word_char,
                                      next_visible)
@@ -152,13 +151,13 @@ def genitive(words: str) -> str:
 
 
 class BasqueSpeller:
-    """ovos-number-parser for cardinals, and the academy rules for ordinals, decimals and fractions."""
+    """numtag for cardinals, and the academy rules for ordinals, decimals and fractions."""
 
     def __init__(self):
-        self.ovos = OvosNumberSpeller({})
+        self.numtag = NumtagSpeller({})
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.ovos.cardinal(digits, features, request)
+        return self.numtag.cardinal(digits, features, request)
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         return self.cardinal(digits, features, request)
@@ -897,7 +896,7 @@ LANGUAGE = LanguageSpec(
         Form.FRACTION: speak_fraction, Form.RANGE: speak_range, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
         Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("ovos-number-parser",),
+    writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     genders=frozenset(),
     default_gender=None,

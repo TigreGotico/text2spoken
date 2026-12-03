@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/eu.md`
 see: fr.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/eu.py` reads Basque: the standard language (batua) of the Euskaltzaindia norms. Its number words come from `ovos-number-parser`, which the base install holds.
+The file `text2spoken/lang/eu.py` reads Basque: the standard language (batua) of the Euskaltzaindia norms. Its cardinal words come from `numtag`, which the base install holds.
 
 ## What it reads
 
