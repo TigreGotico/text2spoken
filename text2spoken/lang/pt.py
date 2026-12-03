@@ -361,7 +361,8 @@ article 3267). So the time claims the written word: `Fecha às 16:00 horas` read
 `Fecha às 24:00 horas` reads "Fecha à meia-noite", because "meia-noite" and "meio-dia" name the hour with no unit
 (Priberam, "meia-noite" and "meio-dia"). A singular `hora` is claimed only after "uma hora", the reading of `1:00`.
 After any other reading it stays, as in `às 16:00 hora local`. A time with minutes and no `h`, as `10:30`, reads
-"dez e trinta" with no unit, so a written `horas` after it stays: "dez e trinta horas". A line break between the time
+"dez e trinta" with no unit. A written `horas` after it is the unit, so the time reads its units, as `10:30 h` does:
+"dez horas e trinta minutos" (Ciberdúvidas 30030: "23:30 («vinte e três horas e trinta minutos»)"). A line break between the time
 and the word keeps both. No source rules on the doubled word itself; the rule follows from the readings cited above.
 
 An hour and its minutes may also take a full stop. Ciberdúvidas 14648, "A grafia das horas": "Há quem prefira a
@@ -377,7 +378,7 @@ poderá entrar após as 16h.", "O ônibus chegará entre as 15h e as 16h." and "
 hoje.", and Ciberdúvidas 22241 writes "desde as cinco até às seis horas". The `as` after `e` reads when a time of
 this form ends right before `e`, as the second hour of `entre as 15h e as 16h` does. A bare `as`, `a`, `até` or
 `entre` also comes before an amount, so the number after it stays. A time reads as the colon form does: `Chego às
-10.30 horas.` reads "Chego às dez e trinta horas.", `às 9.30h` "às nove horas e trinta minutos", `às 10.30 da manhã`
+10.30 horas.` reads "Chego às dez horas e trinta minutos.", `às 9.30h` "às nove horas e trinta minutos", `às 10.30 da manhã`
 "às dez e trinta da manhã", `até à 1.30` "até à uma e trinta" and `às 24.00` "à meia-noite". With no such word, the
 number may write a decimal and stays as written (design section 10), as `Durou 1.30 h.` and `O índice fechou em
 10.30.` do. A word or a sign after the number that shows an amount keeps the reading of the number without the rule:
@@ -1543,6 +1544,8 @@ class Clock(TimeClock):
                 one_hour = fields["minute"] == 0 and day_hour(fields["hour"], fields["period"]) == 1
                 if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or one_hour):
                     span = replace(span, end=words[after].end)
+                elif words[after].text.lower() == "horas":
+                    span = replace(span, end=words[after].end, fields=FrozenMap({**fields, "suffix": "horas"}))
             spaced = word is not None and text[word.end:span.start].isspace() \
                 and not (span.fields["suffix"] or span.fields["period"])
             verb = word.text.lower() if spaced else ""
