@@ -458,9 +458,10 @@ because the digits wait on it.
 `roman_words` holds the numerals that are also an acronym or a word. After a noun of `roman_nouns`, a numeral of
 `roman_words` reads only after a noun of `roman_letter_nouns`, and only when no word in lowercase follows it, because
 the word that follows a size or an acronym names the thing it qualifies: `capítulo XL,` reads "capítulo quarenta", and
-`capítulo XL e XLI` and `categoria XL masculina` stay as written. A class, a group, a category, a level and a phase are
-labelled with letters too, as above, so after such a noun a numeral of `roman_words` is a label as often as a number,
-and it stays as written, as in `A Classe CL.` and `O grupo MC.`. A member of `roman_words` ends a list, as `MDC` in
+`categoria XL masculina` stays as written. A numeral of `roman_words` up to 100 reads when a list of numerals that are
+no word of `roman_words` follows it, so `capítulo XL e XLI` reads "capítulo quarenta e quarenta e um", and `capítulo MDC
+e MMC` stays as written. A class, a group, a category, a level and a phase are labelled with letters too, as above,
+so after such a noun a numeral of `roman_words` is a label as often as a number, and it stays as written, as in `A Classe CL.` and `O grupo MC.`. A member of `roman_words` ends a list, as `MDC` in
 `capítulo IV, MDC e MMC`. Any other numeral after a noun of `roman_nouns` reads with no cap. Each entry names a sentence
 of the measurement, or a source: CC (Wiktionary, "CC", Portuguese: "init of cartão de cidadão"), CD (mmf-135478 "Qual CD
 você quer escutar?"), CDI (mmf-493941 "O CDI varia"), CDL (mmf-065245 "O CDL alega"), CI (mmf-358222 "A
@@ -2266,11 +2267,17 @@ class Roman:
         clauses = capital_clauses(text, request)
         members: dict[int, str] = {}
 
-        def in_series(numeral: str, value: int, key: str, end: int) -> bool:
+        def listed(end: int) -> bool:
+            """Whether a list of numerals that are no word of `roman_words` follows the numeral that ends at `end`."""
+            following = _list_members(text, end, links)
+            return bool(following) and all(member not in numeral_words for _, _, member in following)
+
+        def in_series(numeral: str, value: int, key: str, end: int, first: bool = False) -> bool:
             if key in centuries:
                 return value <= 30
             return (len(numeral) >= 2 or (numeral in "IVX" and key in letter_nouns)) \
-                and (numeral not in numeral_words or key in letter_nouns and not word_follows(text, end))
+                and (numeral not in numeral_words
+                     or key in letter_nouns and (not word_follows(text, end) or first and value <= 100 and listed(end)))
 
         for match in re.finditer("[IVXLCDM]+", text):
             start, end = match.span()
@@ -2307,7 +2314,7 @@ class Roman:
                         and (title or len(numeral) >= 2 and value >= 11)
                 elif before[-1].lower() in centuries or noun is not None:
                     key = before[-1].lower() if before[-1].lower() in centuries else noun
-                    reads = in_series(numeral, value, key, end)
+                    reads = in_series(numeral, value, key, end, first=True)
                 elif previous.text in not_names or not before[-1][0].isupper():
                     reads = False
                 elif function_word and len(numeral) >= 2 and value <= 100 \
