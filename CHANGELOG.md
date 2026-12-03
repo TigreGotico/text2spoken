@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a253](https://github.com/TigreGotico/text2spoken/tree/0.0.2a253) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a252...0.0.2a253)
+
+**Merged pull requests:**
+
+- fix\(fr,pt,de\): the unit s needs a space after the number, and de reads m² [\#984](https://github.com/TigreGotico/text2spoken/pull/984) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(pt\): optional tugalex extra for noun gender [\#981](https://github.com/TigreGotico/text2spoken/pull/981) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a251...0.0.2a252)
@@ -295,10 +304,6 @@
 ## [0.0.2a217](https://github.com/TigreGotico/text2spoken/tree/0.0.2a217) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a216...0.0.2a217)
-
-**Merged pull requests:**
-
-- fix\(ca\): a scale noun takes de before the counted noun [\#842](https://github.com/TigreGotico/text2spoken/pull/842) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a216](https://github.com/TigreGotico/text2spoken/tree/0.0.2a216) (2026-12-01)
 
