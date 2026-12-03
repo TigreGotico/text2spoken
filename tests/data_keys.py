@@ -46,6 +46,10 @@ def digits(value, where: str) -> None:
     assert type(value) is str and value.isascii() and value.isdigit(), f"{where}: {value!r} is not ASCII digits"
 
 
+def count(value, where: str) -> None:
+    assert type(value) is int and value > 0, f"{where}: {value!r} is not a positive integer"
+
+
 def rgb(value, where: str) -> None:
     assert type(value) is str and len(value) == 6 and all(c in "0123456789abcdef" for c in value), \
         f"{where}: {value!r} is not six lowercase hex digits"
@@ -112,6 +116,10 @@ WORDS = list_of(word)
 SHAPES: dict[str, Shape] = {
     "abbreviations": map_of(word, reading),
     "case_suffixes": WORDS,
+    "roman_nouns_after": WORDS,
+    "roman_nouns_before": WORDS,
+    "roman_names": WORDS,
+    "roman_ordinal_limit": count,
     "clock_marks": list_of(record(mark=word, seconds=boolean, needs=one_of("evidence", "day_period", "none"),
                                   optional={"closes_hour": boolean})),
     "color_words": WORDS,
@@ -173,6 +181,7 @@ SHAPES: dict[str, Shape] = {
     "unit_symbols": WORDS,
     "unit_aliases": map_of(word, word),
     "unjoined_symbols": list_of(capitals),
+    "spaced_unit_symbols": WORDS,
     "decimal_unit_symbols": WORDS,
     "units": map_of(word, anything),
 }
@@ -204,7 +213,7 @@ READERS: dict[str, frozenset[str]] = {
     "kept_money": frozenset({"number_marks", "number_gaps", "proclitics", "case_suffixes", "symbols", "symbol_names",
                            "currencies", "currency_symbols"}),
     "measure": frozenset({"number_marks", "number_gaps", "elision_marks", "symbols", "units", "unit_symbols",
-                        "unit_aliases", "unjoined_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
+                        "unit_aliases", "unjoined_symbols", "spaced_unit_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
     "telephone": frozenset({"phone_words", "clock_marks", "day_periods", "phone_shapes", "phone_unit_shapes",
                           "phone_kept_shapes", "no_phone_shapes", "short_codes", "list_links", "operators", "symbols",
                           "proclitics", "case_suffixes", "function_words", "time_suffixes", "time_symbols",
@@ -215,6 +224,7 @@ READERS: dict[str, frozenset[str]] = {
     "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds",
                               "electronic_schemes"}),
     "space_groups": frozenset(),
+    "roman": frozenset({"roman_nouns_after", "roman_nouns_before", "roman_names", "roman_ordinal_limit"}),
     "letters": frozenset({"letter_names", "letter_vowels", "letter_onsets", "letter_codas", "letter_free_consonants",
                           "letter_runs", "letter_words", "letter_label_nouns"}),
     "symbol": SYMBOL_KEYS,
@@ -228,6 +238,7 @@ READERS: dict[str, frozenset[str]] = {
     "speak_decimal": frozenset({"sign_words"}),
     "speak_fraction": frozenset({"sign_words", "mixed_half", "mixed_word"}),
     "speak_ordinal": frozenset(),
+    "speak_roman": frozenset(),
     "speak_range": frozenset({"range_word"}),
     "speak_percent": frozenset({"percent", "sign_words"}),
     "speak_expression": frozenset({"operators", "sign_words"}),
@@ -259,7 +270,7 @@ OPTIONAL = frozenset({
     "proclitics", "case_suffixes", "time_suffixes", "time_vetoes", "time_leads", "time_symbols", "range_marks", "range_word", "day_periods",
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
-    "decimal_unit_symbols", "unit_aliases",
+    "decimal_unit_symbols", "unit_aliases", "spaced_unit_symbols",
     "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
     "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
 })

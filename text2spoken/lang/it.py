@@ -145,7 +145,13 @@ Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
 noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
 that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
-letters that read as units.
+letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
+"trenta secondi" and a decade as `anni 80s` stays as written.
+
+A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
+consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
+*Enrico VIII*"). So `XXI secolo` reads "ventunesimo secolo" and `Giovanni XXIII` "Giovanni ventitreesimo". No source
+gives a feminine name an ordinal, so `Elisabetta II` stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety): `15 €`
 reads "quindici euro", because CLDR `it` gives the euro one name for every plural category, and the Vocabolario
@@ -284,7 +290,7 @@ from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, numbers_in, signed, speak_decimal,
-                                          speak_expression, speak_telephone)
+                                          speak_expression, speak_roman, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import DateNumeric as CoreDateNumeric
 from text2spoken.core.recognizers import speak_cardinal as core_speak_cardinal
@@ -316,7 +322,15 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min"],
+    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min", "s"],
+    "spaced_unit_symbols": ["s"],
+    "roman_nouns_after": [],
+    "roman_nouns_before": ["secolo"],
+    "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",
+                    "Federico", "Ferdinando", "Filippo", "Francesco", "Giovanni", "Giulio", "Gregorio", "Guglielmo",
+                    "Innocenzo", "Leone", "Luigi", "Napoleone", "Paolo", "Pietro", "Pio", "Riccardo", "Sisto",
+                    "Umberto", "Urbano"],
+    "roman_ordinal_limit": 39,
     "dimension_marks": ["x", "×"],
     "dimension_word": "per",
     "operators": {"+": "più", "−": "meno", "×": "per", "=": "è uguale a"},
@@ -1197,13 +1211,14 @@ LANGUAGE = LanguageSpec(
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
-                 Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
+                 Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time, Form.MONEY: speak_money,
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression,
-        Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation,
+        Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
+        Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
         Form.TELEPHONE: speak_telephone,
     },
