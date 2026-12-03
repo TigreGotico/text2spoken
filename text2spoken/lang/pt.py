@@ -601,8 +601,9 @@ from text2spoken.core.recognizers import Decimal as CoreDecimal
 from text2spoken.core.recognizers import Measure as CoreMeasure
 from text2spoken.core.recognizers import Money as CoreMoney
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words, digit_run_matches,
-                                          numbers_in, signed, speak_decimal, speak_expression, speak_fraction,
+                                          numbers_in, signed, speak_decimal, speak_expression,
                                           speak_lexicon, speak_percent, speak_telephone)
+from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.spans import (Features, Span, SpanContext, Word, clause_breaks, clause_window,
                                     context_words)
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, spell_digits
@@ -1224,6 +1225,25 @@ def _range_word(before: Sequence[str], high: str, request: Request) -> str:
     horas`. With no article before the range, `a` stays (Ciberdúvidas 22241: "de cinco a seis horas")."""
     articles = request.data["range_articles"].get(before[-1].lower()) if before else None
     return _counted(articles, request, high) if articles is not None else request.data["range_word"]
+
+
+_PARTICIPLE_ENDINGS = ("ado", "ada", "ido", "ida")
+
+
+def speak_fraction(span: Span, context: SpanContext) -> str:
+    """`1/2` before a noun is the adjective `meio` or `meia`, which agrees with the noun (Priberam, "meio": "Que
+    indica a metade de um todo"; Ciberdúvidas 1102: "meio-dia e meia hora"), so `1/2 xícara` reads "meia xícara" and
+    `1/2 dia` "meio dia". The noun is a singular word of known gender (`_gender_of`). A plural, a participle in
+    -ado, -ada, -ido or -ida, a function word and a word of unknown gender leave the reading of the core, as does any
+    other fraction."""
+    fields, request = span.fields, context.request
+    noun = context.after[0] if context.after else ""
+    singular = noun[:1].isalpha() and not noun.lower().endswith(("s", *_PARTICIPLE_ENDINGS))
+    gender = _gender_of(noun, request) if singular else None
+    if fields["whole"] or gender is None or (fields["numerator"], fields["denominator"]) != ("1", "2"):
+        return core_speak_fraction(span, context)
+    halves = request.data["mixed_half"]
+    return signed(halves.get(gender.value, halves["other"]), fields["sign"], request)
 
 
 def speak_range(span: Span, context: SpanContext) -> str:
