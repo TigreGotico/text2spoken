@@ -156,3 +156,9 @@ def test_no_power_follows_a_power():
     request = Request(tag, variety, language, NormalizationParams())
     assert not _takes_power("m²")
     assert "m²" in units_at("5 m²²", 2, request) and "m²²" not in set(units_at("5 m²²", 2, request))
+
+
+def test_a_per_pattern_with_a_typographic_apostrophe_is_a_words_only_pattern():
+    from text2spoken.core.units import _words_only
+    assert _words_only("{0} all’ora")
+    assert not _words_only("{0} per 100 chilometri")

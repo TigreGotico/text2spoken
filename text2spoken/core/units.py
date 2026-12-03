@@ -36,7 +36,7 @@ def no_word(symbol: str) -> bool:
 
 
 def _words_only(pattern: str) -> bool:
-    return all(char.isalpha() or char.isspace() or char in "-'" for char in pattern.replace("{0}", ""))
+    return all(char.isalpha() or char.isspace() or char in "-'’" for char in pattern.replace("{0}", ""))
 
 
 @lru_cache(maxsize=64)
