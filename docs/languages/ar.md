@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/ar.md`
 see: ca.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its number words come from `ovos-number-parser`, which the base install holds.
+The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its number words come from `ovos-number-parser`, except the nominative ordinals from 1 to 99, which come from `numtag`. Both are in the base install. `numtag` writes no oblique form and no ordinal from 100, so those read through `ovos-number-parser`.
 
 ## What it reads
 

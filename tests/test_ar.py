@@ -31,6 +31,25 @@ def test_a_hint_gives_the_gender_of_the_counted_noun():
     assert render(analyze("العدد 3", "ar"), {6: Features(gender=GrammaticalGender.FEMININE)}) == "العدد ثلاث"
 
 
+def test_a_nominative_ordinal_to_99_reads_through_numtag_and_the_oblique_through_ovos_number_parser(monkeypatch):
+    # Wright 1896, sections 328-330: the ordinal of 21 is "al-haadii wa-l-'ishruuna" in the nominative. numtag
+    # writes the nominative only, so the oblique case needs ovos-number-parser.
+    from text2spoken.lang import ar
+
+    calls = []
+    real = ar.SPELLER.ovos.ordinal
+
+    def ovos_ordinal(digits, features, request):
+        calls.append(digits)
+        return real(digits, features, request)
+
+    monkeypatch.setattr(ar.SPELLER.ovos, "ordinal", ovos_ordinal)
+    assert normalize("القرن 21", "ar") == "القرن الحادي والعشرون"
+    assert calls == []
+    assert normalize("القرن 21", "ar", NormalizationParams(register="colloquial")) == "القرن الحادي والعشرين"
+    assert calls == ["21"]
+
+
 def test_the_colloquial_register_reads_a_rank_ordinal_and_a_construct_oblique():
     # The README lists this reading as a choice with no source: Ryding 2005, p. 343, note 11, gives the spoken
     # genitive-accusative for the tens only. The oblique forms are those of p. 359, l-Haadii wa-l-'ishriina in the
