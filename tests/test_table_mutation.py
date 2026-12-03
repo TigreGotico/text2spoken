@@ -74,6 +74,7 @@ DE_ENTRIES = {
 }
 FR_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zéro",
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
@@ -94,6 +95,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",

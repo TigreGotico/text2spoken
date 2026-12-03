@@ -68,6 +68,7 @@ UNITS = {
     "mg": {"one": "Milligramm", "other": "Milligramm", "gender": "neuter"},
     "km": {"one": "Kilometer", "other": "Kilometer", "gender": "masculine"},
     "m": {"one": "Meter", "other": "Meter", "gender": "masculine"},
+    "m²": {"one": "Quadratmeter", "other": "Quadratmeter", "gender": "masculine"},
     "cm": {"one": "Zentimeter", "other": "Zentimeter", "gender": "masculine"},
     "mm": {"one": "Millimeter", "other": "Millimeter", "gender": "masculine"},
     "km/h": {"one": "Kilometer pro Stunde", "other": "Kilometer pro Stunde", "gender": "masculine"},
@@ -79,7 +80,8 @@ UNITS = {
     "MB": {"one": "Megabyte", "other": "Megabyte", "gender": "neuter"},
 }
 """Regelwerk § 102 (1.1): `km/h (= Kilometer pro Stunde)`. Duden, "Grad": "20 Grad Celsius (20 °C)", and the noun
-stays unchanged after a number."""
+stays unchanged after a number. CLDR 49 de units, `area-square-meter`: "{0} Quadratmeter" in both plural
+categories, gender masculine."""
 
 DATA = freeze({
     # The default of `decimal_mark` in "defaults" selects the entry, so a dropped default reads the first one.
