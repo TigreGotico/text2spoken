@@ -358,6 +358,8 @@ UNITS = {
     "cm": _unit("centimètre"),
     "mm": _unit("millimètre"),
     "km/h": _unit("kilomètre par heure", other="kilomètres par heure", many="de kilomètres par heure"),
+    "mg/ml": _unit("milligramme par millilitre", other="milligrammes par millilitre",
+                   many="de milligrammes par millilitre"),
     "m/s": _unit("mètre par seconde", other="mètres par seconde", many="de mètres par seconde"),
     "tr/min": _unit("tour par minute", other="tours par minute", many="de tours par minute"),
     "l": _unit("litre"),
