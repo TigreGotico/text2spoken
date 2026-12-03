@@ -238,44 +238,34 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
            groups: bool = True) -> tuple[tuple[Span, ...], tuple[Span, ...], tuple[Span, ...]]:
     """The claimed spans, every span that holds characters (claimed, kept as written, or waiting), and the spans
     that hold characters as written, by the rules of sections 2.1 and 4.2. With `groups` false, no space joins
-    groups of digits: say-as `telephone`, `digits` and `characters` ask for every digit, so the say-as and the plain
-    analysis under it read a run group by group, as in `912 345 678` with no-break spaces (design section 17.4
-    step 3).
+    groups of digits: say-as `telephone`, `digits` and `characters` ask for every digit (design section 17.4 step 3).
 
     A span that one character joins to a digit run waits while no span reads that run, and no other span claims a
-    character of a waiting span. A claimed span wakes the waiting spans next to it, which are checked again in
-    claim order, as they would be on a second pass over the output. A `keep` span claims its characters and
-    stays out of the result, so its text stays as written. An `ELECTRONIC` span claims a token whole (section 4.5),
-    so it does not wait on a joined digit. A `LEXICON` span claims before every recognizer (section 4.2), so it
-    does not wait on a side where the key ends in a letter, or in a letter and its combining marks. On any other
-    side it waits like any span, because a number recognizer refuses digits that one character joins to a digit,
-    a symbol or an emoji. So with a key `cats`, `2,cats` reads "two,kats", and with a key `GPT-4`, `©` or `#️⃣`,
-    `GPT-4/5`, `©,2` and `#️⃣,2` stay as written. A waiting `SYMBOL` or `EMOJI` span holds no character, so no span
-    waits on it, and two spans cannot wait on each other through a symbol, as in `•∈$2§1`. A number abbreviation
-    before its number, as `n.º` in `5-n.º 5`, does not wait: it is a key only before a digit, so a second pass, which
-    reads the number after it, finds no key there and reads the `5` before it.
+    character of a waiting span. A claimed span wakes the waiting spans next to it, which are checked again in claim
+    order, as on a second pass over the output. A `keep` span claims its characters and stays out of the result.
+    An `ELECTRONIC` span claims a token whole (section 4.5), so it does not wait on a joined digit. A `LEXICON` span
+    claims before every recognizer (section 4.2) and does not wait on a side where the key ends in a letter, or in
+    a letter and its combining marks: with a key `cats`, `2,cats` reads "two,kats", and with a key `GPT-4`, `GPT-4/5`
+    stays as written. A waiting `SYMBOL` or `EMOJI` span holds no character, so no span waits on it. A number
+    abbreviation before its number, as `n.º` in `5-n.º 5`, does not wait: it is a key only before a digit.
 
     A space between groups of three digits joins them as a mark does, because the groups are one number (BIPM, SI
-    Brochure, 9th edition, section 5.4.4: the digits "may be divided into groups of three by a space"). So a span
-    that reads one group of `12 000` waits, as `€ 12` does in `€ 12 000`, and the run stays as written unless a span
-    reads it whole. A second pass, which finds the same groups, keeps it as written too.
+    Brochure, 9th edition, section 5.4.4). A span that reads one group of `12 000` waits, as `€ 12` does in
+    `€ 12 000`, and the run stays as written unless a span reads it whole.
 
     A word of a clause in capitals (`LETTERS`, section 4.6) stays as written while every other part of the clause
     stays as written in capitals. When another form claims a part, a part holds digits, or a part reads letter by
-    letter, as `ROMAN` claims `VI` in `CAPÍTULO VI DE`, the word reads in lower case, so a second pass, which sees
-    words in lower case and so no clause there, keeps it a word.
+    letter, as `ROMAN` claims `VI` in `CAPÍTULO VI DE`, the word reads in lower case, so a second pass keeps it a
+    word.
 
-    With a say-as (section 17), the recognizers of the language for the forms of the say-as claim first, whatever
-    `params.forms` holds, then the recognizer that takes the markup as evidence, then every recognizer of
-    `params.forms` with the params of the call with no say-as, as the plain reading reads. A span
-    of the say-as that its format refuses (`ResolvedSayAs.fits`) is no candidate, and nor is a span of the say-as that
-    cuts a span of the analysis with no say-as, claimed, kept as written or waiting: a URL, an e-mail address or a
-    phone number reads whole, as it reads with no say-as. Nor is a say-as span over the word next to a span that the
-    plain reading keeps as written, because that word is the evidence that keeps it. With `telephone`, a say-as span
-    that holds the kept span whole reads it, as `(212) 555-0199`, where the plain reading keeps `555-0199`. A say-as
-    span that waits holds its characters only against the other say-as spans: before the other recognizers claim, its
-    characters are free, so the other text reads as it reads with no say-as. So with `digits`, `Flight 12 at 10:30`
-    reads the time.
+    With a say-as (section 17), the recognizers of the language for the forms of the say-as claim first, then the
+    recognizer that takes the markup as evidence, then every recognizer of `params.forms` with the params of the
+    call with no say-as. A say-as span is no candidate when its format refuses it (`ResolvedSayAs.fits`), when it
+    cuts a span of the plain analysis (a URL, an e-mail address or a phone number reads whole), or when it covers
+    the word next to a span that the plain reading keeps as written, because that word is the evidence that keeps
+    it. With `telephone`, a say-as span that holds the kept span whole reads it, as `(212) 555-0199`, where the
+    plain reading keeps `555-0199`. A say-as span that waits holds its characters only against the other say-as
+    spans, so with `digits`, `Flight 12 at 10:30` still reads the time.
 
     An emoji sequence is one character to every other form, with `EMOJI` on or off, so a text reads as it reads with
     `😀` in place of the sequence (design section 4.7). The recognizers read the view of `emoji_view`, in which the
@@ -375,8 +365,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
             sides = ()
         if span.form is not Form.ELECTRONIC and _joined(view, span, read, holder, sides, grouped):
             if span.form not in (Form.SYMBOL, Form.EMOJI) and not (released and index < say_as_count):
-                for position in range(span.start, span.end):
-                    holder[position] = span
+                holder[span.start:span.end] = [span] * (span.end - span.start)
             for position in (position for side in sides for position in side):
                 neighbours.setdefault(position, []).append(index)
             continue

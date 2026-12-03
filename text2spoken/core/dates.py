@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 import json
 import re
-from functools import lru_cache
+from functools import cache, lru_cache
 from importlib.resources import files
 
 DATE_FIELDS = {"d": "day", "M": "month", "MMMM": "month_name", "y": "year"}
@@ -49,7 +49,7 @@ def resolve(fields: tuple[str, str, str], date_order: str) -> tuple[int, int, in
     return (year, month, day, order) if is_valid(year, month, day) else None
 
 
-@lru_cache(maxsize=1)
+@cache
 def date_locales() -> frozenset[str]:
     """The locales with a dates file of `scripts/extract_cldr.py`."""
     folder = files("text2spoken") / "data" / "cldr"
@@ -57,7 +57,7 @@ def date_locales() -> frozenset[str]:
                      if entry.name.endswith(".dates.json"))
 
 
-@lru_cache(maxsize=1)
+@cache
 def date_readings() -> dict[str, dict]:
     """The cited date readings of `data/date_readings.json`, by CLDR locale."""
     return json.loads((files("text2spoken") / "data" / "date_readings.json").read_text(encoding="utf-8"))["locales"]
