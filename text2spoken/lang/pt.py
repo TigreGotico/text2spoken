@@ -1243,7 +1243,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     fields, request = span.fields, context.request
     noun = context.after[0] if context.after else ""
     if (not fields["whole"] and not fields["sign"] and (fields["numerator"], fields["denominator"]) == ("1", "2")
-            and noun in request.data["half_of_words"]):
+            and noun.lower() in request.data["half_of_words"]):
         return request.data["half_noun"]
     singular = noun[:1].isalpha() and not noun.lower().endswith(("s", *_PARTICIPLE_ENDINGS))
     gender = _gender_of(noun, request) if singular else None

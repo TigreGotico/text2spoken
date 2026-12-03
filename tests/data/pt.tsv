@@ -1139,6 +1139,6 @@ pt-2247	pt-PT	fraction	Falta 1/2 dia para a festa.	Falta meio dia para a festa.	
 pt-2248	pt-BR	fraction	Faltam 1/2 do total.	Faltam metade do total.	Priberam, "metade": "cerca de metade da população foi afectada pelas cheias"; "caminhou até metade do percurso"	unchecked
 pt-2249	pt-BR	fraction	Use 1/2 xícaras.	Use um meio xícaras.	xícaras is a plural, which the half reading leaves to the core	unchecked
 pt-2250	pt-BR	fraction	Página 1/2 lida.	Página um meio lida.	lida is a participle, not a noun, so 1/2 keeps the reading of the core	unchecked
-pt-2260	pt-PT	fraction	Faltam 1/2 dos alunos.	Faltam metade dos alunos.	Priberam, "metade": "cerca de metade da população foi afectada pelas cheias"; dos is de plus os, as da is de plus a	unchecked
+pt-2260	pt-PT	fraction	Faltam 1/2 dos alunos.	Faltam metade dos alunos.	Priberam, "metade": "cerca de metade da população foi afectada pelas cheias"; Priberam prints its examples with "de", "da" and "do" only and no printed example has "dos" or "das": the plural contraction reads the same way by design	unchecked
 pt-2261	pt-PT	fraction	Falta 1/2 da turma.	Falta metade da turma.	Priberam, "metade": "cerca de metade da população foi afectada pelas cheias"	unchecked
 pt-2262	pt-BR	fraction	Comprei 1/2 de um queijo.	Comprei metade de um queijo.	Priberam, "metade": "comprei metade de um queijo"	unchecked

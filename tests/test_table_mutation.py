@@ -123,6 +123,7 @@ PT_ENTRIES = {
     "hour_periods": "tarde", "number_links": "vírgula", "letter_label_nouns": "vitamina", "year_words": "desde",
     "honorific_refusing_next": "o", "honorific_agreeing_titles": "sra.",
     "roman_ordinal_limit": DELETE,
+    "half_noun": DELETE, "half_of_words": "dos",
     "mixed_word": DELETE, "mixed_half": "other",
 }
 AR_ENTRIES = {
