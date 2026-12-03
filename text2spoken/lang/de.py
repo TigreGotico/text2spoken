@@ -392,6 +392,18 @@ def speak_ordinal(span: Span, context: SpanContext) -> str:
     return SPELLER.ordinal(span.fields["digits"], _ordinal_features(context, gender), context.request)
 
 
+_PAIR_LINKS = frozenset({"und", "oder", "bis"})
+
+
+def _first_of_pair(context: SpanContext) -> SpanContext:
+    """The context of the first day in `am 5. und 6. März` and `vom 3. bis 5. Juni`. The weak adjective ending
+    after the article carries to every coordinated attribute, so the second day takes the case of the first."""
+    before = context.before
+    if len(before) > 2 and before[-1].lower() in _PAIR_LINKS and before[-2].isdigit():
+        return replace(context, before=before[:-2])
+    return context
+
+
 def speak_date(span: Span, context: SpanContext) -> str:
     """The day is an ordinal that agrees with the masculine "Tag": "der siebzehnte Oktober" (Regelwerk § 36
     (1.6)), "am dritten Mai", and "zwölfter März" with no article. A determiner of another gender belongs to
@@ -402,6 +414,7 @@ def speak_date(span: Span, context: SpanContext) -> str:
     year = SPELLER.year(str(fields["year"]), Features(), request) if fields["year"] is not None else None
     if fields["day"] is None:
         return f"{month} {year}"
+    context = _first_of_pair(context)
     determiner = _determiner(context)
     if determiner is not None and determiner.get("gender", "masculine") != "masculine":
         features = Features(gender=M)
