@@ -126,6 +126,7 @@ DATA = freeze({
     },
     "scales": {"millones": "millones", "millón": "millón", "billones": "billones", "billón": "billón"},
     "percent": {"signs": ["%"], "position": "after", "word": "por ciento", "whole": "cien por cien"},
+    "spaced_unit_symbols": ["s"],
     "units": {
         "kg": {"one": "kilogramo", "other": "kilogramos", "many": "de kilogramos", "gender": "masculine"},
         "g": {"one": "gramo", "other": "gramos", "many": "de gramos", "gender": "masculine"},
@@ -140,6 +141,9 @@ DATA = freeze({
                  "gender": "masculine"},
         "h": {"one": "hora", "other": "horas", "many": "de horas", "gender": "feminine"},
         "min": {"one": "minuto", "other": "minutos", "many": "de minutos", "gender": "masculine"},
+        "s": {"one": "segundo", "other": "segundos", "many": "de segundos", "gender": "masculine"},
+        "m²": {"one": "metro cuadrado", "other": "metros cuadrados", "many": "de metros cuadrados",
+               "gender": "masculine"},
         "°C": {"one": "grado Celsius", "other": "grados Celsius", "many": "de grados Celsius",
                "gender": "masculine"},
         "ºC": {"one": "grado Celsius", "other": "grados Celsius", "many": "de grados Celsius",

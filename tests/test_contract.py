@@ -549,10 +549,11 @@ def test_clause_12_checks_the_dependency_of_each_core_speller():
 @pytest.mark.parametrize("name", FILES)
 def test_a_language_file_reads_with_the_base_install(name):
     """Issue #153: every language reads with no extra. The base install holds each distribution that the file imports
-    and each one that its core spellers import."""
+    and each one that its core spellers import, except an optional one of `LAZY_ONLY`, which the file imports inside
+    a function and the extra of its language installs."""
     spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
     top, nested = contract._imports((files("text2spoken.lang") / f"{name}.py").read_text(encoding="utf-8"))
-    wanted = {contract.DISTRIBUTIONS[m] for m in top | nested if m in contract.DISTRIBUTIONS}
+    wanted = {contract.DISTRIBUTIONS[m] for m in top | (nested - contract.LAZY_ONLY) if m in contract.DISTRIBUTIONS}
     wanted |= {contract.SPELLER_DISTRIBUTIONS[type(s)] for s in contract._spellers(spec)
                if type(s) in contract.SPELLER_DISTRIBUTIONS}
     assert wanted <= contract.declared(requires("text2spoken"), "")

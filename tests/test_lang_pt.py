@@ -261,3 +261,18 @@ _NAME_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
 ])
 def test_the_noun_gender_parameter_gives_the_honorific_its_gender(text, expected):
     assert normalize(text, "pt-PT", _NAME_GENDERS) == expected
+
+
+@pytest.mark.parametrize("text", ["Leia o capítulo MDC e MMC.", "Leia o capítulo XL e MD.", "A categoria XL e XLI venceu."])
+def test_a_list_that_starts_with_a_roman_word_stays_as_written_unless_it_is_numerals_after_a_chapter(text):
+    assert normalize(text, "pt-PT") == text
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Use 1/2 xícara.", "Use meia xícara."),
+    ("Use 1/2 dia.", "Use meio dia."),
+    ("Use 3/4 xícara.", "Use três quartos xícara."),
+    ("Use 1/2.", "Use um meio."),
+])
+def test_one_half_before_a_noun_reads_meio_or_meia(text, expected):
+    assert normalize(text, "pt-BR") == expected

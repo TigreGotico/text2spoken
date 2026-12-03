@@ -145,7 +145,8 @@ Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
 noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
 that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
-letters that read as units.
+letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
+"trenta secondi" and a decade as `anni 80s` stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety): `15 €`
 reads "quindici euro", because CLDR `it` gives the euro one name for every plural category, and the Vocabolario
@@ -316,7 +317,8 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min"],
+    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min", "s"],
+    "spaced_unit_symbols": ["s"],
     "dimension_marks": ["x", "×"],
     "dimension_word": "per",
     "operators": {"+": "più", "−": "meno", "×": "per", "=": "è uguale a"},
