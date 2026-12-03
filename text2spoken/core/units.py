@@ -22,9 +22,10 @@ _NO_WORD = "0123456789/²³‰" + MICRO
 
 @lru_cache(maxsize=None)
 def cldr_data(tag: str) -> FrozenMap:
-    """The CLDR data file of a variety tag, read on first use."""
+    """The CLDR data file of a variety tag, read on first use, with the ASCII apostrophe for U+2019 as in the words
+    that the language files write."""
     path = files("text2spoken") / "data" / "cldr" / f"{tag}.json"
-    return freeze(json.loads(path.read_text(encoding="utf-8")))
+    return freeze(json.loads(path.read_text(encoding="utf-8").replace("\u2019", "'")))
 
 
 def no_word(symbol: str) -> bool:
@@ -36,7 +37,7 @@ def no_word(symbol: str) -> bool:
 
 
 def _words_only(pattern: str) -> bool:
-    return all(char.isalpha() or char.isspace() or char in "-'’" for char in pattern.replace("{0}", ""))
+    return all(char.isalpha() or char.isspace() or char in "-'" for char in pattern.replace("{0}", ""))
 
 
 @lru_cache(maxsize=64)
