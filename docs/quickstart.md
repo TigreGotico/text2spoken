@@ -25,7 +25,7 @@ This page installs text2spoken and makes a first call in four steps. Each step s
    uv pip install --prerelease=allow text2spoken
    ```
 
-Every language reads with the base install. The library uses no network and loads no model. The extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl`, `pt` and `ru` add nothing, and an install that names one still works.
+Every language reads with the base install. The library uses no network and loads no model. The extras `ar`, `ca`, `es`, `eu`, `fr`, `gl`, `it`, `nl` and `ru` add nothing, and an install that names one still works. The extra `pt` adds the tugalex noun lexicon, which improves the gender of Portuguese nouns; [Portuguese](languages/pt.md#the-pt-extra) shows how.
 
 ## Step 2: make the first call
 

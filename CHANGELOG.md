@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.0.2a253](https://github.com/TigreGotico/text2spoken/tree/0.0.2a253) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a252...0.0.2a253)
+
+**Merged pull requests:**
+
+- fix\(fr,pt,de\): the unit s needs a space after the number, and de reads m² [\#984](https://github.com/TigreGotico/text2spoken/pull/984) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(pt\): optional tugalex extra for noun gender [\#981](https://github.com/TigreGotico/text2spoken/pull/981) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a251...0.0.2a252)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a Roman list that starts with XL after a chapter noun [\#975](https://github.com/TigreGotico/text2spoken/pull/975) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a251](https://github.com/TigreGotico/text2spoken/tree/0.0.2a251) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a250...0.0.2a251)
+
+**Merged pull requests:**
+
+- refactor\(core\): simplify language, spans, dates and parsers [\#979](https://github.com/TigreGotico/text2spoken/pull/979) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(pt\): cite sources for 73 time, decimal and money rows [\#970](https://github.com/TigreGotico/text2spoken/pull/970) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(es,it\): read the unit symbol s as segundos, and es m² as metros cuadrados [\#967](https://github.com/TigreGotico/text2spoken/pull/967) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): 1/2 before a noun reads meio or meia [\#965](https://github.com/TigreGotico/text2spoken/pull/965) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a249...0.0.2a250)
@@ -277,10 +305,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a216...0.0.2a217)
 
-**Merged pull requests:**
-
-- fix\(ca\): a scale noun takes de before the counted noun [\#842](https://github.com/TigreGotico/text2spoken/pull/842) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a216](https://github.com/TigreGotico/text2spoken/tree/0.0.2a216) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a215...0.0.2a216)
@@ -293,19 +317,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a213...0.0.2a214)
 
-**Merged pull requests:**
-
-- fix\(gl\): read ordinals in figures [\#837](https://github.com/TigreGotico/text2spoken/pull/837) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(nl\): read a clock time as a digital clock shows it [\#833](https://github.com/TigreGotico/text2spoken/pull/833) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a213](https://github.com/TigreGotico/text2spoken/tree/0.0.2a213) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a212...0.0.2a213)
-
-**Merged pull requests:**
-
-- fix\(gl\): masculine nouns in -a from DRAG [\#836](https://github.com/TigreGotico/text2spoken/pull/836) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(fr\): a number after "des" passes the gender of the noun [\#832](https://github.com/TigreGotico/text2spoken/pull/832) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a212](https://github.com/TigreGotico/text2spoken/tree/0.0.2a212) (2026-11-30)
 
@@ -314,11 +328,6 @@
 ## [0.0.2a211](https://github.com/TigreGotico/text2spoken/tree/0.0.2a211) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a210...0.0.2a211)
-
-**Merged pull requests:**
-
-- fix\(nl\): read km/h as kilometres per hour [\#835](https://github.com/TigreGotico/text2spoken/pull/835) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(fr\): "numéros" labels a number like "numéro" [\#831](https://github.com/TigreGotico/text2spoken/pull/831) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a210](https://github.com/TigreGotico/text2spoken/tree/0.0.2a210) (2026-11-30)
 

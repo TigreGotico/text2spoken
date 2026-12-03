@@ -74,6 +74,7 @@ DE_ENTRIES = {
 }
 FR_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zéro",
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
@@ -94,6 +95,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",
@@ -285,6 +287,16 @@ def _fails(row) -> bool:
 def _failures(monkeypatch, spec) -> list[str]:
     monkeypatch.setattr(loader, "_registry", lambda: dict.fromkeys((spec.code, *spec.serves), spec))
     return [r["id"] for r in rows(spec.code) if r["id"] not in KNOWN_ISSUES and _fails(r)]
+
+
+@pytest.fixture(autouse=True)
+def no_pt_lexicon(monkeypatch):
+    """The `pt` extra answers noun gender before `gender_suffixes`, which then decides no row. An install without
+    the extra reads the table, so the mutation runs without the lexicon."""
+    monkeypatch.setattr(import_module("text2spoken.lang.pt"), "_tugalex_noun_gender", lambda: None)
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
+    yield
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
 
 
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])
