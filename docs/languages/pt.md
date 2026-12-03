@@ -109,7 +109,7 @@ A time with a full stop between the hour and the minutes reads only after a word
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Chego às 10.30 horas.` | `pt-PT` | Chego às dez e trinta horas. |
+| `Chego às 10.30 horas.` | `pt-PT` | Chego às dez horas e trinta minutos. |
 | `O peso desceu das 3.20 kg.` | `pt-PT` | O peso desceu das três vírgula vinte quilogramas. |
 | `O comboio parte às 9.30h.` | `pt-PT` | O comboio parte às nove horas e trinta minutos. |
 | `Espero até à 1.30 da manhã.` | `pt-PT` | Espero até à uma e trinta da manhã. |

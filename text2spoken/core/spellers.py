@@ -219,6 +219,11 @@ class NumtagSpeller:
         return self._spell(f"{_integer(integer or '0')}.{fraction}", features, request, decimals="number",
                            places=len(fraction))
 
+    def decimal_in_parts(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """The decimals as a whole part and a fraction: "16,725" reads sixteen units and 725 thousandths."""
+        return self._spell(f"{_integer(integer or '0')}.{fraction}", features, request, decimals="fraction",
+                           places=len(fraction))
+
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         return self._spell(f"{_integer(numerator)}/{_integer(denominator)}", features, request)
 

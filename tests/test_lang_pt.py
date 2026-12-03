@@ -59,6 +59,13 @@ def test_a_written_zero_second_is_not_read():
     assert normalize("às 17 h 34 min 00 s", "pt-PT") == "às dezassete horas e trinta e quatro minutos"
 
 
+@pytest.mark.parametrize(("text", "expected"), [("às 10:30 horas", "às dez horas e trinta minutos"),
+                                              ("às 10:30 hora local", "às dez e trinta hora local")])
+def test_a_written_horas_after_a_time_with_minutes_gives_the_units(text, expected):
+    """Ciberdúvidas 30030: 23:30 reads «vinte e três horas e trinta minutos». Only `horas` claims the unit."""
+    assert normalize(text, "pt-PT") == expected
+
+
 @pytest.mark.parametrize("strict", [False, True])
 def test_a_lexicon_entry_on_the_word_keeps_the_time_reading(strict):
     """An identity entry keeps "às" from every other recognizer (design section 11), so the word stays as written and
@@ -254,3 +261,13 @@ _NAME_GENDERS = NormalizationParams(noun_gender=FrozenMap({"pt": FrozenMap({
 ])
 def test_the_noun_gender_parameter_gives_the_honorific_its_gender(text, expected):
     assert normalize(text, "pt-PT", _NAME_GENDERS) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Use 1/2 xícara.", "Use meia xícara."),
+    ("Use 1/2 dia.", "Use meio dia."),
+    ("Use 3/4 xícara.", "Use três quartos xícara."),
+    ("Use 1/2.", "Use um meio."),
+])
+def test_one_half_before_a_noun_reads_meio_or_meia(text, expected):
+    assert normalize(text, "pt-BR") == expected
