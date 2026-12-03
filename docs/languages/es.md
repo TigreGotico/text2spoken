@@ -12,7 +12,9 @@ The file `text2spoken/lang/es.py` reads Spanish. Its number words come from `num
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, Roman numerals, dates, times, money, measures, percentages, telephone numbers, abbreviations and lexicon entries. A number agrees with its noun: `uno` takes the apocope `un` before a masculine noun, and the feminine `una` and `-ientas` before a feminine noun. A Roman numeral reads after `siglo` and after the name of a sovereign or pope in `roman_names`, such as `Felipe IV`. It reads as a masculine ordinal up to ten (`siglo II`, "siglo segundo") and as a cardinal above ten (`Luis XVI`, "Luis dieciséis"). A numeral that `y` or `o` joins to one after `siglos` takes the same noun: `los siglos XIX y XX`, as in the table below. Any other Roman numeral stays as written.
+The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, Roman numerals, dates, times, money, measures, percentages, telephone numbers, abbreviations and lexicon entries. A number agrees with its noun: `uno` takes the apocope `un` before a masculine noun, and the feminine `una` and `-ientas` before a feminine noun. A Roman numeral reads after `siglo` and after the name of a sovereign or pope in `roman_names`, such as `Felipe IV`. It reads as a masculine ordinal up to ten (`siglo II`, "siglo segundo") and as a cardinal above ten (`Luis XVI`, "Luis dieciséis"). Any other Roman numeral stays as written.
+
+A numeral that `y` or `o` joins to one after `siglos` takes the same noun: `los siglos XIX y XX`, as in the table below.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
