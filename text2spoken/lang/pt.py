@@ -697,6 +697,8 @@ DATA = freeze({
     "honorific_refusing_next": ["a", "as", "o", "os"],
     "mixed_word": "e",
     "mixed_half": {"feminine": "meia", "other": "meio"},
+    "half_noun": "metade",
+    "half_of_words": ["de", "do", "da", "dos", "das"],
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
@@ -1234,9 +1236,14 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     indica a metade de um todo"; Ciberdúvidas 1102: "meio-dia e meia hora"), so `1/2 xícara` reads "meia xícara" and
     `1/2 dia` "meio dia". The noun is a singular word of known gender (`_gender_of`). A plural, a participle in
     -ado, -ada, -ido or -ida, a function word and a word of unknown gender leave the reading of the core, as does any
-    other fraction."""
+    other fraction. Before "de", "do", "da", "dos" or "das" it is the noun "metade" (Priberam, "metade": "cerca de
+    metade da população foi afectada pelas cheias"; "caminhou até metade do percurso"), so `1/2 do total` reads
+    "metade do total"."""
     fields, request = span.fields, context.request
     noun = context.after[0] if context.after else ""
+    if (not fields["whole"] and not fields["sign"] and (fields["numerator"], fields["denominator"]) == ("1", "2")
+            and noun in request.data["half_of_words"]):
+        return request.data["half_noun"]
     singular = noun[:1].isalpha() and not noun.lower().endswith(("s", *_PARTICIPLE_ENDINGS))
     gender = _gender_of(noun, request) if singular else None
     if fields["whole"] or gender is None or (fields["numerator"], fields["denominator"]) != ("1", "2"):
