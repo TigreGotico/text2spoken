@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a249...0.0.2a250)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a time with written horas as hours and minutes [\#972](https://github.com/TigreGotico/text2spoken/pull/972) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(de\): an ordinal pair before a month keeps one declension [\#966](https://github.com/TigreGotico/text2spoken/pull/966) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(pt-BR\): cite Brazilian sources for the D. honorific rows [\#964](https://github.com/TigreGotico/text2spoken/pull/964) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: numtag writes the Catalan feminine cardinals; list each writer case in api.md [\#963](https://github.com/TigreGotico/text2spoken/pull/963) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a248...0.0.2a249)
@@ -254,10 +265,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a218...0.0.2a219)
 
-**Merged pull requests:**
-
-- fix\(core\): a web address does not read the http or https scheme [\#828](https://github.com/TigreGotico/text2spoken/pull/828) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a218](https://github.com/TigreGotico/text2spoken/tree/0.0.2a218) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a217...0.0.2a218)
@@ -312,17 +319,10 @@
 
 - fix\(nl\): read km/h as kilometres per hour [\#835](https://github.com/TigreGotico/text2spoken/pull/835) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(fr\): "numéros" labels a number like "numéro" [\#831](https://github.com/TigreGotico/text2spoken/pull/831) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(ja\): read a numeric date with the year first [\#827](https://github.com/TigreGotico/text2spoken/pull/827) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a210](https://github.com/TigreGotico/text2spoken/tree/0.0.2a210) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a209...0.0.2a210)
-
-**Merged pull requests:**
-
-- fix\(ca\): a number before a noun agrees with its gender [\#830](https://github.com/TigreGotico/text2spoken/pull/830) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(ja\): read a number next to a kanji or kana in kanji numerals [\#826](https://github.com/TigreGotico/text2spoken/pull/826) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(gl\): a number agrees with the gender of the noun after it [\#823](https://github.com/TigreGotico/text2spoken/pull/823) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a209](https://github.com/TigreGotico/text2spoken/tree/0.0.2a209) (2026-11-30)
 
