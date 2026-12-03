@@ -67,3 +67,17 @@ def test_with_tugalex(installed, tag, text, spoken):
 def test_without_tugalex(absent, tag, text, spoken):
     assert normalize(text, tag) == spoken
 
+
+
+@pytest.mark.parametrize("body, error", [("import tugalex_dependency_that_does_not_exist", ModuleNotFoundError),
+                                         ("raise ImportError('broken install')", ImportError)])
+def test_broken_install_raises(monkeypatch, tmp_path, body, error):
+    """Only a missing `tugalex` means "not installed"; a failing import inside it must not hide."""
+    (tmp_path / "tugalex").mkdir()
+    (tmp_path / "tugalex" / "__init__.py").write_text(body)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "tugalex", raising=False)
+    _forget_lexicon()
+    with pytest.raises(error):
+        pt._tugalex_noun_gender()
+    _forget_lexicon()

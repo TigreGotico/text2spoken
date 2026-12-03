@@ -1045,10 +1045,12 @@ _LEXICON_GENDERS = {"m": MASCULINE, "f": FEMININE}
 @cache
 def _tugalex_noun_gender() -> Callable[[str], str | None] | None:
     """`TugaLexicon.get_noun_gender` of the `pt` extra, or None when `tugalex` is not installed. The first call
-    imports it, and the answer stays for the process."""
+    imports it, and the answer stays for the process. A missing dependency of `tugalex` raises."""
     try:
         from tugalex import TugaLexicon
-    except ImportError:
+    except ModuleNotFoundError as error:
+        if error.name != "tugalex":
+            raise
         return None
     return TugaLexicon.get_noun_gender
 
