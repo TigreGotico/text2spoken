@@ -159,6 +159,10 @@ class _Registry(Mapping):
     def __contains__(self, code: object) -> bool:
         return code in LANGUAGE_MODULES
 
+    def get(self, code: str, default=None):
+        # Mapping.get would swallow a KeyError raised inside a language module's import as an unknown code.
+        return self[code] if code in LANGUAGE_MODULES else default
+
     def __iter__(self):
         return iter(LANGUAGE_MODULES)
 
@@ -303,6 +307,8 @@ def core_language(code: str) -> LanguageSpec:
     A decimal reads in the CLDR marks of the locale (`cldr_number_marks`) when the speller reads it: the parser when
     it reads 1.5, except in `RBNF_HELD_DECIMALS`; RBNF when the cardinal rule set has an `x.x` rule, in itself or in
     the rule set that its 0 rule names. Each other CLDR locale of the language whose marks differ is a variety.
+    The marks come from `symbols-numberSystem-<system>` of CLDR 49 cldr-numbers-full/main/<locale>/numbers.json, for
+    `latn`, `defaultNumberingSystem` and the native system.
 
     A numeric date stays as written. A say-as `date` reads through the `DATE` verbalizer: the `spoken_date` of
     ovos-date-parser where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when

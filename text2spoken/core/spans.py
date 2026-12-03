@@ -250,8 +250,9 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
     abbreviation before its number, as `n.º` in `5-n.º 5`, does not wait: it is a key only before a digit.
 
     A space between groups of three digits joins them as a mark does, because the groups are one number (BIPM, SI
-    Brochure, 9th edition, section 5.4.4). A span that reads one group of `12 000` waits, as `€ 12` does in
-    `€ 12 000`, and the run stays as written unless a span reads it whole.
+    Brochure, 9th edition, section 5.4.4: the digits "may be divided into groups of three by a space"). A
+    span that reads one group of `12 000` waits, as `€ 12` does in `€ 12 000`, and the
+    run stays as written unless a span reads it whole.
 
     A word of a clause in capitals (`LETTERS`, section 4.6) stays as written while every other part of the clause
     stays as written in capitals. When another form claims a part, a part holds digits, or a part reads letter by
