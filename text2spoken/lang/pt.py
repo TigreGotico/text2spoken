@@ -1226,16 +1226,19 @@ def _range_word(before: Sequence[str], high: str, request: Request) -> str:
     return _counted(articles, request, high) if articles is not None else request.data["range_word"]
 
 
+_PARTICIPLE_ENDINGS = ("ado", "ada", "ido", "ida")
+
+
 def speak_fraction(span: Span, context: SpanContext) -> str:
     """`1/2` before a noun is the adjective `meio` or `meia`, which agrees with the noun (Priberam, "meio": "Que
     indica a metade de um todo"; Ciberdúvidas 1102: "meio-dia e meia hora"), so `1/2 xícara` reads "meia xícara" and
-    `1/2 copo` "meio copo". The gender is the one of `_gender_of`, else masculine for a word in -o. Any other
-    fraction, and `1/2` before another word, reads as the core does."""
+    `1/2 dia` "meio dia". The noun is a singular word of known gender (`_gender_of`). A plural, a participle in
+    -ado, -ada, -ido or -ida, a function word and a word of unknown gender leave the reading of the core, as does any
+    other fraction."""
     fields, request = span.fields, context.request
     noun = context.after[0] if context.after else ""
-    gender = _gender_of(noun, request) if noun[:1].isalpha() else None
-    if gender is None and noun.lower().endswith(("o", "os")):
-        gender = MASCULINE
+    singular = noun[:1].isalpha() and not noun.lower().endswith(("s", *_PARTICIPLE_ENDINGS))
+    gender = _gender_of(noun, request) if singular else None
     if fields["whole"] or gender is None or (fields["numerator"], fields["denominator"]) != ("1", "2"):
         return core_speak_fraction(span, context)
     halves = request.data["mixed_half"]

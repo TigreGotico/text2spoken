@@ -258,7 +258,7 @@ def test_the_noun_gender_parameter_gives_the_honorific_its_gender(text, expected
 
 @pytest.mark.parametrize("text, expected", [
     ("Use 1/2 xícara.", "Use meia xícara."),
-    ("Use 1/2 litro.", "Use meio litro."),
+    ("Use 1/2 dia.", "Use meio dia."),
     ("Use 3/4 xícara.", "Use três quartos xícara."),
     ("Use 1/2.", "Use um meio."),
 ])
