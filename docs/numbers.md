@@ -25,6 +25,8 @@ This page shows how text2spoken reads numbers: cardinals, ordinals, decimals, fr
 
 The group mark and the decimal mark come from the language variety, so `1,234` is one number in English and `1.234` is one number in Portuguese. A number agrees with its noun in the languages that have grammatical gender or case. The language pages give the rules of each language, and [API](api.md#grammatical-agreement) shows how a caller gives the gender.
 
+A number above the largest named scale of the language stays as written, and the logger `text2spoken` writes one warning for it.
+
 The `scale` option chooses the word for 10^9 where the language has both:
 
 | Written | Spoken (`pt-PT`) | Spoken (`pt-PT`, `scale="short"`) |

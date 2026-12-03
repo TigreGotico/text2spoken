@@ -513,6 +513,14 @@ def scale_words() -> frozenset[str]:
     return frozenset(words)
 
 
+def ends_in_scale_word(digits: str, request: Request) -> bool:
+    """Whether numtag writes `digits` with a scale noun last. A number that numtag declines has none."""
+    try:
+        return SPELLER.cardinal(digits, Features(), request).split()[-1] in scale_words()
+    except DeclinedReading:
+        return False
+
+
 @lru_cache(maxsize=None)
 def month_names(tag: str) -> tuple[str, ...]:
     """The month names of ovos-date-parser, January first."""
@@ -932,7 +940,7 @@ class BeforeWord:
             if number.integer != "1" or number.end - number.start != 1:
                 if (not word.islower() or word in data["scales"] or word in data["label_determiners"]
                         or word in data["partitive_words"] or rest[:1] in ("'", "’") or (link := scale_link(word)) == ""
-                        or SPELLER.cardinal(number.integer, Features(), request).split()[-1] not in scale_words()):
+                        or not ends_in_scale_word(number.integer, request)):
                     continue
                 role, keep = "scale", link is None
             elif (word in data["score_words"] or after_score(text, number.start, request)

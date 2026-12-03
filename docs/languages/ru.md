@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/ru.md`
 see: zh.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/ru.py` reads Russian. Its number words come from numtag, which the base install holds.
+The file `text2spoken/lang/ru.py` reads Russian. Its number words come from numtag, which the base install holds. Every cardinal, ordinal and decimal reads through numtag. A number above 10^42 - 1, the largest that numtag names in Russian, stays as written in every case.
 
 ## What it reads
 
