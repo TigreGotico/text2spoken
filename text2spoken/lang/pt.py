@@ -139,8 +139,8 @@ noun after the second number gives the first number another reading. No source g
 of such a pair, so the pair declines (design section 10).
 
 The gender of a number comes from the determiner right before it first, as in `as 2 melhores`. Else it comes from the
-noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the endings
-of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
+noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the
+`tugalex` noun lexicon when the `pt` extra is installed, then the endings of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
 Priberam gives the nouns in -ã as a "nome feminino" ("maçã", "lã", "irmã", "romã", "manhã"), so `gender_suffixes`
@@ -583,7 +583,7 @@ import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
-from functools import cache
+from functools import cache, lru_cache
 from importlib.resources import files
 
 from text2spoken.core import parsers
@@ -1039,9 +1039,33 @@ def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
     return (caller.get(word) or caller.get(word.lower())) if caller else None
 
 
-def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
+_LEXICON_GENDERS = {"m": MASCULINE, "f": FEMININE}
+
+
+@cache
+def _tugalex_noun_gender() -> Callable[[str], str | None] | None:
+    """`TugaLexicon.get_noun_gender` of the `pt` extra, or None when `tugalex` is not installed. The first call
+    imports it, and the answer stays for the process."""
+    try:
+        from tugalex import TugaLexicon
+    except ImportError:
+        return None
+    return TugaLexicon.get_noun_gender
+
+
+@lru_cache(maxsize=4096)
+def _lexicon_gender(word: str) -> GrammaticalGender | None:
+    """The gender that `tugalex` gives the noun: masculine or feminine. A noun of both genders (`mf`) and an unknown
+    word give None, so that the tables of this file decide."""
+    lookup = _tugalex_noun_gender()
+    return _LEXICON_GENDERS.get(lookup(word)) if lookup else None
+
+
+def _gender_of(word: str, request: Request, lexicon: bool = True) -> GrammaticalGender | None:
     """The gender of a noun or a given name: `currency_noun_gender` for the word as written, then the `noun_gender`
-    parameter for the word or its lower case, then the `noun_gender` table, then the endings of `gender_suffixes`."""
+    parameter for the word or its lower case, then the `noun_gender` table, then `tugalex` when installed and
+    `lexicon` is true, then the endings of `gender_suffixes`. The lexicon lists a verb form that is also a noun, as
+    `são` is "saint", so a probe for a noun after a number passes `lexicon=False`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
@@ -1054,6 +1078,9 @@ def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
+    listed = _lexicon_gender(word) if lexicon else None
+    if listed is not None:
+        return listed
     for suffix, gender in data["gender_suffixes"]:
         if word.lower().endswith(suffix):
             return GrammaticalGender(gender)
@@ -1104,7 +1131,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
         return FEMININE
     if len(following) == 2 and following[0] in data["number_links"] and following[1].isdigit():
         third = context.after[2].lower() if len(context.after) > 2 else ""
-        if not third or _gender_of(third, request) is None:
+        if not third or _gender_of(third, request, lexicon=False) is None:
             return MASCULINE
         # A noun that the number counts follows the second number, so `vezes` is the noun, not a factor.
     after = list(context.after)
