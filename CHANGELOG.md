@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a248...0.0.2a249)
+
+**Merged pull requests:**
+
+- fix\(gl\): read decimals of two or more digits the Xunta way [\#960](https://github.com/TigreGotico/text2spoken/pull/960) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a248](https://github.com/TigreGotico/text2spoken/tree/0.0.2a248) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a247...0.0.2a248)
@@ -270,10 +278,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a215...0.0.2a216)
 
-**Merged pull requests:**
-
-- fix\(pt\): a number before outra vez counts no noun [\#821](https://github.com/TigreGotico/text2spoken/pull/821) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a215](https://github.com/TigreGotico/text2spoken/tree/0.0.2a215) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a214...0.0.2a215)
@@ -319,7 +323,6 @@
 - fix\(ca\): a number before a noun agrees with its gender [\#830](https://github.com/TigreGotico/text2spoken/pull/830) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(ja\): read a number next to a kanji or kana in kanji numerals [\#826](https://github.com/TigreGotico/text2spoken/pull/826) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(gl\): a number agrees with the gender of the noun after it [\#823](https://github.com/TigreGotico/text2spoken/pull/823) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): a determiner before a full stop gives the next number no gender [\#822](https://github.com/TigreGotico/text2spoken/pull/822) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a209](https://github.com/TigreGotico/text2spoken/tree/0.0.2a209) (2026-11-30)
 

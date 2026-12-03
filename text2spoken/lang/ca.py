@@ -4,16 +4,17 @@ The sources are the Ortografia catalana of the Institut d'Estudis Catalans (OIEC
 valencià of the Acadèmia Valenciana de la Llengua (DNV), the guide "Abreviacions" of the Generalitat de Catalunya
 (Criteris lingüístics 28, third edition, 2021), which the Optimot service publishes, and CLDR 49.
 
-Cardinals come from numtag (design section 5.4). The masculine words follow the
+Cardinals come from numtag (design section 5.4). It writes the masculine and the feminine words. The masculine words follow the
 rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents, centes", as in
 "vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of a number,
 only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes" and DNV
-"dos-cents dos-centes (o dos-cents dues-centes)". A number before mil and a number before a scale noun take no other
-rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". So the file changes the numtag words of a
-feminine number by this rule: un and dos become una and dues, also at the end of a compound, as "vint-i-una",
-and a word in -cents becomes -centes, with dues for dos. A number with a feminine form before mil stays as written,
-because no source of the file gives that form. A number with no un, dos or -cents word reads as numtag writes it,
-as "vint" for 20.
+"dos-cents dos-centes (o dos-cents dues-centes)". numtag writes "una" and "dues", also at the end of a compound, as
+"vint-i-una", and "-centes" for a hundred, with "dues" for dos. It also writes the feminine before "mil", as "dues mil",
+but no source of the file gives that form, so a feminine number before "mil" stays as written. `feminine` takes the
+masculine words that numtag writes and gives the words that change in the feminine; the file uses it only to find out
+whether a number changes in the feminine and whether the number stands before "mil". A number before a scale noun
+takes no other rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". A number with no un, dos or
+-cents word reads as numtag writes it, as "vint" for 20.
 
 A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
 before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un una", "2 dos dues", "200 dos-cents
@@ -208,11 +209,11 @@ VARIETIES = (
 
 
 FEMININE_ENDS = {"un": "una", "dos": "dues"}
+"""The words of a number that take the feminine, also at the end of a compound: DNV "un -a", "dos (o dos dues)"."""
 
 OPEN_E = {"è": "é"}
 """The central mark of an ordinal in -è also marks the Valencian -é: AVL, Diccionari normatiu valencià, «cinqué»:
 "cinqué -ena (o cinquè)", so `5è` reads "cinqué" in ca-ES-valencia."""
-"""The words of a number that take the feminine, also at the end of a compound: DNV "un -a", "dos (o dos dues)"."""
 
 ELIDING = "aeiouàèéíòóú"
 SEMIVOWELS = "iu"

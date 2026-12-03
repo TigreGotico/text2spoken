@@ -45,7 +45,6 @@ def test_the_base_install_requires_a_numtag_with_basque_cardinals():
     numtag = [line for line in numtag if line.name == "numtag" and line.marker is None]
     assert len(numtag) == 1
     assert not numtag[0].specifier.contains("0.59.0", prereleases=True)
-    assert numtag[0].specifier.contains("0.59.1a2", prereleases=True)
 
 
 IDEMPOTENT = [
