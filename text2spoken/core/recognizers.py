@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from types import MappingProxyType
 
-from text2spoken.core import parsers
+from text2spoken.core import parsers, roman
 from text2spoken.core.color import COLOR
 from text2spoken.core.currencies import cldr_part, currency_signs, currency_symbols, words_only
 from text2spoken.core.dates import date_locales, long_date
@@ -36,7 +36,7 @@ from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_scr
                                      is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form
+from text2spoken.params import FrozenMap, Form, GrammaticalGender
 
 _DATE_SEPARATORS = re.compile("[/.-]")
 _PLUS_CODE = re.compile("[(]?[+] ?[(]?([0-9]+)")
@@ -1739,11 +1739,49 @@ class SpaceGroups:
                                   "script": script}), recognizer=self.name, keep=True)
 
 
+@dataclass(frozen=True)
+class SeriesRoman:
+    """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
+    `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
+    apart. Any other numeral stays as written. The numeral reads as an ordinal up to `roman_ordinal_limit` and as a
+    cardinal above it. A numeral that a full stop and a capital letter follow is the initial of a name, so it stays."""
+    name: str = "roman"
+    form: Form = Form.ROMAN
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        after, before = frozenset(data["roman_nouns_after"]), frozenset(data["roman_nouns_before"])
+        names = frozenset(data["roman_names"])
+        for run in re.finditer("[IVX]+", text):
+            start, end = run.span()
+            value = roman.value(run.group())
+            if value is None or value > 39 or not is_bounded(text, start, end):
+                continue
+            word = re.search(r"(\w+) $", text[:start])
+            following = re.match(r" (\w+)", text[end:])
+            initial = re.match(r"\. [A-Z]", text[end:])
+            if (word and (word.group(1).lower() in after or (word.group(1) in names and not initial))) \
+                    or (following and following.group(1).lower() in before):
+                role = "ordinal" if value <= data["roman_ordinal_limit"] else "cardinal"
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+                           recognizer=self.name)
+
+
+def speak_roman(span: Span, context: SpanContext) -> str:
+    """The masculine ordinal or the cardinal of the value."""
+    request, fields = context.request, span.fields
+    digits = str(fields["value"])
+    if fields["role"] == "ordinal":
+        return request.language.spellers[Form.ORDINAL].ordinal(digits, Features(gender=GrammaticalGender.MASCULINE),
+                                                                request)
+    return request.language.spellers[Form.CARDINAL].cardinal(digits, Features(), request)
+
+
 LEXICON = Lexicon()
 CARDINAL = Cardinal()
 RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
                               Percent(), Money(), KeptMoney(), Measure(), Telephone(), Expression(), Abbreviation(),
-                              SpaceGroups(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
+                              SpaceGroups(), SeriesRoman(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""
