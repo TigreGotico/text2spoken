@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.2a248](https://github.com/TigreGotico/text2spoken/tree/0.0.2a248) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a247...0.0.2a248)
+
+**Merged pull requests:**
+
+- test: cite what the sources print for the Basque numtag floor and pt time rows [\#957](https://github.com/TigreGotico/text2spoken/pull/957) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(eu\): read cardinals through numtag [\#956](https://github.com/TigreGotico/text2spoken/pull/956) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: label the rows that rest on a design choice [\#954](https://github.com/TigreGotico/text2spoken/pull/954) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(gl\): join euros and cents with con [\#951](https://github.com/TigreGotico/text2spoken/pull/951) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- perf: import only the language that a call needs [\#949](https://github.com/TigreGotico/text2spoken/pull/949) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(pt\): cite the sources of the D. rows [\#948](https://github.com/TigreGotico/text2spoken/pull/948) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a246...0.0.2a247)
@@ -312,25 +325,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a208...0.0.2a209)
 
-**Merged pull requests:**
-
-- fix\(pt\): keep a Bible verse before "de \<book\>" unread [\#820](https://github.com/TigreGotico/text2spoken/pull/820) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a208](https://github.com/TigreGotico/text2spoken/tree/0.0.2a208) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a207...0.0.2a208)
 
-**Merged pull requests:**
-
-- feat: Galician language file [\#817](https://github.com/TigreGotico/text2spoken/pull/817) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a207](https://github.com/TigreGotico/text2spoken/tree/0.0.2a207) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a206...0.0.2a207)
-
-**Merged pull requests:**
-
-- fix\(it\): 1 after an elided article reads "uno" outside a date too [\#816](https://github.com/TigreGotico/text2spoken/pull/816) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a206](https://github.com/TigreGotico/text2spoken/tree/0.0.2a206) (2026-11-30)
 
