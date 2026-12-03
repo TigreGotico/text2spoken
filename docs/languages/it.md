@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/it.md`
 see: fr.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals, scale nouns and fractions come from the numtag writer, its decimals follow the CLDR RBNF `x.x` rule, and its dates and times from `ovos-date-parser`. The base install holds all of them.
+The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals, scale nouns and fractions come from the numtag writer, its decimals follow the CLDR RBNF `x.x` rule, and its dates and times from `chronologia`. The `it-SM` variety reads its dates and times through `ovos-date-parser`, because `chronologia` writes none for it. The base install holds all of them.
 
 ## What it reads
 
