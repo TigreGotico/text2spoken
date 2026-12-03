@@ -185,15 +185,13 @@ class OvosNumberSpeller:
 class NumtagSpeller:
     """numtag.spell. A value that numtag refuses declines the span. `cases` names the cases that numtag inflects
     in the language; a speller with no cases passes no case. `plural` is the numtag gender of a plural number, for a
-    language whose plural has one form for all genders. A decimal with `fraction_from` or more fraction digits reads
-    as a whole part and a fraction in thousandths and the like, not as one number with a decimal mark word."""
+    language whose plural has one form for all genders."""
 
     def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...] = (),
-                 plural: str | None = None, fraction_from: int | None = None):
+                 plural: str | None = None):
         self.gender_arg = dict(gender_arg)
         self.cases = cases
         self.plural = plural
-        self.fraction_from = fraction_from
 
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         """All the spellings of numtag, the standard one first."""
@@ -218,9 +216,13 @@ class NumtagSpeller:
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """The decimals as one number, with their written zeros: `1.80` reads eighty."""
-        as_fraction = self.fraction_from is not None and len(fraction) >= self.fraction_from
-        return self._spell(f"{_integer(integer or '0')}.{fraction}", features, request,
-                           decimals="fraction" if as_fraction else "number", places=len(fraction))
+        return self._spell(f"{_integer(integer or '0')}.{fraction}", features, request, decimals="number",
+                           places=len(fraction))
+
+    def decimal_in_parts(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """The decimals as a whole part and a fraction: "16,725" reads sixteen units and 725 thousandths."""
+        return self._spell(f"{_integer(integer or '0')}.{fraction}", features, request, decimals="fraction",
+                           places=len(fraction))
 
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         return self._spell(f"{_integer(numerator)}/{_integer(denominator)}", features, request)

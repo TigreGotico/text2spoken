@@ -635,3 +635,15 @@ def test_a_correction_replaces_whole_words_only():
     assert corrected("τρεις χίλιάδες", "el_GR") == "τρεις χιλιάδες"
     assert corrected("ร้อย", "th") == "ร้อย"
 
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("16,725", "dezaseis unidades e setecentas vinte e cinco milésimas"),
+    ("2,5", "dous coma cinco"),
+    ("1,25 kg", "un coma vinte e cinco quilogramos"),
+    ("3,75 %", "tres coma setenta e cinco por cento"),
+    ("-2,50 graos", "menos dous coma cincuenta graos"),
+    ("1,25 euros", "un coma vinte e cinco euros"),
+])
+def test_galician_xunta_reading_is_for_a_bare_decimal_only(written, spoken):
+    assert normalize(written, "gl-ES") == spoken
