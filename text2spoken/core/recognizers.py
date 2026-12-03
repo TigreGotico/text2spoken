@@ -941,6 +941,7 @@ class Measure:
                                                  and not is_word_char(text[at + len(u):at + len(u) + 1] or " ")))
                 found = next(((unit, ending) for unit in candidates
                               if (ending := _suffix(text, end + len(gap) + len(unit), data)) is not None
+                              and not (not gap and unit in data.get("spaced_unit_symbols", ()))
                               and not _per_unit(text, end + len(gap) + len(unit))
                               and not _elided(text, end + len(gap) + len(unit), data)), None)
                 if found is not None:

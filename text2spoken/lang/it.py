@@ -145,7 +145,8 @@ Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
 noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
 that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
-letters that read as units.
+letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
+"trenta secondi" and a decade as `anni 80s` stays as written.
 
 A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
 consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
@@ -321,7 +322,8 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min"],
+    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min", "s"],
+    "spaced_unit_symbols": ["s"],
     "roman_nouns_after": [],
     "roman_nouns_before": ["secolo"],
     "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",

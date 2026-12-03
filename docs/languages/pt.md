@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/pt.md`
 see: es.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/pt.py` reads Portuguese. The gender of a number comes from the determiner right before it, such as `as` or `outras`. With no determiner, it comes from the noun after the number: the `noun_gender` table and the endings of `gender_suffixes`. Else the number takes the default gender, the masculine. A noun in -ã, such as `maçãs`, is feminine, and the table holds the masculine ones, such as `clã`.
+The file `text2spoken/lang/pt.py` reads Portuguese. The gender of a number comes from the determiner right before it, such as `as` or `outras`. With no determiner, it comes from the noun after the number: the `noun_gender` table, the tugalex noun lexicon when the `pt` extra is installed, and the endings of `gender_suffixes`. Else the number takes the default gender, the masculine. A noun in -ã, such as `maçãs`, is feminine, and the table holds the masculine ones, such as `clã`.
 
 ## What it reads
 
@@ -35,7 +35,7 @@ The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, da
 | `O saldo é de -1 500 €.` | `pt-PT` | O saldo é de menos mil e quinhentos euros. |
 | `Falei com a sra.` | `pt-PT` | Falei com a senhora. |
 
-A number agrees with the noun that it counts. A determiner right before the number gives the gender first, for any entry of the noun. Else the `compound_noun_gender` table gives the gender of a compound of two or three words that starts after the number, such as `capital social` (masculine), with the longest compound first. Only spaces part the words of a compound, so a comma or other mark between two words ends the compound. Else the gender of a common noun comes from the `currency_noun_gender` table, then the `noun_gender` parameter, then the `noun_gender` table, then the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit. The parameter reads the word as written, then in lower case. [The API page](../api.md) gives an example.
+A number agrees with the noun that it counts. A determiner right before the number gives the gender first, for any entry of the noun. Else the `compound_noun_gender` table gives the gender of a compound of two or three words that starts after the number, such as `capital social` (masculine), with the longest compound first. Only spaces part the words of a compound, so a comma or other mark between two words ends the compound. Else the gender of a common noun comes from the `currency_noun_gender` table, then the `noun_gender` parameter, then the `noun_gender` table, then the tugalex noun lexicon when the `pt` extra is installed, then the endings of `gender_suffixes`, and a number before a unit takes the gender of the unit. The parameter reads the word as written, then in lower case. [The API page](../api.md) gives an example.
 
 The first ending of `gender_suffixes` that matches the word gives the gender. The feminine endings are -a, -ã, -dade, -agem, -ção, -ssão, -nsão, -isão, -usão, -rsão, -osão, -idão, -tude, -ice, -ície, -écie, -érie, -árie, -ose and -idez, each with its plural. The masculine ending is -grama. Said Ali (Grammatica Historica, 1931, pages 57 to 61; Gramática Elementar, 1966, pages 28 to 30) gives the rules: the abstract nouns in -ção, -são and -idão are feminine and the concrete nouns in -ão are masculine; the abstract nouns in -ice, the nouns in -ie, the nouns in -ose and the abstract nouns in -ude are feminine; the Greek nouns in -ma are masculine. No spelling tells an abstract noun from a concrete one, and none tells a Greek noun in -ma from `cama`, so the `noun_gender` table holds those nouns by name. It holds by name the masculine nouns that the feminine endings match and that its authors found, such as `coração`, `calção`, `poema`, `telefonema`, `índice`, `blusão`, `faisão`, `bidão`, `défice` and `coice`, and the augmentatives in -ão of a masculine noun, such as `maridão` and `partidão`. A masculine noun that the table does not hold reads in the feminine. It holds the feminine nouns that no ending gives, such as `chave`, `razão`, `metade`, `flor` and `voz`. A noun that names a person of either sex, such as `cúmplice`, takes the masculine. A noun with two genders and two common senses, such as `corte`, `moral` and `tapa`, has no entry and takes the gender of its ending, else the masculine. The endings -ice and -ose also end English loans and verb forms, such as `service`, `device`, `estude` and `cose`; the table holds the common loans by name, and any other word of these endings reads in the feminine.
 
@@ -109,7 +109,7 @@ A time with a full stop between the hour and the minutes reads only after a word
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Chego às 10.30 horas.` | `pt-PT` | Chego às dez e trinta horas. |
+| `Chego às 10.30 horas.` | `pt-PT` | Chego às dez horas e trinta minutos. |
 | `O peso desceu das 3.20 kg.` | `pt-PT` | O peso desceu das três vírgula vinte quilogramas. |
 | `O comboio parte às 9.30h.` | `pt-PT` | O comboio parte às nove horas e trinta minutos. |
 | `Espero até à 1.30 da manhã.` | `pt-PT` | Espero até à uma e trinta da manhã. |
@@ -138,6 +138,20 @@ In `pt-PT`, the space is the group mark (Norma Portuguesa 9, quoted in Ciberdúv
 | `O CPF 123 456 789 aparece na nota.` | `pt-BR` | stays as written |
 
 [Money, units and symbols](../money-units-and-symbols.md) describes the units, currencies and symbols of CLDR, which Portuguese reads. [Addresses, letters and emoji](../addresses-letters-and-emoji.md) describes the addresses and the emoji.
+
+## The pt extra
+
+`uv pip install --prerelease=allow "text2spoken[pt]"` installs [tugalex](https://github.com/TigreGotico/tugalex), a Portuguese noun lexicon. The base install reads Portuguese with no change, and the file imports tugalex only when it first needs the gender of a noun. Without tugalex, the tables and the endings of `gender_suffixes` give every gender.
+
+With the extra, a noun that the `noun_gender` table does not hold gets its gender from the lexicon, before the endings. The lexicon gives a masculine or a feminine gender. A noun of both genders, such as `artista`, and a word that the lexicon does not hold give no gender, and the endings decide as before. The `noun_gender` table and the `noun_gender` parameter come first, so the extra never changes a noun that they hold. A word after `vezes` and a second number, as `são` in `2 vezes 2 são 4`, is no noun that the number counts, so the lexicon is not asked.
+
+| Written | Tag | Base install | With `pt` |
+| --- | --- | --- | --- |
+| `Vi 2 fotos.` | `pt-PT` | Vi dois fotos. | Vi duas fotos. |
+| `Vi 2 ecossistemas e 2 hematomas.` | `pt-PT` | Vi duas ecossistemas e duas hematomas. | Vi dois ecossistemas e dois hematomas. |
+| `Vi 2 jesuítas.` | `pt-PT` | Vi duas jesuítas. | Vi dois jesuítas. |
+
+`foto` is a feminine noun that ends in -o, and `ecossistema`, `hematoma` and `jesuíta` are masculine nouns that end in -a. Priberam gives each gender.
 
 ## Varieties
 
