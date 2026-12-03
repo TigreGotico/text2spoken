@@ -537,6 +537,7 @@ DATA = freeze(
         "currencies": {"EUR": EURO, "USD": DOLLAR, "GBP": POUND, "CHF": FRANC, "CAD": CANADIAN},
         "percent": {"signs": ["%", "‰", "%o"], "position": "after", "word": "pour cent", "permille_word": "pour mille"},
         "units": UNITS,
+        "spaced_unit_symbols": ["s"],
         "symbols": {"%": "percent", "‰": "percent", "$": "money", "£": "money", "€": "money"},
         "operators": {"+": "plus", "−": "moins", "×": "fois", "÷": "divisé par", "=": "égale"},
         "color_words": ["couleur", "couleurs", "teinte", "teintes", "coloris", "rgb", "hexadécimal"],

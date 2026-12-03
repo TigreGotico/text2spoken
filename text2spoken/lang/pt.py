@@ -202,7 +202,8 @@ the prefix alone tells the two apart. A unit of `line_power_symbols` right after
 writes the exponent on the line, as a text with no superscript does, so `80 m2` reads as `80 m²`: "oitenta metros
 quadrados" (Priberam, "metro": "metro quadrado [...] Unidade de medida de superfície do Sistema Internacional (símbolo:
 m²)"). `unjoined_symbols` holds `ML`, the CLDR symbol of the megalitre, because CLDR also names `mL` the millilitre, so
-`ML` in capitals may be either unit, and `2ML` stays as written.
+`ML` in capitals may be either unit, and `2ML` stays as written. `spaced_unit_symbols` holds `s`, which reads as seconds only after a space, so `30 s`
+reads "trinta segundos" and a decade as `anos 80s` stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of pt-PT and pt), and
 a symbol with a currency sign reads with no list: `20 CHF` reads "vinte francos suíços" and `₹50` "cinquenta rupias
@@ -702,6 +703,7 @@ DATA = freeze({
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
+    "spaced_unit_symbols": ["s"],
     "decimal_unit_symbols": ["L"],
     "phone_words": ["telefone", "tel", "telemóvel", "telemóveis", "ligue", "ligar", "liga", "telefona", "fax",
                     "contacto", "contato", "celular"],
