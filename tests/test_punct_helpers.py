@@ -3,7 +3,7 @@ are written by hand from the `punctuation_names` table of Italian, not read back
 import pytest
 
 from text2spoken import NormalizationParams, normalize, punct2words, words2punct
-from text2spoken.errors import UnsupportedParameterError
+from text2spoken.errors import ArgumentTypeError, UnsupportedParameterError
 
 ON = NormalizationParams(punctuation="spoken")
 NAMES = ["punto e virgola", "punto interrogativo", "punto esclamativo", "puntini di sospensione", "aperta parentesi",
@@ -196,3 +196,9 @@ def test_a_language_with_no_table_raises(function):
 def test_the_arguments_are_checked(function):
     with pytest.raises(TypeError):
         function(5, "it")
+
+
+@pytest.mark.parametrize("helper", [punct2words, words2punct])
+def test_names_that_is_not_a_map_is_refused(helper):
+    with pytest.raises(ArgumentTypeError, match="names must be dict, not list"):
+        helper("ciao", "it", names=[(",", "pausa")])

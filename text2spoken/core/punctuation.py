@@ -5,8 +5,6 @@ The table is the `punctuation_names` data of the language, with the `punctuation
 reading that its recognizer gives."""
 from bisect import bisect_left
 
-import numtag
-
 from text2spoken.core.language import Request, lexicon_entries, resolve
 from text2spoken.core.pipeline import analyze
 from text2spoken.core.units import units_at
@@ -159,6 +157,7 @@ def punct2words(text: str, lang: str, names: dict[str, str] | None = None) -> st
     `names` maps a mark to its words and replaces the entries of the table of the language."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
+    require_type(names or {}, "names", dict)
     params = NormalizationParams(punctuation="spoken", punctuation_names=freeze({lang: names or {}}))
     analysis = analyze(text, lang, params)
     _table(analysis.request.data, lang, names)
@@ -215,6 +214,9 @@ def words2punct(text: str, lang: str, names: dict[str, str] | None = None) -> st
     number, as in `tre virgola cinque`, stays. `names` is as in `punct2words`."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
+    require_type(names or {}, "names", dict)
+    import numtag
+
     table = _table(resolve(lang, NormalizationParams()).data, lang, names)
     marks: dict[tuple[str, ...], str] = {}
     for mark, words in table.items():
