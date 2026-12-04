@@ -23,12 +23,12 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
           "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
-          "es": {"roman_nouns_before", "roman_feminine_nouns"},
+          "es": {"roman_nouns_before", "roman_feminine_nouns", "roman_article_numerals"},
           "it": {"phone_kept_shapes"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Spanish `roman_nouns_before` and `roman_feminine_nouns`, which hold no noun, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
@@ -201,6 +201,7 @@ ENTRIES = {
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",
         "roman_nouns_before": "secolo", "roman_nouns_after": "capitolo", "roman_feminine_nouns": "scena",
+        "roman_article_numerals": "I",
         "roman_names": "Paolo", "roman_ordinal_limit": DELETE,
         "score_words": "a", "label_counted_nouns": "punto", "title_adjectives": "egregia",
         "adverb_verbs": "fa parte", "preposition_units": "secondo", "masculine_determiners": "lo",

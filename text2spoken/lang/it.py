@@ -155,12 +155,13 @@ gives a feminine name an ordinal, so `Elisabetta II` stays as written.
 
 A Roman numeral after a noun of `roman_nouns_after` reads as an ordinal that agrees with the noun: `capitolo IV` reads
 "capitolo quarto" and `sezione III` "sezione terza". `roman_feminine_nouns` names the feminine nouns. Crusca 1077 says that
-in figures the ordinals "sono spesso rappresentati con i numeri romani" and that the ordinal follows "quando si voglia
-sottolineare una certa sequenza numerica"; Treccani, "numerali", gives "atto secondo, scena quarta". The nouns of a
-part of a work (capitolo, volume, tomo, libro, atto, scena, canto, articolo, paragrafo, titolo, parte, sezione) follow
-that sequence clause. A numeral that `e` or `o` or a comma joins to a numeral after such a
+in figures the ordinals "sono spesso rappresentati con i numeri romani" and that the ordinal follows "quando si vuole
+sottolineare una certa sequenza numerica"; Treccani, "numerali", gives "atto secondo, scena quarta". Only atto and scena
+are printed with their ordinals in the sources. The other nouns of a part of a work (capitolo, volume, tomo, libro,
+canto, articolo, paragrafo, titolo, sezione) extend that rule (design choice). `parte` is not listed: it also heads
+idioms such as `a parte X e Y`. A numeral that `e` or `o` or a comma joins to a numeral after such a
 noun belongs to the same noun, so `capitoli IV e V` reads "capitoli quarto e quinto" and `sezioni I, II e III` "sezioni
-prima, seconda e terza"; a lone `I` after a link stays, because it is as often an article. Above 39 and before a full
+prima, seconda e terza"; a lone `I` stays, because it is as often an article (`roman_article_numerals`), as in `capitolo I dati`. Above 39 and before a full
 stop and a capital letter (`capitolo V. Rossi`) a lone numeral stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety): `15 €`
@@ -336,9 +337,10 @@ DATA = freeze({
     "spaced_unit_symbols": ["s"],
     "roman_nouns_after": [
         "capitolo", "capitoli", "volume", "volumi", "tomo", "tomi", "libro", "libri", "atto", "atti", "scena", "scene",
-        "canto", "canti", "articolo", "articoli", "paragrafo", "paragrafi", "titolo", "titoli", "parte", "parti",
+        "canto", "canti", "articolo", "articoli", "paragrafo", "paragrafi", "titolo", "titoli",
         "sezione", "sezioni"],
-    "roman_feminine_nouns": ["scena", "scene", "parte", "parti", "sezione", "sezioni"],
+    "roman_article_numerals": ["I"],
+    "roman_feminine_nouns": ["scena", "scene", "sezione", "sezioni"],
     "roman_nouns_before": ["secolo"],
     "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",
                     "Federico", "Ferdinando", "Filippo", "Francesco", "Giovanni", "Giulio", "Gregorio", "Guglielmo",

@@ -160,6 +160,7 @@ DATA = freeze({
     },
     "roman_nouns_after": ["siglo", "siglos"],
     "roman_feminine_nouns": [],
+    "roman_article_numerals": [],
     "roman_nouns_before": [],
     "roman_names": ["Alejandro", "Alfonso", "Benedicto", "Carlos", "Clemente", "Eduardo", "Enrique", "Felipe",
                     "Fernando", "Francisco", "Gregorio", "Guillermo", "Inocencio", "Jaime", "Jorge", "Juan", "León",

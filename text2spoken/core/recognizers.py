@@ -1744,10 +1744,10 @@ class SeriesRoman:
     """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
     `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
     apart. A numeral that a word of `list_links` or a comma joins to a numeral after such a noun belongs to the same
-    noun, except a lone `I`, which is as often an article: `classi I, II e III`. Any other numeral stays as written.
+    noun, except a lone numeral of `roman_article_numerals`, which is as often an article: `classi I, II e III`. Any other numeral stays as written.
     The numeral reads as an ordinal up to `roman_ordinal_limit` and as a cardinal above it, in the feminine after a
     noun of `roman_feminine_nouns` (the role "ordinal feminine"). A lone numeral that a full stop and a capital letter
-    follow is the initial of a name, and a lone `I` before a capitalised word is an article, so each stays."""
+    follow is the initial of a name, and a lone numeral of `roman_article_numerals` before a word is an article, so each stays."""
     name: str = "roman"
     form: Form = Form.ROMAN
 
@@ -1755,6 +1755,7 @@ class SeriesRoman:
         data = request.data
         after, before = frozenset(data["roman_nouns_after"]), frozenset(data["roman_nouns_before"])
         names, feminine = frozenset(data["roman_names"]), frozenset(data["roman_feminine_nouns"])
+        articles = frozenset(data["roman_article_numerals"])
         links = "|".join(map(re.escape, data["list_links"]))
         joint = re.compile(rf" (?:{links}) |, ")
         member_noun, member_end = None, -1
@@ -1767,9 +1768,9 @@ class SeriesRoman:
             following = re.match(r" (\w+)", text[end:])
             initial = re.match(r"\. [A-Z]", text[end:])
             noun = word.group(1).lower() if word and word.group(1).lower() in after else None
-            if noun is None and member_noun and run.group() != "I" and joint.fullmatch(text[member_end:start]):
+            if noun is None and member_noun and run.group() not in articles and joint.fullmatch(text[member_end:start]):
                 noun = member_noun
-            article = run.group() == "I" and re.match(r" [^\W\d_a-z]", text[end:])
+            article = run.group() in articles and re.match(rf" (?!(?:{links}) [IVX])\w", text[end:])
             if noun and len(run.group()) == 1 and (initial or article):
                 continue
             if noun or (word and word.group(1) in names and not initial) \
