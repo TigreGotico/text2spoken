@@ -59,3 +59,80 @@ def test_a_plural_ordinal_reads_the_numtag_plural():
     request = resolve("ru-RU", NormalizationParams())
     assert SPELLER.ordinal("5", Features(case="genitive", number="plural"), request) == "пятых"
     assert normalize("2/5", "ru-RU") == "две пятых"
+
+
+# Grid of a number before a masculine noun of `ordinal_nouns` in a frame. The expected strings come from these
+# rules of Russian, not from a run: a number whose plural category is one (1, 21, 101) takes the noun in the
+# singular in every case and is the ordinary count (Грамматика-80 § 1366); other numbers before a singular noun
+# in an oblique case name a place in a series ("на пятом этаже"); the preposition в, к or с before «второй»
+# would be «во», «ко», «со», so that span stays as written; a nominative singular after 2 or more has no known
+# reading, so it stays as written.
+_COUNT = {  # nominative, genitive, dative
+    1: ("один", "одного", "одному"), 21: ("двадцать один", "двадцати одного", "двадцати одному"),
+    101: ("сто один", "ста одного", "ста одному"),
+    2: ("два", None, None), 22: ("двадцать два", None, None), 5: ("пять", None, None),
+    11: ("одиннадцать", None, None), 25: ("двадцать пять", None, None), 111: ("сто одиннадцать", None, None)}
+_ORDINAL = {  # prepositional, genitive, dative
+    1: ("первом", "первого", "первому"), 21: ("двадцать первом", "двадцать первого", "двадцать первому"),
+    101: ("сто первом", "сто первого", "сто первому"),
+    2: ("втором", "второго", "второму"), 22: ("двадцать втором", "двадцать второго", "двадцать второму"),
+    5: ("пятом", "пятого", "пятому"), 11: ("одиннадцатом", "одиннадцатого", "одиннадцатому"),
+    25: ("двадцать пятом", "двадцать пятого", "двадцать пятому"),
+    111: ("сто одиннадцатом", "сто одиннадцатого", "сто одиннадцатому")}
+_NOUNS = {  # nominative, genitive, dative, prepositional, genitive plural
+    "год": ("год", "года", "году", "году", "лет"), "этаж": ("этаж", "этажа", "этажу", "этаже", "этажей"),
+    "класс": ("класс", "класса", "классу", "классе", "классов")}
+_ONE, _FEW = (1, 21, 101), (2, 22)
+_PREPOSITIONAL = [("в", "год"), ("в", "класс"), ("на", "год"), ("на", "этаж")]
+_GENITIVE = [(p, n) for p in ("до", "с") for n in _NOUNS] + [("в течение", "год")]
+_DATIVE = [(p, n) for p in ("к", "по") for n in _NOUNS]
+_CASE_INDEX = {"genitive": 1, "dative": 2}
+# Left out because the right Russian is uncertain or outside the design: "с" before 101 and 111 needs «со ста»
+# and «со сто» (the data knows «втор-» only); "в течение" with a number above 1 before a singular noun; "по" with
+# a number above 1 (the dative after "по" may be a distributive count); "Это 5 год" (no such Russian).
+_UNSURE = {("с", 101), ("с", 111)}
+
+
+def _grid():
+    for number in _COUNT:
+        for preposition, noun in _PREPOSITIONAL:
+            yield number, f"{preposition} {number} {_NOUNS[noun][3]}", preposition, noun, "prepositional"
+        for preposition, noun in _GENITIVE:
+            yield number, f"{preposition} {number} {_NOUNS[noun][1]}", preposition, noun, "genitive"
+        for preposition, noun in _DATIVE:
+            yield number, f"{preposition} {number} {_NOUNS[noun][2]}", preposition, noun, "dative"
+        for noun in ("этаж", "класс"):
+            yield number, f"Это {number} {_NOUNS[noun][0]}.", "", noun, "nominative"
+        for noun in _NOUNS:
+            count = _NOUNS[noun][0] if number in _ONE else _NOUNS[noun][1] if number in _FEW else _NOUNS[noun][4]
+            yield number, f"через {number} {count}", "через", noun, "accusative"
+
+
+def _expected(number, text, preposition, case):
+    if case == "accusative":
+        return f"через {_COUNT[number][0]} {text.split()[-1]}"
+    if case == "nominative":
+        return text.replace(str(number), _COUNT[number][0]) if number in _ONE else text
+    if case == "prepositional":
+        ordinal = _ORDINAL[number][0]
+    elif number in _ONE:
+        return text.replace(str(number), _COUNT[number][_CASE_INDEX[case]])
+    else:
+        ordinal = _ORDINAL[number][_CASE_INDEX[case]]
+    if number == 2 and preposition in ("в", "к", "с"):
+        return text
+    return text.replace(str(number), ordinal)
+
+
+_CELLS = [(number, text, preposition, case) for number, text, preposition, noun, case in _grid()
+          if (preposition, number) not in _UNSURE
+          and not (case in ("genitive", "dative") and number not in _ONE and preposition in ("по", "в течение"))]
+
+
+@pytest.mark.parametrize("number, text, preposition, case", _CELLS)
+def test_grid_of_numbers_before_ordinal_nouns(number, text, preposition, case):
+    assert normalize(text, "ru-RU") == _expected(number, text, preposition, case)
+
+
+def test_the_grid_holds_about_two_hundred_cells():
+    assert 150 <= len(_CELLS) <= 250
