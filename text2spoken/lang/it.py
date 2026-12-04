@@ -1254,10 +1254,10 @@ class DateNumbers:
     - Three numbers that a full stop, a hyphen or a slash parts, in the order of `date_order`, with a 2-digit or a
       4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`.
     - Three numbers that a space parts, with a year of 1000 to 2999, as `09 6 2026`, unless a word of `no_date_words`
-      comes before them.
+      comes before them or a space and a digit follow them, as in a telephone number.
     - A month of 2 digits and a year of 1000 to 2999, as `03/2026`.
     - A day and a month with no year, as `20-7`, after a word of `date_cues` or with a month that starts with
-      `0`. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of
+      `0`. A pair that a full stop parts needs the cue, because `alle 08.04` is a clock time. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of
       `no_date_after`, a month name or a unit stay as written, as in `il 3/4 di litro`, `del 5-6 volte` and `del
       2-3 giugno`. A pair that a hyphen parts needs a cue of `date_cues_dash`."""
     name: str = "date_numbers"
@@ -1278,7 +1278,7 @@ class DateNumbers:
                 parts = dict(zip(order, (first, second, third)))
                 day, month, year = parts["D"], parts["M"], parts["Y"]
                 if sep == " ":
-                    year_fits = len(year) == 4 and 1000 <= int(year) <= 2999
+                    year_fits = len(year) == 4 and 1000 <= int(year) <= 2999 and not text[end:end + 2].strip().isdigit()
                     year_fits = year_fits and word_before(text, start).lower() not in data["no_date_words"]
                 else:
                     year_fits = len(year) in (2, 4)
@@ -1300,7 +1300,7 @@ class DateNumbers:
                 counted = any(rest.startswith(word) and not rest[len(word):len(word) + 1].isalpha()
                               for word in after_date_words(request.variety.tag, tuple(data["no_date_after"]), symbols))
                 cues = data["date_cues_dash"] if sep == "-" else data["date_cues"]
-                cued = month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in cues
+                cued = sep != "." and month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in cues
                 valid = (is_valid(None, int(month), int(day)) and cued and not of_phrase and not counted
                          and match[0] not in data["kept_day_months"])
             else:

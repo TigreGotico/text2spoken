@@ -114,6 +114,13 @@ SPOKEN_DATE_SHAPES = [
     ("il 3-12", "il 3-12", "il 3-12"),
     ("in data 3-12", "in data 3-12", "in data tre dodici"),
     ("il 3/4 è una frazione", "il 3/4 è una frazione", "il tre quattro è una frazione"),
+    ("alle 08.04", "alle otto e quattro", "alle otto e quattro"),
+    ("ore 08.04", "ore otto e quattro", "ore otto e quattro"),
+    ("alle 9.03", "alle nove e tre", "alle nove e tre"),
+    ("alle 01.05", "all'una e cinque", "all'una e cinque"),
+    ("dalle 09.05 alle 10.30", "dalle nove e cinque alle dieci e trenta", "dalle nove e cinque alle dieci e trenta"),
+    ("Chiamare il 02 6 2026 23", "Chiamare il zero due sei due zero due sei due tre", "Chiamare il zero due sei due zero due sei due tre"),
+    ("IBAN 12 3 2025 0001", "IBAN 12 3 2025 0001", "IBAN 12 3 2025 0001"),
 ]
 
 
