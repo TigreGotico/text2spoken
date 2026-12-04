@@ -307,6 +307,11 @@ and u u: a silver source. The Treccani entry for "a" gives no Italian name for t
 alfa", so "a" reads "a" from the same Wikipedia table. Treccani lists "kappa", "vi", "doppia vu" and "i greca" as other
 names; the table holds the first one given. A digit of a run reads as a digit word. The file offers no `LETTERS`
 form, because it holds no syllable sets that tell an acronym from a spelled sigla.
+
+`letter_code_letters` names the letters that the option `letter_code` reads before 1 or 2 digits, as in `L4`. A
+transcript of speech writes the letter names as separate words and the digits as words. The KIParla transcription
+conventions say so: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`,
+`l 2`, or `LD`."
 """
 from __future__ import annotations
 
@@ -350,6 +355,7 @@ DATA = freeze({
         "j": "i lunga", "k": "cappa", "l": "elle", "m": "emme", "n": "enne", "o": "o", "p": "pi", "q": "cu", "r": "erre",
         "s": "esse", "t": "ti", "u": "u", "v": "vu", "w": "vu doppia", "x": "ics", "y": "ipsilon", "z": "zeta",
     },
+    "letter_code_letters": ["l", "s", "c", "t", "d"],
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
     "leads": {"pag. ": "pagina"},
@@ -454,7 +460,7 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -913,11 +919,15 @@ class Abbreviation(CoreAbbreviation):
 
 
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
-    """The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
+    """A run of codes of `LetterCode` reads the name of each letter and the number. The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
     recognizer name ends in the feminine gender reads its feminine word: "la prof. Gallo" reads "la professoressa
     Gallo"."""
-    data = context.request.data
+    request = context.request
+    data = request.data
     key = span.fields["key"]
+    if span.recognizer == LetterCode.name:
+        return " ".join(f"{data['letter_names'][letter.lower()]} {zero_padded(digits, request)}"
+                        for letter, digits in LETTER_CODE.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -1212,6 +1222,32 @@ class DateNumbers:
                            recognizer=self.name)
 
 
+LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})")
+
+
+@lru_cache(maxsize=4)
+def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
+    """A letter of `letters`, 1 or 2 digits, and the same again after a hyphen or one space, as a word of its own."""
+    code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?!\\w)"
+    return re.compile(f"{code}(?:[- ]{code})*", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class LetterCode:
+    """With `letter_code="names"`, a letter of `letter_code_letters` and 1 or 2 digits as a word of its own, as `L4`
+    and `d12`, and a run of such codes that a hyphen or a space parts, as `L4-L5` and `l5 s1`. The span keeps the run
+    as written in the field `key`."""
+    name: str = "letter_code"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.letter_code != "names":
+            return
+        for match in letter_code_runs(tuple(request.data["letter_code_letters"])).finditer(text):
+            yield Span(match.start(), match.end(), Form.ABBREVIATION, FrozenMap({"key": match.group()}),
+                       recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
@@ -1330,7 +1366,7 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNumbers(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNumbers(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  SHARED["word_measure"], SHARED["unit_first_measure"],
@@ -1357,6 +1393,7 @@ LANGUAGE = LanguageSpec(
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
-             "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"})},
+             "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
+             "letter_code": frozenset({"written", "names"})},
     not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )

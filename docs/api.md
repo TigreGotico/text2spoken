@@ -200,6 +200,7 @@ Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra
 | `register` | `formal`, `colloquial` |
 | `leading_zeros` | `written`, `digits`: a number with leading zeros stays as written, or reads each zero as a digit word and the rest as a number. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
 | `numeric_date` | `date`, `numbers`: a numeric date such as `08/04/2026` reads with the name of the month, or as its three numbers in the order written. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `letter_code` | `written`, `names`: a letter and 1 or 2 digits, as `L4`, stays as written, or reads the name of the letter and the number. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
 | `phone_regions` | ISO 3166 region codes for telephone number plans. [Numbers](numbers.md#telephone-numbers) shows the evidence that reads a phone number |
 | `lexicon` | A `FrozenMap` of language tag to a `FrozenMap` of written form to spoken words. [Usage](usage.md#add-your-own-words) gives the matching rules |
 | `noun_gender` | A `FrozenMap` of language tag to a `FrozenMap` of noun to `GrammaticalGender`. The number before the noun agrees with this gender. An entry for `pt` applies to `pt-PT` and `pt-BR`, and an entry for the full tag replaces it noun by noun |

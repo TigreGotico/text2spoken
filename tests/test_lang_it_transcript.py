@@ -3,10 +3,15 @@
 hand from the rules of the options, not read back from the code."""
 import pytest
 
-from text2spoken import NormalizationParams, effective_params, normalize, supports
-from text2spoken.errors import InvalidParameterError
+from dataclasses import replace
 
-ALL = NormalizationParams(leading_zeros="digits", numeric_date="numbers")
+from text2spoken import NormalizationParams, effective_params, normalize, supports
+from text2spoken.core import language as loader
+from text2spoken.errors import InvalidParameterError
+from text2spoken.params import FrozenMap
+
+ALL = NormalizationParams(leading_zeros="digits", numeric_date="numbers",
+                          letter_code="names")
 
 # (written, default reading, reading with the option on)
 LEADING_ZEROS = [
@@ -70,14 +75,54 @@ def test_a_numeric_date_follows_the_date_order():
     assert normalize("21.04.2026", "it-IT", params) == "ventuno aprile duemilaventisei"
 
 
+# (written, default reading, reading with the option on)
+LETTER_CODE = [
+    ("L4", "L4", "elle quattro"),
+    ("l4", "l4", "elle quattro"),
+    ("D12", "D12", "di dodici"),
+    ("C7", "C7", "ci sette"),
+    ("T1", "T1", "ti uno"),
+    ("S1", "S1", "esse uno"),
+    ("L4-L5", "L4-L5", "elle quattro elle cinque"),
+    ("l5 s1", "l5 s1", "elle cinque esse uno"),
+    ("l4 l5", "l4 l5", "elle quattro elle cinque"),
+    ("D1 D2 D3", "D1 D2 D3", "di uno di due di tre"),
+    ("la L4 e la L5", "la L4 e la L5", "la elle quattro e la elle cinque"),
+    ("L04", "L04", "elle zero quattro"),
+    ("(L4)", "(L4)", "(elle quattro)"),
+    ("A4", "A4", "A4"),
+    ("L123", "L123", "L123"),
+    ("L4a", "L4a", "L4a"),
+    ("uno-L4", "uno-L4", "uno-elle quattro"),
+]
+
+
+@pytest.mark.parametrize(("written", "default", "spoken"), LETTER_CODE)
+def test_letter_code(written, default, spoken):
+    assert normalize(written, "it-IT") == default
+    assert normalize(written, "it-IT", NormalizationParams(letter_code="names")) == spoken
+    assert normalize(written, "it-IT", NormalizationParams(letter_code="written")) == default
+    assert normalize(written, "it-IT", ALL) == spoken
+
+
 def test_the_options_are_declared():
     assert supports("it-IT").options["leading_zeros"] == frozenset({"written", "digits"})
     assert effective_params("it-IT").leading_zeros == "written"
     assert supports("it-IT").options["numeric_date"] == frozenset({"date", "numbers"})
     assert effective_params("it-IT").numeric_date == "date"
+    assert supports("it-IT").options["letter_code"] == frozenset({"written", "names"})
+    assert effective_params("it-IT").letter_code == "written"
     assert "leading_zeros" in supports("en-US").not_applicable
 
 
 def test_a_value_that_the_option_does_not_have_raises():
     with pytest.raises(InvalidParameterError):
         NormalizationParams(leading_zeros="spoken")
+
+
+def test_a_table_entry_that_is_dropped_changes_the_reading(monkeypatch):
+    """The tables of the options have no row of the gold set, because a row runs with no option."""
+    spec = loader._registry()["it"]
+    dropped = replace(spec, data=FrozenMap({**spec.data, "letter_code_letters": ("s", "c", "t", "d")}))
+    monkeypatch.setattr(loader, "_registry", lambda: {"it": dropped})
+    assert normalize("L4 S1", "it-IT", NormalizationParams(letter_code="names")) == "L4 esse uno"
