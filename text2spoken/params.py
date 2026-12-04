@@ -123,9 +123,10 @@ _CHOICES = {
     "leading_zeros": frozenset({"written", "digits"}),
     "numeric_date": frozenset({"date", "numbers"}),
     "letter_code": frozenset({"written", "names"}),
+    "decimal_fraction": frozenset({"digits", "number"}),
 }
 
-READING_OPTIONS = ("leading_zeros", "numeric_date", "letter_code")
+READING_OPTIONS = ("leading_zeros", "numeric_date", "letter_code", "decimal_fraction")
 """The options that turn on a reading of text as it was spoken, each off by default."""
 
 OPTIONS = ("date_order", "clock", "minute_style", "decimal_mark", "scale", "default_gender", "register",
@@ -147,6 +148,7 @@ class NormalizationParams:
     leading_zeros: Literal["written", "digits"] | None = None
     numeric_date: Literal["date", "numbers"] | None = None
     letter_code: Literal["written", "names"] | None = None
+    decimal_fraction: Literal["digits", "number"] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
     noun_gender: FrozenMap = field(default_factory=FrozenMap)
     script_languages: FrozenMap = field(default_factory=FrozenMap)

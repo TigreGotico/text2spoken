@@ -11,7 +11,7 @@ from text2spoken.errors import InvalidParameterError
 from text2spoken.params import FrozenMap
 
 ALL = NormalizationParams(leading_zeros="digits", numeric_date="numbers",
-                          letter_code="names")
+                          letter_code="names", decimal_fraction="number")
 
 # (written, default reading, reading with the option on)
 LEADING_ZEROS = [
@@ -112,6 +112,28 @@ def test_letter_code(written, default, spoken):
     assert normalize(written, "it-IT", ALL) == spoken
 
 
+# (written, default reading, reading with the option on)
+DECIMAL_FRACTION = [
+    ("12,11", "dodici virgola uno uno", "dodici virgola undici"),
+    ("370,100", "trecentosettanta virgola uno zero zero", "trecentosettanta virgola cento"),
+    ("0,05", "zero virgola zero cinque", "zero virgola zero cinque"),
+    ("0,007", "zero virgola zero zero sette", "zero virgola zero zero sette"),
+    ("0,50", "zero virgola cinque zero", "zero virgola cinquanta"),
+    ("2,5", "due virgola cinque", "due virgola cinque"),
+    ("0,1234", "zero virgola uno due tre quattro", "zero virgola uno due tre quattro"),
+    ("-12,11", "meno dodici virgola uno uno", "meno dodici virgola undici"),
+    ("3,25%", "tre virgola due cinque per cento", "tre virgola venticinque per cento"),
+]
+
+
+@pytest.mark.parametrize(("written", "default", "spoken"), DECIMAL_FRACTION)
+def test_decimal_fraction(written, default, spoken):
+    assert normalize(written, "it-IT") == default
+    assert normalize(written, "it-IT", NormalizationParams(decimal_fraction="number")) == spoken
+    assert normalize(written, "it-IT", NormalizationParams(decimal_fraction="digits")) == default
+    assert normalize(written, "it-IT", ALL) == spoken
+
+
 def test_the_options_are_declared():
     assert supports("it-IT").options["leading_zeros"] == frozenset({"written", "digits"})
     assert effective_params("it-IT").leading_zeros == "written"
@@ -119,6 +141,8 @@ def test_the_options_are_declared():
     assert effective_params("it-IT").numeric_date == "date"
     assert supports("it-IT").options["letter_code"] == frozenset({"written", "names"})
     assert effective_params("it-IT").letter_code == "written"
+    assert supports("it-IT").options["decimal_fraction"] == frozenset({"digits", "number"})
+    assert effective_params("it-IT").decimal_fraction == "digits"
     assert "leading_zeros" in supports("en-US").not_applicable
 
 

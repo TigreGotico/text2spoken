@@ -460,7 +460,7 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written", "decimal_fraction": "digits"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -509,8 +509,12 @@ class ItalianSpeller:
         return self.numtag.ordinal(digits, Features(gender=features.gender), request)
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """With `decimal_fraction="number"`, a fraction of 2 or 3 digits reads as a number, with each leading zero
+        read as a digit word: `12,11` reads "dodici virgola undici", and `0,05` "zero virgola zero cinque"."""
         whole = self.cardinal(integer or "0", Features(), request)
-        return f"{whole} {request.data['decimal_word']} {spell_digits(fraction, request)}"
+        number = request.params.decimal_fraction == "number" and 2 <= len(fraction) <= 3
+        words = zero_padded(fraction, request) if number else spell_digits(fraction, request)
+        return f"{whole} {request.data['decimal_word']} {words}"
 
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         """`un mezzo`, `due terzi`, `sette millesimi`: the numerator as a cardinal and the denominator as an ordinal
@@ -1395,6 +1399,7 @@ LANGUAGE = LanguageSpec(
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
              "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
-             "letter_code": frozenset({"written", "names"})},
+             "letter_code": frozenset({"written", "names"}),
+             "decimal_fraction": frozenset({"digits", "number"})},
     not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )

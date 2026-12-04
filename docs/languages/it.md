@@ -148,6 +148,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `leading_zeros` | `digits`, `written` | `written` |
 | `numeric_date` | `date`, `numbers` | `date` |
 | `letter_code` | `names`, `written` | `written` |
+| `decimal_fraction` | `digits`, `number` | `digits` |
 
 `default_gender` sets the gender of a 1 with no word after it:
 
@@ -157,7 +158,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 
 ## Reading text as it was spoken
 
-A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has four options for this reading. Each is off by default, and each works alone.
+A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has five options for this reading. Each is off by default, and each works alone.
 
 ### Numbers with leading zeros
 
@@ -200,6 +201,18 @@ By default a letter with digits, as `L4`, stays as written. With `letter_code="n
 | `L4-L5` | `it-IT` | stays as written | elle quattro elle cinque |
 | `l5 s1` | `it-IT` | stays as written | elle cinque esse uno |
 | `A4` | `it-IT` | stays as written | stays as written |
+
+### Decimal fractions
+
+By default the digits after the decimal mark read one by one. With `decimal_fraction="number"`, a fraction of two or three digits reads as a cardinal, and each zero at its start reads as a digit word. A fraction of one digit or of four digits or more reads as it does by default.
+
+| Written | Tag | Spoken | Spoken (`decimal_fraction="number"`) |
+| --- | --- | --- | --- |
+| `12,11` | `it-IT` | dodici virgola uno uno | dodici virgola undici |
+| `370,100` | `it-IT` | trecentosettanta virgola uno zero zero | trecentosettanta virgola cento |
+| `0,05` | `it-IT` | zero virgola zero cinque | zero virgola zero cinque |
+| `0,50` | `it-IT` | zero virgola cinque zero | zero virgola cinquanta |
+| `2,5` | `it-IT` | due virgola cinque | due virgola cinque |
 
 ## Sources
 
