@@ -98,11 +98,24 @@ def native_ordinal(number: int) -> str:
     return rbnf("ko-KR", number, "spellout-ordinal-native")
 
 
+def writer_ordinal(number: int, tag: str, gender: ParserGender | None = None) -> str:
+    """The ordinal of a language with no file: by numtag when the installed numtag writes ordinals for the language,
+    else by ovos-number-parser."""
+    language = tag.split("-")[0]
+    if "ordinal" in numtag.capabilities(language)["forms"]:
+        named = {"gender": NUMTAG_GENDER[gender]} if gender else {}
+        return numtag.spell(str(number), language, form="ordinal", **named)[0].text
+    spoken = pronounce_ordinal(number, tag, gender=gender) if gender else pronounce_ordinal(number, tag)
+    return " ".join(spoken.replace(",", " ").split())
+
+
+NUMTAG_GENDER = {ParserGender.FEMININE: "feminine", ParserGender.NEUTRAL: "neuter"}
+
 ORDINALS = {
     **{tag: lambda number, tag=tag: pronounce_ordinal(number, tag)
-       for tag in ("gl-ES", "uk-UA", "fi-FI", "hu-HU", "fa-IR", "he-IL", "oc-FR", "sk-SK")},
-    **{tag: lambda number, tag=tag: numtag.spell(str(number), tag.split("-")[0], form="ordinal")[0].text
-       for tag in ("pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "id-ID")},
+       for tag in ("gl-ES", "uk-UA", "fi-FI", "hu-HU", "fa-IR", "he-IL", "sk-SK")},
+    **{tag: lambda number, tag=tag: writer_ordinal(number, tag)
+       for tag in ("pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "oc-FR", "id-ID")},
     "ar": lambda number: pronounce_ordinal(number, "ar", gender=ParserGender.MASCULINE),
     "el-GR": lambda number: rbnf("el-GR", number, "spellout-ordinal-neuter"),
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
@@ -258,9 +271,10 @@ def test_the_default_gender_chooses_the_gender_of_the_writer_ordinal(tag, number
     params". The expected value is the writer called with that gender."""
     gender = WRITER_GENDERED[tag]
     params = NormalizationParams(default_gender=FrozenMap({code(tag): TEXT2SPOKEN_GENDER[gender]}))
-    expected = " ".join(pronounce_ordinal(number, tag, gender=gender).replace(",", " ").split())
+    writer = pronounce_ordinal if tag == "uk-UA" else writer_ordinal
+    expected = " ".join(writer(number, tag, gender=gender).replace(",", " ").split())
     assert say(str(number), tag, "ordinal", params) == expected
-    assert say(str(number), tag, "ordinal") == " ".join(pronounce_ordinal(number, tag).replace(",", " ").split())
+    assert say(str(number), tag, "ordinal") == " ".join(writer(number, tag).replace(",", " ").split())
 
 
 @pytest.mark.parametrize("number, gender, expected", [
