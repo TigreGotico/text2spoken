@@ -923,12 +923,14 @@ class Abbreviation(CoreAbbreviation):
 
 
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
-    """A run of codes of `LetterCode` reads the name of each letter and the number. The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
+    """A mark of `DimensionMark` reads the `dimension_word`. A run of codes of `LetterCode` reads the name of each letter and the number. The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
     recognizer name ends in the feminine gender reads its feminine word: "la prof. Gallo" reads "la professoressa
     Gallo"."""
     request = context.request
     data = request.data
     key = span.fields["key"]
+    if span.recognizer == DimensionMark.name:
+        return data["dimension_word"]
     if span.recognizer == LetterCode.name:
         return " ".join(f"{data['letter_names'][letter.lower()]} {zero_padded(digits, request)}"
                         for letter, digits in LETTER_CODE.findall(key))
@@ -1254,6 +1256,27 @@ class LetterCode:
 
 
 @dataclass(frozen=True)
+class DimensionMark:
+    """A mark of `dimension_marks` with one space on each side, between two numbers or two measures, as in
+    `3 cm x 2 cm` and `3 x 2`: it reads as the `dimension_word`. A mark with no number or measure on one side, as in
+    `raggi x`, stays as written."""
+    name: str = "dimension_mark"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        numbers = numbers_in(text, request)
+        ends = {number.end for number in numbers}
+        ends.update(span.end for measure in (SHARED["measure"], SHARED["word_measure"])
+                    for span in measure.find(text, tokens, request))
+        starts = {number.start for number in numbers}
+        for mark in request.data["dimension_marks"]:
+            for match in re.finditer(f" {re.escape(mark)} ", text):
+                if match.start() in ends and match.end() in starts:
+                    yield Span(match.start() + 1, match.end() - 1, Form.ABBREVIATION, FrozenMap({"key": mark}),
+                               recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
     `date_words`, a definite article or a preposition joined with one, read as a date with no year. A day of 12 or
@@ -1375,7 +1398,7 @@ LANGUAGE = LanguageSpec(
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  SHARED["word_measure"], SHARED["unit_first_measure"],
-                 KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
+                 KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),

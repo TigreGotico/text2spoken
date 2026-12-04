@@ -123,6 +123,15 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
 
+A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written:
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Misura 30 cm x 20 cm.` | `it-IT` | Misura trenta centimetri per venti centimetri. |
+| `Sono 3 x 2 pezzi.` | `it-IT` | Sono tre per due pezzi. |
+| `I raggi x sono utili.` | `it-IT` | I raggi x sono utili. |
+| `Premi x 2 volte.` | `it-IT` | Premi x due volte. |
+
 ## Varieties
 
 | Tag | Decimal mark | Group mark |
