@@ -43,6 +43,8 @@ import tomllib
 from pathlib import Path
 from typing import NoReturn
 
+import numtag
+
 import text2spoken
 from text2spoken import Form, NormalizationParams, supports
 from text2spoken.core import parsers
@@ -127,10 +129,10 @@ def check_languages(page: str, text: str):
     if not match:
         fail(page, "no 'A tag with no language file reads' sentence")
     sentence = match[1]
-    # Each code with CLDR spell-out rules or an ovos-number-parser writer, and no language file.
-    no_file = ({re.split("[-_]", locale)[0] for locale in rbnf_locales()}
-               | set(parsers.NUMBER_PARSER_LANGUAGES)) - set(registry)
-    sources = {"OvosNumberSpeller": "ovos-number-parser", "RbnfSpeller": "CLDR spell-out"}
+    # Each code with CLDR spell-out rules, an ovos-number-parser writer or a numtag writer, and no language file.
+    no_file = ({re.split("[-_]", locale)[0] for locale in rbnf_locales()} | set(parsers.NUMBER_PARSER_LANGUAGES)
+               | {code.split("-")[0] for code in numtag.writer_languages()}) - set(registry)
+    sources = {"CoreNumtagSpeller": "numtag", "OvosNumberSpeller": "ovos-number-parser", "RbnfSpeller": "CLDR spell-out"}
     for code in sorted(no_file):
         source = sources[type(core_language(code).spellers[Form.CARDINAL]).__name__]
         if source not in sentence:

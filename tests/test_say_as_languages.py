@@ -11,6 +11,7 @@ import re
 import warnings
 from pathlib import Path
 
+import numtag
 import ovos_number_parser
 import pytest
 from ovos_number_parser import pronounce_number, pronounce_ordinal
@@ -99,8 +100,9 @@ def native_ordinal(number: int) -> str:
 
 ORDINALS = {
     **{tag: lambda number, tag=tag: pronounce_ordinal(number, tag)
-       for tag in ("gl-ES", "pl-PL", "tr-TR", "uk-UA", "sv-SE", "fi-FI", "hu-HU", "cs-CZ", "ro-RO", "fa-IR",
-                   "he-IL", "oc-FR", "id-ID", "sk-SK")},
+       for tag in ("gl-ES", "uk-UA", "fi-FI", "hu-HU", "fa-IR", "he-IL", "oc-FR", "sk-SK")},
+    **{tag: lambda number, tag=tag: numtag.spell(str(number), tag.split("-")[0], form="ordinal")[0].text
+       for tag in ("pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "id-ID")},
     "ar": lambda number: pronounce_ordinal(number, "ar", gender=ParserGender.MASCULINE),
     "el-GR": lambda number: rbnf("el-GR", number, "spellout-ordinal-neuter"),
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),

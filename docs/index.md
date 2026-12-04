@@ -70,7 +70,7 @@ The leader languages come first, in this order: Portuguese, Spanish, French, Ita
 | [Kabyle](languages/kab.md) | `kab-DZ` |
 | [Hindi](languages/hi.md) | `hi-IN` |
 | [Bengali](languages/bn.md) | `bn-BD`, `bn-IN` |
-| Marwari (`mwr`) | No language file and no page. It reads only the lexicon, and a number stays as written ([Languages at a glance](coverage.md#forms-that-each-language-reads)) |
+| Marwari (`mwr`) | No language file and no page. It reads cardinal numbers, decimals and the lexicon through numtag ([Languages at a glance](coverage.md#forms-that-each-language-reads)) |
 | [Arabic](languages/ar.md) | `ar-001`, the regional `ar-*` tags, and the spoken lects of ISO 639-3, such as `arz` |
 | [Catalan](languages/ca.md) | `ca-ES`, `ca-AD`, `ca-ES-valencia` |
 | [Greek](languages/el.md) | `el-GR` |
@@ -83,6 +83,6 @@ The leader languages come first, in this order: Portuguese, Spanish, French, Ita
 | [Tetun Dili](languages/tdt.md) | `tdt-TL` |
 | [Chinese](languages/zh.md) | `zh-CN`, `zh-TW`, and `cmn` |
 
-A tag with no language file reads cardinal numbers, decimals and a minus, with the words of ovos-number-parser or of the CLDR spell-out rules, in the decimal and group marks of CLDR for the locale. The page [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+A tag with no language file reads cardinal numbers, decimals and a minus, with the words of numtag, of ovos-number-parser or of the CLDR spell-out rules, in the decimal and group marks of CLDR for the locale. The page [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
 The language pages come after [Troubleshooting](troubleshooting.md) in the reading order.

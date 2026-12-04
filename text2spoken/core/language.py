@@ -291,9 +291,10 @@ def plural_category(request: Request, written: str) -> str:
 
 @cache
 def core_language(code: str) -> LanguageSpec:
-    """The language of a code with no file: cardinals through ovos-number-parser where it has a writer of its own
-    for the language, else through RBNF where RBNF has the locale (section 6.1). `RBNF_HELD` names the languages
-    with a writer that read through RBNF instead.
+    """The language of a code with no file: cardinals through numtag where `numtag.writer_languages()` lists the
+    code, else through ovos-number-parser where it has a writer of its own for the language, else through RBNF where
+    RBNF has the locale (section 6.1). `RBNF_HELD` names the parser languages that read through RBNF instead. The
+    numtag speller reads a number above the maximum of `numtag.capabilities` through the parser.
 
     A minus reads when the speller reads it: for the parser, when its reading of -1 has a word that its reading of 1
     lacks; for RBNF, when the cardinal rule set has a `-x` rule, in itself or in the rule set that its 0 rule names.
@@ -319,8 +320,8 @@ def core_language(code: str) -> LanguageSpec:
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_HELD, RBNF_HELD_DECIMALS, OvosNumberSpeller,
-                                           RbnfSpeller, rbnf_engine, words)
+    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_HELD, RBNF_HELD_DECIMALS, CoreNumtagSpeller,
+                                           OvosNumberSpeller, RbnfSpeller, numtag_forms, rbnf_engine, words)
     import linguatag
 
     tag = linguatag.with_default_region(code)
@@ -331,7 +332,31 @@ def core_language(code: str) -> LanguageSpec:
                         not_applicable=frozenset(OPTIONS))
     locale = cldr_locale(tag, rbnf_locales(), bare)
     writers = ["unicode-rbnf"]
-    if code in parsers.NUMBER_PARSER_LANGUAGES and code not in RBNF_HELD:
+    forms = numtag_forms(code)
+    if forms is not None:
+        from numtag import spell
+
+        writers.insert(0, "numtag")
+        written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
+        cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
+        gender_arg = {gender: gender.value for gender in written}
+        parsed = code in parsers.NUMBER_PARSER_LANGUAGES
+        maximum = {name: int(form["maximum"]) for name, form in forms.items()}
+        speller = CoreNumtagSpeller(gender_arg, cases, maximum, OvosNumberSpeller(WRITER_GENDERS) if parsed else None)
+        if parsed:
+            writers.append("ovos-number-parser")
+        if "ordinal" in forms:
+            ordinal_speller = speller
+            genders = frozenset(GrammaticalGender(name) for name in forms["ordinal"]["genders"])
+        else:
+            ordinal_speller, genders = writer_ordinals(tag) if parsed else (None, frozenset())
+        one = spell("1", code)[0].text.split()
+        minus = " ".join(word for word in spell("-1", code)[0].text.split() if word not in one)
+        sign_words = {"-": minus} if minus else {}
+        ordinals = {}
+        decimals = True
+        decimal_speller = speller
+    elif code in parsers.NUMBER_PARSER_LANGUAGES and code not in RBNF_HELD:
         writers.append("ovos-number-parser")
         speller = OvosNumberSpeller({})
         one = words(parsers.pronounce_number(1, tag)).split()

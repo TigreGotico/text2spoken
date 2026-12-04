@@ -28,7 +28,7 @@ Set up a checkout with the test extra, as [Development](development.md#set-up-an
 
 ## Step 1: see what your language reads before the file
 
-A language with no file reads cardinal numbers and decimals, from `ovos-number-parser` where it has a module for the language and from the CLDR spell-out rules elsewhere. It also reads the lexicon entries of the caller, and no other form. It reads the decimal mark `,` and the group mark `.` that CLDR gives `id`, so `1.250` reads. The date stays as written:
+A language with no file reads cardinal numbers and decimals, from `numtag` where it has a writer for the language, else from `ovos-number-parser` where it has a module for the language, and from the CLDR spell-out rules elsewhere. It also reads the lexicon entries of the caller, and no other form. It reads the decimal mark `,` and the group mark `.` that CLDR gives `id`, so `1.250` reads. The date stays as written:
 
 ```python
 >>> from text2spoken import normalize, supports

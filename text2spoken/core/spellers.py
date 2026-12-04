@@ -15,7 +15,7 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Protocol
 
 from text2spoken.core import parsers
-from text2spoken.core.language import cldr_locale, rbnf_locales
+from text2spoken.core.language import cldr_locale, language_file, rbnf_locales
 from text2spoken.core.spans import Features
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import GrammaticalGender
@@ -228,6 +228,71 @@ class NumtagSpeller:
         return self._spell(f"{_integer(numerator)}/{_integer(denominator)}", features, request)
 
 
+class CoreNumtagSpeller(NumtagSpeller):
+    """numtag for a language with no file. A cardinal or an ordinal above the maximum that `numtag.capabilities`
+    gives for the form reads through `beyond`, or declines when `beyond` is None. A decimal reads its digits one by
+    one, with the zeros at its end, which numtag drops."""
+
+    def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...],
+                 maximum: Mapping[str, int], beyond: NumberSpeller | None):
+        super().__init__(gender_arg, cases)
+        self.maximum = maximum
+        self.beyond = beyond
+
+    def _above(self, form: str, digits: str) -> bool:
+        return self.beyond is not None and _integer(digits) > self.maximum[form]
+
+    def cardinal(self, digits: str, features: Features, request: Request) -> str:
+        if self._above("cardinal", digits):
+            return self.beyond.cardinal(digits, features, request)
+        return super().cardinal(digits, features, request)
+
+    def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
+        """The cardinal of minus the number. Zero declines, and so does a reading with no word more than the reading
+        of the number, because then the sign is not read."""
+        if self._above("cardinal", digits):
+            return self.beyond.negative_cardinal(digits, features, request)
+        number = _integer(digits)
+        if number == 0:
+            raise DeclinedReading("minus zero has no sign word")
+        spoken = self._spell(f"-{number}", features, request)
+        if len(spoken.split()) <= len(self.cardinal(digits, features, request).split()):
+            raise DeclinedReading(f"numtag reads no minus in {request.tag}")
+        return spoken
+
+    def ordinal(self, digits: str, features: Features, request: Request) -> str:
+        if self._above("ordinal", digits):
+            return self.beyond.ordinal(digits, features, request)
+        return super().ordinal(digits, features, request)
+
+    def _decimal(self, sign: str, integer: str, fraction: str, features: Features, request: Request) -> str:
+        kept = fraction.rstrip("0")
+        spoken = self._spell(f"{sign}{_integer(integer or '0')}.{kept}", features, request, decimals="digits",
+                             places=len(kept))
+        return " ".join([spoken, *[self.cardinal("0", Features(), request)] * (len(fraction) - len(kept))])
+
+    def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        return self._decimal("", integer, fraction, features, request)
+
+    def negative_decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """The decimal of minus the number, which declines when the sign is not read."""
+        spoken = self._decimal("-", integer, fraction, features, request)
+        if len(spoken.split()) <= len(self.decimal(integer, fraction, features, request).split()):
+            raise DeclinedReading(f"numtag reads no minus in {request.tag}")
+        return spoken
+
+
+@cache
+def numtag_forms(code: str) -> Mapping[str, Mapping] | None:
+    """The forms that numtag writes for a language code, from `numtag.capabilities`, or None when numtag has no
+    writer for the language."""
+    import numtag
+
+    if code not in numtag.writer_languages():
+        return None
+    return numtag.capabilities(code)["forms"]
+
+
 RBNF_HELD = frozenset({
     "sk",  # thousands 2000 to 2999: "dva tisíce", where Wiktionary writes "dvetisíc" and RBNF keeps "dve"
 })
@@ -238,9 +303,7 @@ wrong too, the side with the narrower class wins: sl reads through the writer, w
 RBNF misreads every number from 21 to 99."""
 
 RBNF_HELD_DECIMALS = frozenset({
-    "ast",  # "un punto cinco"; Wiktionary, puntu (Asturian): "dot; full stop, period"; no ast RBNF, kept as written
     "az",  # "bir nöqtə beş"; Wiktionary, nöqtə: "period", "dot", "full stop"; az.xml x.x: ←← tam →→
-    "cs",  # "jedna tečka pět"; Wiktionary, tečka: "period, full stop"; cs.xml x.x: ←← čárka →→
     "uk",  # "один крапка п'ять"; Wiktionary, крапка: "full stop, period"; uk.xml x.x: ←← кома →→
 })
 """Writer languages whose writer says the decimal comma of CLDR 49 with the word for a full stop. Their decimals read
@@ -404,13 +467,19 @@ CARDINAL_RULE_SETS = ("spellout-cardinal", "spellout-cardinal-masculine", "spell
 
 @lru_cache(maxsize=128)
 def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | None:
-    """The cardinal of each digit from 0 to 9 by the writer of ovos-number-parser for the language, else by the
-    CLDR RBNF rule set `spellout-numbering`. UTS #35, Part 3, "Rule-Based Number Formatting", names that rule set
+    """The cardinal of each digit from 0 to 9 by numtag for a language with no file that it writes, else by the
+    writer of ovos-number-parser for the language, else by the CLDR RBNF rule set `spellout-numbering`. UTS #35, Part 3, "Rule-Based Number Formatting", names that rule set
     "the default used when there is no context for the number. Usually this is used for counting without reference
     to a noun". Zero reads as the plain cardinal of the locale reads 0: the `zh` rule set `spellout-numbering` writes
     the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
     digit."""
-    if language.code in parsers.NUMBER_PARSER_LANGUAGES:
+    if language_file(language.code) is None and numtag_forms(language.code) is not None:
+        from numtag import spell
+        try:
+            spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
+        except ValueError:
+            return None
+    elif language.code in parsers.NUMBER_PARSER_LANGUAGES:
         try:
             spoken = tuple(words(str(parsers.pronounce_number(digit, tag))) for digit in range(10))
         except (NotImplementedError, ValueError):
