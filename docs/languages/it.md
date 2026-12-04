@@ -241,7 +241,7 @@ With the option on, three more shapes read as their numbers. The day loses its z
 
 By default a letter with digits, as `L4`, stays as written. With `letter_code="names"` or `"letters"`, a token that holds only single letters and digit runs, with at least one of each, reads as words: `A4`, `3D`, `B2B`, `H1N1`, `4K` and `b800`. Each letter reads as its name and each digit run reads as a number, so `T12` reads `ti dodici` and `b800` reads `bi ottocento`. A zero at the start of a run reads as a digit word, so `T02` reads `ti zero due`. The letter can be a capital or not. With `letter_code="letters"`, the letter stays as the bare lowercase letter and only the digit runs read as numbers: `L4` reads `l quattro`. Codes that a hyphen or one space parts read one after the other.
 
-A token with two letters in a row, as `HbA1c`, `CO2`, `mp3`, `2nd` and `10am`, stays as written, because a run of letters can be a word. A token stays as written when another form reads it, as the measure `5m`, the clock time `15h30` and the dimension `3x2`: a digit run, one letter of `unit_symbols` or `dimension_marks`, and a digit run stay as written. A token in an e-mail address, a link, a hex colour, a hashtag or a name with `_` stays as written. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
+A token with two letters in a row, as `USB3x`, `CO2`, `mp3`, `2nd` and `10am`, stays as written, because a run of letters can be a word. A token stays as written when another form reads it, as the measure `5m`, the clock time `15h30` and the dimension `3x2`: a digit run, one letter of `unit_symbols` or `dimension_marks`, and a digit run stay as written. A token in an e-mail address, a link, a hex colour, a hashtag or a name with `_` stays as written. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
 
 | Written | Tag | Spoken | Spoken (`letter_code="names"`) |
 | --- | --- | --- | --- |
@@ -259,7 +259,7 @@ A token with two letters in a row, as `HbA1c`, `CO2`, `mp3`, `2nd` and `10am`, s
 | `H1N1` | `it-IT` | stays as written | acca uno enne uno |
 | `b800` | `it-IT` | stays as written | bi ottocento |
 | `15h30` | `it-IT` | stays as written | stays as written |
-| `HbA1c` | `it-IT` | stays as written | stays as written |
+| `USB3x` | `it-IT` | stays as written | stays as written |
 
 A code of a letter of `letter_code_letters` (`l`, `s`, `c`, `t` and `d`) can have two levels, with a comma between them: the letter, one or two digits, a comma and one or two digits, as `L4,5`. Any other token before a comma and a digit, as `A4,5`, stays as written. The comma reads as nothing, and the two numbers read one after the other. A third level, or a third digit after the comma, as in `L4,555`, stays as written.
 

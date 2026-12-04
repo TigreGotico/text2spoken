@@ -67,7 +67,7 @@ def test_a_token_inside_a_sentence(written, spoken):
 
 
 STAYS = [
-    "HbA1c", "CO2", "km2", "mp3", "2nd", "10am", "VI3", "XIV",
+    "USB3x", "CO2", "km2", "mp3", "2nd", "10am", "VI3", "XIV",
     "5m", "3g", "2l", "10h", "5 m", "1,5 m", "1º", "2ª", "15h30", "3x2", "3×2", "3x2 mm", "3 x 2",
     "10:30", "le 15.30", "12/05/2026", "€5", "50%", "tel. 02 1234 5678", "Versione 2.3.1 pronta.",
     "Chiama il 112 subito.", "Il pacco pesa 2,5 kg e costa 12 euro.", "Il 25/12/2026 è Natale.",
@@ -85,6 +85,6 @@ def test_a_token_that_another_reading_owns_reads_as_by_default(written):
 
 
 def test_a_token_with_two_letters_in_a_row_stays_as_written():
-    for written in ("HbA1c", "CO2", "km2", "mp3", "2nd", "10am"):
+    for written in ("USB3x", "CO2", "km2", "mp3", "2nd", "10am"):
         assert normalize(written, "it-IT", NAMES) == written
         assert normalize(written, "it-IT", LETTERS) == written
