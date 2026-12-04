@@ -45,26 +45,31 @@ For a cardinal, a hint replaces the features that the context gives, so a hint g
 'в одна квартире'
 ```
 
-A number above 1 before a singular noun in the dative, the genitive, the instrumental or the prepositional is an ordinal, because a count takes a plural noun there (Грамматика-80, § 1366). The nouns of the `ordinal_nouns` table read so. Another singular noun in `-е`, `-у`, `-ю`, `-ом`, `-ем`, `-ой` after a number above 1, a genitive singular after a number in an oblique case, a singular noun in `-у` or `-ю` after 1 with no preposition, and «сутки» after 1 stay as written. So does a number before «л.с.», because the abbreviation is feminine and the file has no noun table for it. Nouns that do not decline, such as «кафе», take the cardinal.
+A count takes a plural noun in the dative, the genitive, the instrumental and the prepositional (Грамматика-80, § 1366), so the file reads a number before a singular noun in one of those cases as the place in a series that Грамматика-80, § 1366, shows in «дом три» and «вагон восемь»: the number reads as an ordinal, also for 1. This is a design choice, not a rule that the grammar prints. The nouns of the `ordinal_nouns` table in an oblique form read so. The ordinal needs the right preposition: a number that reads «второй» after «в», «к» or «с», or an ordinal that starts with a vowel after «о», would need «во», «ко», «со» or «об», so the span stays as written. A number above 1 before an `ordinal_nouns` noun in the nominative stays as written, because it may belong to the noun before it («квартира 5 этаж 3»); the file reads no punctuation there.
+
+The other nouns that stay as written are those in the closed tables `oblique_nouns`, `feminine_nouns` and `feminine_accusatives` in a singular oblique form after a number above 1, a singular noun in `-у` or `-ю` of those tables after 1 with no preposition, and «сутки» after 1. So does a number before «л.с.», because the abbreviation is feminine and the file has no noun table for it. A word that no table names, such as a pronoun, a comparative or a noun in the genitive plural, takes the cardinal.
 
 | Written | Spoken (`ru-RU`) |
 | --- | --- |
 | `на 5 этаже` | на пятом этаже |
 | `в 21 веке` | в двадцать первом веке |
 | `в 44 году` | в сорок четвёртом году |
-| `5 этаж` | пятый этаж |
 | `в 3 года` | в три года |
-| `в 5 кафе` | в пять кафе |
+| `Получил 5 писем` | Получил пять писем |
+| `в 2 классе` | stays as written |
+| `5 этаж` | stays as written |
+| `квартира 5 этаж 3` | квартира 5 этаж три |
 | `с 2 этажа` | stays as written |
 | `2 л.с.` | stays as written |
 
-Letters after a hyphen that write a cardinal read as that cardinal in its case (Грамматика-80, § 1374, § 1375). Letters that an ordinal and a cardinal share, or that no form of the number has, leave the span as written. A web address or an e-mail address stays as written, and a unit symbol before a full stop and a letter is no unit.
+Letters after a hyphen that write a cardinal read as that cardinal in its case (Грамматика-80, § 1374, § 1375). Letters that an ordinal and a cardinal share, or that no form of the number has, leave the span as written. So do letters before an adjective (`adjective_endings`), because the pair may be the first part of a compound such as «двухкомнатная». A web address or an e-mail address stays as written, and a unit symbol before a full stop and a letter is no unit.
 
 | Written | Spoken (`ru-RU`) |
 | --- | --- |
 | `3-х рабочих дней` | трёх рабочих дней |
 | `5-ти минут` | пяти минут |
 | `с 3-мя детьми` | с тремя детьми |
+| `2-х комнатная` | stays as written |
 | `7-ми блоков` | stays as written |
 | `40-ти человек` | stays as written |
 | `150 л.с.` | сто пятьдесят л.с. |

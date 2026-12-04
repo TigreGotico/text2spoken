@@ -96,8 +96,14 @@ DATA = freeze({
                        "ях": "prepositional", "ам": "dative", "ям": "dative"},
     "ordinal_endings": ["й", "я", "е", "го", "му", "м", "ю", "х", "ми"],
     "feminine_abbreviations": ["л.с"],
-    "indeclinable_nouns": ["кафе", "меню", "такси", "метро", "кино", "пальто", "радио", "интервью", "шоссе", "пианино",
-                           "кофе", "эскимо", "бюро", "жюри", "депо", "евро", "тоже", "уже", "еще", "ещё", "все", "всё"],
+    "oblique_nouns": ["человеку", "человеком", "человеке", "дому", "домом", "доме", "столу", "столом", "столе",
+                      "городу", "городом", "городе", "другу", "другом", "друге", "дню", "днём", "дне", "месту", "местом",
+                      "месте", "слову", "словом", "слове", "ребёнку", "ребёнком", "ребёнке", "мальчику", "мальчиком",
+                      "мальчике", "платежом", "платеже", "рублю", "рублём", "рубле"],
+    "adjective_endings": ["ый", "ий", "ой", "ая", "яя", "ое", "ее", "ые", "ие", "ного", "ному", "ным", "ном", "ной",
+                          "ную", "ных", "ными"],
+    "before_vtor": ["в", "к", "с"],
+    "before_vowel": ["о"],
     "ordinal_nouns": {
         "век": ["nominative", "accusative"], "века": ["genitive"], "веку": ["dative"], "веком": ["instrumental"],
         "веке": ["prepositional"],
@@ -351,21 +357,32 @@ def noun_gender(word: str, case: str, category: str) -> GrammaticalGender | None
 
 _SINGULAR_ENDINGS = ("е", "у", "ю", "ом", "ем", "ём", "ой", "ью")
 """The endings that no genitive plural has and that a singular noun has in the dative, the accusative, the
-instrumental and the prepositional (Грамматика-80 §§ 1182-1188). A cardinal before such a noun is wrong: after 2 or
-more it is an ordinal ("на пятом этаже"), after 1 a noun in -у, -ю is the feminine accusative or the masculine
-dative."""
+instrumental and the prepositional (Грамматика-80 §§ 1182-1188)."""
+
+_VOWELS = "аеёиоуыэюя"
+_OBLIQUE = ("dative", "genitive", "instrumental", "prepositional")
 
 
 def _ordinal_case(context: SpanContext) -> str | None:
-    """The case of an ordinal before a noun of `ordinal_nouns`, or None. In the dative, the genitive, the
-    instrumental and the prepositional a cardinal agrees with a plural noun ("двух столов", "двум столам",
-    Грамматика-80 § 1366), so a number above 1 before a singular noun in one of those cases names a place in a
-    series: "на 5 этаже", "в 21 веке". The cases that the preposition allows must hold a case of the noun form."""
+    """The case of an ordinal before a noun of `ordinal_nouns` in an oblique singular form, or None. In the
+    dative, the genitive, the instrumental and the prepositional a cardinal agrees with a plural noun ("двух
+    столов", "двум столам", Грамматика-80 § 1366), so a number before a singular noun in one of those cases is a
+    count only for 1 (text2spoken-design); a larger number names a place in a series: "на 5 этаже", "в 21 веке".
+    The cases that the preposition allows must hold a case of the noun form. The nominative and the accusative
+    forms give no ordinal: the number may belong to the noun before it ("квартира 5 этаж 3")."""
     data = context.request.data
     forms = data["ordinal_nouns"].get(context.after[0].lower(), ()) if context.after else ()
     preposition = context.before[-1].lower() if context.before else ""
     allowed = data["case_choices"].get(preposition) or [governed_case(context)]
-    return next((case for case in forms if case in allowed), None)
+    return next((case for case in forms if case in _OBLIQUE and case in allowed), None)
+
+
+def _singular_noun(word: str, data) -> bool:
+    """Whether the closed noun tables of `data` name `word` as a singular noun in an oblique case or the feminine
+    accusative."""
+    return word.endswith(_SINGULAR_ENDINGS) and (
+        word in data["oblique_nouns"] or word in data["feminine_nouns"] or word in data["feminine_accusatives"]
+        or any(case in _OBLIQUE for case in data["ordinal_nouns"].get(word, ())))
 
 
 def agreement(digits: str, context: SpanContext) -> Features:
@@ -381,14 +398,13 @@ def agreement(digits: str, context: SpanContext) -> Features:
     case = governed_case(context, word, category, digits)
     if word.lower() in request.data["feminine_accusatives"] and category == "one" and case == "nominative":
         return Features(gender=F, case="accusative")
-    if word.lower().endswith(_SINGULAR_ENDINGS) and word.lower() not in request.data["indeclinable_nouns"] \
-            and (category != "one" or (case == "nominative" and word.lower().endswith(("у", "ю")))):
+    noun = word.lower()
+    if category != "one" and "nominative" in request.data["ordinal_nouns"].get(noun, ()):
+        raise DeclinedReading(f"{digits} before {word}: the number may name a place in a series, or belong to the "
+                              "noun before it")
+    if _singular_noun(noun, request.data) and (category != "one" or (case == "nominative" and noun.endswith(("у", "ю")))):
         raise DeclinedReading(f"{digits} before the singular {word}: the number may be an ordinal, or the noun "
                               "shows no one gender and case")
-    plural = word.lower().endswith(tuple(request.data["plural_endings"]))
-    if category == "few" and case not in ("nominative", "accusative") and not plural \
-            and word.lower().endswith(("а", "я", "ы", "и")):
-        raise DeclinedReading(f"{digits} before {word}: a number in the {case} takes a plural noun")
     if category == "one" and word.lower() in request.data["pluralia_tantum"]:
         raise DeclinedReading(f"{digits} before {word}: the noun has no singular")
     default = request.params.default_gender.get(request.language.code) or request.language.default_gender
@@ -456,8 +472,10 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
         data = request.data
         if (ordinal := _ordinal_case(context)) is not None and context.hint is None:
             words = SPELLER.ordinal(digits, Features(gender=M, case=ordinal), request)
-            if words.startswith("втор") and context.before and context.before[-1].lower() == "с":
-                raise DeclinedReading("the preposition before this ordinal is written со")
+            preposition = context.before[-1].lower() if context.before else ""
+            if words.startswith("втор") and preposition in data["before_vtor"] \
+                    or words[0] in _VOWELS and preposition in data["before_vowel"]:
+                raise DeclinedReading(f"the preposition {preposition} is written in a longer form before {words}")
             return f"{data['leads'][fields['lead']]} {words}" if fields["lead"] else words
         features = agreement(digits, context)
         # The counted noun, past any adjective in the genitive plural in -ых or -их.
@@ -658,9 +676,12 @@ def speak_ordinal(span: Span, context: SpanContext) -> str:
     `90-е`. `-м` is the masculine prepositional, or the instrumental after a preposition of the instrumental."""
     request = context.request
     digits, ending = span.fields["digits"], span.fields["marker"][1:]
-    if (cardinal := _cardinal_suffix(digits, ending)) is not None:
-        return SPELLER.cardinal(digits, cardinal, request)
     following = context.after[0].lower() if context.after else ""
+    if (cardinal := _cardinal_suffix(digits, ending)) is not None:
+        if following.endswith(tuple(request.data["adjective_endings"])):
+            raise DeclinedReading(f"{digits}-{ending} before {following} may start a compound adjective, as in "
+                                  "«двухкомнатная»")
+        return SPELLER.cardinal(digits, cardinal, request)
     case = governed_case(context, following, "one")
     if ending == "й":
         features = Features(gender=M) if case in ("nominative", "accusative") else Features(gender=F, case=case)
