@@ -362,6 +362,13 @@ from text2spoken.params import OPTIONS, READING_OPTIONS, FrozenMap, Form, Gramma
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
+
+def cased(rows: dict, upper: bool = True) -> dict:
+    """The rows with the key of each row also written with a capital first letter, and with all capitals when `upper`."""
+    return {variant: value for key, value in rows.items()
+            for variant in dict.fromkeys((key, key[0].upper() + key[1:], *([key.upper()] if upper else [])))}
+
+
 DATA = freeze({
     "fraction_denominators": ("1000",),
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
@@ -391,7 +398,7 @@ DATA = freeze({
     "roman_nouns_after": [
         "capitolo", "capitoli", "volume", "volumi", "tomo", "tomi", "libro", "libri", "atto", "atti", "scena", "scene",
         "canto", "canti", "articolo", "articoli", "paragrafo", "paragrafi", "titolo", "titoli",
-        "sezione", "sezioni"],
+        "sezione", "sezioni", "cap.", "capp.", "vol.", "voll.", "art.", "artt."],
     "roman_article_numerals": ["I"],
     "roman_feminine_nouns": ["scena", "scene", "sezione", "sezioni"],
     "roman_nouns_before": ["secolo"],
@@ -444,7 +451,8 @@ DATA = freeze({
     "titles": {"Sig.": "signor", "sig.": "signor", "Sig.ra": "signora", "sig.ra": "signora", "Sig.na": "signorina",
                "sig.na": "signorina", "Dott.": "dottor", "dott.": "dottor", "Dr.": "dottor", "dr.": "dottor",
                "Dott.ssa": "dottoressa", "dott.ssa": "dottoressa", "Prof.": "professor", "prof.": "professor",
-               "Prof.ssa": "professoressa", "prof.ssa": "professoressa"},
+               "Prof.ssa": "professoressa", "prof.ssa": "professoressa", "Sigg.": "signori",
+               "sigg.": "signori"},
     "feminine_titles": {"Sig.": "signora", "sig.": "signora", "Dott.": "dottoressa", "dott.": "dottoressa",
                         "Dr.": "dottoressa", "dr.": "dottoressa", "Prof.": "professoressa", "prof.": "professoressa"},
     "feminine_determiners": ["la", "una", "alla", "della", "dalla", "nella", "sulla", "colla", "quella", "questa"],
@@ -459,14 +467,29 @@ DATA = freeze({
                          "gentilissima": "feminine", "gentilissimo": "masculine", "illustrissima": "feminine",
                          "illustrissimo": "masculine", "chiarissima": "feminine", "chiarissimo": "masculine",
                          "giovane": "both", "gentile": "both", "grande": "both", "celebre": "both", "illustre": "both"},
-    "abbreviations": {"ecc.": "eccetera"},
+    "abbreviations": {
+        "ecc.": "eccetera",
+        **cased({"vol.": "volume", "tab.": "tabella", "fig.": "figura", "cap.": "capitolo", "art.": "articolo",
+                 "pag.": "pagina", "p. es.": "per esempio", "p.es.": "per esempio", "cfr.": "confronta",
+                 "s.d.": "senza data", "n.b.": "nota bene", "es.": "esempio", "ed.": "edizione"}),
+        **cased({"u.s.": "ultimo scorso", "p.v.": "prossimo venturo", "c.m.": "corrente mese"}, upper=False)},
+    "abbreviation_guards": {
+        **cased({"vol.": ["digit", "roman"], "tab.": ["digit", "roman"], "fig.": ["digit", "roman"],
+                 "cap.": ["digit", "roman"], "art.": ["digit", "roman"],
+                 "es.": ["after:ad", "after:per", "after_bracket", "colon"],
+                 "ed.": ["year", "after_ordinal"]}),
+        **cased({"pag.": ["digit", "roman"]}), "pag.": ["roman"],
+        **cased({"u.s.": ["after_digit", "after_month"], "p.v.": ["after_digit", "after_month"],
+                 "c.m.": ["after_digit", "after_month"]}, upper=False)},
     "punctuation_names": {".": "punto", ",": "virgola", ";": "punto e virgola", ":": "due punti",
                           "(": "aperta parentesi", ")": "chiusa parentesi", "?": "punto interrogativo",
                           "!": "punto esclamativo", "/": "barra", "-": "trattino", "–": "trattino",
                           "—": "trattino", "\n": "a capo", "...": "puntini di sospensione",
                           "…": "puntini di sospensione"},
-    "sentence_final": ["ecc."],
-    "number_abbreviations": {"art.": "articolo"},
+    "sentence_final": ["ecc.", "s.d.", "u.s.", "p.v.", "c.m.", "ed."],
+    "number_abbreviations": cased({"n.": "numero", "nn.": "numeri", "voll.": "volumi", "artt.": "articoli",
+                                   "tabb.": "tabelle", "pagg.": "pagine", "figg.": "figure", "capp.": "capitoli",
+                                   "ca.": "circa", "par.": "paragrafo", "parr.": "paragrafi", "all.": "allegato"}),
     "symbols": {"%": "percent", "€": "money", "£": "money", "$": "money", "¥": "money", "°": "measure", "×": "measure"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+"},
     "phone_words": ["telefono", "telefonino", "cellulare", "fax", "telefona", "telefonare", "chiama", "chiamare"],
@@ -954,14 +977,48 @@ def title_gender(text: str, position: int, data: FrozenMap) -> str:
     return "kept" if len(gendered) > 1 else next(iter(gendered), "")
 
 
+ROMAN = re.compile("M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})")
+
+
+def guard_holds(condition: str, text: str, span: Span, request: Request) -> bool:
+    """Whether one condition of `abbreviation_guards` holds at the abbreviation: `digit`, `roman` and `year` for the
+    word after it, `colon` for a colon right after it, `after_digit`, `after_ordinal`, `after_bracket`,
+    `after_month` and `after:<word>` for what comes before it."""
+    before = text[:span.start]
+    rest = text[span.end:].lstrip(" ")
+    word = "".join(takewhile(str.isalnum, rest))
+    spaced = before.endswith(" ")
+    if condition == "digit":
+        return rest[:1].isdigit()
+    if condition == "roman":
+        return bool(word) and ROMAN.fullmatch(word) is not None and rest[len(word):len(word) + 1] not in (".", "'", "’")
+    if condition == "year":
+        return len(word) == 4 and word.isdigit()
+    if condition == "colon":
+        return text[span.end:span.end + 1] == ":"
+    if condition == "after_digit":
+        return spaced and before[-2:-1].isdigit()
+    if condition == "after_ordinal":
+        return spaced and before[-2:-1] in (*request.data["ordinal_marks"], *request.data["noun_ordinal_marks"])
+    if condition == "after_bracket":
+        return before[-1:] in ("(", "[")
+    if condition == "after_month":
+        return word_before(text, span.start).lower() in month_names(request.variety.tag)
+    return word_before(text, span.start).lower() == condition.removeprefix("after:")
+
+
 @dataclass(frozen=True)
 class Abbreviation(CoreAbbreviation):
     """The abbreviations of the core. The recognizer name of a title of `feminine_titles` ends in the gender of
-    `title_gender`, and a title whose gender is "kept" stays as written."""
+    `title_gender`, and a title whose gender is "kept" stays as written. A key of `abbreviation_guards` reads only
+    where one of its conditions holds."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         for span in super().find(text, tokens, request):
+            conditions = data["abbreviation_guards"].get(span.fields["key"])
+            if conditions and not any(guard_holds(condition, text, span, request) for condition in conditions):
+                continue
             if span.fields["key"] in data["feminine_titles"]:
                 gender = title_gender(text, span.start, data)
                 span = replace(span, recognizer=f"{self.name}:{gender}", keep=gender == "kept")

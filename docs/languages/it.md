@@ -94,6 +94,35 @@ A title reads as the word that stands before a name, in lowercase, and takes a c
 | `Gentilissima Dott. Neri, le scrivo.` | `it-IT` | Gentilissima dottoressa Neri, le scrivo. |
 | `Come nota Prof. Rossi, il dato è basso.` | `it-IT` | Come nota Prof. Rossi, il dato è basso. |
 
+An abbreviation of a book, a contract or a letter reads as its word, in lowercase, and takes a capital only where a clause starts. The capitals of the written form do not carry over, so `FIG. 3` and `fig. 3` read the same. The word replaces the abbreviation and its full stop, so `punctuation="spoken"` reads no "punto" for it. Most abbreviations read only where a condition holds, because the short form is also a word or another abbreviation:
+
+| Written | Reads | Condition |
+| --- | --- | --- |
+| `vol.`, `art.`, `tab.`, `fig.`, `cap.`, `pag.` | volume, articolo, tabella, figura, capitolo, pagina | A number or a Roman numeral follows, as in `cap. IV`. `cap.`, `vol.` and `art.` read a Roman numeral as an ordinal, as their full words do. `cap.` before a name is "capitano". |
+| `voll.`, `artt.`, `tabb.`, `figg.`, `capp.`, `pagg.` | volumi, articoli, tabelle, figure, capitoli, pagine | A digit follows. |
+| `n.`, `nn.`, `par.`, `parr.`, `all.`, `ca.` | numero, numeri, paragrafo, paragrafi, allegato, circa | A digit follows. `N. Rossi` stays. |
+| `es.` | esempio | `ad` or `per` comes before it, an opening bracket comes before it, or a colon follows it. |
+| `ed.` | edizione | An ordinal mark comes before it, as in `3ª ed.`, or a year follows it. |
+| `u.s.`, `p.v.`, `c.m.` | ultimo scorso, prossimo venturo, corrente mese | A number or a month name comes before it, as in `il 5 c.m.`. |
+| `p. es.`, `p.es.`, `cfr.`, `s.d.`, `N.B.` | per esempio, confronta, senza data, nota bene | None. |
+| `sigg.` | signori | A name follows. |
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Leggi il vol. 2 della raccolta.` | `it-IT` | Leggi il volume due della raccolta. |
+| `Leggi gli artt. 5 e 7 del contratto.` | `it-IT` | Leggi gli articoli cinque e sette del contratto. |
+| `Vedi l'art. IV del contratto.` | `it-IT` | Vedi l'articolo quarto del contratto. |
+| `Compra frutta, p. es. mele.` | `it-IT` | Compra frutta, per esempio mele. |
+| `Ti ho scritto il 3 u.s. per la consegna.` | `it-IT` | Ti ho scritto il tre ultimo scorso per la consegna. |
+| `Abito in via Roma n. 5.` | `it-IT` | Abito in via Roma numero cinque. |
+| `Il cap. Bianchi comanda la nave.` | `it-IT` | Il cap. Bianchi comanda la nave. |
+| `Una mela, es. questa.` | `it-IT` | Una mela, es. questa. |
+| `Edizione riveduta, 3ª ed.` | `it-IT` | Edizione riveduta, terza edizione. |
+
+The keys `s.d.`, `u.s.`, `p.v.`, `c.m.` and `ed.` are in `sentence_final`: before a capital letter or at the end of the text, the full stop of the sentence stays, as in the last example above. The conditions are the lists of `abbreviation_guards`. A key with a list reads only where one condition of the list holds, and a key with no list reads everywhere.
+
+Sources: Vocabolario Treccani, entries "vol", "art", "tab", "pagina", "esempio", "cfr", "sig", "u.s.", "p.v.", "c.m." and "s.d."; Enciclopedia dell'Italiano Treccani (2010), "Abbreviazioni"; E. Bustreo, *Tesi di laurea step by step*, Hoepli 2015, table "Abbreviazioni".
+
 A day and a month, as `13/11`, read as a date only after a word of `date_words`, such as `il` and `dal`, and only when the day is above 12. With a day of 12 or below, the pair can be a fraction, a time signature, a day range or a rating, as in `il 4/4`, so it stays as written. `24/7` also stays as written:
 
 | Written | Tag | Spoken |
@@ -111,7 +140,7 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
 
-A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written:
+A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written.:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -346,7 +375,7 @@ A mark reads as punctuation only when no other reading owns it. The option reads
 | `1.200` | `it-IT` | milleduecento | milleduecento |
 | `S.p.A.` | `it-IT` | stays as written | stays as written |
 | `vedi art. 5` | `it-IT` | vedi articolo cinque | vedi articolo cinque |
-| `n. 3` | `it-IT` | n. tre | n. tre |
+| `vedi n. 3` | `it-IT` | vedi numero tre | vedi numero tre |
 | `alle 15.30` | `it-IT` | alle quindici e trenta | alle quindici e trenta |
 | `il 12/03/2024` | `it-IT` | il dodici marzo duemilaventiquattro | il dodici marzo duemilaventiquattro |
 | `1/2 litro` | `it-IT` | mezzo litro | mezzo litro |
