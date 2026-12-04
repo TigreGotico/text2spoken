@@ -471,8 +471,9 @@ DATA = freeze({
         "ecc.": "eccetera",
         **cased({"vol.": "volume", "tab.": "tabella", "fig.": "figura", "cap.": "capitolo", "art.": "articolo",
                  "pag.": "pagina", "p. es.": "per esempio", "p.es.": "per esempio", "cfr.": "confronta",
-                 "s.d.": "senza data", "n.b.": "nota bene", "es.": "esempio", "ed.": "edizione"}),
-        **cased({"u.s.": "ultimo scorso", "p.v.": "prossimo venturo", "c.m.": "corrente mese"}, upper=False)},
+                 "n.b.": "nota bene", "es.": "esempio", "ed.": "edizione"}),
+        **cased({"u.s.": "ultimo scorso", "p.v.": "prossimo venturo", "c.m.": "corrente mese", "s.d.": "senza data"},
+                upper=False)},
     "abbreviation_guards": {
         **cased({"vol.": ["digit", "roman"], "tab.": ["digit", "roman"], "fig.": ["digit", "roman"],
                  "cap.": ["digit", "roman"], "art.": ["digit", "roman"],

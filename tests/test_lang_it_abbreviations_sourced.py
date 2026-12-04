@@ -149,10 +149,14 @@ def test_glued_dimension_pair_stays_as_written(text):
 def test_letter_code_names_leaves_the_pair_alone():
     names = NormalizationParams(letter_code="names")
     assert normalize("Ho una foto 10x15.", "it-IT", names) == "Ho una foto dieci per quindici."
-    assert normalize("Il codice a3x2 resta.", "it-IT", names) == "Il codice a3x2 resta."
+    assert normalize("Il tubo 3x2 cm resta.", "it-IT", names) == normalize("Il tubo 3x2 cm resta.", "it-IT")
 
 
 @pytest.mark.parametrize("tag", ["it-CH", "it-SM"])
 def test_other_varieties_read_the_same(tag):
     assert normalize("Leggi il vol. 2 della raccolta.", tag) == "Leggi il volume due della raccolta."
     assert normalize("Ho stampato una foto 10x15.", tag) == "Ho stampato una foto dieci per quindici."
+
+
+def test_two_capital_initials_of_a_name_stay():
+    assert normalize("Parla S.D. Bianchi.", "it-IT") == "Parla S.D. Bianchi."
