@@ -120,6 +120,17 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `I raggi x sono utili.` | `it-IT` | I raggi x sono utili. |
 | `Premi x 2 volte.` | `it-IT` | Premi x due volte. |
 
+A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range with no unit, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Serve un tubo di 2-3 mm.` | `it-IT` | Serve un tubo di due tre millimetri. |
+| `Aggiungi 5-10 g di sale.` | `it-IT` | Aggiungi cinque dieci grammi di sale. |
+| `Corri 3-4 km.` | `it-IT` | Corri tre quattro chilometri. |
+| `Finì 2-3.` | `it-IT` | Finì 2-3. |
+| `Il tubo da 2-3-4 mm.` | `it-IT` | Il tubo da 2-3-4 mm. |
+| `Il 2-3 giugno piove.` | `it-IT` | Il 2-3 giugno piove. |
+
 ## Spelling letter by letter
 
 The say-as `characters` reading gives the name of each letter and the word of each digit. The names of 17 letters come from the Vocabolario Treccani. The names of `b`, `e`, `i`, `j`, `l`, `n`, `o`, `u` and `a` come from the Wikipedia article "Alfabeto italiano", a silver source. The file offers no `LETTERS` form: a run of capitals stays as written unless the caller marks it.
@@ -221,7 +232,7 @@ With the option on, three more shapes read as their numbers. The day loses its z
 | `del 5-6 volte` | `it-IT` | stays as written | stays as written |
 | `vinto 3-1` | `it-IT` | stays as written | stays as written |
 | `del 2-3 giugno` | `it-IT` | stays as written | stays as written |
-| `dose del 5-10 mg` | `it-IT` | stays as written | stays as written |
+| `dose del 5-10 mg` | `it-IT` | dose del cinque dieci milligrammi | dose del cinque dieci milligrammi |
 | `il 10-12 per cento` | `it-IT` | stays as written | stays as written |
 | `il 20-7` | `it-IT` | stays as written | stays as written |
 | `in data 3-12` | `it-IT` | stays as written | in data tre dodici |
@@ -262,6 +273,18 @@ By default the digits after the decimal mark read one by one. With `decimal_frac
 | `0,05` | `it-IT` | zero virgola zero cinque | zero virgola zero cinque |
 | `0,50` | `it-IT` | zero virgola cinque zero | zero virgola cinquanta |
 | `2,5` | `it-IT` | due virgola cinque | due virgola cinque |
+
+With the option, a number that a point parts, as `3.4`, reads as the number with a comma does, in a variety whose decimal mark is the comma. The default reading keeps it as written. A number stays as written when three digits follow the point, because they may be a thousands group, when its first group starts with `0` and has more digits, as `06.45`, or a space and a digit follow it, because it may be part of a telephone number, when a sign of `symbols` follows it, as in `3.4%`, when it follows a word of `date_cues`, when it starts a line and a capital letter follows it, as in a section number, and when another group of digits, a letter or a digit touches it, as in `2.3.1`. A clock time after a time word, as in `alle 8.30`, keeps its reading. A unit after the number makes a measure.
+
+| Written | Tag | Spoken | Spoken (`decimal_fraction="number"`) |
+| --- | --- | --- | --- |
+| `Il valore è 3.4.` | `it-IT` | Il valore è 3.4. | Il valore è tre virgola quattro. |
+| `Il tubo è lungo 3.4 mm.` | `it-IT` | Il tubo è lungo 3.4 mm. | Il tubo è lungo tre virgola quattro millimetri. |
+| `Il valore è 12.75.` | `it-IT` | Il valore è 12.75. | Il valore è dodici virgola settantacinque. |
+| `Costa 1.500 euro.` | `it-IT` | Costa millecinquecento euro. | Costa millecinquecento euro. |
+| `Versione 2.3.1.` | `it-IT` | Versione 2.3.1. | Versione 2.3.1. |
+| `Il valore è 8.30.` | `it-IT` | Il valore è 8.30. | Il valore è otto virgola trenta. |
+| `Parto alle 8.30.` | `it-IT` | Parto alle otto e trenta. | Parto alle otto e trenta. |
 
 ### The four options in one call
 
