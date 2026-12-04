@@ -15,7 +15,7 @@ WRITERS = {
 }
 """Each name that text2spoken reads from the parsers: its module and its attribute."""
 
-CHRONOLOGIA_TAGS = frozenset({"pt-PT", "pt-BR", "it-IT", "it-CH"})
+CHRONOLOGIA_TAGS = frozenset({"pt-PT", "pt-BR", "it-IT", "it-CH", "it-SM"})
 """The tags whose dates and times read through `chronologia.spoken`. Every other tag reads through
 `ovos_date_parser.spoken`."""
 

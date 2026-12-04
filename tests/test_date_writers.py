@@ -23,7 +23,7 @@ def test_a_pt_br_date_reads_through_chronologia():
     assert "chronologia.spoken" in sys.modules
 
 
-@pytest.mark.parametrize("tag", ["it-IT", "it-CH"])
+@pytest.mark.parametrize("tag", ["it-IT", "it-CH", "it-SM"])
 def test_an_italian_date_and_time_read_through_chronologia(tag):
     assert tag in parsers.CHRONOLOGIA_TAGS
     assert parsers.date_distribution(tag) == "chronologia"
@@ -32,5 +32,3 @@ def test_an_italian_date_and_time_read_through_chronologia(tag):
     assert "chronologia.spoken" in sys.modules
 
 
-def test_an_italian_san_marino_date_reads_through_ovos_date_parser():
-    assert parsers.date_distribution("it-SM") == "ovos-date-parser"
