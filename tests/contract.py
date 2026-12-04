@@ -35,7 +35,7 @@ from text2spoken.core.recognizers import (SHARED, speak_abbreviation, speak_card
                                           speak_range, speak_roman, speak_telephone)
 from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, RbnfSpeller, rbnf_engine
 from text2spoken.core.tokens import default_tokenizer
-from text2spoken.params import OPTIONS, Form, FrozenMap, GrammaticalGender
+from text2spoken.params import OPTIONS, READING_OPTIONS, Form, FrozenMap, GrammaticalGender
 
 FORM_METHOD = {Form.CARDINAL: "cardinal", Form.ORDINAL: "ordinal", Form.YEAR: "year", Form.DECIMAL: "decimal",
                Form.FRACTION: "fraction"}
@@ -68,11 +68,19 @@ def language_modules() -> list[str]:
                   if e.name.endswith(".py") and e.name != "__init__.py")
 
 
-def request_for(spec: LanguageSpec, variety_index: int = 0) -> Request:
-    """The request that `analyze` builds for the variety with no params, so the effective params of section 2.3, as
-    the `phone_regions` of the tag, which the telephone recognizers read."""
+def request_for(spec: LanguageSpec, variety_index: int = 0, params: NormalizationParams | None = None) -> Request:
+    """The request that `analyze` builds for the variety with the params (none by default), so the effective params
+    of section 2.3, as the `phone_regions` of the tag, which the telephone recognizers read."""
     variety = spec.varieties[variety_index]
-    return Request(variety.tag, variety, spec, loader._effective(variety.tag, spec, variety, NormalizationParams()))
+    return Request(variety.tag, variety, spec,
+                   loader._effective(variety.tag, spec, variety, params or NormalizationParams()))
+
+
+def reading_params(spec: LanguageSpec) -> NormalizationParams:
+    """The params with each reading option of the language at a value that is not its default."""
+    defaults = request_for(spec).data.get("defaults", {})
+    return NormalizationParams(**{option: min(spec.options[option] - {defaults[option]})
+                                  for option in READING_OPTIONS if option in spec.options})
 
 
 def clause_1(name: str, spec: LanguageSpec) -> None:
@@ -141,14 +149,15 @@ def clause_5(name: str, spec: LanguageSpec, texts: list[str] | None = None) -> N
     texts = samples(name) if texts is None else texts
     seen = set()
     for index in range(len(spec.varieties)):
-        request = request_for(spec, index)
-        for text in texts:
-            tokens = default_tokenizer(text, request.tag)
-            for recognizer in spec.recognizers:
-                for span in recognizer.find(text, tokens, request):
-                    assert span.form is recognizer.form, f"{recognizer.name} emits {span.form}"
-                    check_span_fields(span)
-                    seen.add(recognizer.name)
+        for params in (None, reading_params(spec)):
+            request = request_for(spec, index, params)
+            for text in texts:
+                tokens = default_tokenizer(text, request.tag)
+                for recognizer in spec.recognizers:
+                    for span in recognizer.find(text, tokens, request):
+                        assert span.form is recognizer.form, f"{recognizer.name} emits {span.form}"
+                        check_span_fields(span)
+                        seen.add(recognizer.name)
     silent = {r.name for r in spec.recognizers} - seen - {"lexicon"}
     assert not silent, f"no sample sentence reaches the recognizers {sorted(silent)}"
 

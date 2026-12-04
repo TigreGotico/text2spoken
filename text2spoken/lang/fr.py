@@ -168,7 +168,7 @@ from text2spoken.core.tokens import (
     next_visible,
     one_digit_set,
 )
-from text2spoken.params import Form, FrozenMap, GrammaticalGender, freeze
+from text2spoken.params import Form, FrozenMap, GrammaticalGender, READING_OPTIONS, freeze
 
 FEMININE, MASCULINE = GrammaticalGender.FEMININE, GrammaticalGender.MASCULINE
 GROUP = GROUP_SPACES + "'\u2019"
@@ -2105,5 +2105,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "phone_regions": frozenset(PLANS),
     },
-    not_applicable=frozenset(),
+    not_applicable=frozenset(READING_OPTIONS),
 )

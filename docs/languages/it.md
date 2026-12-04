@@ -111,6 +111,15 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
 
+A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written:
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Misura 30 cm x 20 cm.` | `it-IT` | Misura trenta centimetri per venti centimetri. |
+| `Sono 3 x 2 pezzi.` | `it-IT` | Sono tre per due pezzi. |
+| `I raggi x sono utili.` | `it-IT` | I raggi x sono utili. |
+| `Premi x 2 volte.` | `it-IT` | Premi x due volte. |
+
 ## Spelling letter by letter
 
 The say-as `characters` reading gives the name of each letter and the word of each digit. The names of 17 letters come from the Vocabolario Treccani. The names of `b`, `e`, `i`, `j`, `l`, `n`, `o`, `u` and `a` come from the Wikipedia article "Alfabeto italiano", a silver source. The file offers no `LETTERS` form: a run of capitals stays as written unless the caller marks it.
@@ -145,12 +154,92 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `default_gender` | `feminine`, `masculine` | `masculine` |
 | `phone_regions` | `AE`, `BR`, `EG`, `ES`, `FR`, `GB`, `IT`, `PT`, `SA`, `US` | `IT` |
 | `register` | changes nothing | - |
+| `leading_zeros` | `digits`, `written` | `written` |
+| `numeric_date` | `date`, `numbers` | `date` |
+| `letter_code` | `letters`, `names`, `written` | `written` |
+| `decimal_fraction` | `digits`, `number` | `digits` |
 
 `default_gender` sets the gender of a 1 with no word after it:
 
 | Written | Tag | Spoken | Spoken (`default_gender=FrozenMap({"it": GrammaticalGender.FEMININE})`) |
 | --- | --- | --- | --- |
 | `Ne ho 1.` | `it-IT` | Ne ho uno. | Ne ho una. |
+
+## Reading text as it was spoken
+
+A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has four options for this reading. Each is off by default, and each works alone.
+
+### Numbers with leading zeros
+
+By default a run of digits that starts with `0` stays as written. With `leading_zeros="digits"`, a run of two to four digits that starts with one or more zeros reads each zero as a digit word, then the rest as a cardinal. A time, a decimal, a date and a long run of digits, such as a telephone number, read as they do by default.
+
+| Written | Tag | Spoken | Spoken (`leading_zeros="digits"`) |
+| --- | --- | --- | --- |
+| `06` | `it-IT` | stays as written | zero sei |
+| `Il 06 del mese.` | `it-IT` | Il 06 del mese. | Il zero sei del mese. |
+| `007` | `it-IT` | stays as written | zero zero sette |
+| `00` | `it-IT` | stays as written | zero zero |
+| `0123` | `it-IT` | stays as written | zero centoventitré |
+| `07:30` | `it-IT` | stays as written | stays as written |
+| `0,7` | `it-IT` | zero virgola sette | zero virgola sette |
+
+### Numeric dates
+
+By default a date of three numbers reads with the name of the month. With `numeric_date="numbers"`, a date written with `/`, `.` or `-` between the numbers, with a 2-digit or a 4-digit year, reads as its three numbers in the order written. Each number reads as a cardinal. The day loses its zero, and a month or a year with a leading zero keeps each zero as a digit word. The file inserts no word between the numbers. `date_order` tells which number is the day, so with `MDY` the first number is the month. A date that does not exist, such as `31/04/2026`, stays as written.
+
+| Written | Tag | Spoken | Spoken (`numeric_date="numbers"`) |
+| --- | --- | --- | --- |
+| `08/04/2026` | `it-IT` | otto aprile duemilaventisei | otto zero quattro duemilaventisei |
+| `8/4/2026` | `it-IT` | otto aprile duemilaventisei | otto quattro duemilaventisei |
+| `21.04.2026` | `it-IT` | ventuno aprile duemilaventisei | ventuno zero quattro duemilaventisei |
+| `8-4-26` | `it-IT` | stays as written | otto quattro ventisei |
+| `31/04/2026` | `it-IT` | stays as written | stays as written |
+
+### Letter and digit codes
+
+By default a letter with digits, as `L4`, stays as written. With `letter_code="names"`, a letter of `letter_code_letters` (`l`, `s`, `c`, `t` and `d`) followed by one or two digits, as a word of its own, reads the name of the letter and the number. The letter can be a capital or not. With `letter_code="letters"`, the letter stays as the bare lowercase letter and only the digits read as a number: `L4` reads `l quattro`. Codes that a hyphen or one space parts read one after the other. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
+
+| Written | Tag | Spoken | Spoken (`letter_code="names"`) |
+| --- | --- | --- | --- |
+| `L4` | `it-IT` | stays as written | elle quattro |
+| `l4` | `it-IT` | stays as written | elle quattro |
+| `D12` | `it-IT` | stays as written | di dodici |
+| `C7` | `it-IT` | stays as written | ci sette |
+| `T1` | `it-IT` | stays as written | ti uno |
+| `S1` | `it-IT` | stays as written | esse uno |
+| `L4-L5` | `it-IT` | stays as written | elle quattro elle cinque |
+| `l5 s1` | `it-IT` | stays as written | elle cinque esse uno |
+| `A4` | `it-IT` | stays as written | stays as written |
+
+### Decimal fractions
+
+By default the digits after the decimal mark read one by one. With `decimal_fraction="number"`, a fraction of two or three digits reads as a cardinal, and each zero at its start reads as a digit word. A fraction of one digit or of four digits or more reads as it does by default.
+
+| Written | Tag | Spoken | Spoken (`decimal_fraction="number"`) |
+| --- | --- | --- | --- |
+| `12,11` | `it-IT` | dodici virgola uno uno | dodici virgola undici |
+| `370,100` | `it-IT` | trecentosettanta virgola uno zero zero | trecentosettanta virgola cento |
+| `0,05` | `it-IT` | zero virgola zero cinque | zero virgola zero cinque |
+| `0,50` | `it-IT` | zero virgola cinque zero | zero virgola cinquanta |
+| `2,5` | `it-IT` | due virgola cinque | due virgola cinque |
+
+### The four options in one call
+
+The options are independent. To turn all four on, give them in one `NormalizationParams`:
+
+```python
+>>> from text2spoken import NormalizationParams, normalize
+>>> transcript = NormalizationParams(leading_zeros="digits", numeric_date="numbers", letter_code="names", decimal_fraction="number")
+>>> normalize("il 06 del mese, L4-L5 e l5 s1 il 08/04/2026, 12,11", "it-IT", transcript)
+'il zero sei del mese, elle quattro elle cinque e elle cinque esse uno il otto zero quattro duemilaventisei, dodici virgola undici'
+```
+
+The text can be in lower case with no punctuation:
+
+```python
+>>> normalize("l4 l5 il 06 del mese il 21.04.2026", "it-IT", transcript)
+'elle quattro elle cinque il zero sei del mese il ventuno zero quattro duemilaventisei'
+```
 
 ## Sources
 

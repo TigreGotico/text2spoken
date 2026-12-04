@@ -308,6 +308,11 @@ and u u: a silver source. The Treccani entry for "a" gives no Italian name for t
 alfa", so "a" reads "a" from the same Wikipedia table. Treccani lists "kappa", "vi", "doppia vu" and "i greca" as other
 names; the table holds the first one given. A digit of a run reads as a digit word. The file offers no `LETTERS`
 form, because it holds no syllable sets that tell an acronym from a spelled sigla.
+
+`letter_code_letters` names the letters that the option `letter_code` reads before 1 or 2 digits, as in `L4`. A
+transcript of speech writes the letter names as separate words and the digits as words. The KIParla transcription
+conventions say so: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`,
+`l 2`, or `LD`."
 """
 from __future__ import annotations
 
@@ -338,7 +343,7 @@ from text2spoken.core.times import day_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, READING_OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -351,6 +356,7 @@ DATA = freeze({
         "j": "i lunga", "k": "cappa", "l": "elle", "m": "emme", "n": "enne", "o": "o", "p": "pi", "q": "cu", "r": "erre",
         "s": "esse", "t": "ti", "u": "u", "v": "vu", "w": "vu doppia", "x": "ics", "y": "ipsilon", "z": "zeta",
     },
+    "letter_code_letters": ["l", "s", "c", "t", "d"],
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
     "leads": {"pag. ": "pagina"},
@@ -455,7 +461,7 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written", "decimal_fraction": "digits"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -504,8 +510,12 @@ class ItalianSpeller:
         return self.numtag.ordinal(digits, Features(gender=features.gender), request)
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """With `decimal_fraction="number"`, a fraction of 2 or 3 digits reads as a number, with each leading zero
+        read as a digit word: `12,11` reads "dodici virgola undici", and `0,05` "zero virgola zero cinque"."""
         whole = self.cardinal(integer or "0", Features(), request)
-        return f"{whole} {request.data['decimal_word']} {spell_digits(fraction, request)}"
+        number = request.params.decimal_fraction == "number" and 2 <= len(fraction) <= 3
+        words = zero_padded(fraction, request) if number else spell_digits(fraction, request)
+        return f"{whole} {request.data['decimal_word']} {words}"
 
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         """`un mezzo`, `due terzi`, `sette millesimi`: the numerator as a cardinal and the denominator as an ordinal
@@ -714,11 +724,24 @@ def after_score(text: str, start: int, request: Request) -> bool:
     return word in request.data["score_words"] and rest.endswith(" ") and rest[-2:-1].isdigit()
 
 
+def zero_padded(digits: str, request: Request) -> str:
+    """The zeros that start `digits` one by one, then the rest as a cardinal: `007` reads "zero zero sette", and `26`
+    reads "ventisei"."""
+    rest = digits.lstrip("0")
+    zeros = spell_digits(digits[:len(digits) - len(rest)], request)
+    if not rest:
+        return zeros
+    words = SPELLER.cardinal(rest, Features(), request)
+    return f"{zeros} {words}" if zeros else words
+
+
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
+    """A number of `ZeroPadded` reads its zeros one by one. A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
     `PairOperand` after the word of the operator that its recognizer name ends in. 1 in other places reads by `default_gender`, and other numbers read
     through the core verbalizer."""
     fields, request = span.fields, context.request
+    if span.recognizer == ZeroPadded.name:
+        return zero_padded(fields["digits"], request)
     if span.recognizer.startswith(f"{PairOperand.name}:"):
         words = SPELLER.cardinal(fields["digits"], Features(), request)
         return f"{request.data['operators'][span.recognizer[-1]]} {words}"
@@ -901,11 +924,18 @@ class Abbreviation(CoreAbbreviation):
 
 
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
-    """The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
+    """A mark of `DimensionMark` reads the `dimension_word`. A run of codes of `LetterCode` reads the name of each letter and the number. The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
     recognizer name ends in the feminine gender reads its feminine word: "la prof. Gallo" reads "la professoressa
     Gallo"."""
-    data = context.request.data
+    request = context.request
+    data = request.data
     key = span.fields["key"]
+    if span.recognizer == DimensionMark.name:
+        return data["dimension_word"]
+    if span.recognizer == LetterCode.name:
+        bare = request.params.letter_code == "letters"
+        return " ".join(f"{letter.lower() if bare else data['letter_names'][letter.lower()]} "
+                        f"{zero_padded(digits, request)}" for letter, digits in LETTER_CODE.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -914,9 +944,15 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    """A date of `DateNumbers` reads as its three numbers, in the order written. Other dates read the words of
+    chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
     `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
+    if span.recognizer == DateNumbers.name:
+        request = context.request
+        day = SPELLER.cardinal(str(int(fields["day"])), Features(), request)
+        parts = {"D": day, "M": zero_padded(fields["month"], request), "Y": zero_padded(fields["year"], request)}
+        return " ".join(parts[letter] for letter in fields["written_order"])
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
@@ -1167,6 +1203,81 @@ class DateNumeric(CoreDateNumeric):
             yield span
 
 
+DATE_NUMBERS = re.compile(r"(?<![0-9])(?<![0-9][/.-])([0-9]{1,4})([/.-])([0-9]{1,2})\2([0-9]{1,4})(?![0-9])(?![/.-][0-9])")
+
+
+@dataclass(frozen=True)
+class DateNumbers:
+    """With `numeric_date="numbers"`, a date of three numbers that a full stop, a hyphen or a slash parts, in the
+    order of `date_order`, with a 2-digit or a 4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`. The span keeps the
+    three numbers as written, in the fields `day`, `month` and `year`, and the verbalizer reads them in the order
+    written."""
+    name: str = "date_numbers"
+    form: Form = Form.DATE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.numeric_date != "numbers":
+            return
+        order = request.params.date_order
+        for match in DATE_NUMBERS.finditer(text):
+            parts = dict(zip(order, (match[1], match[3], match[4])))
+            day, month, year = parts["D"], parts["M"], parts["Y"]
+            if is_bounded(text, match.start(), match.end()) and len(year) in (2, 4) and len(day) <= 2 \
+                    and len(month) <= 2 and is_valid(None, int(month), int(day)):
+                yield Span(match.start(), match.end(), Form.DATE,
+                           FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
+                                      "month_written": "digits", "era": "", "prefix": "", "suffix": ""}),
+                           recognizer=self.name)
+
+
+LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})")
+
+
+@lru_cache(maxsize=4)
+def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
+    """A letter of `letters`, 1 or 2 digits, and the same again after a hyphen with or without a space on each side,
+    or after one space, as a word of its own."""
+    code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?!\\w)"
+    return re.compile(f"{code}(?:(?: ?- ?| ){code})*", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class LetterCode:
+    """With `letter_code="names"` or `"letters"`, a letter of `letter_code_letters` and 1 or 2 digits as a word of its own, as `L4`
+    and `d12`, and a run of such codes that a hyphen or a space parts, as `L4-L5` and `l5 s1`. The span keeps the run
+    as written in the field `key`."""
+    name: str = "letter_code"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.letter_code == "written":
+            return
+        for match in letter_code_runs(tuple(request.data["letter_code_letters"])).finditer(text):
+            yield Span(match.start(), match.end(), Form.ABBREVIATION, FrozenMap({"key": match.group()}),
+                       recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class DimensionMark:
+    """A mark of `dimension_marks` with one space on each side, between two numbers or two measures, as in
+    `3 cm x 2 cm` and `3 x 2`: it reads as the `dimension_word`. A mark with no number or measure on one side, as in
+    `raggi x`, stays as written."""
+    name: str = "dimension_mark"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        numbers = numbers_in(text, request)
+        ends = {number.end for number in numbers}
+        ends.update(span.end for measure in (SHARED["measure"], SHARED["word_measure"])
+                    for span in measure.find(text, tokens, request))
+        starts = {number.start for number in numbers}
+        for mark in request.data["dimension_marks"]:
+            for match in re.finditer(f" {re.escape(mark)} ", text):
+                if match.start() in ends and match.end() in starts:
+                    yield Span(match.start() + 1, match.end() - 1, Form.ABBREVIATION, FrozenMap({"key": mark}),
+                               recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
@@ -1236,6 +1347,25 @@ class Clock(TimeClock):
 
 
 @dataclass(frozen=True)
+class ZeroPadded:
+    """With `leading_zeros="digits"`, a run of 2 to 4 digits that starts with `0` and that no mark joins to another
+    digit, as `06` in `il 06 del mese`. By default such a run stays as written."""
+    name: str = "zero_padded"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.leading_zeros != "digits":
+            return
+        for number in numbers_in(text, request):
+            written = text[number.start:number.end]
+            if written.isdecimal() and 2 <= len(written) <= 4 and written[0] == "0" \
+                    and is_bounded(text, number.start, number.end):
+                yield Span(number.start, number.end, Form.CARDINAL,
+                           FrozenMap({"digits": written, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                                      "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class Ordinal:
     """`1º`, `2ª`: a whole number and a marker of the `ordinal_marks` table, with no full stop between them. A mark
     of `noun_ordinal_marks` makes an ordinal only before one space and a noun of `ordinal_nouns`, as in `3° piano`
@@ -1266,13 +1396,13 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNumbers(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  SHARED["word_measure"], SHARED["unit_first_measure"],
-                 KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
+                 KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
-                 SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
+                 SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time, Form.MONEY: speak_money,
@@ -1292,6 +1422,9 @@ LANGUAGE = LanguageSpec(
     numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
-             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS)},
-    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions"},
+             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
+             "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
+             "letter_code": frozenset({"written", "names", "letters"}),
+             "decimal_fraction": frozenset({"digits", "number"})},
+    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )
