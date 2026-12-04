@@ -337,7 +337,7 @@ from text2spoken.core.times import day_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, READING_OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -454,7 +454,7 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -713,11 +713,20 @@ def after_score(text: str, start: int, request: Request) -> bool:
     return word in request.data["score_words"] and rest.endswith(" ") and rest[-2:-1].isdigit()
 
 
+def zero_padded(digits: str, request: Request) -> str:
+    """The zeros of `digits` one by one, then the rest as a cardinal: `007` reads "zero zero sette"."""
+    rest = digits.lstrip("0")
+    zeros = spell_digits(digits[:len(digits) - len(rest)], request)
+    return f"{zeros} {SPELLER.cardinal(rest, Features(), request)}" if rest else zeros
+
+
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
+    """A number of `ZeroPadded` reads its zeros one by one. A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
     `PairOperand` after the word of the operator that its recognizer name ends in. 1 in other places reads by `default_gender`, and other numbers read
     through the core verbalizer."""
     fields, request = span.fields, context.request
+    if span.recognizer == ZeroPadded.name:
+        return zero_padded(fields["digits"], request)
     if span.recognizer.startswith(f"{PairOperand.name}:"):
         words = SPELLER.cardinal(fields["digits"], Features(), request)
         return f"{request.data['operators'][span.recognizer[-1]]} {words}"
@@ -1235,6 +1244,25 @@ class Clock(TimeClock):
 
 
 @dataclass(frozen=True)
+class ZeroPadded:
+    """With `leading_zeros="digits"`, a run of 2 to 4 digits that starts with `0` and that no mark joins to another
+    digit, as `06` in `il 06 del mese`. By default such a run stays as written."""
+    name: str = "zero_padded"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.leading_zeros != "digits":
+            return
+        for number in numbers_in(text, request):
+            written = text[number.start:number.end]
+            if written.isdecimal() and 2 <= len(written) <= 4 and written[0] == "0" \
+                    and is_bounded(text, number.start, number.end):
+                yield Span(number.start, number.end, Form.CARDINAL,
+                           FrozenMap({"digits": written, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                                      "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class Ordinal:
     """`1º`, `2ª`: a whole number and a marker of the `ordinal_marks` table, with no full stop between them. A mark
     of `noun_ordinal_marks` makes an ordinal only before one space and a noun of `ordinal_nouns`, as in `3° piano`
@@ -1271,7 +1299,7 @@ LANGUAGE = LanguageSpec(
                  SHARED["word_measure"], SHARED["unit_first_measure"],
                  KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
-                 SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
+                 SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time, Form.MONEY: speak_money,
@@ -1291,6 +1319,7 @@ LANGUAGE = LanguageSpec(
     numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
-             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS)},
-    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions"},
+             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
+             "leading_zeros": frozenset({"written", "digits"})},
+    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )

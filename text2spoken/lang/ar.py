@@ -134,7 +134,7 @@ from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, READING_OPTIONS, freeze
 
 MASCULINE, FEMININE = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 NOMINATIVE, OBLIQUE = "nominative", "oblique"
@@ -993,5 +993,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "register": frozenset({"formal", "colloquial"}),
     },
-    not_applicable=frozenset({"minute_style", "scale", "phone_regions"}),
+    not_applicable=frozenset({"minute_style", "scale", "phone_regions"}) | frozenset(READING_OPTIONS),
 )

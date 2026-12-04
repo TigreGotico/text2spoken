@@ -219,7 +219,7 @@ from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, one_digit_set
 from text2spoken.core.units import unit_reading, unit_table
-from text2spoken.params import FrozenMap, Form, freeze
+from text2spoken.params import FrozenMap, Form, READING_OPTIONS, freeze
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December"]
@@ -987,5 +987,5 @@ LANGUAGE = LanguageSpec(
         "scale": frozenset({"short"}),
         "phone_regions": frozenset(PHONE_PLANS),
     },
-    not_applicable=frozenset({"default_gender", "register"}),
+    not_applicable=frozenset({"default_gender", "register"}) | frozenset(READING_OPTIONS),
 )

@@ -145,12 +145,31 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `default_gender` | `feminine`, `masculine` | `masculine` |
 | `phone_regions` | `AE`, `BR`, `EG`, `ES`, `FR`, `GB`, `IT`, `PT`, `SA`, `US` | `IT` |
 | `register` | changes nothing | - |
+| `leading_zeros` | `digits`, `written` | `written` |
 
 `default_gender` sets the gender of a 1 with no word after it:
 
 | Written | Tag | Spoken | Spoken (`default_gender=FrozenMap({"it": GrammaticalGender.FEMININE})`) |
 | --- | --- | --- | --- |
 | `Ne ho 1.` | `it-IT` | Ne ho uno. | Ne ho una. |
+
+## Reading text as it was spoken
+
+A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has four options for this reading. Each is off by default, and each works alone.
+
+### Numbers with leading zeros
+
+By default a run of digits that starts with `0` stays as written. With `leading_zeros="digits"`, a run of two to four digits that starts with one or more zeros reads each zero as a digit word, then the rest as a cardinal. A time, a decimal, a date and a long run of digits, such as a telephone number, read as they do by default.
+
+| Written | Tag | Spoken | Spoken (`leading_zeros="digits"`) |
+| --- | --- | --- | --- |
+| `06` | `it-IT` | stays as written | zero sei |
+| `Il 06 del mese.` | `it-IT` | Il 06 del mese. | Il zero sei del mese. |
+| `007` | `it-IT` | stays as written | zero zero sette |
+| `00` | `it-IT` | stays as written | zero zero |
+| `0123` | `it-IT` | stays as written | zero centoventitré |
+| `07:30` | `it-IT` | stays as written | stays as written |
+| `0,7` | `it-IT` | zero virgola sette | zero virgola sette |
 
 ## Sources
 
