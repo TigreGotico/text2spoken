@@ -5,9 +5,11 @@ The table is the `punctuation_names` data of the language, with the `punctuation
 reading that its recognizer gives."""
 from bisect import bisect_left
 
-from text2spoken.core.language import Request, lexicon_entries
+from text2spoken.core.language import Request, lexicon_entries, resolve
+from text2spoken.core.pipeline import analyze
 from text2spoken.core.units import units_at
-from text2spoken.params import FrozenMap
+from text2spoken.errors import UnsupportedParameterError, require_type
+from text2spoken.params import FrozenMap, NormalizationParams, freeze
 
 SPACES = " \t\r"
 VOWELS = "aeiouàáâäèéêëìíîïòóôöùúûü"
@@ -141,3 +143,109 @@ def sentence_trail(text: str, span, request: Request) -> str:
     rest = after.lstrip(SPACES)
     ends = not rest or rest[0] == "\n" or (len(rest) < len(after) and rest[0].isupper())
     return f"{span.trail[:-1]} {names['.']}" if ends else span.trail
+
+
+def _table(data, lang: str, names: dict | None) -> dict[str, str]:
+    """The `punctuation_names` of the language, with the mark-to-words map `names` over it."""
+    if "punctuation_names" not in data:
+        raise UnsupportedParameterError(f"{lang!r} has no punctuation_names table")
+    return {**data["punctuation_names"], **(names or {})}
+
+
+def punct2words(text: str, lang: str, names: dict[str, str] | None = None) -> str:
+    """The text with each mark that `punctuation="spoken"` reads as its words. Everything else stays as written.
+    `names` maps a mark to its words and replaces the entries of the table of the language."""
+    require_type(text, "text", str)
+    require_type(lang, "lang", str)
+    require_type(names or {}, "names", dict)
+    params = NormalizationParams(punctuation="spoken", punctuation_names=freeze({lang: names or {}}))
+    analysis = analyze(text, lang, params)
+    _table(analysis.request.data, lang, names)
+    marks = punctuation_regions(text, analysis.spans, analysis.blocks, analysis.request)
+    out = []
+    position = 0
+    for span in analysis.spans:
+        out.append(spoken_gap(text, position, span.start, marks))
+        out.append(text[span.start:span.end])
+        trail = sentence_trail(text, span, analysis.request)
+        if trail != span.trail:
+            out.append(trail[len(span.trail) - 1:])
+        position = span.end
+    out.append(spoken_gap(text, position, len(text), marks))
+    return "".join(out)
+
+
+def _kind(mark: str | None) -> str:
+    if mark is None:
+        return "text"
+    if mark in ".,;:)?!…" or mark == "...":
+        return "close"
+    return {"(": "open", "\n": "break", "/": "slash"}.get(mark, "dash" if mark in DASHES else "text")
+
+
+def _gap(before: str, after: str, written: str) -> str:
+    """The text between two items of the kinds `before` and `after`, as written text spaces them."""
+    if "break" in (before, after) or after == "close" or before == "open":
+        return ""
+    if "dash" in (before, after) or after == "open" or before == "close":
+        return " "
+    return written
+
+
+def _runs(text: str) -> list[tuple[int, int]]:
+    """The (start, end) of each run of characters that holds no space."""
+    runs = []
+    start = None
+    for at, char in enumerate(text):
+        if char.isspace():
+            if start is not None:
+                runs.append((start, at))
+                start = None
+        elif start is None:
+            start = at
+    if start is not None:
+        runs.append((start, len(text)))
+    return runs
+
+
+def words2punct(text: str, lang: str, names: dict[str, str] | None = None) -> str:
+    """The text with each word of `punctuation_names` as its mark, spaced as written text is. A word is a run of
+    characters between spaces, matched with no regard for case, and the longest name first. A `virgola` inside a
+    number, as in `tre virgola cinque`, stays. `names` is as in `punct2words`."""
+    require_type(text, "text", str)
+    require_type(lang, "lang", str)
+    require_type(names or {}, "names", dict)
+    import numtag
+
+    table = _table(resolve(lang, NormalizationParams()).data, lang, names)
+    marks: dict[tuple[str, ...], str] = {}
+    for mark, words in table.items():
+        marks.setdefault(tuple(words.casefold().split()), mark)
+    longest = max(map(len, marks))
+    runs = _runs(text)
+    mentions = None
+    items: list[tuple[int, int, str | None]] = []
+    at = 0
+    while at < len(runs):
+        found = None
+        for size in range(min(longest, len(runs) - at), 0, -1):
+            group = runs[at:at + size]
+            mark = marks.get(tuple(text[low:high].casefold() for low, high in group))
+            if mark and not any("\n" in text[a[1]:b[0]] for a, b in zip(group, group[1:])):
+                if mentions is None:
+                    mentions = [mention.char_span for mention in numtag.tag_numbers(text, lang)]
+                if not any(low <= group[0][0] and group[-1][1] <= high for low, high in mentions):
+                    found = size, mark
+                    break
+        size, mark = found or (1, None)
+        items.append((runs[at][0], runs[at + size - 1][1], mark))
+        at += size
+    kinds = [_kind(mark) for _, _, mark in items]
+    out = [text[:items[0][0]]] if items else []
+    for n, (start, end, mark) in enumerate(items):
+        if n:
+            joined = kinds[n] == "slash" and kinds[n - 1] == "text" and n + 1 < len(kinds) and kinds[n + 1] == "text"
+            after_slash = kinds[n - 1] == "slash" and kinds[n] == "text" and n > 1 and kinds[n - 2] == "text"
+            out.append("" if joined or after_slash else _gap(kinds[n - 1], kinds[n], text[items[n - 1][1]:start]))
+        out.append(mark or text[start:end])
+    return "".join(out) + (text[items[-1][1]:] if items else text)

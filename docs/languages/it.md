@@ -313,6 +313,8 @@ The names come from the Enciclopedia dell'Italiano Treccani, the Vocabolario Tre
 | `diametro di 5 mm. non altre misure.` | `it-IT` | diametro di cinque millimetri. non altre misure. | diametro di cinque millimetri punto non altre misure punto |
 | `a dx. e a sx. regolare.` | `it-IT` | stays as written | a dx. e a sx. regolare punto |
 
+The functions `punct2words` and `words2punct` change only the punctuation, in both directions, with the same table. [API](../api.md#punct2words-and-words2punct) gives them.
+
 A mark reads as punctuation only when no other reading owns it. The option reads a mark in the text between the spans that the other readings claim. These marks keep their reading:
 
 | Written | Tag | Spoken | Spoken (`punctuation="spoken"`) |

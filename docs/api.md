@@ -17,6 +17,8 @@ This page gives each function, param and record of text2spoken. Every name on th
 | `render(analysis, hints=None)` | The spoken text of an `Analysis` |
 | `supports(lang)` | A `Support` record: the forms, genders and option values of a tag |
 | `effective_params(lang, params=None)` | The params of a call, with the language defaults filled in |
+| `punct2words(text, lang, names=None)` | The text with each mark of punctuation as its words |
+| `words2punct(text, lang, names=None)` | The text with each dictated punctuation word as its mark |
 | `distributions(lang)` | The names of the installed distributions that write the output of `normalize` for the language |
 | `revision(lang)` | The name and the installed version of each of `distributions(lang)` |
 
@@ -161,6 +163,62 @@ A hint is data. It does not change which forms the library finds. A hint for a s
 ```
 
 A test can assert the effective params of a call, with no log to read.
+
+## punct2words and words2punct
+
+`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
+
+```python
+>>> from text2spoken import punct2words, words2punct
+>>> punct2words("Ciao, come stai? Bene (credo).", "it")
+'Ciao virgola come stai punto interrogativo Bene aperta parentesi credo chiusa parentesi punto'
+>>> punct2words("Costa 3,5 euro, non di più.", "it")
+'Costa 3,5 euro virgola non di più punto'
+>>> punct2words("Arriva alle 15.30. Poi parte.", "it")
+'Arriva alle 15.30 punto Poi parte punto'
+>>> punct2words("Prima riga\nSeconda riga", "it")
+'Prima riga a capo Seconda riga'
+>>> words2punct("ciao virgola come stai punto interrogativo", "it")
+'ciao, come stai?'
+>>> words2punct("e barra o", "it")
+'e/o'
+>>> words2punct("a trattino b", "it")
+'a - b'
+>>> words2punct("riga a capo riga", "it")
+'riga\nriga'
+```
+
+`punct2words` makes the same decision about each mark as `normalize(text, lang, NormalizationParams(punctuation="spoken"))`. A mark that a number, a date, an abbreviation or an address owns stays.
+
+`names` is a map from a mark to its words, for one language. It replaces the entries of the table for that call, in both functions:
+
+```python
+>>> names = {"(": "apri tonda", ")": "chiudi tonda"}
+>>> punct2words("ok (si)", "it", names)
+'ok apri tonda si chiudi tonda'
+>>> words2punct("ok apri tonda si chiudi tonda", "it", names)
+'ok (si)'
+```
+
+`words2punct` matches whole words, with no regard for case, and the longest name first: "punto e virgola" before "punto". It spaces the marks as written text is spaced:
+
+| Mark | Spacing |
+| --- | --- |
+| `.` `,` `;` `:` `)` `?` `!` `...` `…` | No space before, one space after, none at the end of the text |
+| `(` | One space before, none after |
+| `/` between two words | No space on either side |
+| `-` | One space on each side |
+| line break | No space on either side |
+
+Other words keep their gap and their case. The function does not change the capital letters.
+
+A text that holds only marks of the table, and no word that is a command in another sense, makes a round trip: `words2punct(punct2words(text, "it"), "it") == text`. Two marks have two characters for one name. "..." and "…" both read "puntini di sospensione", and the name comes back as `...`. In the same way `–` and `—` both read "trattino", and the name comes back as `-`.
+
+These limits apply to `words2punct`:
+
+- A `virgola` inside a number stays as words, as in "tre virgola cinque" and "3 virgola 5". The number reader of numtag finds the number. A `virgola` after a number, as in "venti virgola poi", is a comma.
+- The function does not guess the sense of a word. "punto" as a noun, as in "il punto di vista", becomes `.`. The function is for text that is made of dictated commands.
+- A word with a mark attached, such as "punto," stays as written.
 
 ## revision
 
