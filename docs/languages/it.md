@@ -274,7 +274,7 @@ By default the digits after the decimal mark read one by one. With `decimal_frac
 | `0,50` | `it-IT` | zero virgola cinque zero | zero virgola cinquanta |
 | `2,5` | `it-IT` | due virgola cinque | due virgola cinque |
 
-With the option, a number that a point parts, as `3.4`, reads as the number with a comma does, in a variety whose decimal mark is the comma. The default reading keeps it as written. A number stays as written when three digits follow the point, because they may be a thousands group, when it may be a clock time with an hour from 1, as `8.30`, when a sign of `symbols` follows it, as in `3.4%`, when it follows a word of `date_cues`, when it starts a line and a capital letter follows it, as in a section number, and when another group of digits, a letter or a digit touches it, as in `2.3.1`. A unit after the number makes a measure.
+With the option, a number that a point parts, as `3.4`, reads as the number with a comma does, in a variety whose decimal mark is the comma. The default reading keeps it as written. A number stays as written when three digits follow the point, because they may be a thousands group, when its first group starts with `0` and has more digits, as `06.45`, or a space and a digit follow it, because it may be part of a telephone number, when a sign of `symbols` follows it, as in `3.4%`, when it follows a word of `date_cues`, when it starts a line and a capital letter follows it, as in a section number, and when another group of digits, a letter or a digit touches it, as in `2.3.1`. A clock time after a time word, as in `alle 8.30`, keeps its reading. A unit after the number makes a measure.
 
 | Written | Tag | Spoken | Spoken (`decimal_fraction="number"`) |
 | --- | --- | --- | --- |
@@ -283,7 +283,8 @@ With the option, a number that a point parts, as `3.4`, reads as the number with
 | `Il valore è 12.75.` | `it-IT` | Il valore è 12.75. | Il valore è dodici virgola settantacinque. |
 | `Costa 1.500 euro.` | `it-IT` | Costa millecinquecento euro. | Costa millecinquecento euro. |
 | `Versione 2.3.1.` | `it-IT` | Versione 2.3.1. | Versione 2.3.1. |
-| `Il valore è 8.30.` | `it-IT` | Il valore è 8.30. | Il valore è 8.30. |
+| `Il valore è 8.30.` | `it-IT` | Il valore è 8.30. | Il valore è otto virgola trenta. |
+| `Parto alle 8.30.` | `it-IT` | Parto alle otto e trenta. | Parto alle otto e trenta. |
 
 ### The four options in one call
 

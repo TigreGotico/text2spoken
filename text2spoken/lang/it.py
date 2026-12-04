@@ -1401,8 +1401,8 @@ class UnitRange:
 class DotDecimal:
     """With `decimal_fraction="number"`, `3.4` reads as `3,4` does, where the point is no decimal mark of the
     variety. With `measure`, the recognizer reads such a number and the unit after it, as `3.4 mm`. Three digits
-    after the point may be a thousands group, and a pair that may be a clock time, with an hour from 1, stays as
-    written. So do a pair with a sign of `symbols` after it, a pair after a word of `date_cues`, a section number at
+    after the point may be a thousands group, and a first group with a leading zero or a digit after a space may be
+    part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair after a word of `date_cues`, a section number at
     the start of a line before a capital letter, and a number that a letter, a digit or another group of digits
     touches."""
     name: str = "dot_decimal"
@@ -1417,8 +1417,8 @@ class DotDecimal:
             start, end = match.span()
             integer, fraction = match[0].split(".")
             number = Number(start, end, "", integer, fraction, "Latn")
-            if (start in parsed or len(fraction) == 3 or integer != "0" and may_be_clock(number)
-                    or not stands_alone(text, start, end)):
+            if (start in parsed or len(fraction) == 3 or len(integer) > 1 and integer[0] == "0"
+                    or text[end:end + 1] == " " and text[end + 1:end + 2].isdigit() or not stands_alone(text, start, end)):
                 continue
             unit = unit_after_number(text, end, True, request)
             if self.measure:

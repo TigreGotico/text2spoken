@@ -87,7 +87,7 @@ KEPT_DOTS = [
     "1.2.3",
     "versione 2.3.1",
     "IP 192.168.1.1",
-    "il valore è 8.30",
+    "il codice è 08.30",
     "il 3.4",
     "3.4 Risultati",
     "pesa 3.4%",
@@ -133,3 +133,18 @@ def test_alle_clock_time_reads_as_a_time():
 def test_swiss_decimal_point_reads_as_before():
     assert normalize("il valore è 3.4", "it-CH") == "il valore è tre virgola quattro"
     assert normalize("il valore è 3.4", "it-CH", NUMBER) == "il valore è tre virgola quattro"
+
+
+@pytest.mark.parametrize("text, spoken", [
+    ("il valore è 8.30", "il valore è otto virgola trenta"),
+    ("pesa 3.45 kg", "pesa tre virgola quarantacinque chilogrammi"),
+    ("lungo 12.25 metri", "lungo dodici virgola venticinque metri"),
+    ("sono le 8.30", "sono le otto e trenta"),
+    ("dalle 8.30 alle 12.25", "dalle otto e trenta alle dodici e venticinque"),
+])
+def test_a_pair_like_a_clock_time_is_a_time_only_after_a_time_word(text, spoken):
+    assert normalize(text, "it-IT", NUMBER) == spoken
+
+
+def test_a_group_before_a_space_and_a_digit_is_no_decimal():
+    assert normalize("chiama lo 06.45 12 34", "it-IT", NUMBER) == "chiama lo 06.45 dodici trentaquattro"
