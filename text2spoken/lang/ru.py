@@ -365,18 +365,27 @@ _VOWELS = "аеёиоуыэюя"
 _OBLIQUE = ("dative", "genitive", "instrumental", "prepositional")
 
 
-def _ordinal_case(context: SpanContext) -> str | None:
+_SERIES_PREPOSITIONS = ("в", "на", "о", "об")
+
+
+def _ordinal_case(digits: str, context: SpanContext) -> str | None:
     """The case of an ordinal before a noun of `ordinal_nouns` in an oblique singular form, or None. In the
     dative, the genitive, the instrumental and the prepositional a cardinal agrees with a plural noun ("двух
-    столов", "двум столам", Грамматика-80 § 1366), so a number before a singular noun in one of those cases is a
-    count only for 1 (text2spoken-design); a larger number names a place in a series: "на 5 этаже", "в 21 веке".
-    The cases that the preposition allows must hold a case of the noun form. The nominative and the accusative
-    forms give no ordinal: the number may belong to the noun before it ("квартира 5 этаж 3")."""
+    столов", "двум столам", Грамматика-80 § 1366), so a number before a singular noun in one of those cases names
+    a place in a series: "на 5 этаже", "в 21 веке". A number of the plural category "one" (1, 21, 101) is the
+    ordinary count there ("до 1 года", "к 21 году"), and it is an ordinal only in the prepositional case after
+    в, на, о or об ("в 1 году", "на 1 этаже"). The cases that the preposition allows must hold a case of the noun
+    form. The nominative and the accusative forms give no ordinal: the number may belong to the noun before it
+    ("квартира 5 этаж 3")."""
     data = context.request.data
     forms = data["ordinal_nouns"].get(context.after[0].lower(), ()) if context.after else ()
     preposition = context.before[-1].lower() if context.before else ""
     allowed = data["case_choices"].get(preposition) or [governed_case(context)]
-    return next((case for case in forms if case in _OBLIQUE and case in allowed), None)
+    case = next((case for case in forms if case in _OBLIQUE and case in allowed), None)
+    if case is not None and plural_category(context.request, digits.lstrip("0") or "0") == "one" \
+            and not (case == "prepositional" and preposition in _SERIES_PREPOSITIONS):
+        return None
+    return case
 
 
 def _singular_noun(word: str, data) -> bool:
@@ -474,7 +483,7 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
         words = " ".join(request.data["digit_words"][int(digit)] for digit in digits)
     else:
         data = request.data
-        if (ordinal := _ordinal_case(context)) is not None and context.hint is None:
+        if (ordinal := _ordinal_case(digits, context)) is not None and context.hint is None:
             words = SPELLER.ordinal(digits, Features(gender=M, case=ordinal), request)
             preposition = context.before[-1].lower() if context.before else ""
             if words.startswith("втор") and preposition in data["before_vtor"] \
