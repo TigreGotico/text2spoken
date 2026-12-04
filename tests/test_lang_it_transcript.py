@@ -134,6 +134,27 @@ def test_decimal_fraction(written, default, spoken):
     assert normalize(written, "it-IT", ALL) == spoken
 
 
+# (written, default reading, reading with `letter_code="names"`, reading with `letter_code="letters"`)
+LETTER_CODE_LEVELS = [
+    ("L4,5.", "L4,5.", "elle quattro cinque.", "l quattro cinque."),
+    ("L4,55", "L4,55", "elle quattro cinquantacinque", "l quattro cinquantacinque"),
+    ("D12,3", "D12,3", "di dodici tre", "d dodici tre"),
+    ("L4,05", "L4,05", "elle quattro zero cinque", "l quattro zero cinque"),
+    ("L4,5-L5", "L4,5-L5", "elle quattro cinque elle cinque", "l quattro cinque l cinque"),
+    ("L4,555", "L4,555", "L4,555", "L4,555"),
+    ("A4,5", "A4,5", "A4,5", "A4,5"),
+    ("1,5", "uno virgola cinque", "uno virgola cinque", "uno virgola cinque"),
+]
+
+
+@pytest.mark.parametrize(("written", "default", "names", "letters"), LETTER_CODE_LEVELS)
+def test_letter_code_with_a_comma(written, default, names, letters):
+    assert normalize(written, "it-IT") == default
+    assert normalize(written, "it-IT", NormalizationParams(letter_code="names")) == names
+    assert normalize(written, "it-IT", NormalizationParams(letter_code="letters")) == letters
+    assert normalize(written, "it-IT", ALL) == names
+
+
 BARE_LETTER_CODE = [
     ("L4", "l quattro"),
     ("l4", "l quattro"),

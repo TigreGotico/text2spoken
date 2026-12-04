@@ -211,6 +211,15 @@ By default a letter with digits, as `L4`, stays as written. With `letter_code="n
 | `l5 s1` | `it-IT` | stays as written | elle cinque esse uno |
 | `A4` | `it-IT` | stays as written | stays as written |
 
+A code can have two levels, with a comma between them: a letter, one or two digits, a comma and one or two digits, as `L4,5`. The comma reads as nothing, and the two numbers read one after the other. A third level, or a third digit after the comma, as in `L4,555`, stays as written.
+
+| Written | Tag | Spoken | Spoken (`letter_code="names"`) | Spoken (`letter_code="letters"`) |
+| --- | --- | --- | --- | --- |
+| `L4,5.` | `it-IT` | stays as written | elle quattro cinque. | l quattro cinque. |
+| `L4,05` | `it-IT` | stays as written | elle quattro zero cinque | l quattro zero cinque |
+| `L4,555` | `it-IT` | stays as written | stays as written | stays as written |
+| `1,5` | `it-IT` | uno virgola cinque | uno virgola cinque | uno virgola cinque |
+
 ### Decimal fractions
 
 By default the digits after the decimal mark read one by one. With `decimal_fraction="number"`, a fraction of two or three digits reads as a cardinal, and each zero at its start reads as a digit word. A fraction of one digit or of four digits or more reads as it does by default.

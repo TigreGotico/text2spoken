@@ -935,7 +935,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     if span.recognizer == LetterCode.name:
         bare = request.params.letter_code == "letters"
         return " ".join(f"{letter.lower() if bare else data['letter_names'][letter.lower()]} "
-                        f"{zero_padded(digits, request)}" for letter, digits in LETTER_CODE.findall(key))
+                        + " ".join(zero_padded(digits, request) for digits in (first, second) if digits)
+                        for letter, first, second in LETTER_CODE.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -1230,14 +1231,14 @@ class DateNumbers:
                            recognizer=self.name)
 
 
-LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})")
+LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})(?:,([0-9]{1,2}))?")
 
 
 @lru_cache(maxsize=4)
 def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
-    """A letter of `letters`, 1 or 2 digits, and the same again after a hyphen with or without a space on each side,
-    or after one space, as a word of its own."""
-    code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?!\\w)"
+    """A letter of `letters`, 1 or 2 digits with 1 or 2 more after a comma, and the same again after a hyphen with or
+    without a space on each side, or after one space, as a word of its own."""
+    code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?:,[0-9]{{1,2}})?(?!\\w)(?!,[0-9])"
     return re.compile(f"{code}(?:(?: ?- ?| ){code})*", re.IGNORECASE)
 
 
