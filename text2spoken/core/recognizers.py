@@ -956,20 +956,19 @@ class Measure:
 @dataclass(frozen=True)
 class WordMeasure:
     """`cinque mm`, `un mm` and `tre virgola cinque cm`: a unit of `number_word_units` after a number written in
-    words, which numtag reads. A word of `ambiguous_number_words`, as `un`, takes only a symbol of two letters or
-    more, because `un m` may be an article and a letter. A unit after any other word stays as written."""
+    words, which numtag reads. A unit after any other word stays as written."""
     name: str = "word_measure"
     form: Form = Form.MEASURE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        listed, ambiguous = data["number_word_units"], data["ambiguous_number_words"]
+        listed = data["number_word_units"]
         gap = text.find(" ")
         while gap != -1:
             unit = next(units_at(text, gap + 1, request), None)
             if unit in listed and is_bounded(text, gap + 1, gap + 1 + len(unit)):
                 mention = _number_words(text, request).get(gap)
-                if mention is not None and not (len(unit) == 1 and mention.text.lower() in ambiguous):
+                if mention is not None:
                     integer, _, fraction = mention.value.partition(".")
                     amount = FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "prefix": "",
                                         "suffix": "", "script": "Latn"})
@@ -993,19 +992,22 @@ def _number_words(text: str, request: Request) -> dict[int, object]:
 @dataclass(frozen=True)
 class UnitFirstMeasure:
     """`mm 5`, `cm 3,5` and `kg 70`: a symbol of `unit_first_symbols`, written in lowercase, and then a number.
-    The span keeps the order, and the verbalizer reads the unit in the plural form whatever the number."""
+    The span keeps the order, and the verbalizer reads the unit in the plural form whatever the number. After a word
+    of `label_determiners`, as in `al cm 5`, the plural name would not agree, so the symbol stays as written."""
     name: str = "unit_first_measure"
     form: Form = Form.MEASURE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         by_start = {n.start: n for n in numbers_in(text, request)}
+        determiners = request.data["label_determiners"]
         for symbol in request.data["unit_first_symbols"]:
             at = text.find(symbol)
             while at != -1:
                 end = at + len(symbol)
                 number = by_start.get(end + 1)
                 if (number is not None and text[end] == " " and not number.sign and is_bounded(text, at, end)
-                        and _edge(text, number.start, number.end)):
+                        and _edge(text, number.start, number.end)
+                        and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
                     yield Span(at, number.end, Form.MEASURE,
                                FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol,
                                           "prefix": "", "suffix": ""}), recognizer=self.name)

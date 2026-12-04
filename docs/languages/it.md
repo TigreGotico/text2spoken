@@ -98,7 +98,7 @@ A day and a month, as `13/11`, read as a date only after a word of `date_words`,
 | `Ci vediamo il 5/6.` | `it-IT` | Ci vediamo il 5/6. |
 | `Il 24/7 è un orario continuo.` | `it-IT` | Il 24/7 è un orario continuo. |
 
-A unit symbol reads after a number written in words, as it reads after digits. The words come from numtag. A symbol of two letters or more also reads before a number and keeps its place. The unit takes the plural name whatever the number. No source gives either reading, so the rows name them as design choices.
+A unit symbol of two letters or more reads after a number written in words, as it reads after digits. The words come from numtag. A single letter (`m`, `g`, `l`, `h`, `s`) stays as written there, as in `Le prime due s.`, because it may end a word. Some symbols read before a number and keep their place: `kg`, `mg`, `cm`, `mm`, `hl`, `dl`, `cl` and `ml`. The unit takes the plural name whatever the number. `min` and `km` before a number stay as written, because `min` may be "minimo" (`Età min 18.`) and `km` may mark a road position (`Dal km 12 al km 15.`). After an article or an articulated preposition, as in `Al cm 5.`, the symbol also stays, because the plural name would not agree. No source gives these readings, so the rows name them as design choices.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -158,6 +158,10 @@ Italian leaves these forms as written, or reads them as shown:
 | `Le corsie sono larghe 3,50 metri.` | `it-IT` | Le corsie sono larghe tre virgola cinque zero metri. | The digits after the decimal mark read one by one, as the CLDR spell-out rule reads them. |
 | `Antonio oggi compie 41 anni.` | `it-IT` | Antonio oggi compie quarantuno anni. | A compound in uno keeps its full form. Before a noun the short form "quarantun anni" is also correct. |
 | `Un m di corda.` | `it-IT` | stays as written | `un` or `una` before a single-letter symbol may be an article, so the symbol stays. A symbol of two letters or more reads, as in `Un mm di pioggia.` |
+| `Dista duecento m.` | `it-IT` | stays as written | A single-letter symbol after a number word stays, as it may be a letter. |
+| `Età min 18.` | `it-IT` | Età min diciotto. | `min` before a number may be "minimo". |
+| `Dal km 12 al km 15.` | `it-IT` | Dal km dodici al km quindici. | `km` before a number marks a road position. |
+| `Al cm 5.` | `it-IT` | Al cm cinque. | After an article or an articulated preposition the symbol stays as written. |
 | `Guarda la m.` | `it-IT` | stays as written | A symbol after a word that is no number stays as written. |
 | `Peso KG 70.` | `it-IT` | Peso KG settanta. | Only a lowercase symbol reads before a number. |
 | `Lunghezza m 5.` | `it-IT` | Lunghezza m cinque. | A single-letter symbol reads before no number. |

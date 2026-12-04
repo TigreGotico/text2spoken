@@ -149,9 +149,11 @@ letters that read as units. `spaced_unit_symbols` names the symbols that read on
 "trenta secondi" and a decade as `anni 80s` stays as written.
 `number_word_units` names the symbols that read after a number written in words, which numtag reads: `cinque mm` reads
 "cinque millimetri" and `tre virgola cinque cm` "tre virgola cinque centimetri". A symbol after any other word stays as
-written, and `un` or `una` takes only a symbol of two letters or more (`ambiguous_number_words`), so `un m` stays.
-`unit_first_symbols` names the symbols of two letters or more that read before a number, in lowercase: `mm 5` reads
-"millimetri cinque". The unit takes the plural name whatever the number, as `mm 1` shows.
+written. It holds no single letter, as in `Le prime due s.`, because a letter may end a word.
+`unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` reads "millimetri cinque". It
+holds no `min` ("minimo", as in `età min 18`) and no `km` (a road position, as in `dal km 12`). After a word of
+`label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
+as `mm 1` shows.
 
 A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
 consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
@@ -329,9 +331,8 @@ DATA = freeze({
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "ml", "h", "min", "s"],
     "spaced_unit_symbols": ["s"],
-    "number_word_units": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "ml", "h", "min", "s"],
-    "ambiguous_number_words": ["un", "una"],
-    "unit_first_symbols": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
+    "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
+    "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "dl", "cl", "ml"],
     "roman_nouns_after": [],
     "roman_nouns_before": ["secolo"],
     "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",

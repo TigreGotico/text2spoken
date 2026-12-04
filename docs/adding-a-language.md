@@ -399,8 +399,8 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `scales` | `case_suffixes`, `number_gaps`, `proclitics`, `range_marks`, `range_word` |
 | `kept_money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `symbols` | `case_suffixes`, `number_gaps`, `proclitics`, `symbol_names` |
 | `measure` | `MEASURE` | `dimension_marks`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `decimal_unit_symbols`, `elision_marks`, `number_gaps`, `proclitics`, `range_marks`, `spaced_unit_symbols`, `unit_aliases`, `unjoined_symbols` |
-| `word_measure` | `MEASURE` | `ambiguous_number_words`, `number_marks`, `number_word_units`, `symbols`, `unit_symbols`, `units` | `decimal_unit_symbols`, `elision_marks`, `unit_aliases`, `unjoined_symbols` |
-| `unit_first_measure` | `MEASURE` | `number_marks`, `symbols`, `unit_first_symbols` | none |
+| `word_measure` | `MEASURE` | `number_marks`, `number_word_units`, `symbols`, `unit_symbols`, `units` | `decimal_unit_symbols`, `elision_marks`, `unit_aliases`, `unjoined_symbols` |
+| `unit_first_measure` | `MEASURE` | `label_determiners`, `number_marks`, `symbols`, `unit_first_symbols` | none |
 | `telephone` | `TELEPHONE` | `clock_marks`, `currencies`, `currency_symbols`, `digit_words`, `leads`, `list_links`, `no_phone_shapes`, `operators`, `patterns`, `phone_kept_shapes`, `phone_shapes`, `phone_unit_shapes`, `phone_words`, `short_codes`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `day_periods`, `function_words`, `proclitics`, `symbol_names`, `time_suffixes`, `time_symbols`, `unit_aliases` |
 | `expression` | `EXPRESSION` | `number_marks`, `operators`, `patterns`, `symbols` | none |
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |

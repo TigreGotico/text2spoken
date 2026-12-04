@@ -340,8 +340,8 @@ it-401	it-IT	measure	Cade un mm di pioggia.	Cade un millimetro di pioggia.	CLDR 
 it-402	it-IT	measure	Pesa venticinque kg.	Pesa venticinque chilogrammi.	CLDR 49 it units (Papers: cldr49_it_units.json): mass-kilogram unitPattern-count-other {0} chilogrammi, gender masculine; design choice: a symbol of the unit list reads after a number written in words, as it reads after digits; no external source claimed	unchecked
 it-403	it-IT	measure	Versa centoventi ml.	Versa centoventi millilitri.	CLDR 49 it units (Papers: cldr49_it_units.json): volume-milliliter unitPattern-count-other {0} millilitri, gender masculine; design choice: a symbol of the unit list reads after a number written in words, as it reads after digits; no external source claimed	unchecked
 it-404	it-IT	measure	Misura tre virgola cinque cm.	Misura tre virgola cinque centimetri.	CLDR 49 it units (Papers: cldr49_it_units.json): length-centimeter unitPattern-count-other {0} centimetri, gender masculine; design choice: a symbol of the unit list reads after a number written in words, as it reads after digits; no external source claimed	unchecked
-it-405	it-IT	measure	Dista duecento m.	Dista duecento metri.	CLDR 49 it units (Papers: cldr49_it_units.json): length-meter unitPattern-count-other {0} metri, gender masculine; design choice: a symbol of the unit list reads after a number written in words, as it reads after digits; no external source claimed	unchecked
-it-406	it-IT	none	Guarda la m.	Guarda la m.	design choice: a single letter reads only after a number word, never after another word	unchecked
+it-405	it-IT	none	Dista duecento m.	Dista duecento m.	design choice: a single-letter symbol is read after a number word by no rule, as it may be a letter, so the text stays as written	unchecked
+it-406	it-IT	none	Guarda la m.	Guarda la m.	design choice: a single letter stays as written, here after an article	unchecked
 it-407	it-IT	none	Un m di corda.	Un m di corda.	design choice: un before a single letter may be an article, so the text stays as written	unchecked
 it-408	it-IT	none	Ha cinque mmm.	Ha cinque mmm.	design choice: a run of letters that is no unit symbol stays as written	unchecked
 it-409	it-IT	none	Il quinto mm.	Il quinto mm.	design choice: an ordinal is no amount, so the symbol after it stays as written	unchecked
@@ -353,3 +353,15 @@ it-414	it-IT	cardinal	Peso KG 70.	Peso KG settanta.	design choice: only the lowe
 it-415	it-IT	cardinal	Distanza Km 5.	Distanza Km cinque.	design choice: only the lowercase symbol reads before a number, so the symbol stays and only the number reads	unchecked
 it-416	it-IT	cardinal	Lunghezza m 5.	Lunghezza m cinque.	design choice: a single-letter symbol reads before no number, so only the number reads	unchecked
 it-417	it-IT	cardinal	Peso g 10.	Peso g dieci.	design choice: a single-letter symbol reads before no number, so only the number reads	unchecked
+it-418	it-IT	cardinal	Età min 18.	Età min diciotto.	design choice: min before a number is the word minimo, so the symbol stays as written	unchecked
+it-419	it-IT	cardinal	Temperatura min 5 max 12.	Temperatura min cinque max dodici.	design choice: min before a number is the word minimo, so the symbol stays as written	unchecked
+it-420	it-IT	cardinal	Dal km 12 al km 15.	Dal km dodici al km quindici.	design choice: km before a number marks a road position, so the symbol stays as written	unchecked
+it-421	it-IT	cardinal	Uscita km 3.	Uscita km tre.	design choice: km before a number marks a road position, so the symbol stays as written	unchecked
+it-422	it-IT	cardinal	Al cm 5.	Al cm cinque.	design choice: a symbol after an article or an articulated preposition and before a number stays as written, as the plural name would not agree	unchecked
+it-423	it-IT	cardinal	Nel ml 10.	Nel ml dieci.	design choice: a symbol after an article or an articulated preposition and before a number stays as written, as the plural name would not agree	unchecked
+it-424	it-IT	cardinal	Il kg 2.	Il kg due.	design choice: a symbol after an article or an articulated preposition and before a number stays as written, as the plural name would not agree	unchecked
+it-425	it-IT	none	Le prime due s.	Le prime due s.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
+it-426	it-IT	none	Il lotto tre s.	Il lotto tre s.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
+it-427	it-IT	none	Alle tre m.	Alle tre m.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
+it-428	it-IT	none	Dura tre h.	Dura tre h.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
+it-429	it-IT	measure	Aspetta quattro min.	Aspetta quattro minuti.	design choice: CLDR 49 it units (Papers: cldr49_it_units.json): duration-minute unitPattern-count-other {0} minuti, gender masculine; design choice: a symbol of two letters or more reads after a number written in words; no external source claimed	unchecked

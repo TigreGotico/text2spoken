@@ -194,7 +194,7 @@ ENTRIES = {
     "it": {
         "fraction_denominators": "1000",
         "spaced_unit_symbols": "s",
-        "number_word_units": "mm", "ambiguous_number_words": "un", "unit_first_symbols": "mm",
+        "number_word_units": "mm", "unit_first_symbols": "mm",
         "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
         "scales": "milioni", "unit_symbols": "kg", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
