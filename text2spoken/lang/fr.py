@@ -22,6 +22,11 @@ word gives no gender (`_noun_after`), and a number that names a numeral or a num
 
 The rules cite these sources, by rule family:
 
+- The type of street under the say-as `address`: DGFiP, "Description du fichier FANTOIR des voies et lieux-dits",
+  section 2.5 "Nature de la voie", and formalitesvalides.fr, Fiche 24 "Table des abréviations admises", which cites
+  the norm AFNOR Z 10-011. The two tables write the promenade `PROM` and `PRO`, and the file reads both. Neither table
+  lists `ch.`, `r.` or `bd.`, so only `bd` of `titles` reads.
+
 - The gender of "un": Office québécois de la langue française, Vitrine linguistique, "Déterminant numéral se
   terminant par un": "Lorsqu'il fait partie d'un déterminant numéral composé, un est variable seulement en genre",
   "Trente et une espèces de parulines", "Vingt et un mille personnes [...] Vingt et un détermine le nom mille, et non
@@ -468,6 +473,40 @@ COLORS = {
 . The rest of that palette is machine-translated and is left out. Any other colour reads as
 its digits."""
 
+# DGFiP, "Description du fichier FANTOIR des voies et lieux-dits", section 2.5 "Nature de la voie", and
+# formalitesvalides.fr, Fiche 24 "Table des abréviations admises" (norm AFNOR Z 10-011): the abbreviation of each
+# type of street. The Fiche 24 reading wins where the two tables spell a type alike, and where FANTOIR gives it with
+# no accent. A form with two names (DARS, SEN, VALL, CALL), a form that FANTOIR writes with no accent that French
+# has (CHT, FOR, ILE), a form equal to its name, `bd`, which `titles` reads, `env`, which `abbreviations` reads,
+# and the forms that are also a word before a name or after a house number (`voir`, `ter`, `mais`, `pas`, `pot`)
+# carry no entry.
+STREET_TYPES = {
+    "ach": "ancien chemin", "all": "allée", "angl": "angle", "arc": "arcade", "art": "ancienne route",
+    "aut": "autoroute", "av": "avenue", "ber": "berge", "brg": "bourg", "brtl": "bretelle", "bsn": "bassin",
+    "can": "canal", "car": "carrefour", "casr": "caserne", "cc": "chemin communal", "cf": "chemin forestier",
+    "cha": "chasse", "che": "chemin", "chem": "cheminement", "chl": "chalet", "chp": "champ", "chv": "chemin vicinal",
+    "cite": "cité", "cive": "coursive", "clr": "couloir", "cor": "corniche", "coro": "coron", "cpg": "camping",
+    "cr": "chemin rural", "crs": "cours", "crx": "croix", "ctr": "contour", "ctre": "centre", "dig": "digue",
+    "dom": "domaine", "dra": "draille", "dsc": "descente", "embr": "embranchement", "emp": "emplacement",
+    "enc": "enclos", "esc": "escalier", "esp": "esplanade", "espa": "espace", "fg": "faubourg",
+    "fon": "fontaine", "fos": "fosse", "frm": "ferme", "gal": "galerie", "gbd": "grand boulevard",
+    "gpl": "grande place", "gr": "grand rue", "hab": "habitation", "ham": "hameau", "hip": "hippodrome",
+    "hle": "halle", "hlg": "halage", "htr": "hauteur", "imp": "impasse", "jard": "jardin", "jte": "jetée",
+    "lice": "lices", "lign": "ligne", "lot": "lotissement", "mne": "morne", "mrn": "marina",
+    "mte": "montée", "nte": "nouvelle route", "pae": "petite avenue", "pass": "passe",
+    "pch": "petit chemin", "pche": "porche", "phar": "phare", "pist": "piste", "pkg": "parking", "pl": "place",
+    "plag": "plage", "plci": "placis", "ple": "passerelle", "pln": "plaine", "plt": "plateau", "pnt": "pointe",
+    "porq": "portique", "post": "poste", "pro": "promenade", "prom": "promenade",
+    "prt": "petite route", "prv": "parvis", "pte": "porte", "ptr": "petite rue", "ptte": "placette",
+    "qua": "quartier", "rac": "raccourci", "rem": "rempart", "rle": "ruelle", "roc": "rocade", "rpe": "rampe",
+    "rpt": "rond-point", "rtd": "rotonde", "rte": "route", "ruet": "ruette", "ruis": "ruisseau", "rult": "ruellette",
+    "rve": "ravine", "sq": "square", "stde": "stade", "tpl": "terre-plein", "tra": "traverse",
+    "trab": "traboule", "trn": "terrain", "trt": "tertre", "tsse": "terrasse", "tun": "tunnel",
+    "vc": "voie communale", "vche": "vieux chemin", "ven": "venelle", "vge": "village", "viad": "viaduc",
+    "vil": "ville", "vla": "villa", "voy": "voyeul", "vte": "vieille route",
+}
+
+
 DATA = freeze(
     {
         "fraction_denominators": ("1000",),
@@ -789,6 +828,8 @@ DATA = freeze(
         "sentence_final": ["etc.", "env.", "av. J.-C.", "apr. J.-C.", "ap. J.-C."],
         "pronoun_titles": ["Me"],
         "street_titles": ["bd"],
+        "address_position": "first",
+        "address_suffixes": STREET_TYPES,
         "title_exceptions": ["Me Too"],
         "number_abbreviations": {
             "n°": "numéro",

@@ -16,11 +16,13 @@ EN = import_module("text2spoken.lang.en").LANGUAGE
 DELETE = object()
 ROW_SILENT = {"symbols"}
 """Tables that only the unread check of strict mode reads, so no row shows a dropped entry."""
-NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
+NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "address_units", "address_saints",
+                 "address_states"},
+          "bn": {"leads", "sign_words", "digit_words"},
           "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
           "ko": {"leads"}, "tdt": {"defaults"},
-          "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
+          "fr": {"address_position", "address_suffixes", "day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "es": {"roman_nouns_before", "roman_feminine_nouns", "roman_article_numerals"},
@@ -32,7 +34,7 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
 (the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
-words, the Italian letter names, which tests/test_say_as_languages.py checks, and the Italian `letter_code_letters`, `date_cues`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only the
+words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and French, which only the say-as `address` reads and tests/test_say_as_address.py checks, and the Italian `letter_code_letters`, `date_cues`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only the
 params `letter_code` and `numeric_date` reach and tests/test_lang_it_transcript.py checks, and the Italian `punctuation_names`, which only the
 param `punctuation` reaches and tests/test_punctuation_spoken.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
 which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param

@@ -159,7 +159,7 @@ def test_a_say_as_with_no_reading_gives_the_plain_reading_and_one_warning(caplog
 
 
 UNSUPPORTED = [
-    ("10 Downing Street", "en-GB", "address"),
+    ("Ada Lovelace", "en-GB", "name"),
     ("Wow", "en-US", "interjection"),
     ("2024-01-02", "en-US", "vxml:date"),
     ("3", "cy-GB", "ordinal"),
