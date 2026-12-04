@@ -143,8 +143,10 @@ The pair stays as written, and the operator and the number read: "3/6 più due r
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km`
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
-noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
-that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
+noun, so `1 h` reads "un'ora". A unit name of the noun list takes the gender of the list, so `1 mi/h` reads "un miglio
+all'ora" ("miglio" is masculine, as above). A unit with no CLDR gender takes the gender of its first word in the noun
+list. A symbol that
+cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
 letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
 "trenta secondi" and a decade as `anni 80s` stays as written.
 
@@ -762,14 +764,14 @@ def fill(pattern: str, words: str) -> str:
 
 
 def speak_measure(span: Span, context: SpanContext) -> str:
-    """The last amount agrees with the unit, by the CLDR gender of the unit or else by the noun list: "un chilometro",
-    "un'ora". A scale word takes "di": "un milione di chilometri"."""
+    """The last amount agrees with the unit, by the noun list or else by the CLDR gender of the unit: "un chilometro",
+    "un'ora", "un miglio all'ora". A scale word takes "di": "un milione di chilometri"."""
     request = context.request
     amounts = span.fields["amount"]
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
     pattern, gender = unit_reading(request, span.fields["unit"], plural_category(request, written_amount(amounts[-1])))
     noun = pattern.replace("{0}", "").split()[0]
-    gender = gender or noun_genders().get(noun)
+    gender = noun_genders().get(noun) or gender
     read = [plain_amount(a, request) for a in amounts[:-1]] + [amount_before(amounts[-1], noun, gender, request)]
     words = f" {request.data['dimension_word']} ".join(read)
     if pattern.startswith("{0} ") and words.split()[-1] in scale_words():
