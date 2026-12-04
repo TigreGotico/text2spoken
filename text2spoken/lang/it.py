@@ -149,6 +149,13 @@ list. A symbol that
 cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
 letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
 "trenta secondi" and a decade as `anni 80s` stays as written.
+`number_word_units` names the symbols that read after a number written in words, which numtag reads: `cinque mm` reads
+"cinque millimetri" and `tre virgola cinque cm` "tre virgola cinque centimetri". A symbol after any other word stays as
+written. It holds no single letter, as in `Le prime due s.`, because a letter may end a word.
+`unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` reads "millimetri cinque". It
+holds no `min` ("minimo", as in `età min 18`) and no `km` (a road position, as in `dal km 12`). After a word of
+`label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
+as `mm 1` shows.
 
 `unit_aliases` reads two written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute,
 Raccomandazione n. 18, names "μg [...] come anche mcg" and asks for "microgrammi" in full. `mL` reads as `ml`, because
@@ -357,6 +364,8 @@ DATA = freeze({
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "cL", "dL", "ml", "h", "min", "s"],
     "unit_aliases": {"mL": "ml", "mcg": "µg"},
     "spaced_unit_symbols": ["s"],
+    "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
+    "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "dl", "cl", "ml"],
     "roman_nouns_after": [
         "capitolo", "capitoli", "volume", "volumi", "tomo", "tomi", "libro", "libri", "atto", "atti", "scena", "scene",
         "canto", "canti", "articolo", "articoli", "paragrafo", "paragrafi", "titolo", "titoli",
@@ -789,6 +798,9 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     """The last amount agrees with the unit, by the noun list or else by the CLDR gender of the unit: "un chilometro",
     "un'ora", "un miglio all'ora". A scale word takes "di": "un milione di chilometri"."""
     request = context.request
+    if span.fields["relation"] == "unit_first":
+        name = unit_reading(request, span.fields["unit"], "other")[0].replace("{0}", "").strip()
+        return f"{name} {plain_amount(span.fields['amount'], request)}"
     amounts = span.fields["amount"]
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
     pattern, gender = unit_reading(request, span.fields["unit"], plural_category(request, written_amount(amounts[-1])))
@@ -1256,6 +1268,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
+                 SHARED["word_measure"], SHARED["unit_first_measure"],
                  KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),

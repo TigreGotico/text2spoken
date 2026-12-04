@@ -114,6 +114,15 @@ The say-as `characters` reading gives the name of each letter and the word of ea
 'bi uno due'
 ```
 
+A unit symbol of two letters or more reads after a number written in words, as it reads after digits. The words come from numtag. A single letter (`m`, `g`, `l`, `h`, `s`) stays as written there, as in `Le prime due s.`, because it may end a word. Some symbols read before a number and keep their place: `kg`, `mg`, `cm`, `mm`, `hl`, `dl`, `cl` and `ml`. The unit takes the plural name whatever the number. `min` and `km` before a number stay as written, because `min` may be "minimo" (`Età min 18.`) and `km` may mark a road position (`Dal km 12 al km 15.`). After an article or an articulated preposition, as in `Al cm 5.`, the symbol also stays, because the plural name would not agree. No source gives these readings, so the rows name them as design choices.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Misura cinque mm.` | `it-IT` | Misura cinque millimetri. |
+| `Pesa venticinque kg.` | `it-IT` | Pesa venticinque chilogrammi. |
+| `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
+| `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
+
 ## Varieties
 
 | Tag | Decimal mark | Group mark |
@@ -164,6 +173,14 @@ Italian leaves these forms as written, or reads them as shown:
 | `Costa 2.500 ¥.` | `it-IT` | stays as written | `¥` belongs to the yen and the yuan in CLDR, so an amount next to it stays as written. |
 | `Le corsie sono larghe 3,50 metri.` | `it-IT` | Le corsie sono larghe tre virgola cinque zero metri. | The digits after the decimal mark read one by one, as the CLDR spell-out rule reads them. |
 | `Antonio oggi compie 41 anni.` | `it-IT` | Antonio oggi compie quarantuno anni. | A compound in uno keeps its full form. Before a noun the short form "quarantun anni" is also correct. |
+| `Un m di corda.` | `it-IT` | stays as written | `un` or `una` before a single-letter symbol may be an article, so the symbol stays. A symbol of two letters or more reads, as in `Un mm di pioggia.` |
+| `Dista duecento m.` | `it-IT` | stays as written | A single-letter symbol after a number word stays, as it may be a letter. |
+| `Età min 18.` | `it-IT` | Età min diciotto. | `min` before a number may be "minimo". |
+| `Dal km 12 al km 15.` | `it-IT` | Dal km dodici al km quindici. | `km` before a number marks a road position. |
+| `Al cm 5.` | `it-IT` | Al cm cinque. | After an article or an articulated preposition the symbol stays as written. |
+| `Guarda la m.` | `it-IT` | stays as written | A symbol after a word that is no number stays as written. |
+| `Peso KG 70.` | `it-IT` | Peso KG settanta. | Only a lowercase symbol reads before a number. |
+| `Lunghezza m 5.` | `it-IT` | Lunghezza m cinque. | A single-letter symbol reads before no number. |
 | `Ha 10.000.000 follower.` | `it-IT` | stays as written | A number that ends in a scale word reads before a noun of the noun list, its regular plural and a function word that is no noun. The loanword "follower" is in neither list, and a word that no list holds may be a verb. |
 | `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
