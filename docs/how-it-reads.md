@@ -77,7 +77,7 @@ A tag whose language has no file reads cardinal numbers and decimals, and keeps 
 
 A number reads in the decimal mark and the group mark that CLDR gives the locale, for the digits of each script. Each mark has one role in a locale, so `1.234` is one thousand two hundred and thirty-four in Turkish and `3,500` is three and a half in Norwegian Bokmål. Where the CLDR number pattern of the locale has a second group size, as `#,##,##0.###` in Hindi, Tamil and Indian English, `1,00,000` is one number. Groups of three read there too.
 
-The owner of the number words reads a decimal: `numtag`, `ovos-number-parser`, or the `x.x` rule of the CLDR spell-out rules. `ovos-number-parser` says the decimal mark of Ukrainian and Azerbaijani with the word for a full stop, where these locales write a comma, so `RBNF_HELD_DECIMALS` reads their decimals through the CLDR rules. A fraction of zeros, as in `3.0`, stays as written too, because both owners read it as the integer, without the zeros.
+The owner of the number words reads a decimal: `numtag`, `ovos-number-parser`, or the `x.x` rule of the CLDR spell-out rules. `ovos-number-parser` says the decimal mark of Ukrainian and Azerbaijani with the word for a full stop, where these locales write a comma, so `RBNF_HELD_DECIMALS` reads their decimals through the CLDR rules. A fraction of zeros, as in `3.0`, stays as written too, because each owner reads it as the integer, without the zeros.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |

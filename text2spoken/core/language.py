@@ -347,7 +347,8 @@ def core_language(code: str) -> LanguageSpec:
             writers.append("ovos-number-parser")
         if "ordinal" in forms:
             ordinal_speller = speller
-            genders = frozenset(GrammaticalGender(name) for name in forms["ordinal"]["genders"])
+            named = forms["ordinal"]["genders"]
+            genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
         else:
             ordinal_speller, genders = writer_ordinals(tag) if parsed else (None, frozenset())
         one = spell("1", code)[0].text.split()
