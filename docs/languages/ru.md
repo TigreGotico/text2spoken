@@ -25,22 +25,50 @@ The file reads cardinals, ordinals, decimals, fractions, dates, times, years, mo
 
 ### Agreement
 
-A number agrees in gender and case with the noun after it, and the preposition before it gives the case. A noun in the prepositional in `-е` or `-ии` does not show its gender, so the number reads the masculine. A `default_gender` param of feminine gives the feminine:
+A number agrees in gender and case with the noun after it, and the preposition before it gives the case. A noun in the prepositional or the dative in `-е` or `-и` does not show its gender, so the number reads the masculine, unless the noun is in the `feminine_nouns` table. A `default_gender` param of feminine gives the feminine for the other nouns:
 
-| Written | Spoken (`ru-RU`) | Spoken (`ru-RU`, `default_gender=FrozenMap({"ru": GrammaticalGender.FEMININE})`) |
-| --- | --- | --- |
-| `в 1 квартире` | в одном квартире | в одной квартире |
+| Written | Spoken (`ru-RU`) |
+| --- | --- |
+| `в 1 квартире` | в одной квартире |
+| `о 21 доме` | о двадцати одном доме |
+| `купил 21 книгу` | купил двадцать одну книгу |
+| `погасить 3 платежами` | погасить тремя платежами |
 
 For a cardinal, a hint replaces the features that the context gives, so a hint gives the feminine only when it holds the case too:
 
 ```python
 >>> from text2spoken import Features, GrammaticalGender, analyze, render
 >>> analysis = analyze("в 1 квартире", "ru-RU")
->>> render(analysis, {2: Features(gender=GrammaticalGender.FEMININE, case="prepositional")})
-'в одной квартире'
+>>> render(analysis, {2: Features(gender=GrammaticalGender.MASCULINE, case="prepositional")})
+'в одном квартире'
 >>> render(analysis, {2: Features(gender=GrammaticalGender.FEMININE)})
 'в одна квартире'
 ```
+
+A number above 1 before a singular noun in the dative, the genitive, the instrumental or the prepositional is an ordinal, because a count takes a plural noun there (Грамматика-80, § 1366). The nouns of the `ordinal_nouns` table read so. Another singular noun in `-е`, `-у`, `-ю`, `-ом`, `-ем`, `-ой` after a number above 1, a genitive singular after a number in an oblique case, a singular noun in `-у` or `-ю` after 1 with no preposition, and «сутки» after 1 stay as written. So does a number before «л.с.», because the abbreviation is feminine and the file has no noun table for it. Nouns that do not decline, such as «кафе», take the cardinal.
+
+| Written | Spoken (`ru-RU`) |
+| --- | --- |
+| `на 5 этаже` | на пятом этаже |
+| `в 21 веке` | в двадцать первом веке |
+| `в 44 году` | в сорок четвёртом году |
+| `5 этаж` | пятый этаж |
+| `в 3 года` | в три года |
+| `в 5 кафе` | в пять кафе |
+| `с 2 этажа` | stays as written |
+| `2 л.с.` | stays as written |
+
+Letters after a hyphen that write a cardinal read as that cardinal in its case (Грамматика-80, § 1374, § 1375). Letters that an ordinal and a cardinal share, or that no form of the number has, leave the span as written. A web address or an e-mail address stays as written, and a unit symbol before a full stop and a letter is no unit.
+
+| Written | Spoken (`ru-RU`) |
+| --- | --- |
+| `3-х рабочих дней` | трёх рабочих дней |
+| `5-ти минут` | пяти минут |
+| `с 3-мя детьми` | с тремя детьми |
+| `7-ми блоков` | stays as written |
+| `40-ти человек` | stays as written |
+| `150 л.с.` | сто пятьдесят л.с. |
+| `https://a.ru/5?b=2` | stays as written |
 
 After 2, 3 and 4, a noun that has only plural forms takes "двое", "трое" or "четверо" (Розенталь 1985, § 165). The nouns "детей", "ребят" and "людей" take them only where the number is the subject: first in the clause, after a form of "быть" ("был", "была", "было", "будет", "есть"), and after a phrase with "у", "в" or "во" that opens the clause (Грамматика-80, § 2455). After a verb or a preposition of the accusative, the number stays as written. Another preposition takes the cardinal in its case (Грамматика-80, § 1366).
 
