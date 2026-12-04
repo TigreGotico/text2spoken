@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a263](https://github.com/TigreGotico/text2spoken/tree/0.0.2a263) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a262...0.0.2a263)
+
+**Merged pull requests:**
+
+- fix\(core\): a per-unit reading takes the CLDR per pattern of a typographic-apostrophe unit [\#1009](https://github.com/TigreGotico/text2spoken/pull/1009) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a262](https://github.com/TigreGotico/text2spoken/tree/0.0.2a262) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a261...0.0.2a262)
@@ -296,10 +304,6 @@
 ## [0.0.2a226](https://github.com/TigreGotico/text2spoken/tree/0.0.2a226) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a225...0.0.2a226)
-
-**Merged pull requests:**
-
-- fix\(pt\): read the gender of capital social and other compounds from a table [\#867](https://github.com/TigreGotico/text2spoken/pull/867) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a225](https://github.com/TigreGotico/text2spoken/tree/0.0.2a225) (2026-12-01)
 
