@@ -87,7 +87,7 @@ unread written form '5' for tlh
 'Tenho 5 anos.'
 ```
 
-In strict mode the same call raises `UnreadFormError`, because the number stays as written:
+`unread` lists the runs that stay as written, with their offsets, in either mode. In strict mode the same call raises `UnreadFormError`, because the number stays as written:
 
 ```python
 >>> from text2spoken import NormalizationParams, UnreadFormError

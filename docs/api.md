@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: each public function, param and record, with say_as, hints, distributions, revision and a custom tokenizer.
-source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
+source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/pipeline.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
 generated: no
 verify: `python scripts/check_doc_page.py docs/api.md`
 see: errors.md
@@ -13,6 +13,7 @@ This page gives each function, param and record of text2spoken. Every name on th
 | Function | Returns |
 | --- | --- |
 | `normalize(text, lang, params=None, tokenizer=None, *, say_as=None)` | The spoken text |
+| `unread(text, lang, params=None)` | The runs of the text that `normalize` leaves as written, each with its offsets |
 | `analyze(text, lang, params=None, tokenizer=None, *, say_as=None)` | An `Analysis` with the tokens and the spans that the library found |
 | `render(analysis, hints=None)` | The spoken text of an `Analysis` |
 | `supports(lang)` | A `Support` record: the forms, genders and option values of a tag |
@@ -33,6 +34,16 @@ This page gives each function, param and record of text2spoken. Every name on th
 ```
 
 `params=None` gives `NormalizationParams()`, the defaults of the language variety. `tokenizer=None` gives the default tokenizer.
+
+## unread
+
+`unread` gives the runs of the text that `normalize` leaves as written: a form that no verbalizer reads, and a digit or a symbol of a form in `forms` that no form claims. Each run is an `UnreadRun` with `start`, `end` and `text`, and `text[run.start:run.end] == run.text` holds for the text that the caller passes. The runs come in text order. The call takes the same arguments as `normalize` with no tokenizer. It does not raise `UnreadFormError` in strict mode, and it logs no warning.
+
+```python
+>>> from text2spoken import unread
+>>> unread("Il formato A4 costa 5 euro.", "it-IT")
+(UnreadRun(start=11, end=13, text='A4'),)
+```
 
 ## say_as
 
