@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a266](https://github.com/TigreGotico/text2spoken/tree/0.0.2a266) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a265...0.0.2a266)
+
+**Merged pull requests:**
+
+- fix\(ru\): no confident wrong readings of cardinal suffixes, ordinal nouns, units and addresses [\#1024](https://github.com/TigreGotico/text2spoken/pull/1024) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a265](https://github.com/TigreGotico/text2spoken/tree/0.0.2a265) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a264...0.0.2a265)
@@ -258,10 +266,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a233...0.0.2a234)
 
-**Merged pull requests:**
-
-- fix\(es\): read "1234,25 euros" as euros con céntimos [\#873](https://github.com/TigreGotico/text2spoken/pull/873) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a233](https://github.com/TigreGotico/text2spoken/tree/0.0.2a233) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a232...0.0.2a233)
@@ -273,7 +277,6 @@
 **Merged pull requests:**
 
 - fix\(ca\): read euro cents as "amb ... cèntims" [\#880](https://github.com/TigreGotico/text2spoken/pull/880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(nl\): read a year after the preposition in [\#874](https://github.com/TigreGotico/text2spoken/pull/874) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a231](https://github.com/TigreGotico/text2spoken/tree/0.0.2a231) (2026-12-01)
 
