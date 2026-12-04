@@ -134,12 +134,29 @@ def test_decimal_fraction(written, default, spoken):
     assert normalize(written, "it-IT", ALL) == spoken
 
 
+BARE_LETTER_CODE = [
+    ("L4", "l quattro"),
+    ("l4", "l quattro"),
+    ("D12", "d dodici"),
+    ("L4-L5", "l quattro l cinque"),
+    ("S8 - S4", "s otto s quattro"),
+    ("l5 s1", "l cinque s uno"),
+    ("A4", "A4"),
+]
+
+
+@pytest.mark.parametrize(("written", "spoken"), BARE_LETTER_CODE)
+def test_letter_code_letters(written, spoken):
+    assert normalize(written, "it-IT", NormalizationParams(letter_code="letters")) == spoken
+    assert normalize(written, "it-IT") == written
+
+
 def test_the_options_are_declared():
     assert supports("it-IT").options["leading_zeros"] == frozenset({"written", "digits"})
     assert effective_params("it-IT").leading_zeros == "written"
     assert supports("it-IT").options["numeric_date"] == frozenset({"date", "numbers"})
     assert effective_params("it-IT").numeric_date == "date"
-    assert supports("it-IT").options["letter_code"] == frozenset({"written", "names"})
+    assert supports("it-IT").options["letter_code"] == frozenset({"written", "names", "letters"})
     assert effective_params("it-IT").letter_code == "written"
     assert supports("it-IT").options["decimal_fraction"] == frozenset({"digits", "number"})
     assert effective_params("it-IT").decimal_fraction == "digits"

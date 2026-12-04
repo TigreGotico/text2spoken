@@ -156,7 +156,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `register` | changes nothing | - |
 | `leading_zeros` | `digits`, `written` | `written` |
 | `numeric_date` | `date`, `numbers` | `date` |
-| `letter_code` | `names`, `written` | `written` |
+| `letter_code` | `letters`, `names`, `written` | `written` |
 | `decimal_fraction` | `digits`, `number` | `digits` |
 
 `default_gender` sets the gender of a 1 with no word after it:
@@ -197,7 +197,7 @@ By default a date of three numbers reads with the name of the month. With `numer
 
 ### Letter and digit codes
 
-By default a letter with digits, as `L4`, stays as written. With `letter_code="names"`, a letter of `letter_code_letters` (`l`, `s`, `c`, `t` and `d`) followed by one or two digits, as a word of its own, reads the name of the letter and the number. The letter can be a capital or not. Codes that a hyphen or one space parts read one after the other. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
+By default a letter with digits, as `L4`, stays as written. With `letter_code="names"`, a letter of `letter_code_letters` (`l`, `s`, `c`, `t` and `d`) followed by one or two digits, as a word of its own, reads the name of the letter and the number. The letter can be a capital or not. With `letter_code="letters"`, the letter stays as the bare lowercase letter and only the digits read as a number: `L4` reads `l quattro`. Codes that a hyphen or one space parts read one after the other. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
 
 | Written | Tag | Spoken | Spoken (`letter_code="names"`) |
 | --- | --- | --- | --- |

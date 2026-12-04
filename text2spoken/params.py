@@ -122,7 +122,7 @@ _CHOICES = {
     "register": frozenset({"formal", "colloquial"}),
     "leading_zeros": frozenset({"written", "digits"}),
     "numeric_date": frozenset({"date", "numbers"}),
-    "letter_code": frozenset({"written", "names"}),
+    "letter_code": frozenset({"written", "names", "letters"}),
     "decimal_fraction": frozenset({"digits", "number"}),
 }
 
@@ -147,7 +147,7 @@ class NormalizationParams:
     phone_regions: frozenset[str] | None = None
     leading_zeros: Literal["written", "digits"] | None = None
     numeric_date: Literal["date", "numbers"] | None = None
-    letter_code: Literal["written", "names"] | None = None
+    letter_code: Literal["written", "names", "letters"] | None = None
     decimal_fraction: Literal["digits", "number"] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
     noun_gender: FrozenMap = field(default_factory=FrozenMap)

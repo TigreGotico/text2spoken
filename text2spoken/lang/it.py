@@ -932,8 +932,9 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     if span.recognizer == DimensionMark.name:
         return data["dimension_word"]
     if span.recognizer == LetterCode.name:
-        return " ".join(f"{data['letter_names'][letter.lower()]} {zero_padded(digits, request)}"
-                        for letter, digits in LETTER_CODE.findall(key))
+        bare = request.params.letter_code == "letters"
+        return " ".join(f"{letter.lower() if bare else data['letter_names'][letter.lower()]} "
+                        f"{zero_padded(digits, request)}" for letter, digits in LETTER_CODE.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -1241,14 +1242,14 @@ def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
 
 @dataclass(frozen=True)
 class LetterCode:
-    """With `letter_code="names"`, a letter of `letter_code_letters` and 1 or 2 digits as a word of its own, as `L4`
+    """With `letter_code="names"` or `"letters"`, a letter of `letter_code_letters` and 1 or 2 digits as a word of its own, as `L4`
     and `d12`, and a run of such codes that a hyphen or a space parts, as `L4-L5` and `l5 s1`. The span keeps the run
     as written in the field `key`."""
     name: str = "letter_code"
     form: Form = Form.ABBREVIATION
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        if request.params.letter_code != "names":
+        if request.params.letter_code == "written":
             return
         for match in letter_code_runs(tuple(request.data["letter_code_letters"])).finditer(text):
             yield Span(match.start(), match.end(), Form.ABBREVIATION, FrozenMap({"key": match.group()}),
@@ -1422,7 +1423,7 @@ LANGUAGE = LanguageSpec(
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
              "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
-             "letter_code": frozenset({"written", "names"}),
+             "letter_code": frozenset({"written", "names", "letters"}),
              "decimal_fraction": frozenset({"digits", "number"})},
     not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )
