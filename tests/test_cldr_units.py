@@ -156,3 +156,9 @@ def test_no_power_follows_a_power():
     request = Request(tag, variety, language, NormalizationParams())
     assert not _takes_power("m²")
     assert "m²" in units_at("5 m²²", 2, request) and "m²²" not in set(units_at("5 m²²", 2, request))
+
+
+def test_a_cldr_name_has_the_ascii_apostrophe_for_u2019():
+    from text2spoken.core.units import cldr_data
+    assert cldr_data("it-IT")["units"]["duration-hour"]["per"] == "{0} all'ora"
+    assert cldr_data("ca-ES")["units"]["angle-arc-minute"]["names"]["one"] == "{0} minut d'arc"

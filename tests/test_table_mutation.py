@@ -24,14 +24,14 @@ NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "es": {"roman_nouns_before"},
-          "it": {"phone_kept_shapes", "roman_nouns_after"},
+          "it": {"phone_kept_shapes", "roman_nouns_after", "letter_names"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
 (the phone shape tables, the Spanish `roman_nouns_before` and the Italian `roman_nouns_after`, which hold no noun, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
-words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
+words, and the Italian letter names, which tests/test_say_as_languages.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
 which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
 reaches and tests/test_lang_pt.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
 `DMY` date order of Tetun Dili)."""
@@ -126,6 +126,7 @@ PT_ENTRIES = {
     "hour_periods": "tarde", "number_links": "vírgula", "letter_label_nouns": "vitamina", "year_words": "desde",
     "honorific_refusing_next": "o", "honorific_agreeing_titles": "sra.",
     "roman_ordinal_limit": DELETE,
+    "half_noun": DELETE, "half_of_words": "dos",
     "mixed_word": DELETE, "mixed_half": "other",
 }
 AR_ENTRIES = {
@@ -197,7 +198,7 @@ ENTRIES = {
         "number_word_units": "mm", "unit_first_symbols": "mm",
         "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
-        "scales": "milioni", "unit_symbols": "kg", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
+        "scales": "milioni", "unit_symbols": "kg", "unit_aliases": "mcg", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",

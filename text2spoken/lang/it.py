@@ -143,8 +143,10 @@ The pair stays as written, and the operator and the number read: "3/6 più due r
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km`
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
-noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
-that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
+noun, so `1 h` reads "un'ora". A unit name of the noun list takes the gender of the list, so `1 mi/h` reads "un miglio
+all'ora" ("miglio" is masculine, as above). A unit with no CLDR gender takes the gender of its first word in the noun
+list. A symbol that
+cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
 letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
 "trenta secondi" and a decade as `anni 80s` stays as written.
 `number_word_units` names the symbols that read after a number written in words, which numtag reads: `cinque mm` reads
@@ -154,6 +156,11 @@ written. It holds no single letter, as in `Le prime due s.`, because a letter ma
 holds no `min` ("minimo", as in `età min 18`) and no `km` (a road position, as in `dal km 12`). After a word of
 `label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
 as `mm 1` shows.
+
+`unit_aliases` reads two written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute,
+Raccomandazione n. 18, names "μg [...] come anche mcg" and asks for "microgrammi" in full. `mL` reads as `ml`, because
+the same text writes "ml o mL". `cc` stays as written: after a number it is also the Codice civile, as in
+`art. 2043 cc`.
 
 A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
 consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
@@ -280,6 +287,15 @@ code, as in `chiama il 112` and `telefona al 113` (Wikizionario, "il": "articolo
 "al": "contrazione di a ed il"). Two years that a dash or a space joins, a number of three digits before or after a
 year, a number with full-stop groups, and a group that starts with `00` before a dash and thousands groups have no
 phone evidence: `00` is the international call prefix, not the start of an area code.
+
+`letter_names` gives the name of each letter, for the say-as `characters` reading of a run. Vocabolario Treccani gives
+17 of the names, each in the entry of the letter: c ci, d di, f effe, g gi, h acca, k cappa, m emme, p pi, q cu,
+r erre, s esse, t ti, v vu, w vu doppia, x ics, y ipsilon and z zeta (for example "Nome della consonante C, e del segno che
+la rappresenta"). Wikipedia, "Alfabeto italiano", is the only source of b bi, e e, i i, j i lunga, l elle, n enne, o o
+and u u: a silver source. The Treccani entry for "a" gives no Italian name for the letter, only "il suo nome greco
+alfa", so "a" reads "a" from the same Wikipedia table. Treccani lists "kappa", "vi", "doppia vu" and "i greca" as other
+names; the table holds the first one given. A digit of a run reads as a digit word. The file offers no `LETTERS`
+form, because it holds no syllable sets that tell an acronym from a spelled sigla.
 """
 from __future__ import annotations
 
@@ -318,6 +334,11 @@ DATA = freeze({
     "fraction_denominators": ("1000",),
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "meno", "+": "più"},
+    "letter_names": {
+        "a": "a", "b": "bi", "c": "ci", "d": "di", "e": "e", "f": "effe", "g": "gi", "h": "acca", "i": "i",
+        "j": "i lunga", "k": "cappa", "l": "elle", "m": "emme", "n": "enne", "o": "o", "p": "pi", "q": "cu", "r": "erre",
+        "s": "esse", "t": "ti", "u": "u", "v": "vu", "w": "vu doppia", "x": "ics", "y": "ipsilon", "z": "zeta",
+    },
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
     "leads": {"pag. ": "pagina"},
@@ -329,7 +350,8 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "ml", "h", "min", "s"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "cL", "dL", "ml", "h", "min", "s"],
+    "unit_aliases": {"mL": "ml", "mcg": "µg"},
     "spaced_unit_symbols": ["s"],
     "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
     "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "dl", "cl", "ml"],
@@ -532,7 +554,7 @@ def ends_in_scale_word(digits: str, request: Request) -> bool:
 
 @lru_cache(maxsize=None)
 def month_names(tag: str) -> tuple[str, ...]:
-    """The month names of ovos-date-parser, January first."""
+    """The month names of chronologia, January first."""
     return tuple(parsers.spoken_date(tag, month=month) for month in range(1, 13))
 
 
@@ -757,8 +779,8 @@ def fill(pattern: str, words: str) -> str:
 
 
 def speak_measure(span: Span, context: SpanContext) -> str:
-    """The last amount agrees with the unit, by the CLDR gender of the unit or else by the noun list: "un chilometro",
-    "un'ora". A scale word takes "di": "un milione di chilometri"."""
+    """The last amount agrees with the unit, by the noun list or else by the CLDR gender of the unit: "un chilometro",
+    "un'ora", "un miglio all'ora". A scale word takes "di": "un milione di chilometri"."""
     request = context.request
     if span.fields["relation"] == "unit_first":
         name = unit_reading(request, span.fields["unit"], "other")[0].replace("{0}", "").strip()
@@ -767,7 +789,7 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
     pattern, gender = unit_reading(request, span.fields["unit"], plural_category(request, written_amount(amounts[-1])))
     noun = pattern.replace("{0}", "").split()[0]
-    gender = gender or noun_genders().get(noun)
+    gender = noun_genders().get(noun) or gender
     read = [plain_amount(a, request) for a in amounts[:-1]] + [amount_before(amounts[-1], noun, gender, request)]
     words = f" {request.data['dimension_word']} ".join(read)
     if pattern.startswith("{0} ") and words.split()[-1] in scale_words():
@@ -875,21 +897,21 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of ovos-date-parser: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    """The date words of chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
     `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
     if span.recognizer.endswith(":elided"):
         return f"{SPELLER.cardinal('1', Features(), context.request)} {reading.split(' ', 1)[1]}"
     return reading
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
-    """The time words of ovos-date-parser: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
+    """The time words of chronologia: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
     "mezzogiorno", unless the word before it is a word of `time_articles` with no form for that hour, as "le". The
     word of `time_articles` that `Clock` puts in the `prefix` field takes the form of its entry: "alle 12:00" reads "a
     mezzogiorno" and "alle 1:30" "all'una e trenta"."""
@@ -905,7 +927,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         else:
             reading = parsers.spoken_time(request.variety.tag, hour, minute)
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no time {hour}:{minute:02}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no time {hour}:{minute:02}: {error}") from error
     if not word:
         return reading
     if word[-1] in ELISION_MARKS:
@@ -1089,7 +1111,7 @@ class KeptPair:
 
 @dataclass(frozen=True)
 class DateNamed:
-    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
+    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of chronologia. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
     elided article, as in `dall'1 maggio`, takes the recognizer name `date_named:elided`, and with the degree sign
     it stays as written."""

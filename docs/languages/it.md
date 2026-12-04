@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/it.md`
 see: fr.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals, scale nouns and fractions come from the numtag writer, its decimals follow the CLDR RBNF `x.x` rule, and its dates and times from `ovos-date-parser`. The base install holds all of them.
+The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals, scale nouns and fractions come from the numtag writer, its decimals follow the CLDR RBNF `x.x` rule, and its dates and times from `chronologia`. The `it-SM` variety reads its dates and times through `ovos-date-parser`, because `chronologia` writes none for it. The base install holds all of them.
 
 ## What it reads
 
@@ -106,6 +106,18 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Pesa venticinque kg.` | `it-IT` | Pesa venticinque chilogrammi. |
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
+
+## Spelling letter by letter
+
+The say-as `characters` reading gives the name of each letter and the word of each digit. The names of 17 letters come from the Vocabolario Treccani. The names of `b`, `e`, `i`, `j`, `l`, `n`, `o`, `u` and `a` come from the Wikipedia article "Alfabeto italiano", a silver source. The file offers no `LETTERS` form: a run of capitals stays as written unless the caller marks it.
+
+```python
+>>> from text2spoken import normalize, SayAs
+>>> normalize("CGIL", "it-IT", say_as=SayAs(interpret_as="characters"))
+'ci gi i elle'
+>>> normalize("B12", "it-IT", say_as=SayAs(interpret_as="characters"))
+'bi uno due'
+```
 
 ## Varieties
 
