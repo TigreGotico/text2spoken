@@ -432,3 +432,9 @@ it-476	it-IT	none	Il 2-3 giugno piove.	Il 2-3 giugno piove.	design choice: a ran
 it-477	it-IT	none	Versione 2.3.1 pronta.	Versione 2.3.1 pronta.	design choice: three groups of digits that points join stay as written	unchecked
 it-478	it-IT	none	Il valore è 3.4.	Il valore è 3.4.	design choice: a number with a point stays as written unless the option decimal_fraction is "number"	unchecked
 it-479	it-IT	none	Il tubo è lungo 3.4 mm.	Il tubo è lungo 3.4 mm.	design choice: a number with a point and a unit stays as written unless the option decimal_fraction is "number"	unchecked
+it-480	it-IT	none	Il formato A4 è comune.	Il formato A4 è comune.	design choice: a letter and digits stay as written unless the option letter_code is "names" or "letters"	unchecked
+it-481	it-IT	none	Lo schermo 4K costa poco.	Lo schermo 4K costa poco.	design choice: a letter and digits stay as written unless the option letter_code is "names" or "letters"	unchecked
+it-482	it-IT	none	La stampa 3D è veloce.	La stampa 3D è veloce.	design choice: a letter and digits stay as written unless the option letter_code is "names" or "letters"	unchecked
+it-483	it-IT	none	Il modello B2B è pronto.	Il modello B2B è pronto.	design choice: a letter and digits stay as written unless the option letter_code is "names" or "letters"	unchecked
+it-484	it-IT	none	Il biglietto parte alle 15h30.	Il biglietto parte alle 15h30.	design choice: a clock time with h and no colon stays as written, and the option letter_code leaves it as written too	unchecked
+it-485	it-IT	none	Il tubo misura 3x2 metri.	Il tubo misura 3x2 metri.	design choice: a dimension with x and no spaces stays as written, and the option letter_code leaves it as written too	unchecked

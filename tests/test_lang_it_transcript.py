@@ -153,9 +153,9 @@ LETTER_CODE = [
     ("la L4 e la L5", "la L4 e la L5", "la elle quattro e la elle cinque"),
     ("L04", "L04", "elle zero quattro"),
     ("(L4)", "(L4)", "(elle quattro)"),
-    ("A4", "A4", "A4"),
-    ("L123", "L123", "L123"),
-    ("L4a", "L4a", "L4a"),
+    ("A4", "A4", "a quattro"),
+    ("L123", "L123", "elle centoventitré"),
+    ("L4a", "L4a", "elle quattro a"),
     ("uno-L4", "uno-L4", "uno-elle quattro"),
     ("L4 - L5", "L4 - L5", "elle quattro elle cinque"),
     ("S8-S4", "S8-S4", "esse otto esse quattro"),
@@ -222,7 +222,7 @@ BARE_LETTER_CODE = [
     ("L4-L5", "l quattro l cinque"),
     ("S8 - S4", "s otto s quattro"),
     ("l5 s1", "l cinque s uno"),
-    ("A4", "A4"),
+    ("A4", "a quattro"),
 ]
 
 
@@ -254,7 +254,7 @@ def test_a_table_entry_that_is_dropped_changes_the_reading(monkeypatch):
     spec = loader._registry()["it"]
     dropped = replace(spec, data=FrozenMap({**spec.data, "letter_code_letters": ("s", "c", "t", "d")}))
     monkeypatch.setattr(loader, "_registry", lambda: {"it": dropped})
-    assert normalize("L4 S1", "it-IT", NormalizationParams(letter_code="names")) == "L4 esse uno"
+    assert normalize("L4,5 S1,5", "it-IT", NormalizationParams(letter_code="names")) == "L4,5 esse uno cinque"
 
 
 def test_the_four_options_in_one_call():

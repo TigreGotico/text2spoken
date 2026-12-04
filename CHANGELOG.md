@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a271](https://github.com/TigreGotico/text2spoken/tree/0.0.2a271) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a270...0.0.2a271)
+
+**Merged pull requests:**
+
+- feat: Italian letter\_code reads mixed letter and digit tokens, and unread\(\) gives the runs left as written [\#1048](https://github.com/TigreGotico/text2spoken/pull/1048) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a270](https://github.com/TigreGotico/text2spoken/tree/0.0.2a270) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a269...0.0.2a270)
@@ -274,7 +282,6 @@
 **Merged pull requests:**
 
 - fix\(pt\): read nouns in -ã as feminine \(duas maçãs\) [\#910](https://github.com/TigreGotico/text2spoken/pull/910) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(ca\): feminine agreement before common feminine plurals [\#889](https://github.com/TigreGotico/text2spoken/pull/889) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a236](https://github.com/TigreGotico/text2spoken/tree/0.0.2a236) (2026-12-02)
 

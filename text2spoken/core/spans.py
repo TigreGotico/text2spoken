@@ -66,6 +66,14 @@ class Span:
     """A span that keeps its text as written: it claims its characters, so that no other span reads them."""
 
 
+@dataclass(frozen=True)
+class UnreadRun:
+    """A run of the text that `render` leaves as written, with its offsets in the text of the analysis."""
+    start: int
+    end: int
+    text: str
+
+
 @dataclass(frozen=True, kw_only=True)
 class Features:
     gender: GrammaticalGender | None = None
@@ -593,11 +601,21 @@ def check_hints(hints: Mapping[int, Features], analysis: Analysis) -> dict[int, 
     return checked
 
 
-def _unread_runs(segment: str, seen: str, symbols: frozenset[str], read_digits: bool) -> list[str]:
-    """The runs of the segment that hold a digit or a form symbol, as the view `seen` of the segment shows them, so
-    the digit of `1️⃣` is no unread digit."""
-    return [run for run, view in zip(segment.split(), seen.split())
-            if any((read_digits and c.isdecimal()) or c in symbols for c in view)]
+def _unread_runs(text: str, seen: str, symbols: frozenset[str], read_digits: bool, offset: int,
+                 stop: int) -> list[tuple[int, int]]:
+    """The offsets of the runs of text[offset:stop] that hold a digit or a form symbol, as the view `seen` of the
+    text shows them, so the digit of `1️⃣` is no digit."""
+    runs = []
+    start = None
+    for index in range(offset, stop + 1):
+        if index < stop and not text[index].isspace():
+            if start is None:
+                start = index
+        elif start is not None:
+            if any((read_digits and c.isdecimal()) or c in symbols for c in seen[start:index]):
+                runs.append((start, index))
+            start = None
+    return runs
 
 
 DECLINED = (DeclinedReading, NotImplementedError)
@@ -610,11 +628,26 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
     as the `LETTERS` form reads it, so a second pass leaves the reading unchanged (design section 11). When the
     verbalizer declines a say-as span, the text reads as if no say-as were given, with one log warning, or
     `UnreadFormError` in strict mode (design section 17.4)."""
+    require_type(analysis, "analysis", Analysis)
+    return _render(analysis, hints, None)
+
+
+def find_unread(analysis: Analysis) -> tuple[UnreadRun, ...]:
+    """The runs that `render` leaves as written, in text order: the spans that the verbalizer declines, and the runs
+    between spans that hold a digit or a form symbol. It neither raises nor logs for them."""
+    require_type(analysis, "analysis", Analysis)
+    runs: list[tuple[int, int]] = []
+    _render(analysis, None, runs)
+    return tuple(UnreadRun(start, end, analysis.text[start:end]) for start, end in sorted(runs))
+
+
+def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_runs: list[tuple[int, int]] | None) -> str:
+    """`render`. With a list in `unread_runs`, the offsets of the unread runs go into it, and no error or warning
+    reports them."""
     from text2spoken.core.letters import respell
     from text2spoken.core.punctuation import punctuation_regions, spoken_gap, sentence_trail
     from text2spoken.core.say_as import READINGS
 
-    require_type(analysis, "analysis", Analysis)
     if hints is not None:
         require_type(hints, "hints", Mapping)
     request = analysis.request
@@ -655,9 +688,12 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
                 unsaid = _without_say_as(analysis)
                 starts = {other.start for other in unsaid.spans}
                 return render(unsaid, {start: hint for start, hint in hints.items() if start in starts})
-            if request.params.strict:
+            if unread_runs is not None:
+                unread_runs.append((span.start, span.end))
+            elif request.params.strict:
                 raise UnreadFormError((written,), f"{span.form}: {error}") from error
-            LOG.warning("unread %s span %r at %d: %s", span.form, written, span.start, error)
+            else:
+                LOG.warning("unread %s span %r at %d: %s", span.form, written, span.start, error)
             out.append(written)
         except Text2SpokenError:
             raise
@@ -668,7 +704,7 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
         position = span.end
     out.append(spoken_gap(analysis.text, position, len(analysis.text), marks))
     passthrough.append((position, len(analysis.text)))
-    _check_unread(analysis, passthrough)
+    _check_unread(analysis, passthrough, unread_runs)
     return "".join(out)
 
 
@@ -678,12 +714,13 @@ def _without_say_as(analysis: Analysis) -> Analysis:
     return replace(analysis, spans=classify(analysis.text, analysis.tokens, analysis.blocks, request), request=request)
 
 
-def _check_unread(analysis: Analysis, passthrough: list[tuple[int, int]]) -> None:
+def _check_unread(analysis: Analysis, passthrough: list[tuple[int, int]],
+                  collected: list[tuple[int, int]] | None) -> None:
     request = analysis.request
     symbols = frozenset(symbol for symbol, form in request.data.get("symbols", {}).items()
                         if Form(form) in request.params.forms)
     read_digits = Form.CARDINAL in request.params.forms
-    unread: list[str] = []
+    found: list[tuple[int, int]] = []
     view = emoji_view(analysis.text, request.memo)
     blocks = analysis.blocks
     for start, end in passthrough:
@@ -691,15 +728,18 @@ def _check_unread(analysis: Analysis, passthrough: list[tuple[int, int]]) -> Non
         index = bisect_right(blocks, start, key=lambda block: block[1])
         while index < len(blocks) and blocks[index][0] < end:
             block_start, block_end = blocks[index]
-            unread += _unread_runs(analysis.text[cursor:block_start], view[cursor:block_start], symbols, read_digits)
+            found += _unread_runs(analysis.text, view, symbols, read_digits, cursor, block_start)
             cursor = block_end
             index += 1
         if cursor < end:
-            unread += _unread_runs(analysis.text[cursor:end], view[cursor:end], symbols, read_digits)
-    if not unread:
+            found += _unread_runs(analysis.text, view, symbols, read_digits, cursor, end)
+    if collected is not None:
+        collected += found
+        return
+    texts = [analysis.text[start:end] for start, end in found]
+    if not texts:
         return
     if request.params.strict:
-        raise UnreadFormError(tuple(unread))
-    for run in unread:
+        raise UnreadFormError(tuple(texts))
+    for run in texts:
         LOG.warning("unread written form %r for %s", run, request.tag)
-

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: each public function, param and record, with say_as, hints, distributions, revision and a custom tokenizer.
-source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
+source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/pipeline.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
 generated: no
 verify: `python scripts/check_doc_page.py docs/api.md`
 see: errors.md
@@ -13,6 +13,7 @@ This page gives each function, param and record of text2spoken. Every name on th
 | Function | Returns |
 | --- | --- |
 | `normalize(text, lang, params=None, tokenizer=None, *, say_as=None)` | The spoken text |
+| `unread(text, lang, params=None)` | The runs of the text that `normalize` leaves as written, each with its offsets |
 | `analyze(text, lang, params=None, tokenizer=None, *, say_as=None)` | An `Analysis` with the tokens and the spans that the library found |
 | `render(analysis, hints=None)` | The spoken text of an `Analysis` |
 | `supports(lang)` | A `Support` record: the forms, genders and option values of a tag |
@@ -33,6 +34,16 @@ This page gives each function, param and record of text2spoken. Every name on th
 ```
 
 `params=None` gives `NormalizationParams()`, the defaults of the language variety. `tokenizer=None` gives the default tokenizer.
+
+## unread
+
+`unread` gives the runs of the text that `normalize` leaves as written: a form that no verbalizer reads, and a digit or a symbol of a form in `forms` that no form claims. Each run is an `UnreadRun` with `start`, `end` and `text`, and `text[run.start:run.end] == run.text` holds for the text that the caller passes. The runs come in text order. The call takes the same arguments as `normalize` with no tokenizer. It does not raise `UnreadFormError` in strict mode, and it logs no warning.
+
+```python
+>>> from text2spoken import unread
+>>> unread("Il formato A4 costa 5 euro.", "it-IT")
+(UnreadRun(start=11, end=13, text='A4'),)
+```
 
 ## say_as
 
@@ -258,7 +269,7 @@ Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra
 | `register` | `formal`, `colloquial` |
 | `leading_zeros` | `written`, `digits`: a number with leading zeros stays as written, or reads each zero as a digit word and the rest as a number. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
 | `numeric_date` | `date`, `numbers`: a numeric date such as `08/04/2026` reads with the name of the month, or as its three numbers in the order written. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
-| `letter_code` | `written`, `names`, `letters`: a letter and 1 or 2 digits, as `L4`, stays as written, reads the name of the letter and the number, or keeps the bare lowercase letter and reads the number. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `letter_code` | `written`, `names`, `letters`: a token of single letters and digit runs, as `L4` or `3D`, stays as written, reads the names of the letters and the numbers, or keeps the bare lowercase letters and reads the numbers. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
 | `decimal_fraction` | `digits`, `number`: the digits after the decimal mark read one by one, or a fraction of 2 or 3 digits reads as a number, also after a point. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
 | `punctuation` | `written`, `spoken`: a mark of punctuation stays as written, or reads as the words that a speaker dictates for it. A mark that another reading owns, as the decimal comma of `3,5` or the stop of `dott.`, keeps that reading. Italian only: [Italian](languages/it.md#punctuation-read-aloud) |
 | `phone_regions` | ISO 3166 region codes for telephone number plans. [Numbers](numbers.md#telephone-numbers) shows the evidence that reads a phone number |
