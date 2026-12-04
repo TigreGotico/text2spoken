@@ -71,6 +71,47 @@ def test_numeric_date(written, default, spoken):
     assert normalize(written, "it-IT", ALL) == spoken
 
 
+# (written, default reading, reading with `numeric_date="numbers"`)
+SPOKEN_DATE_SHAPES = [
+    ("in data 09 6 2026.", "in data 09 6 2026.", "in data nove sei duemilaventisei."),
+    ("del 14 07 2026, invariato", "del 14 07 2026, invariato", "del quattordici zero sette duemilaventisei, invariato"),
+    ("al 12 5 2026", "al 12 5 2026", "al dodici cinque duemilaventisei"),
+    ("10 20 2026", "10 20 2026", "10 20 2026"),
+    ("32 01 2026", "32 01 2026", "32 01 2026"),
+    ("tel 02 6 2026", "tel 02 6 2026", "tel 02 6 2026"),
+    ("pagina 12 5 2026", "pagina 12 5 2026", "pagina 12 5 2026"),
+    ("del 03/2026, non", "del 03/2026, non", "del zero tre duemilaventisei, non"),
+    ("12/2025", "12/2025", "dodici duemilaventicinque"),
+    ("03-2026", "03-2026", "zero tre duemilaventisei"),
+    ("03.2026", "03.2026", "zero tre duemilaventisei"),
+    ("13/2026", "13/2026", "13/2026"),
+    ("1/2000", "1/2000", "1/2000"),
+    ("del 20-7 scorso", "del 20-7 scorso", "del venti sette scorso"),
+    ("01/06", "un sesto", "uno zero sei"),
+    ("il 3/12", "il 3/12", "il tre dodici"),
+    ("dall'8/4", "dall'8/4", "dall'otto quattro"),
+    ("in data 20/7", "in data 20/7", "in data venti sette"),
+    ("giorno 3.12", "giorno 3.12", "giorno tre dodici"),
+    ("dal 20-7 al 3/8", "dal 20-7 al 3/8", "dal venti sette al tre otto"),
+    ("2-3 volte", "2-3 volte", "2-3 volte"),
+    ("del 5-6 volte", "del 5-6 volte", "del 5-6 volte"),
+    ("vinto 3-1", "vinto 3-1", "vinto 3-1"),
+    ("3/4 di litro", "tre quarti di litro", "tre quarti di litro"),
+    ("il 3/4 di litro", "il 3/4 di litro", "il 3/4 di litro"),
+    ("sono le 3/4", "sono le tre quarti", "sono le tre quarti"),
+    ("1,5", "uno virgola cinque", "uno virgola cinque"),
+    ("24/7", "24/7", "24/7"),
+    ("il 24/7", "il 24/7", "il 24/7"),
+]
+
+
+@pytest.mark.parametrize(("written", "default", "spoken"), SPOKEN_DATE_SHAPES)
+def test_numeric_date_shapes_of_speech(written, default, spoken):
+    assert normalize(written, "it-IT") == default
+    assert normalize(written, "it-IT", NormalizationParams(numeric_date="numbers")) == spoken
+    assert normalize(written, "it-IT", NormalizationParams(numeric_date="date")) == default
+
+
 def test_a_numeric_date_follows_the_date_order():
     """With `MDY` the first number is the month, which keeps its zero, and the second is the day, which loses it."""
     params = NormalizationParams(numeric_date="numbers", date_order="MDY")

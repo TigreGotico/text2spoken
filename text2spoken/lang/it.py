@@ -313,6 +313,11 @@ form, because it holds no syllable sets that tell an acronym from a spelled sigl
 transcript of speech writes the letter names as separate words and the digits as words. The KIParla transcription
 conventions say so: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`,
 `l 2`, or `LD`."
+
+`date_cues` names the words after which `DateNumbers` reads a day and a month with no year as numbers, as in `del 20-7`.
+`no_date_words` names the words after which three numbers that spaces part are no date, as in `tel 02 6 2026`.
+`no_date_after` names the words that make a pair of numbers a count, as in `del 5-6 volte`. The three keys only reach the
+option `numeric_date`.
 """
 from __future__ import annotations
 
@@ -419,6 +424,10 @@ DATA = freeze({
                       "ore": {}},
     "date_words": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'"],
     "kept_day_months": ["24/7"],
+    "date_cues": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'", "data",
+                  "giorno", "entro"],
+    "no_date_words": ["tel", "tel.", "telefono", "cell", "cell.", "cellulare", "fax", "pagina", "pag."],
+    "no_date_after": ["volte", "litro", "litri", "metri", "chilometri", "anni", "ore", "giorni", "euro", "persone"],
     "of_words": ["di", "del", "dello", "della", "dei", "degli", "delle"],
     "titles": {"Sig.": "signor", "sig.": "signor", "Sig.ra": "signora", "sig.ra": "signora", "Sig.na": "signorina",
                "sig.na": "signorina", "Dott.": "dottor", "dott.": "dottor", "Dr.": "dottor", "dr.": "dottor",
@@ -694,6 +703,15 @@ def word_before(text: str, start: int) -> str:
     return text[begin:start - 1]
 
 
+def cue_before(text: str, start: int) -> str:
+    """The word before text[start:], or an elided article that touches it, as `dall'` in `dall'8/4`."""
+    if text[start - 1:start] in ("'", "’"):
+        letters = "".join(takewhile(str.isalpha, reversed(text[:start - 1])))[::-1]
+        begin = start - 1 - len(letters)
+        return "" if begin and is_word_char(text[begin - 1]) else letters + "'"
+    return word_before(text, start)
+
+
 def is_label(text: str, start: int, request: Request) -> bool:
     """Whether a noun right before the number at text[start:] makes it a label: a noun of the noun list that a
     determiner of `label_determiners` comes before, as in `il binario 1` and `l'articolo 1`. A noun with no
@@ -951,9 +969,9 @@ def speak_date(span: Span, context: SpanContext) -> str:
     fields = span.fields
     if span.recognizer == DateNumbers.name:
         request = context.request
-        day = SPELLER.cardinal(str(int(fields["day"])), Features(), request)
-        parts = {"D": day, "M": zero_padded(fields["month"], request), "Y": zero_padded(fields["year"], request)}
-        return " ".join(parts[letter] for letter in fields["written_order"])
+        parts = {"D": lambda: SPELLER.cardinal(str(int(fields["day"])), Features(), request),
+                 "M": lambda: zero_padded(fields["month"], request), "Y": lambda: zero_padded(fields["year"], request)}
+        return " ".join(parts[letter]() for letter in fields["written_order"])
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
@@ -1204,31 +1222,66 @@ class DateNumeric(CoreDateNumeric):
             yield span
 
 
-DATE_NUMBERS = re.compile(r"(?<![0-9])(?<![0-9][/.-])([0-9]{1,4})([/.-])([0-9]{1,2})\2([0-9]{1,4})(?![0-9])(?![/.-][0-9])")
+DATE_NUMBERS = re.compile(r"(?<![0-9])(?<![0-9][/.,\- ])([0-9]{1,4})([/.\- ])([0-9]{1,4})(?:\2([0-9]{1,4}))?(?![0-9])(?![/.,-][0-9])")
+DATE_FIELDS = {"month_written": "digits", "era": "", "prefix": "", "suffix": ""}
 
 
 @dataclass(frozen=True)
 class DateNumbers:
-    """With `numeric_date="numbers"`, a date of three numbers that a full stop, a hyphen or a slash parts, in the
-    order of `date_order`, with a 2-digit or a 4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`. The span keeps the
-    three numbers as written, in the fields `day`, `month` and `year`, and the verbalizer reads them in the order
-    written."""
+    """With `numeric_date="numbers"`, a date that reads as its numbers in the order written. The span keeps the
+    numbers as written, in the fields `day`, `month` and `year`.
+
+    - Three numbers that a full stop, a hyphen or a slash parts, in the order of `date_order`, with a 2-digit or a
+      4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`.
+    - Three numbers that a space parts, with a year of 1000 to 2999, as `09 6 2026`, unless a word of `no_date_words`
+      comes before them.
+    - A month of 2 digits and a year of 1000 to 2999, as `03/2026`.
+    - A day and a month with no year, as `20-7`, after a word of `date_cues` or with a month that starts with
+      `0`. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of
+      `no_date_after` stay as written, as in `il 3/4 di litro` and `del 5-6 volte`."""
     name: str = "date_numbers"
     form: Form = Form.DATE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         if request.params.numeric_date != "numbers":
             return
-        order = request.params.date_order
+        data, order = request.data, request.params.date_order
         for match in DATE_NUMBERS.finditer(text):
-            parts = dict(zip(order, (match[1], match[3], match[4])))
-            day, month, year = parts["D"], parts["M"], parts["Y"]
-            if is_bounded(text, match.start(), match.end()) and len(year) in (2, 4) and len(day) <= 2 \
-                    and len(month) <= 2 and is_valid(None, int(month), int(day)):
-                yield Span(match.start(), match.end(), Form.DATE,
-                           FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
-                                      "month_written": "digits", "era": "", "prefix": "", "suffix": ""}),
-                           recognizer=self.name)
+            first, sep, second, third = match.groups()
+            start, end = match.span()
+            if not is_bounded(text, start, end):
+                continue
+            if third is not None:
+                parts = dict(zip(order, (first, second, third)))
+                day, month, year = parts["D"], parts["M"], parts["Y"]
+                if sep == " ":
+                    year_fits = len(year) == 4 and 1000 <= int(year) <= 2999
+                    year_fits = year_fits and word_before(text, start).lower() not in data["no_date_words"]
+                else:
+                    year_fits = len(year) in (2, 4)
+                valid = year_fits and len(day) <= 2 and len(month) <= 2 and is_valid(None, int(month), int(day))
+                written = order
+            elif sep == " ":
+                continue
+            elif len(first) == 2 and len(second) == 4:
+                day, month, year, written = "", first, second, "MY"
+                valid = 1 <= int(month) <= 12 and 1000 <= int(year) <= 2999
+            elif len(first) <= 2 and len(second) <= 2:
+                written = order.replace("Y", "")
+                parts = dict(zip(written, (first, second)))
+                day, month, year = parts["D"], parts["M"], ""
+                after = text[end:].split(" ", 2)
+                of_phrase = len(after) == 3 and not after[0] and after[1] in data["of_words"] and after[2][:1].isalpha()
+                counted = len(after) > 1 and not after[0] and after[1].rstrip(".,;") in data["no_date_after"]
+                cued = month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in data["date_cues"]
+                valid = (is_valid(None, int(month), int(day)) and cued and not of_phrase and not counted
+                         and match[0] not in data["kept_day_months"])
+            else:
+                continue
+            if valid:
+                yield Span(start, end, Form.DATE,
+                           FrozenMap({"year": year, "month": month, "day": day, "written_order": written,
+                                      **DATE_FIELDS}), recognizer=self.name)
 
 
 LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})(?:,([0-9]{1,2}))?")
@@ -1293,12 +1346,7 @@ class DateDayMonth:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for match in re.finditer(r"(?<![0-9/])([0-9]{1,2})/([0-9]{1,2})(?![0-9/])", text):
             start, end = match.span()
-            if text[start - 1:start] in ("'", "’"):
-                letters = "".join(takewhile(str.isalpha, reversed(text[:start - 1])))[::-1]
-                begin = start - 1 - len(letters)
-                word = "" if begin and is_word_char(text[begin - 1]) else letters + "'"
-            else:
-                word = word_before(text, start)
+            word = cue_before(text, start)
             day, month = int(match[1]), int(match[2])
             after = text[end:].split(" ", 2)
             kept = (day <= 12 or match[0] in request.data["kept_day_months"]
@@ -1397,7 +1445,7 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNumbers(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),

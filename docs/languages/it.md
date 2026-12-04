@@ -195,6 +195,31 @@ By default a date of three numbers reads with the name of the month. With `numer
 | `8-4-26` | `it-IT` | stays as written | otto quattro ventisei |
 | `31/04/2026` | `it-IT` | stays as written | stays as written |
 
+With the option on, three more shapes read as their numbers. The day loses its zero and the month keeps it, as above.
+
+- Three numbers that spaces part, with a year from 1000 to 2999, as `09 6 2026`. Three numbers that follow a word of `no_date_words` (a telephone word or "pagina") stay as written.
+- A month of two digits from 01 to 12 and a year from 1000 to 2999 with `/`, `.` or `-`, as `03/2026`. A month of one digit stays as written, so `1/2000` stays a fraction.
+- A day and a month with no year and with `/`, `.` or `-`, as `20-7`. The pair reads when a word of `date_cues` comes before it (`del`, `dal`, `al`, `il`, `data`, `giorno` and their elided forms) or when the month has two digits and starts with `0`. It must be a day from 1 to 31 and a month from 1 to 12. Without such evidence the pair keeps its default reading, because a pair of numbers may be a fraction, a range or a score. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of `no_date_after` stay as written.
+
+| Written | Tag | Spoken | Spoken (`numeric_date="numbers"`) |
+| --- | --- | --- | --- |
+| `in data 09 6 2026.` | `it-IT` | stays as written | in data nove sei duemilaventisei. |
+| `del 14 07 2026, invariato` | `it-IT` | stays as written | del quattordici zero sette duemilaventisei, invariato |
+| `10 20 2026` | `it-IT` | stays as written | stays as written |
+| `tel 02 6 2026` | `it-IT` | stays as written | stays as written |
+| `del 03/2026, non` | `it-IT` | stays as written | del zero tre duemilaventisei, non |
+| `12/2025` | `it-IT` | stays as written | dodici duemilaventicinque |
+| `1/2000` | `it-IT` | stays as written | stays as written |
+| `del 20-7 scorso` | `it-IT` | stays as written | del venti sette scorso |
+| `il 3/12` | `it-IT` | stays as written | il tre dodici |
+| `dal 20-7 al 3/8` | `it-IT` | stays as written | dal venti sette al tre otto |
+| `01/06` | `it-IT` | un sesto | uno zero sei |
+| `2-3 volte` | `it-IT` | stays as written | stays as written |
+| `3/4 di litro` | `it-IT` | tre quarti di litro | tre quarti di litro |
+| `il 3/4 di litro` | `it-IT` | stays as written | stays as written |
+| `del 5-6 volte` | `it-IT` | stays as written | stays as written |
+| `vinto 3-1` | `it-IT` | stays as written | stays as written |
+
 ### Letter and digit codes
 
 By default a letter with digits, as `L4`, stays as written. With `letter_code="names"`, a letter of `letter_code_letters` (`l`, `s`, `c`, `t` and `d`) followed by one or two digits, as a word of its own, reads the name of the letter and the number. The letter can be a capital or not. With `letter_code="letters"`, the letter stays as the bare lowercase letter and only the digits read as a number: `L4` reads `l quattro`. Codes that a hyphen or one space parts read one after the other. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
