@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a268](https://github.com/TigreGotico/text2spoken/tree/0.0.2a268) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a267...0.0.2a268)
+
+**Merged pull requests:**
+
+- feat\(it\): punctuation option reads the marks aloud [\#1037](https://github.com/TigreGotico/text2spoken/pull/1037) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a267](https://github.com/TigreGotico/text2spoken/tree/0.0.2a267) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a266...0.0.2a267)
@@ -290,10 +298,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a229...0.0.2a230)
 
-**Merged pull requests:**
-
-- fix\(es\): keep la una after a written la, read para after the half in America [\#882](https://github.com/TigreGotico/text2spoken/pull/882) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a229](https://github.com/TigreGotico/text2spoken/tree/0.0.2a229) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a228...0.0.2a229)
@@ -305,10 +309,6 @@
 ## [0.0.2a228](https://github.com/TigreGotico/text2spoken/tree/0.0.2a228) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a227...0.0.2a228)
-
-**Merged pull requests:**
-
-- fix\(eu\): read quarter and half hours and a time before dira [\#883](https://github.com/TigreGotico/text2spoken/pull/883) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a227](https://github.com/TigreGotico/text2spoken/tree/0.0.2a227) (2026-12-01)
 
