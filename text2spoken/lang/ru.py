@@ -32,7 +32,7 @@ from text2spoken.core.spellers import NumtagSpeller, bounded_integer
 from text2spoken.core.times import clock_fields
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, next_visible, one_digit_set
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import Form, FrozenMap, GrammaticalGender, freeze
+from text2spoken.params import Form, FrozenMap, GrammaticalGender, READING_OPTIONS, freeze
 
 M, F, N = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE, GrammaticalGender.NEUTER
 
@@ -1076,5 +1076,5 @@ LANGUAGE = LanguageSpec(
         "scale": frozenset({"short"}),
         "default_gender": frozenset({"masculine", "feminine", "neuter"}),
     },
-    not_applicable=frozenset({"register", "phone_regions"}),
+    not_applicable=frozenset({"register", "phone_regions"}) | frozenset(READING_OPTIONS),
 )

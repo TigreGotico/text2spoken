@@ -68,7 +68,7 @@ from text2spoken.core.spellers import NumtagSpeller, _integer
 from text2spoken.core.times import clock_fields, day_hour, twelve_hour
 from text2spoken.core.tokens import (Token, digit_script, fold_digits, is_bounded, is_mark, is_word_char,
                                      next_visible)
-from text2spoken.params import FrozenMap, Form, freeze
+from text2spoken.params import FrozenMap, Form, READING_OPTIONS, freeze
 
 GAPS = ("", " ", "\u00a0")
 """The gaps between a number and its symbol: none, a space or a no-break space (Araua 197, section 6.3)."""
@@ -911,7 +911,7 @@ LANGUAGE = LanguageSpec(
         "decimal_mark": frozenset({","}),
         "scale": frozenset({"long"}),
     },
-    not_applicable=frozenset({"default_gender", "register", "phone_regions"}),
+    not_applicable=frozenset({"default_gender", "register", "phone_regions"}) | frozenset(READING_OPTIONS),
     attach=attach,
     join_range=join_range,
 )

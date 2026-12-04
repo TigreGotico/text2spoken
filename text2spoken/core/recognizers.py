@@ -953,6 +953,76 @@ class Measure:
                     break
 
 
+@dataclass(frozen=True)
+class WordMeasure:
+    """`cinque mm`, `un mm` and `tre virgola cinque cm`: a unit of `number_word_units` after a number written in
+    words, which numtag reads. A unit after any other word stays as written."""
+    name: str = "word_measure"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        listed = data["number_word_units"]
+        gap = text.find(" ")
+        while gap != -1:
+            unit = next(units_at(text, gap + 1, request), None)
+            if unit in listed and is_bounded(text, gap + 1, gap + 1 + len(unit)):
+                mention = _number_words(text, request).get(gap)
+                if mention is not None:
+                    integer, _, fraction = mention.value.partition(".")
+                    amount = FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "prefix": "",
+                                        "suffix": "", "script": "Latn"})
+                    yield Span(mention.char_span[0], gap + 1 + len(unit), Form.MEASURE,
+                               FrozenMap({"amount": amount, "relation": "", "unit": unit, "prefix": "",
+                                          "suffix": ""}), recognizer=self.name)
+            gap = text.find(" ", gap + 1)
+
+
+def _number_words(text: str, request: Request) -> dict[int, object]:
+    """The cardinals and decimals that numtag reads in words, by the end of their words."""
+    key = ("number words", text)
+    if key not in request.memo:
+        from numtag import Form as WordForm, Kind, tag_numbers
+        request.memo[key] = {m.char_span[1]: m for m in tag_numbers(text, request.variety.tag)
+                             if m.form is WordForm.WORDS and m.kind in (Kind.CARDINAL, Kind.DECIMAL)
+                             and is_bounded(text, *m.char_span)}
+    return request.memo[key]
+
+
+@dataclass(frozen=True)
+class UnitFirstMeasure:
+    """`mm 5`, `cm 3,5` and `kg 70`: a symbol of `unit_first_symbols`, written in lowercase, and then a number.
+    The span keeps the order, and the verbalizer reads the unit in the plural form whatever the number. After a word
+    of `label_determiners`, as in `al cm 5`, the plural name would not agree, so the symbol stays as written. With
+    `stop`, the symbol may carry a full stop, as in `mm. 5`, unless a number comes before it: in `5 mm. 3 volte` the
+    stop ends the sentence."""
+    name: str = "unit_first_measure"
+    form: Form = Form.MEASURE
+    stop: bool = False
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        by_start = {n.start: n for n in numbers_in(text, request)}
+        determiners = request.data["label_determiners"]
+        for symbol in request.data["unit_first_symbols"]:
+            at = text.find(symbol)
+            while at != -1:
+                end = at + len(symbol)
+                stop = self.stop and text.startswith(". ", end) and not text[:at].rstrip(" ")[-1:].isdigit()
+                number = by_start.get(end + 1 + stop)
+                if (number is not None and (stop or text[end] == " ") and not number.sign and is_bounded(text, at, end)
+                        and _edge(text, number.start, number.end) and not _zero_padded(text, number)
+                        and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
+                    yield Span(at, number.end, Form.MEASURE,
+                               FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol,
+                                          "prefix": "", "suffix": ""}), recognizer=self.name)
+                at = text.find(symbol, end)
+
+
+def _zero_padded(text: str, number: Number) -> bool:
+    """Whether the number is written with a leading zero before another digit, as `070`: a code, not an amount."""
+    return text[number.start] == "0" and text[number.start + 1:number.start + 2].isdigit()
+
+
 def _per_unit(text: str, end: int) -> bool:
     """Whether a slash and a letter continue a unit, as in `m/s` when the table holds only `m`."""
     return end + 1 < len(text) and text[end] == "/" and text[end + 1].isalpha()
@@ -1797,6 +1867,6 @@ CARDINAL = Cardinal()
 RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
-                              Percent(), Money(), KeptMoney(), Measure(), Telephone(), Expression(), Abbreviation(),
+                              Percent(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
                               SpaceGroups(), SeriesRoman(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""
