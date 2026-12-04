@@ -249,7 +249,7 @@ stands with a plural unit name in the Vocabolario Treccani, "uno": "nel registra
 uno". The reading "meno un grado" needs the singular noun, and text outside a span stays as written. An acute or a grave accent next to a letter, as in `l´Italia`, stands for an
 apostrophe or a quotation mark and stays as written.
 
-The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4),
+The words of a date, a clock time and a year come from `chronologia.spoken` (design section 5.4),
 and so do the month names. A numeric date reads in the order day, month, year. In `25 dicembre 2024` the day and the
 month read as a date, and the year as a cardinal. The first day of a month is an ordinal: the Accademia della Crusca,
 consulenza 1077, "per il giorno iniziale di un mese si usa l'ordinale: il primo ottobre (o il 1° ottobre)", and
