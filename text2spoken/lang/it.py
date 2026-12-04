@@ -148,11 +148,10 @@ that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_
 letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
 "trenta secondi" and a decade as `anni 80s` stays as written.
 
-`unit_aliases` reads three written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute,
+`unit_aliases` reads two written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute,
 Raccomandazione n. 18, names "μg [...] come anche mcg" and asks for "microgrammi" in full. `mL` reads as `ml`, because
-the same text writes "ml o mL". `cc` reads as `cm³`, the cubic centimetre: the ministry text names `cc` a capacity unit,
-and the Vocabolario Treccani, "cubo", 2, defines "centimetro c."; no dictionary entry prints "cc = centimetro cubo", so
-this is a design choice. Only a number before the symbol makes a unit, so `in cc a Mario` stays as written.
+the same text writes "ml o mL". `cc` stays as written: after a number it is also the Codice civile, as in
+`art. 2043 cc`.
 
 A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
 consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
@@ -329,7 +328,7 @@ DATA = freeze({
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "cL", "dL", "ml", "h", "min", "s"],
-    "unit_aliases": {"mL": "ml", "mcg": "µg", "cc": "cm³"},
+    "unit_aliases": {"mL": "ml", "mcg": "µg"},
     "spaced_unit_symbols": ["s"],
     "roman_nouns_after": [],
     "roman_nouns_before": ["secolo"],
