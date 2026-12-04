@@ -318,6 +318,15 @@ conventions say so: "the Italian letter-names as separate words, digits as words
 `no_date_words` names the words after which three numbers that spaces part are no date, as in `tel 02 6 2026`.
 `no_date_after` names the words that make a pair of numbers a count, as in `del 5-6 volte`. `date_cues_dash` names the cues
 for a pair that a hyphen parts, which is more often a range than a date. The keys only reach the option `numeric_date`.
+
+`punctuation_names` gives the words of each mark for the option `punctuation`. The names come from the Enciclopedia
+dell'Italiano Treccani: "Il punto (o punto fermo)", "Il punto e virgola", "due punti", "parentesi tonde ‹(› ‹)›",
+"Il punto interrogativo", "Il punto esclamativo (detto talvolta anche punto ammirativo)", "La virgola" and "la lineetta
+(o trattino lungo: ‹–›) e il trattino"; from the Vocabolario Treccani, "puntino": "puntini di sospensione"; and from
+the Nuovo De Mauro, "barra": "segno grafico costituito da una lineetta verticale o obliqua". A hyphen with a space on
+each side reads "trattino" and so do the two dashes, which the Enciclopedia calls "lineetta"; this is a design choice,
+as are "aperta parentesi" and "chiusa parentesi", which are dictation commands, and "a capo" for a line break. The
+Enciclopedia uses "a capo" in "l’“a capo” alla fine di ogni turno" for the break, not as a command.
 """
 from __future__ import annotations
 
@@ -450,6 +459,11 @@ DATA = freeze({
                          "illustrissimo": "masculine", "chiarissima": "feminine", "chiarissimo": "masculine",
                          "giovane": "both", "gentile": "both", "grande": "both", "celebre": "both", "illustre": "both"},
     "abbreviations": {"ecc.": "eccetera"},
+    "punctuation_names": {".": "punto", ",": "virgola", ";": "punto e virgola", ":": "due punti",
+                          "(": "aperta parentesi", ")": "chiusa parentesi", "?": "punto interrogativo",
+                          "!": "punto esclamativo", "/": "barra", "-": "trattino", "–": "trattino",
+                          "—": "trattino", "\n": "a capo", "...": "puntini di sospensione",
+                          "…": "puntini di sospensione"},
     "sentence_final": ["ecc."],
     "number_abbreviations": {"art.": "articolo"},
     "symbols": {"%": "percent", "€": "money", "£": "money", "$": "money", "¥": "money", "°": "measure", "×": "measure"},
@@ -472,7 +486,8 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written", "decimal_fraction": "digits"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written", "decimal_fraction": "digits",
+            "punctuation": "written"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -1514,6 +1529,6 @@ LANGUAGE = LanguageSpec(
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
              "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
              "letter_code": frozenset({"written", "names", "letters"}),
-             "decimal_fraction": frozenset({"digits", "number"})},
+             "decimal_fraction": frozenset({"digits", "number"}), "punctuation": frozenset({"written", "spoken"})},
     not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )

@@ -166,6 +166,7 @@ SHAPES: dict[str, Shape] = {
     "phone_unit_shapes": WORDS,
     "phone_words": WORDS,
     "proclitics": WORDS,
+    "punctuation_names": map_of(word, word),
     "range_marks": WORDS,
     "range_word": text,
     "scales": map_of(word, text),
@@ -257,7 +258,7 @@ READERS: dict[str, frozenset[str]] = {
     "speak_abbreviation": frozenset({"titles", "abbreviations", "number_abbreviations"}),
     "speak_idiom": frozenset({"idioms"}),
     "speak_color": frozenset({"colors", "digit_words"}),
-    "render": frozenset({"symbols"}),
+    "render": frozenset({"symbols", "punctuation_names"}),
     "effective_params": frozenset({"defaults"}),
 }
 """The keys that each shared recognizer reads, by its name in `SHARED`. Then the keys that each shared verbalizer
