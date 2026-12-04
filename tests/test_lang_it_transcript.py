@@ -157,3 +157,12 @@ def test_a_table_entry_that_is_dropped_changes_the_reading(monkeypatch):
     dropped = replace(spec, data=FrozenMap({**spec.data, "letter_code_letters": ("s", "c", "t", "d")}))
     monkeypatch.setattr(loader, "_registry", lambda: {"it": dropped})
     assert normalize("L4 S1", "it-IT", NormalizationParams(letter_code="names")) == "L4 esse uno"
+
+
+def test_the_four_options_in_one_call():
+    written = "il 06 del mese, L4-L5 e l5 s1 il 08/04/2026, 12,11"
+    assert normalize(written, "it-IT") == (
+        "il 06 del mese, L4-L5 e l5 s1 il otto aprile duemilaventisei, dodici virgola uno uno")
+    assert normalize(written, "it-IT", ALL) == (
+        "il zero sei del mese, elle quattro elle cinque e elle cinque esse uno il otto zero quattro "
+        "duemilaventisei, dodici virgola undici")

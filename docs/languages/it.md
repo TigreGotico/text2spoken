@@ -167,7 +167,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 
 ## Reading text as it was spoken
 
-A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has five options for this reading. Each is off by default, and each works alone.
+A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has four options for this reading. Each is off by default, and each works alone.
 
 ### Numbers with leading zeros
 
@@ -222,6 +222,24 @@ By default the digits after the decimal mark read one by one. With `decimal_frac
 | `0,05` | `it-IT` | zero virgola zero cinque | zero virgola zero cinque |
 | `0,50` | `it-IT` | zero virgola cinque zero | zero virgola cinquanta |
 | `2,5` | `it-IT` | due virgola cinque | due virgola cinque |
+
+### The four options in one call
+
+The options are independent. To turn all four on, give them in one `NormalizationParams`:
+
+```python
+>>> from text2spoken import NormalizationParams, normalize
+>>> transcript = NormalizationParams(leading_zeros="digits", numeric_date="numbers", letter_code="names", decimal_fraction="number")
+>>> normalize("il 06 del mese, L4-L5 e l5 s1 il 08/04/2026, 12,11", "it-IT", transcript)
+'il zero sei del mese, elle quattro elle cinque e elle cinque esse uno il otto zero quattro duemilaventisei, dodici virgola undici'
+```
+
+The text can be in lower case with no punctuation:
+
+```python
+>>> normalize("l4 l5 il 06 del mese il 21.04.2026", "it-IT", transcript)
+'elle quattro elle cinque il zero sei del mese il ventuno zero quattro duemilaventisei'
+```
 
 ## Sources
 
