@@ -1039,9 +1039,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
                                                   for part in re.split("[^0-9]+", key))
     if span.recognizer == LetterCode.name:
         bare = request.params.letter_code == "letters"
-        return " ".join(f"{letter.lower() if bare else data['letter_names'][letter.lower()]} "
-                        + " ".join(zero_padded(digits, request) for digits in (first, second) if digits)
-                        for letter, first, second in LETTER_CODE.findall(key))
+        return " ".join((letter.lower() if bare else data["letter_names"][letter.lower()]) if letter
+                        else zero_padded(digits, request) for letter, digits in CODE_PART.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -1387,32 +1386,64 @@ class DateNumbers:
                                       **DATE_FIELDS}), recognizer=self.name)
 
 
-LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})(?:,([0-9]{1,2}))?")
+ALNUM_RUN = re.compile("[A-Za-z0-9]+")
+CODE_PART = re.compile("([A-Za-z])|([0-9]+)")
+CODE_TAIL = re.compile(",[0-9]{1,2}")
 CODE_GAPS = (" - ", "- ", " -", "-", " ")
 
 
-@lru_cache(maxsize=4)
-def letter_code_pattern(letters: tuple[str, ...]) -> re.Pattern:
-    """A letter of `letters` in either case, 1 or 2 digits, and 1 or 2 more after a comma."""
-    cased = "".join(letter.lower() + letter.upper() for letter in letters)
-    return re.compile(f"[{cased}][0-9]{{1,2}}(?:,[0-9]{{1,2}})?")
+def is_letter_code(run: str) -> bool:
+    """Whether the run is single letters and digit runs, with at least one of each: `A4`, `3D`, `B2B`, `H1N1`."""
+    digits = [char.isdigit() for char in run]
+    return any(digits) and not all(digits) and all(a or b for a, b in zip(digits, digits[1:]))
+
+
+def joins_numbers(code: str, marks: frozenset[str]) -> bool:
+    """Whether the code is a digit run, one letter of `marks` and a digit run, as `15h30` and `3x2`."""
+    head = code.rstrip("0123456789")
+    return len(head) < len(code) and len(head) > 1 and head.lstrip("0123456789") in marks
+
+
+ADDRESS_MARKS = frozenset("#@_/\\")
+ADDRESS_STOPS = frozenset(".:")
+
+
+def in_address(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] is part of an e-mail address, a link, a hex colour, a hashtag or a name with `_`."""
+    before, after = text[start - 1:start], text[end:end + 1]
+    return (before in ADDRESS_MARKS or after in ADDRESS_MARKS
+            or before in ADDRESS_STOPS and text[start - 2:start - 1].isalnum()
+            or after in ADDRESS_STOPS and text[end + 1:end + 2].isalnum())
 
 
 @dataclass(frozen=True)
 class LetterCode:
-    """With `letter_code="names"` or `"letters"`, a letter of `letter_code_letters` and 1 or 2 digits as a word of its own, as `L4`
-    and `d12`, and a run of such codes that a hyphen or a space parts, as `L4-L5` and `l5 s1`. The span keeps the run
-    as written in the field `key`."""
+    """With `letter_code="names"` or `"letters"`, a token of single letters and digit runs, as `L4`, `3D`, `B2B` and
+    `b800`, as words of its own, and a run of such tokens that a hyphen or a space parts, as `L4-L5` and `l5 s1`. A
+    token of a letter of `letter_code_letters` and 1 or 2 digits may take a comma and 1 or 2 digits more, as `L4,5`;
+    any other token before a comma and a digit stays as written, and so does a token that belongs to an e-mail
+    address, a link, a hex colour, a hashtag or a name with `_`. A digit run, a letter of `unit_symbols` or
+    `dimension_marks`, and a digit run stay as written, as `15h30` and `3x2`. The span keeps the run as written in
+    the field `key`."""
     name: str = "letter_code"
     form: Form = Form.ABBREVIATION
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         if request.params.letter_code == "written":
             return
+        marked = frozenset(request.data["letter_code_letters"])
+        joiners = frozenset((*request.data["unit_symbols"], *request.data["dimension_marks"]))
         run = None
-        for match in letter_code_pattern(tuple(request.data["letter_code_letters"])).finditer(text):
+        for match in ALNUM_RUN.finditer(text):
             start, end = match.span()
-            if not is_bounded(text, start, end) or text[end:end + 1] == "," and text[end + 1:end + 2].isdigit():
+            code = match[0]
+            if not is_letter_code(code) or joins_numbers(code, joiners):
+                continue
+            tail = CODE_TAIL.match(text, end)
+            if tail and len(code) <= 3 and code[0].lower() in marked and code[1:].isdigit():
+                end = tail.end()
+            if (not is_bounded(text, start, end) or in_address(text, start, end)
+                    or text[end:end + 1] == "," and text[end + 1:end + 2].isdigit()):
                 continue
             if run and text[run[1]:start] in CODE_GAPS:
                 run = run[0], end
@@ -1654,13 +1685,14 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], UnitRange(), DotDecimal(name="dot_measure", form=Form.MEASURE, measure=True),
                  SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
-                 Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
+                 Ordinal(), SHARED["roman"], Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
+                 KeptCommaTime(),
                  DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={

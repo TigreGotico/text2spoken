@@ -31,7 +31,7 @@ This page gives each error and warning of text2spoken, and the case that causes 
 
 ## A form that the library cannot read
 
-In the default mode the form stays as written. In strict mode, `UnreadFormError.unread` holds each run that stays as written:
+In the default mode the form stays as written. `unread(text, lang, params)` lists the runs with their offsets and does not raise. In strict mode, `UnreadFormError.unread` holds each run that stays as written:
 
 ```python
 >>> from text2spoken import NormalizationParams, UnreadFormError, normalize
