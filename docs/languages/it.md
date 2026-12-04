@@ -241,6 +241,18 @@ The text can be in lower case with no punctuation:
 'elle quattro elle cinque il zero sei del mese il ventuno zero quattro duemilaventisei'
 ```
 
+### A unit symbol with a full stop
+
+By default, and with no option, a symbol of `unit_first_symbols` that carries a full stop before a number, as in `mm. 5`, reads as the unit before the number, as `mm 5` does. A space and a digit must follow the stop. A number before the symbol keeps the stop as the end of a sentence.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Spessore mm. 5.` | `it-IT` | Spessore millimetri cinque. |
+| `Dose ml. 10 al giorno.` | `it-IT` | Dose millilitri dieci al giorno. |
+| `Misura 5 mm. 3 volte.` | `it-IT` | Misura cinque millimetri. tre volte. |
+| `Spessore mm.5.` | `it-IT` | Spessore mm.cinque. |
+| `Al mm. 5.` | `it-IT` | Al mm. cinque. |
+
 ## Sources
 
 The rules cite the Vocabolario Treccani, the Enciclopedia dell'Italiano Treccani, entry "numerali", and the answers of the Accademia della Crusca. The unit names, the currency names and the symbol names come from CLDR. The gender of a noun comes from `text2spoken/data/wiktionary/it_noun_genders.json`, which `scripts/extract_noun_genders.py` makes from the categories "Italian masculine nouns" and "Italian feminine nouns" of the English Wiktionary (CC BY-SA 4.0). It also lists the words of the categories of Italian prepositions, conjunctions, adverbs, pronouns, determiners and articles. The file `text2spoken/data/wiktionary/LICENSE` gives the licence and the attribution. The docstring of [`it.py`](../../text2spoken/lang/it.py) names the entry of each rule.

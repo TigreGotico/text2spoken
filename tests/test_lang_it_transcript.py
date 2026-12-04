@@ -183,3 +183,13 @@ def test_the_four_options_in_one_call():
     assert normalize(written, "it-IT", ALL) == (
         "il zero sei del mese, elle quattro elle cinque e elle cinque esse uno il otto zero quattro "
         "duemilaventisei, dodici virgola undici")
+
+
+def test_a_unit_before_a_number_with_a_full_stop_is_the_same_reading_by_default():
+    """`mm. 5` reads as `mm 5`, unless a number comes before the symbol, or no digit follows the stop."""
+    assert normalize("spessore mm. 5", "it-IT") == "spessore millimetri cinque"
+    assert normalize("in mm. 5 casi", "it-IT") == "in millimetri cinque casi"
+    assert normalize("5 mm. 3 volte", "it-IT") == "cinque millimetri. tre volte"
+    assert normalize("spessore mm.5", "it-IT") == "spessore mm.cinque"
+    assert normalize("bordo in mm. Cinque", "it-IT") == "bordo in mm. Cinque"
+    assert normalize("al mm. 5", "it-IT") == "al mm. cinque"

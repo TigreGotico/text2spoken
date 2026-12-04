@@ -152,7 +152,7 @@ letters that read as units. `spaced_unit_symbols` names the symbols that read on
 `number_word_units` names the symbols that read after a number written in words, which numtag reads: `cinque mm` reads
 "cinque millimetri" and `tre virgola cinque cm` "tre virgola cinque centimetri". A symbol after any other word stays as
 written. It holds no single letter, as in `Le prime due s.`, because a letter may end a word.
-`unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` reads "millimetri cinque". It
+`unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` and `mm. 5` read "millimetri cinque". It
 holds no `min` ("minimo", as in `età min 18`), no `km` (a road position, as in `dal km 12`), and no `dl` or `cl`
 (`dl 34` may cite a decreto-legge, `cl 5` a class). A number with a leading zero, as in `kg 070`, is a code. After a word of
 `label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
@@ -329,8 +329,8 @@ from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, numbers_in, signed, speak_decimal,
-                                          speak_expression, speak_roman, speak_telephone)
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, UnitFirstMeasure, numbers_in, signed,
+                                          speak_decimal, speak_expression, speak_roman, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import DateNumeric as CoreDateNumeric
 from text2spoken.core.recognizers import speak_cardinal as core_speak_cardinal
@@ -1399,7 +1399,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNumbers(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
-                 SHARED["word_measure"], SHARED["unit_first_measure"],
+                 SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),

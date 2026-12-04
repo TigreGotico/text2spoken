@@ -414,6 +414,8 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 
 The `fraction` recognizer reads a fraction with a denominator from 2 to 100. `fraction_denominators` lists more denominators that read as a fraction, as digit strings. Portuguese lists `"1000"`, so `7/1000` reads as a fraction, and `3/250` stays as written.
 
+`UnitFirstMeasure(stop=True)` also reads a symbol that a full stop, a space and a digit follow, as `mm. 5`, unless a number comes before the symbol. A file that holds the recognizer in its tuple instead of `SHARED["unit_first_measure"]` sets this flag.
+
 Of `units` and `unit_symbols`, and of `currencies` and `currency_symbols`, a file gives at least one. `proclitics` and `case_suffixes` give the words that a language joins to a number, such as an article or a case ending.
 
 In a file that reads the `ABBREVIATION` form, `telephone` also reads the keys of `abbreviation`. It reads an abbreviation between a phone word and the digits as its words, as a second pass does.

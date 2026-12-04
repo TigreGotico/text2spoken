@@ -993,9 +993,12 @@ def _number_words(text: str, request: Request) -> dict[int, object]:
 class UnitFirstMeasure:
     """`mm 5`, `cm 3,5` and `kg 70`: a symbol of `unit_first_symbols`, written in lowercase, and then a number.
     The span keeps the order, and the verbalizer reads the unit in the plural form whatever the number. After a word
-    of `label_determiners`, as in `al cm 5`, the plural name would not agree, so the symbol stays as written."""
+    of `label_determiners`, as in `al cm 5`, the plural name would not agree, so the symbol stays as written. With
+    `stop`, the symbol may carry a full stop, as in `mm. 5`, unless a number comes before it: in `5 mm. 3 volte` the
+    stop ends the sentence."""
     name: str = "unit_first_measure"
     form: Form = Form.MEASURE
+    stop: bool = False
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         by_start = {n.start: n for n in numbers_in(text, request)}
@@ -1004,8 +1007,9 @@ class UnitFirstMeasure:
             at = text.find(symbol)
             while at != -1:
                 end = at + len(symbol)
-                number = by_start.get(end + 1)
-                if (number is not None and text[end] == " " and not number.sign and is_bounded(text, at, end)
+                stop = self.stop and text.startswith(". ", end) and not text[:at].rstrip(" ")[-1:].isdigit()
+                number = by_start.get(end + 1 + stop)
+                if (number is not None and (stop or text[end] == " ") and not number.sign and is_bounded(text, at, end)
                         and _edge(text, number.start, number.end) and not _zero_padded(text, number)
                         and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
                     yield Span(at, number.end, Form.MEASURE,
