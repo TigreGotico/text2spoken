@@ -56,6 +56,9 @@ NUMERIC_DATE = [
     ("1.2.3", "1.2.3", "1.2.3"),
     ("08/04/26/5", "08/04/26/5", "08/04/26/5"),
     ("1/2", "un mezzo", "un mezzo"),
+    ("08.04.2026", "otto aprile duemilaventisei", "otto zero quattro duemilaventisei"),
+    ("dell'11-11-2023", "dell'undici novembre duemilaventitré", "dell'undici undici duemilaventitré"),
+    ("dall'8/4/2026", "dall'otto aprile duemilaventisei", "dall'otto quattro duemilaventisei"),
     ("2026-04-08", "otto aprile duemilaventisei", "otto aprile duemilaventisei"),
 ]
 
@@ -94,6 +97,10 @@ LETTER_CODE = [
     ("L123", "L123", "L123"),
     ("L4a", "L4a", "L4a"),
     ("uno-L4", "uno-L4", "uno-elle quattro"),
+    ("L4 - L5", "L4 - L5", "elle quattro elle cinque"),
+    ("S8-S4", "S8-S4", "esse otto esse quattro"),
+    ("C5-C6", "C5-C6", "ci cinque ci sei"),
+    ("Tra L4-L5, poi C5-C6!", "Tra L4-L5, poi C5-C6!", "Tra elle quattro elle cinque, poi ci cinque ci sei!"),
 ]
 
 

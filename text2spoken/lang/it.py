@@ -1227,9 +1227,10 @@ LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})")
 
 @lru_cache(maxsize=4)
 def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
-    """A letter of `letters`, 1 or 2 digits, and the same again after a hyphen or one space, as a word of its own."""
+    """A letter of `letters`, 1 or 2 digits, and the same again after a hyphen with or without a space on each side,
+    or after one space, as a word of its own."""
     code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?!\\w)"
-    return re.compile(f"{code}(?:[- ]{code})*", re.IGNORECASE)
+    return re.compile(f"{code}(?:(?: ?- ?| ){code})*", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
