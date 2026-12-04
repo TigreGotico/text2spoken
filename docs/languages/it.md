@@ -14,6 +14,8 @@ The file `text2spoken/lang/it.py` reads Italian. Its cardinals, ordinals, scale 
 
 The file reads cardinals, ordinals, decimals, fractions, percentages, expressions, Roman numerals, dates, times, telephone numbers, money, measures, titles, abbreviations, symbols, emoji and lexicon entries. The number 1 agrees with its noun when the file knows the gender of the noun: `un` or `uno` before a masculine noun, as the indefinite article, and `una` or `un'` before a feminine one. After a label noun, such as `pagina` or `il binario`, 1 is a label and reads `uno`. After a noun that a determiner makes a label, as `il binario` or `la gara`, it counts the next word only when that word is a CLDR unit name, as in `la gara 1 anno fa`, or a word of `label_counted_nouns`, such as `punto` and `volta`. A unit name that is also an adverb or a preposition, as `ora` ("now") or `secondo` ("according to"), counts too: `il percorso 1 ora circa` reads `un'ora circa`. Only a verb of `adverb_verbs`, such as `è` or `fa parte`, makes it the adverb: `il binario 1 ora è chiuso` reads `uno ora`. `secondo` before an article or a capital is the preposition, as in `il livello 1 secondo la scala`. Before a word with a capital, such as a name or a unit symbol that the file does not list, 1 reads `un`, as in `con 1 Airbus`. The genders come from a list of 59,654 Italian nouns, taken from the English Wiktionary, and from the CLDR unit names. A Roman numeral reads before `secolo` and after the name of a sovereign or pope in `roman_names`, such as `Paolo VI`. It reads as a masculine ordinal up to 39 (`XVII secolo`, "diciassettesimo secolo"; `Giovanni XXIII`, "Giovanni ventitreesimo"). Any other Roman numeral stays as written.
 
+A Roman numeral also reads as an ordinal after a noun of a part of a work (`capitolo`, `volume`, `atto`, `scena`, `canto`, `articolo`, `sezione` and similar; `parte` is not one, because it also heads idioms such as `a parte X e Y`), and the ordinal agrees with the noun, as in the table below. A numeral that `e`, `o` or a comma joins to such a numeral takes the same noun, except a lone `I`, which can be an article: `capitolo I dati` stays as written. A lone numeral before a full stop and a capital letter (`capitolo V. Rossi`) stays.
+
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Il Dr. Rossi ha 10 pazienti.` | `it-IT` | Il dottor Rossi ha dieci pazienti. |
@@ -25,6 +27,8 @@ The file reads cardinals, ordinals, decimals, fractions, percentages, expression
 | `Per informazioni chiama il 112.` | `it-IT` | Per informazioni chiama il uno uno due. |
 | `Nel XVII secolo nacque.` | `it-IT` | Nel diciassettesimo secolo nacque. |
 | `Fu Paolo VI a venire.` | `it-IT` | Fu Paolo sesto a venire. |
+| `Leggi il capitolo IV oggi.` | `it-IT` | Leggi il capitolo quarto oggi. |
+| `Leggi i capitoli IV e V.` | `it-IT` | Leggi i capitoli quarto e quinto. |
 | `Riceverete 1 anno di abbonamento.` | `it-IT` | Riceverete un anno di abbonamento. |
 | `Ho adottato 1 gatta.` | `it-IT` | Ho adottato una gatta. |
 | `Porta 1 zaino.` | `it-IT` | Porta uno zaino. |
