@@ -98,6 +98,18 @@ A day and a month, as `13/11`, read as a date only after a word of `date_words`,
 | `Ci vediamo il 5/6.` | `it-IT` | Ci vediamo il 5/6. |
 | `Il 24/7 è un orario continuo.` | `it-IT` | Il 24/7 è un orario continuo. |
 
+## Spelling letter by letter
+
+The say-as `characters` reading gives the name of each letter and the word of each digit. The names of 17 letters come from the Vocabolario Treccani. The names of `b`, `e`, `i`, `j`, `l`, `n`, `o`, `u` and `a` come from the Wikipedia article "Alfabeto italiano", a silver source. The file offers no `LETTERS` form: a run of capitals stays as written unless the caller marks it.
+
+```python
+>>> from text2spoken import normalize, SayAs
+>>> normalize("CGIL", "it-IT", say_as=SayAs(interpret_as="characters"))
+'ci gi i elle'
+>>> normalize("B12", "it-IT", say_as=SayAs(interpret_as="characters"))
+'bi uno due'
+```
+
 ## Varieties
 
 | Tag | Decimal mark | Group mark |
