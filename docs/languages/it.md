@@ -98,6 +98,15 @@ A day and a month, as `13/11`, read as a date only after a word of `date_words`,
 | `Ci vediamo il 5/6.` | `it-IT` | Ci vediamo il 5/6. |
 | `Il 24/7 è un orario continuo.` | `it-IT` | Il 24/7 è un orario continuo. |
 
+A unit symbol reads after a number written in words, as it reads after digits. The words come from numtag. A symbol of two letters or more also reads before a number and keeps its place. The unit takes the plural name whatever the number. No source gives either reading, so the rows name them as design choices.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Misura cinque mm.` | `it-IT` | Misura cinque millimetri. |
+| `Pesa venticinque kg.` | `it-IT` | Pesa venticinque chilogrammi. |
+| `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
+| `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
+
 ## Varieties
 
 | Tag | Decimal mark | Group mark |
@@ -148,6 +157,10 @@ Italian leaves these forms as written, or reads them as shown:
 | `Costa 2.500 ¥.` | `it-IT` | stays as written | `¥` belongs to the yen and the yuan in CLDR, so an amount next to it stays as written. |
 | `Le corsie sono larghe 3,50 metri.` | `it-IT` | Le corsie sono larghe tre virgola cinque zero metri. | The digits after the decimal mark read one by one, as the CLDR spell-out rule reads them. |
 | `Antonio oggi compie 41 anni.` | `it-IT` | Antonio oggi compie quarantuno anni. | A compound in uno keeps its full form. Before a noun the short form "quarantun anni" is also correct. |
+| `Un m di corda.` | `it-IT` | stays as written | `un` or `una` before a single-letter symbol may be an article, so the symbol stays. A symbol of two letters or more reads, as in `Un mm di pioggia.` |
+| `Guarda la m.` | `it-IT` | stays as written | A symbol after a word that is no number stays as written. |
+| `Peso KG 70.` | `it-IT` | Peso KG settanta. | Only a lowercase symbol reads before a number. |
+| `Lunghezza m 5.` | `it-IT` | Lunghezza m cinque. | A single-letter symbol reads before no number. |
 | `Ha 10.000.000 follower.` | `it-IT` | stays as written | A number that ends in a scale word reads before a noun of the noun list, its regular plural and a function word that is no noun. The loanword "follower" is in neither list, and a word that no list holds may be a verb. |
 | `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
