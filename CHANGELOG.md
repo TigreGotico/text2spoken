@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a265](https://github.com/TigreGotico/text2spoken/tree/0.0.2a265) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a264...0.0.2a265)
+
+**Merged pull requests:**
+
+- fix\(it\): a Roman numeral after a part or grade noun reads as an ordinal [\#1017](https://github.com/TigreGotico/text2spoken/pull/1017) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a264](https://github.com/TigreGotico/text2spoken/tree/0.0.2a264) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a263...0.0.2a264)
@@ -237,7 +245,6 @@
 - test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - feat\(da\): read clock times after klokken [\#885](https://github.com/TigreGotico/text2spoken/pull/885) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(de\): read a bare price after kostet as eins fünfzig [\#872](https://github.com/TigreGotico/text2spoken/pull/872) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
 
@@ -283,7 +290,6 @@
 **Merged pull requests:**
 
 - fix\(es\): keep la una after a written la, read para after the half in America [\#882](https://github.com/TigreGotico/text2spoken/pull/882) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(de\): read a bare year 1100-1999 in hundreds [\#871](https://github.com/TigreGotico/text2spoken/pull/871) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a229](https://github.com/TigreGotico/text2spoken/tree/0.0.2a229) (2026-12-01)
 
