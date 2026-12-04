@@ -597,13 +597,12 @@ def month_names(tag: str) -> tuple[str, ...]:
 
 
 @lru_cache(maxsize=4)
-def after_date_pattern(tag: str, words: tuple[str, ...], symbols: tuple[str, ...]) -> re.Pattern:
-    """The words after which a pair of numbers is no date: `words`, the month names, the unit `symbols` and the unit
+def after_date_words(tag: str, words: tuple[str, ...], symbols: tuple[str, ...]) -> tuple[str, ...]:
+    """The lower-case words after which a pair of numbers is no date: `words`, the month names, the unit `symbols` and the unit
     names of CLDR, as in `del 2-3 giugno` and `del 5-10 mg`."""
     names = {unit["names"][count].removeprefix("{0} ").split(" ")[0] for unit in cldr_data(tag)["units"].values()
              for count in ("one", "other") if unit["names"].get(count, "").startswith("{0} ")}
-    entries = sorted({*words, *month_names(tag), *symbols, *names}, key=len, reverse=True)
-    return re.compile("(?:" + "|".join(map(re.escape, entries)) + ")(?![^\\W\\d_])", re.IGNORECASE)
+    return tuple({entry.lower() for entry in (*words, *month_names(tag), *symbols, *names)})
 
 
 def elides(word: str) -> bool:
@@ -1234,8 +1233,17 @@ class DateNumeric(CoreDateNumeric):
             yield span
 
 
-DATE_NUMBERS = re.compile(r"(?<![0-9])(?<![0-9][/.,\- ])([0-9]{1,4})([/.\- ])([0-9]{1,4})(?:\2([0-9]{1,4}))?(?![0-9])(?![/.,-][0-9])")
+DATE_NUMBERS = re.compile(r"([0-9]{1,4})([/.\- ])([0-9]{1,4})(?:([/.\- ])([0-9]{1,4}))?")
 DATE_FIELDS = {"month_written": "digits", "era": "", "prefix": "", "suffix": ""}
+
+
+def stands_alone(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] has no word character on either side, no digit and separator before it and no
+    separator and digit after it."""
+    before, after = text[max(start - 2, 0):start], text[end:end + 2]
+    return (is_bounded(text, start, end)
+            and not (len(before) == 2 and before[0].isdigit() and before[1] in "/.,- ")
+            and not (len(after) == 2 and after[0] in "/.,-" and after[1].isdigit()))
 
 
 @dataclass(frozen=True)
@@ -1260,9 +1268,11 @@ class DateNumbers:
             return
         data, order = request.data, request.params.date_order
         for match in DATE_NUMBERS.finditer(text):
-            first, sep, second, third = match.groups()
+            first, sep, second, sep_after, third = match.groups()
             start, end = match.span()
-            if not is_bounded(text, start, end):
+            if sep_after != sep:
+                third, end = None, match.end(3)
+            if not stands_alone(text, start, end):
                 continue
             if third is not None:
                 parts = dict(zip(order, (first, second, third)))
@@ -1286,8 +1296,9 @@ class DateNumbers:
                 after = text[end:].split(" ", 2)
                 of_phrase = len(after) == 3 and not after[0] and after[1] in data["of_words"] and after[2][:1].isalpha()
                 symbols = (*data["unit_symbols"], *data["unit_aliases"])
-                counted = after_date_pattern(request.variety.tag, tuple(data["no_date_after"]), symbols).match(
-                    text, end + text.startswith(" ", end))
+                rest = text[end + text.startswith(" ", end):].lower()
+                counted = any(rest.startswith(word) and not rest[len(word):len(word) + 1].isalpha()
+                              for word in after_date_words(request.variety.tag, tuple(data["no_date_after"]), symbols))
                 cues = data["date_cues_dash"] if sep == "-" else data["date_cues"]
                 cued = month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in cues
                 valid = (is_valid(None, int(month), int(day)) and cued and not of_phrase and not counted
@@ -1301,14 +1312,14 @@ class DateNumbers:
 
 
 LETTER_CODE = re.compile("([A-Za-z])([0-9]{1,2})(?:,([0-9]{1,2}))?")
+CODE_GAPS = (" - ", "- ", " -", "-", " ")
 
 
 @lru_cache(maxsize=4)
-def letter_code_runs(letters: tuple[str, ...]) -> re.Pattern:
-    """A letter of `letters`, 1 or 2 digits with 1 or 2 more after a comma, and the same again after a hyphen with or
-    without a space on each side, or after one space, as a word of its own."""
-    code = f"(?<!\\w)[{''.join(letters)}][0-9]{{1,2}}(?:,[0-9]{{1,2}})?(?!\\w)(?!,[0-9])"
-    return re.compile(f"{code}(?:(?: ?- ?| ){code})*", re.IGNORECASE)
+def letter_code_pattern(letters: tuple[str, ...]) -> re.Pattern:
+    """A letter of `letters` in either case, 1 or 2 digits, and 1 or 2 more after a comma."""
+    cased = "".join(letter.lower() + letter.upper() for letter in letters)
+    return re.compile(f"[{cased}][0-9]{{1,2}}(?:,[0-9]{{1,2}})?")
 
 
 @dataclass(frozen=True)
@@ -1322,9 +1333,22 @@ class LetterCode:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         if request.params.letter_code == "written":
             return
-        for match in letter_code_runs(tuple(request.data["letter_code_letters"])).finditer(text):
-            yield Span(match.start(), match.end(), Form.ABBREVIATION, FrozenMap({"key": match.group()}),
-                       recognizer=self.name)
+        run = None
+        for match in letter_code_pattern(tuple(request.data["letter_code_letters"])).finditer(text):
+            start, end = match.span()
+            if not is_bounded(text, start, end) or text[end:end + 1] == "," and text[end + 1:end + 2].isdigit():
+                continue
+            if run and text[run[1]:start] in CODE_GAPS:
+                run = run[0], end
+                continue
+            if run:
+                yield self.span(text, *run)
+            run = start, end
+        if run:
+            yield self.span(text, *run)
+
+    def span(self, text: str, start: int, end: int) -> Span:
+        return Span(start, end, Form.ABBREVIATION, FrozenMap({"key": text[start:end]}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
