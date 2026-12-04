@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.2a258](https://github.com/TigreGotico/text2spoken/tree/0.0.2a258) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a257...0.0.2a258)
+
+**Merged pull requests:**
+
+- refactor\(it\): read dates and times through chronologia [\#1001](https://github.com/TigreGotico/text2spoken/pull/1001) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): 1/2 before de, do or da reads metade [\#983](https://github.com/TigreGotico/text2spoken/pull/983) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a257](https://github.com/TigreGotico/text2spoken/tree/0.0.2a257) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a256...0.0.2a257)
+
 ## [0.0.2a256](https://github.com/TigreGotico/text2spoken/tree/0.0.2a256) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a255...0.0.2a256)
@@ -299,17 +312,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a220...0.0.2a221)
 
-**Merged pull requests:**
-
-- fix\(ca\): scale noun takes de only before a known noun [\#856](https://github.com/TigreGotico/text2spoken/pull/856) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a220](https://github.com/TigreGotico/text2spoken/tree/0.0.2a220) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a219...0.0.2a220)
-
-**Merged pull requests:**
-
-- fix\(ja\): keep version strings and URL paths out of JaDate [\#855](https://github.com/TigreGotico/text2spoken/pull/855) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a219](https://github.com/TigreGotico/text2spoken/tree/0.0.2a219) (2026-12-01)
 
