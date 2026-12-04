@@ -8,6 +8,7 @@ tokenizer context, `supports` tells what a language reads, `effective_params` gi
 from text2spoken.core.language import Support, effective_params, supports
 from text2spoken.core.pipeline import analyze, normalize
 from text2spoken.core.revision import distributions, revision
+from text2spoken.core.punctuation import punct2words, words2punct
 from text2spoken.core.say_as import SayAs
 from text2spoken.core.spans import Analysis, Features, Span, render
 from text2spoken.core.tokens import Token, Tokenizer, default_tokenizer
@@ -18,7 +19,8 @@ from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning,
 from text2spoken.params import Animacy, Form, FrozenMap, GrammaticalGender, NormalizationParams
 
 __all__ = [
-    "normalize", "analyze", "render", "supports", "effective_params", "revision", "distributions",
+    "normalize", "analyze", "render", "supports", "effective_params", "punct2words", "words2punct", "revision",
+    "distributions",
     "Form", "GrammaticalGender", "Animacy", "NormalizationParams", "FrozenMap", "Features", "Span", "Analysis",
     "SayAs", "Support", "Token", "Tokenizer", "default_tokenizer",
     "Text2SpokenError", "ArgumentTypeError", "InvalidParameterError", "InvalidLanguageTagError", "TokenizerError",
