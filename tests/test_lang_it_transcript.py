@@ -102,6 +102,18 @@ SPOKEN_DATE_SHAPES = [
     ("1,5", "uno virgola cinque", "uno virgola cinque"),
     ("24/7", "24/7", "24/7"),
     ("il 24/7", "il 24/7", "il 24/7"),
+    ("del 2-3 giugno", "del 2-3 giugno", "del 2-3 giugno"),
+    ("dal 2-3 giugno al 5", "dal 2-3 giugno al cinque", "dal 2-3 giugno al cinque"),
+    ("dose del 5-10 mg", "dose del 5-10 mg", "dose del 5-10 mg"),
+    ("del 5-10 milligrammi", "del 5-10 milligrammi", "del 5-10 milligrammi"),
+    ("il 10-12 per cento", "il 10-12 per cento", "il 10-12 per cento"),
+    ("il 10-12%", "il 10-12%", "il 10-12%"),
+    ("il 10-12 anni", "il 10-12 anni", "il 10-12 anni"),
+    ("il 3/4 kg", "il 3/4 kg", "il 3/4 kg"),
+    ("il 20-7", "il 20-7", "il 20-7"),
+    ("il 3-12", "il 3-12", "il 3-12"),
+    ("in data 3-12", "in data 3-12", "in data tre dodici"),
+    ("il 3/4 è una frazione", "il 3/4 è una frazione", "il tre quattro è una frazione"),
 ]
 
 

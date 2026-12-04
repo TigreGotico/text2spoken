@@ -316,8 +316,8 @@ conventions say so: "the Italian letter-names as separate words, digits as words
 
 `date_cues` names the words after which `DateNumbers` reads a day and a month with no year as numbers, as in `del 20-7`.
 `no_date_words` names the words after which three numbers that spaces part are no date, as in `tel 02 6 2026`.
-`no_date_after` names the words that make a pair of numbers a count, as in `del 5-6 volte`. The three keys only reach the
-option `numeric_date`.
+`no_date_after` names the words that make a pair of numbers a count, as in `del 5-6 volte`. `date_cues_dash` names the cues
+for a pair that a hyphen parts, which is more often a range than a date. The keys only reach the option `numeric_date`.
 """
 from __future__ import annotations
 
@@ -427,7 +427,9 @@ DATA = freeze({
     "date_cues": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'", "data",
                   "giorno", "entro"],
     "no_date_words": ["tel", "tel.", "telefono", "cell", "cell.", "cellulare", "fax", "pagina", "pag."],
-    "no_date_after": ["volte", "litro", "litri", "metri", "chilometri", "anni", "ore", "giorni", "euro", "persone"],
+    "date_cues_dash": ["del", "dal", "al", "dell'", "dall'", "all'", "data", "giorno"],
+    "no_date_after": ["volte", "litro", "litri", "metri", "chilometri", "anni", "ore", "giorni", "euro", "persone", "%",
+                      "per cento"],
     "of_words": ["di", "del", "dello", "della", "dei", "degli", "delle"],
     "titles": {"Sig.": "signor", "sig.": "signor", "Sig.ra": "signora", "sig.ra": "signora", "Sig.na": "signorina",
                "sig.na": "signorina", "Dott.": "dottor", "dott.": "dottor", "Dr.": "dottor", "dr.": "dottor",
@@ -592,6 +594,16 @@ def ends_in_scale_word(digits: str, request: Request) -> bool:
 def month_names(tag: str) -> tuple[str, ...]:
     """The month names of chronologia, January first."""
     return tuple(parsers.spoken_date(tag, month=month) for month in range(1, 13))
+
+
+@lru_cache(maxsize=4)
+def after_date_pattern(tag: str, words: tuple[str, ...], symbols: tuple[str, ...]) -> re.Pattern:
+    """The words after which a pair of numbers is no date: `words`, the month names, the unit `symbols` and the unit
+    names of CLDR, as in `del 2-3 giugno` and `del 5-10 mg`."""
+    names = {unit["names"][count].removeprefix("{0} ").split(" ")[0] for unit in cldr_data(tag)["units"].values()
+             for count in ("one", "other") if unit["names"].get(count, "").startswith("{0} ")}
+    entries = sorted({*words, *month_names(tag), *symbols, *names}, key=len, reverse=True)
+    return re.compile("(?:" + "|".join(map(re.escape, entries)) + ")(?![^\\W\\d_])", re.IGNORECASE)
 
 
 def elides(word: str) -> bool:
@@ -1238,7 +1250,8 @@ class DateNumbers:
     - A month of 2 digits and a year of 1000 to 2999, as `03/2026`.
     - A day and a month with no year, as `20-7`, after a word of `date_cues` or with a month that starts with
       `0`. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of
-      `no_date_after` stay as written, as in `il 3/4 di litro` and `del 5-6 volte`."""
+      `no_date_after`, a month name or a unit stay as written, as in `il 3/4 di litro`, `del 5-6 volte` and `del
+      2-3 giugno`. A pair that a hyphen parts needs a cue of `date_cues_dash`."""
     name: str = "date_numbers"
     form: Form = Form.DATE
 
@@ -1272,8 +1285,11 @@ class DateNumbers:
                 day, month, year = parts["D"], parts["M"], ""
                 after = text[end:].split(" ", 2)
                 of_phrase = len(after) == 3 and not after[0] and after[1] in data["of_words"] and after[2][:1].isalpha()
-                counted = len(after) > 1 and not after[0] and after[1].rstrip(".,;") in data["no_date_after"]
-                cued = month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in data["date_cues"]
+                symbols = (*data["unit_symbols"], *data["unit_aliases"])
+                counted = after_date_pattern(request.variety.tag, tuple(data["no_date_after"]), symbols).match(
+                    text, end + text.startswith(" ", end))
+                cues = data["date_cues_dash"] if sep == "-" else data["date_cues"]
+                cued = month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in cues
                 valid = (is_valid(None, int(month), int(day)) and cued and not of_phrase and not counted
                          and match[0] not in data["kept_day_months"])
             else:

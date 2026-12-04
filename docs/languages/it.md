@@ -199,7 +199,7 @@ With the option on, three more shapes read as their numbers. The day loses its z
 
 - Three numbers that spaces part, with a year from 1000 to 2999, as `09 6 2026`. Three numbers that follow a word of `no_date_words` (a telephone word or "pagina") stay as written.
 - A month of two digits from 01 to 12 and a year from 1000 to 2999 with `/`, `.` or `-`, as `03/2026`. A month of one digit stays as written, so `1/2000` stays a fraction.
-- A day and a month with no year and with `/`, `.` or `-`, as `20-7`. The pair reads when a word of `date_cues` comes before it (`del`, `dal`, `al`, `il`, `data`, `giorno` and their elided forms) or when the month has two digits and starts with `0`. It must be a day from 1 to 31 and a month from 1 to 12. Without such evidence the pair keeps its default reading, because a pair of numbers may be a fraction, a range or a score. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of `no_date_after` stay as written.
+- A day and a month with no year and with `/`, `.` or `-`, as `20-7`. The pair reads when a word of `date_cues` comes before it (`del`, `dal`, `al`, `il`, `data`, `giorno` and their elided forms) or when the month has two digits and starts with `0`. It must be a day from 1 to 31 and a month from 1 to 12. Without such evidence the pair keeps its default reading, because a pair of numbers may be a fraction, a range or a score. A pair of `kept_day_months`, a pair before a form of di of `of_words`, and a pair before a month name, a unit symbol or unit name, `%`, `per cento` or a word of `no_date_after` stay as written. A pair that a hyphen parts reads only after a cue of `date_cues_dash` (`del`, `dal`, `al`, `data`, `giorno`), because it is more often a range.
 
 | Written | Tag | Spoken | Spoken (`numeric_date="numbers"`) |
 | --- | --- | --- | --- |
@@ -219,6 +219,11 @@ With the option on, three more shapes read as their numbers. The day loses its z
 | `il 3/4 di litro` | `it-IT` | stays as written | stays as written |
 | `del 5-6 volte` | `it-IT` | stays as written | stays as written |
 | `vinto 3-1` | `it-IT` | stays as written | stays as written |
+| `del 2-3 giugno` | `it-IT` | stays as written | stays as written |
+| `dose del 5-10 mg` | `it-IT` | stays as written | stays as written |
+| `il 10-12 per cento` | `it-IT` | stays as written | stays as written |
+| `il 20-7` | `it-IT` | stays as written | stays as written |
+| `in data 3-12` | `it-IT` | stays as written | in data tre dodici |
 
 ### Letter and digit codes
 
@@ -321,6 +326,7 @@ Italian leaves these forms as written, or reads them as shown:
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
 | `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the file holds no range word. 1/2 before a noun reads "mezzo". |
 | `Più 6/7 di bonus.` | `it-IT` | stays as written | Before "di" with no article, a fraction reads only before a unit name, as in `3/4 di litro`. Another noun may count two amounts, here six or seven million. |
+| `Il 3/4 è una frazione.` | `it-IT` | stays as written | With `numeric_date="numbers"` it reads "Il tre quattro è una frazione." A cue word before two numbers with a slash makes a date, and a fraction after a cue word is not told from a day and a month. |
 | `Servizi sperimentali 0/6.` | `it-IT` | stays as written | A fraction counts one or more parts of a whole, and 0 counts none. The slash writes a range, a pair or a score. |
 | `Ore 10/13 e 16/19.` | `it-IT` | stays as written | Two pairs joined by "e" have one form. The first pair stays as written before "e", so the second stays as written too. |
 | `l´Italia è bella.` | `it-IT` | stays as written | An acute or a grave accent next to a letter stands for an apostrophe or a quotation mark, so it reads no symbol name. |
