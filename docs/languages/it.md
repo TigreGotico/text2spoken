@@ -158,6 +158,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `numeric_date` | `date`, `numbers` | `date` |
 | `letter_code` | `letters`, `names`, `written` | `written` |
 | `decimal_fraction` | `digits`, `number` | `digits` |
+| `punctuation` | `spoken`, `written` | `written` |
 
 `default_gender` sets the gender of a 1 with no word after it:
 
@@ -167,7 +168,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 
 ## Reading text as it was spoken
 
-A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has four options for this reading. Each is off by default, and each works alone.
+A transcript of speech writes numbers, codes and units in the way a speaker says them. Italian has five options for this reading. Each is off by default, and each works alone.
 
 ### Numbers with leading zeros
 
@@ -280,6 +281,80 @@ The text can be in lower case with no punctuation:
 'elle quattro elle cinque il zero sei del mese il ventuno zero quattro duemilaventisei'
 ```
 
+### Punctuation read aloud
+
+A speaker who dictates a text says the marks of punctuation. With `punctuation="spoken"`, each mark that has a name in the table `punctuation_names` reads as its words. The words stand apart, with one space on each side, and no mark that was read stays in the output. The other words keep their capital letters. A mark with no name, such as `«`, `»` or an apostrophe, stays as written.
+
+| Mark | Words | Mark | Words |
+| --- | --- | --- | --- |
+| `.` | punto | `?` | punto interrogativo |
+| `,` | virgola | `!` | punto esclamativo |
+| `;` | punto e virgola | `/` | barra |
+| `:` | due punti | `-`, `–`, `—` | trattino |
+| `(` | aperta parentesi | line break | a capo |
+| `)` | chiusa parentesi | `...`, `…` | puntini di sospensione |
+
+The names come from the Enciclopedia dell'Italiano Treccani, the Vocabolario Treccani and the Nuovo De Mauro, as the docstring of [`it.py`](../../text2spoken/lang/it.py) shows. "aperta parentesi", "chiusa parentesi" and "a capo" are the commands of a dictation and not names from a dictionary.
+
+| Written | Tag | Spoken | Spoken (`punctuation="spoken"`) |
+| --- | --- | --- | --- |
+| `Nessun errore (vedi sopra).` | `it-IT` | Nessun errore (vedi sopra). | Nessun errore aperta parentesi vedi sopra chiusa parentesi punto |
+| `Come stai? Bene!` | `it-IT` | Come stai? Bene! | Come stai punto interrogativo Bene punto esclamativo |
+| `Diametro: 3,5 cm, invariato.` | `it-IT` | Diametro: tre virgola cinque centimetri, invariato. | Diametro due punti tre virgola cinque centimetri virgola invariato punto |
+| `Il dott. Rossi arriva alle 15.30; poi parte.` | `it-IT` | Il dottor Rossi arriva alle quindici e trenta; poi parte. | Il dottor Rossi arriva alle quindici e trenta punto e virgola poi parte punto |
+| `e/o` | `it-IT` | stays as written | e barra o |
+| `Sì - disse - va bene.` | `it-IT` | stays as written | Sì trattino disse trattino va bene punto |
+| `Aspetta... forse.` | `it-IT` | stays as written | Aspetta puntini di sospensione forse punto |
+| `Guasto nel tratto L5-S1.` | `it-IT` | Guasto nel tratto L5-S1. | Guasto nel tratto L5-S1 punto |
+| `Vitamina B12. Poi basta.` | `it-IT` | Vitamina B12. Poi basta. | Vitamina B12 punto Poi basta punto |
+| `a) primo; b) secondo` | `it-IT` | stays as written | a chiusa parentesi primo punto e virgola b chiusa parentesi secondo |
+| `frutta, verdura, ecc.` | `it-IT` | frutta, verdura, eccetera. | frutta virgola verdura virgola eccetera punto |
+| `nessuna novità oggi. non piove più.` | `it-IT` | nessuna novità oggi. non piove più. | nessuna novità oggi punto non piove più punto |
+| `diametro di 5 mm. non altre misure.` | `it-IT` | diametro di cinque millimetri. non altre misure. | diametro di cinque millimetri punto non altre misure punto |
+| `a dx. e a sx. regolare.` | `it-IT` | stays as written | a dx. e a sx. regolare punto |
+
+A mark reads as punctuation only when no other reading owns it. The option reads a mark in the text between the spans that the other readings claim. These marks keep their reading:
+
+| Written | Tag | Spoken | Spoken (`punctuation="spoken"`) |
+| --- | --- | --- | --- |
+| `3,5` | `it-IT` | tre virgola cinque | tre virgola cinque |
+| `1.200` | `it-IT` | milleduecento | milleduecento |
+| `S.p.A.` | `it-IT` | stays as written | stays as written |
+| `vedi art. 5` | `it-IT` | vedi articolo cinque | vedi articolo cinque |
+| `n. 3` | `it-IT` | n. tre | n. tre |
+| `alle 15.30` | `it-IT` | alle quindici e trenta | alle quindici e trenta |
+| `il 12/03/2024` | `it-IT` | il dodici marzo duemilaventiquattro | il dodici marzo duemilaventiquattro |
+| `1/2 litro` | `it-IT` | mezzo litro | mezzo litro |
+| `L4-L5` | `it-IT` | stays as written | stays as written |
+| `italo-americano` | `it-IT` | stays as written | stays as written |
+| `120 km/h` | `it-IT` | centoventi chilometri orari | centoventi chilometri orari |
+| `mm. 5` | `it-IT` | millimetri cinque | millimetri cinque |
+| `scrivi a a.b@c.it` | `it-IT` | stays as written | stays as written |
+
+A full stop after an ordinary word reads "punto", whatever the case of the next word, so a text whose sentences start in lowercase reads as well. The full stop of an abbreviation that no table holds stays in three cases. It stays after a single letter, as in `Mario R. Rossi`, unless a line break follows it. It stays after 2 to 4 letters with no vowel, as in `cfr.`, `dx.` and `pp.`. It stays between two letters or digits, as in `S.p.A.`. A full stop after a code, as in `L5-S1.` or `B12.`, or after a measure, as in `5 mm.`, ends a sentence and reads "punto". The full stop of an abbreviation that the file reads, as in `ecc.`, reads "punto" when the end of the text, a line break or a capital letter follows it. Before a lowercase word it keeps the default reading. A full stop, a comma or a colon between two digits stays. A slash reads "barra" only between two letters and only when it does not join two units. A hyphen or a dash reads "trattino" only with a space on each side. The marks inside an e-mail address or a web address stay, and a mark after the address reads.
+
+A line break reads "a capo". A run of line breaks that only spaces and tabs part reads "a capo" once, because a gap between paragraphs is one command. `\n` and `\r\n` count the same. A full stop before a line break gives "punto a capo". The spaces and tabs around a mark go away, and the white space at the start and at the end of the text stays.
+
+The param `punctuation_names` replaces the words of a mark for one call. It is a `FrozenMap` of language tag to a `FrozenMap` of mark to words, as `lexicon` is. An entry for `it` applies to every Italian tag, and an entry for the full tag replaces it mark by mark. A mark that the table lacks can also take words. The param changes nothing when `punctuation` is `written`.
+
+```python
+>>> from text2spoken import FrozenMap, NormalizationParams, normalize
+>>> names = FrozenMap({"it": FrozenMap({"(": "apri parentesi", ")": "chiudi parentesi", "\n": "nuova riga"})})
+>>> dictation = NormalizationParams(punctuation="spoken", punctuation_names=names)
+>>> normalize("Nessun errore (vedi sopra).", "it-IT", dictation)
+'Nessun errore apri parentesi vedi sopra chiudi parentesi punto'
+>>> normalize("Diametro: 3,5 cm.\nConsegna tra 6 mesi.", "it-IT", dictation)
+'Diametro due punti tre virgola cinque centimetri punto nuova riga Consegna tra sei mesi punto'
+```
+
+The option works with the four other options and with `lexicon` in one call:
+
+```python
+>>> params = NormalizationParams(leading_zeros="digits", numeric_date="numbers", letter_code="names", decimal_fraction="number", punctuation="spoken", lexicon=FrozenMap({"it": FrozenMap({"ACME": "acme"})}))
+>>> normalize("Il 08/04/2026, linea L4 (0,125 cm), sala 06: vedi ACME.", "it-IT", params)
+'Il otto zero quattro duemilaventisei virgola linea elle quattro aperta parentesi zero virgola centoventicinque centimetri chiusa parentesi virgola sala zero sei due punti vedi acme punto'
+```
+
 ### A unit symbol with a full stop
 
 By default, and with no option, a symbol of `unit_first_symbols` that carries a full stop before a number, as in `mm. 5`, reads as the unit before the number, as `mm 5` does. A space and a digit must follow the stop. A number before the symbol keeps the stop as the end of a sentence.
@@ -312,6 +387,8 @@ Italian leaves these forms as written, or reads them as shown:
 | `Il 3,5% dei voti.` | `it-CH` | stays as written | `it-CH` reads no decimal comma. |
 | `Costa 2.500 ¥.` | `it-IT` | stays as written | `¥` belongs to the yen and the yuan in CLDR, so an amount next to it stays as written. |
 | `Le corsie sono larghe 3,50 metri.` | `it-IT` | Le corsie sono larghe tre virgola cinque zero metri. | The digits after the decimal mark read one by one, as the CLDR spell-out rule reads them. |
+| `Il dott. Rossi, tel. 02 123456, arriva` | `it-IT` | Il dottor Rossi, tel. zero due uno due tre quattro cinque sei, arriva | With `punctuation="spoken"` the stop of `tel.` reads "punto", because the word has a vowel and no table holds it. A caller adds `tel.` to `lexicon`. |
+| `Vitamina C.` | `it-IT` | Vitamina C. | With `punctuation="spoken"` the stop after a single capital letter stays, because it may end an initial. The sentence end of this text then reads no "punto". |
 | `Antonio oggi compie 41 anni.` | `it-IT` | Antonio oggi compie quarantuno anni. | A compound in uno keeps its full form. Before a noun the short form "quarantun anni" is also correct. |
 | `Un m di corda.` | `it-IT` | stays as written | `un` or `una` before a single-letter symbol may be an article, so the symbol stays. A symbol of two letters or more reads, as in `Un mm di pioggia.` |
 | `Dista duecento m.` | `it-IT` | stays as written | A single-letter symbol after a number word stays, as it may be a letter. |

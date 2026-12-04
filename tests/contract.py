@@ -346,6 +346,8 @@ def clause_8(name: str, spec: LanguageSpec) -> None:
     for option in OPTIONS:
         assert (option in spec.options) != (option in spec.not_applicable), f"{option} is in both or in neither"
     assert set(spec.options) | spec.not_applicable == set(OPTIONS), "an option that NormalizationParams lacks"
+    assert ("punctuation" in spec.options) == ("punctuation_names" in spec.data), \
+        "the option punctuation needs the data punctuation_names, and the data needs the option"
     if not spec.genders:
         assert "default_gender" in spec.not_applicable and spec.default_gender is None
     else:

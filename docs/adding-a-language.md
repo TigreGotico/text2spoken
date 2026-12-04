@@ -444,6 +444,16 @@ The shared verbalizers read these keys:
 
 `READERS` and `OPTIONAL` in `tests/data_keys.py` list the same keys, and `SHAPES` gives the shape of each key.
 
+### Punctuation read aloud
+
+A language opts in to `punctuation="spoken"` with data alone. Give `DATA` the key `punctuation_names`, a table of mark to spoken words, and put `punctuation` in `options` with the values `written` and `spoken`, with `written` in the `defaults` of each variety. A language with no `punctuation_names` lists `punctuation` in `not_applicable`: `frozenset(READING_OPTIONS)` does this.
+
+```python
+"punctuation_names": {".": "punto", ",": "virgola", "(": "aperta parentesi", "\n": "a capo", "...": "puntini di sospensione"},
+```
+
+A key is a mark of one character or more, and a line break is `"\n"`. The core reads a mark in the text between the spans of the other recognizers. It keeps a decimal mark, a stop of an abbreviation, a slash between units, a hyphen with no space around it and the marks of an address as they are. A caller replaces any words for one call with the param `punctuation_names`. The core needs no rule of the language file for this.
+
 ### The contract
 
 `tests/test_contract.py` checks each clause for every file in `text2spoken/lang/`, and checks that each clause check fails on a broken file.
@@ -457,7 +467,7 @@ The shared verbalizers read these keys:
 | 5 | Each recognizer emits exactly the fields of its form. A sentence of the test rows reaches each recognizer. | The verbalizers and the callers of `analyze` read the fields by name. |
 | 6 | `data` and the data of each variety hold only JSON values: strings, numbers, booleans, lists and objects. Each key that the core reads has the shape that `tests/data_keys.py` declares. The data holds each key that the shared recognizers and verbalizers of the file read, as `READERS` in that file names them. | The core reads most keys with `data.get`, so a key with a wrong name or shape turns a rule off with no error. |
 | 7 | Each regex in the data uses the portable subset of the regex syntax. | A pattern then means the same in every regex engine. In Python, `\d` matches every Unicode digit, and in other engines it matches only `0` to `9`. |
-| 8 | Each option is in `options` or in `not_applicable`, never in both and never in neither. A language with no genders lists `default_gender` in `not_applicable`. A language with genders has its `default_gender` in `genders`. The `defaults` of each variety give a valid value for each option in `options`, except `default_gender` and `phone_regions`. | `supports` and `effective_params` can then tell a caller what each option does in the language. |
+| 8 | Each option is in `options` or in `not_applicable`, never in both and never in neither. A language with no genders lists `default_gender` in `not_applicable`. A language with genders has its `default_gender` in `genders`. The `defaults` of each variety give a valid value for each option in `options`, except `default_gender` and `phone_regions`. The option `punctuation` is in `options` when `DATA` has `punctuation_names`, and in `not_applicable` when it has not. | `supports` and `effective_params` can then tell a caller what each option does in the language. |
 | 9 | For each two values of a declared gender, animacy, noun class or numeral system, the cardinal speller gives a different word for 1 or 2, in at least one case. A test row holds a word that only that value gives. | A declared distinction is then real, and a row shows each value. |
 | 10 | With `context_words=False`, each test row gives the same output when the context words are empty. | The file then reads no context words, as it declares. |
 | 11 | For each variety, the core finds CLDR plural rules, and it finds an RBNF locale for each RBNF speller that the file names. | The data that the file needs then exists for each variety, and a call does not fail on a missing locale. |

@@ -611,6 +611,7 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
     verbalizer declines a say-as span, the text reads as if no say-as were given, with one log warning, or
     `UnreadFormError` in strict mode (design section 17.4)."""
     from text2spoken.core.letters import respell
+    from text2spoken.core.punctuation import punctuation_regions, spoken_gap, sentence_trail
     from text2spoken.core.say_as import READINGS
 
     require_type(analysis, "analysis", Analysis)
@@ -623,13 +624,14 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
     schemes = request.data.get("electronic_schemes", FrozenMap())
     words = context_words(analysis.tokens, schemes) if language.context_words else ()
     breaks = clause_breaks(analysis.text)
+    marks = punctuation_regions(analysis.text, analysis.spans, analysis.blocks, request)
     say_as = request.say_as
     plain = request if say_as is None else replace(request, params=say_as.plain, say_as=None)
     out: list[str] = []
     passthrough: list[tuple[int, int]] = []
     position = 0
     for span in analysis.spans:
-        out.append(analysis.text[position:span.start])
+        out.append(spoken_gap(analysis.text, position, span.start, marks))
         passthrough.append((position, span.start))
         said = say_as is not None and say_as.claims(span, request)
         context = SpanContext(request if said else plain,
@@ -643,7 +645,7 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
             if letters and span.form not in (Form.LETTERS, Form.LEXICON):
                 spoken = respell(spoken, request)
             spoken = language.attach(spoken, span.fields.get("prefix", ""), span.fields.get("suffix", ""))
-            out.append(span.lead + spoken + span.trail)
+            out.append(span.lead + spoken + sentence_trail(analysis.text, span, request))
         except DECLINED as error:
             if said:
                 reason = f"the say-as {say_as.value!r} does not read {written!r} for {request.tag}: {error}"
@@ -664,7 +666,7 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
                            f"({len(written)} characters) at {span.start}")
             raise
         position = span.end
-    out.append(analysis.text[position:])
+    out.append(spoken_gap(analysis.text, position, len(analysis.text), marks))
     passthrough.append((position, len(analysis.text)))
     _check_unread(analysis, passthrough)
     return "".join(out)
