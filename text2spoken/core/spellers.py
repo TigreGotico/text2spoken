@@ -468,7 +468,8 @@ CARDINAL_RULE_SETS = ("spellout-cardinal", "spellout-cardinal-masculine", "spell
 @lru_cache(maxsize=128)
 def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | None:
     """The cardinal of each digit from 0 to 9 by numtag for a language with no file that it writes, else by the
-    writer of ovos-number-parser for the language, else by the CLDR RBNF rule set `spellout-numbering`. UTS #35, Part 3, "Rule-Based Number Formatting", names that rule set
+    writer of ovos-number-parser for the language, else by the CLDR RBNF rule set `spellout-numbering`. UTS #35,
+    Part 3, "Rule-Based Number Formatting", names that rule set
     "the default used when there is no context for the number. Usually this is used for counting without reference
     to a noun". Zero reads as the plain cardinal of the locale reads 0: the `zh` rule set `spellout-numbering` writes
     the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
