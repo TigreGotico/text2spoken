@@ -1006,12 +1006,17 @@ class UnitFirstMeasure:
                 end = at + len(symbol)
                 number = by_start.get(end + 1)
                 if (number is not None and text[end] == " " and not number.sign and is_bounded(text, at, end)
-                        and _edge(text, number.start, number.end)
+                        and _edge(text, number.start, number.end) and not _zero_padded(text, number)
                         and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
                     yield Span(at, number.end, Form.MEASURE,
                                FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol,
                                           "prefix": "", "suffix": ""}), recognizer=self.name)
                 at = text.find(symbol, end)
+
+
+def _zero_padded(text: str, number: Number) -> bool:
+    """Whether the number is written with a leading zero before another digit, as `070`: a code, not an amount."""
+    return text[number.start] == "0" and text[number.start + 1:number.start + 2].isdigit()
 
 
 def _per_unit(text: str, end: int) -> bool:

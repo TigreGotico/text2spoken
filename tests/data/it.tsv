@@ -361,6 +361,9 @@ it-426	it-IT	none	Il lotto tre s.	Il lotto tre s.	design choice: a single letter
 it-427	it-IT	none	Alle tre m.	Alle tre m.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
 it-428	it-IT	none	Dura tre h.	Dura tre h.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
 it-429	it-IT	measure	Aspetta quattro min.	Aspetta quattro minuti.	design choice: CLDR 49 it units (Papers: cldr49_it_units.json): duration-minute unitPattern-count-other {0} minuti, gender masculine; design choice: a symbol of two letters or more reads after a number written in words; no external source claimed	unchecked
+it-440	it-IT	cardinal	Visto dl 34 del 2020.	Visto dl trentaquattro del duemilaventi.	design choice: `dl` before a number may cite a decreto-legge, so the symbol stays as written	unchecked
+it-441	it-IT	cardinal	Classe cl 5.	Classe cl cinque.	design choice: `cl` before a number may name a class, so the symbol stays as written	unchecked
+it-442	it-IT	none	Peso kg 070.	Peso kg 070.	design choice: a number with a leading zero after a unit symbol is a code, and it stays as written	unchecked
 it-334	it-IT	measure	Bevi 10 cl.	Bevi dieci centilitri.	CLDR 49 it units (Papers: cldr49_it_units.json): volume-centiliter unitPattern-count-other {0} centilitri, gender masculine	unchecked
 it-335	it-IT	measure	Bevi 2 dl.	Bevi due decilitri.	CLDR 49 it units (Papers: cldr49_it_units.json): volume-deciliter unitPattern-count-other {0} decilitri, gender masculine	unchecked
 it-350	it-IT	measure	Assumi 50 mcg al giorno.	Assumi cinquanta microgrammi al giorno.	Ministero della Salute, Raccomandazione n. 18 (2018, Papers: minsalute_raccomandazione18_abbreviazioni_simboli_2018.pdf): "μg [...] potrebbe essere confondente, come anche mcg, e quindi bisogna scrivere per esteso microgrammi"; CLDR 49 it units: mass-microgram {0} microgrammi	unchecked

@@ -153,7 +153,8 @@ letters that read as units. `spaced_unit_symbols` names the symbols that read on
 "cinque millimetri" and `tre virgola cinque cm` "tre virgola cinque centimetri". A symbol after any other word stays as
 written. It holds no single letter, as in `Le prime due s.`, because a letter may end a word.
 `unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` reads "millimetri cinque". It
-holds no `min` ("minimo", as in `età min 18`) and no `km` (a road position, as in `dal km 12`). After a word of
+holds no `min` ("minimo", as in `età min 18`), no `km` (a road position, as in `dal km 12`), and no `dl` or `cl`
+(`dl 34` may cite a decreto-legge, `cl 5` a class). A number with a leading zero, as in `kg 070`, is a code. After a word of
 `label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
 as `mm 1` shows.
 
@@ -354,7 +355,7 @@ DATA = freeze({
     "unit_aliases": {"mL": "ml", "mcg": "µg"},
     "spaced_unit_symbols": ["s"],
     "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
-    "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "dl", "cl", "ml"],
+    "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "ml"],
     "roman_nouns_after": [],
     "roman_nouns_before": ["secolo"],
     "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",
