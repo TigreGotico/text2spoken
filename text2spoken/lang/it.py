@@ -343,8 +343,9 @@ from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, UnitFirstMeasure, numbers_in, signed,
-                                          speak_decimal, speak_expression, speak_roman, speak_telephone)
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, UnitFirstMeasure, number_gaps, numbers_in,
+                                          signed, speak_decimal, speak_expression, speak_roman, speak_telephone,
+                                          unit_after_number)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import DateNumeric as CoreDateNumeric
 from text2spoken.core.recognizers import speak_cardinal as core_speak_cardinal
@@ -875,7 +876,7 @@ def speak_measure(span: Span, context: SpanContext) -> str:
     noun = pattern.replace("{0}", "").split()[0]
     gender = noun_genders().get(noun) or gender
     read = [plain_amount(a, request) for a in amounts[:-1]] + [amount_before(amounts[-1], noun, gender, request)]
-    words = f" {request.data['dimension_word']} ".join(read)
+    words = (" " if span.fields["relation"] == "range" else f" {request.data['dimension_word']} ").join(read)
     if pattern.startswith("{0} ") and words.split()[-1] in scale_words():
         words += " di"
     return fill(pattern, words)
@@ -1366,6 +1367,74 @@ class LetterCode:
         return Span(start, end, Form.ABBREVIATION, FrozenMap({"key": text[start:end]}), recognizer=self.name)
 
 
+UNIT_RANGE = re.compile("[0-9]+(?:[.,][0-9]+)*[-–][0-9]+(?:[.,][0-9]+)*")
+DOT_DECIMAL = re.compile("[0-9]+[.][0-9]+")
+
+
+@dataclass(frozen=True)
+class UnitRange:
+    """Two numbers that a hyphen or an en dash joins with no space, and a unit after one space, as `2-3 mm`: a
+    measure whose numbers read one after the other and whose unit agrees with the second. A pair with no unit, a third
+    number, a sign before the pair and a letter or a digit that touches the pair stay as written."""
+    name: str = "unit_range"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        gaps = tuple(gap for gap in number_gaps(request.data) if gap)
+        for match in UNIT_RANGE.finditer(text):
+            start, end = match.span()
+            if not stands_alone(text, start, end) or start and text[start - 1] in "-–+−":
+                continue
+            ends = [numbers_in(part, request) for part in re.split("[-–]", match[0])]
+            if any(len(found) != 1 or found[0].sign for found in ends):
+                continue
+            low, high = ends[0][0], ends[1][0]
+            unit = unit_after_number(text, end, high.fraction is not None, request, gaps)
+            if unit is not None:
+                symbol, stop, suffix = unit
+                yield Span(start, stop, Form.MEASURE,
+                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": symbol,
+                                      "prefix": "", "suffix": suffix}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class DotDecimal:
+    """With `decimal_fraction="number"`, `3.4` reads as `3,4` does, where the point is no decimal mark of the
+    variety. With `measure`, the recognizer reads such a number and the unit after it, as `3.4 mm`. Three digits
+    after the point may be a thousands group, and a first group with a leading zero or a digit after a space may be
+    part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair after a word of `date_cues`, a section number at
+    the start of a line before a capital letter, and a number that a letter, a digit or another group of digits
+    touches."""
+    name: str = "dot_decimal"
+    form: Form = Form.DECIMAL
+    measure: bool = False
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.decimal_fraction != "number":
+            return
+        parsed = {number.start for number in numbers_in(text, request) if number.fraction is not None}
+        for match in DOT_DECIMAL.finditer(text):
+            start, end = match.span()
+            integer, fraction = match[0].split(".")
+            number = Number(start, end, "", integer, fraction, "Latn")
+            if (start in parsed or len(fraction) == 3 or len(integer) > 1 and integer[0] == "0"
+                    or text[end:end + 1] == " " and text[end + 1:end + 2].isdigit() or not stands_alone(text, start, end)):
+                continue
+            unit = unit_after_number(text, end, True, request)
+            if self.measure:
+                if unit is not None:
+                    symbol, stop, suffix = unit
+                    yield Span(start, stop, Form.MEASURE,
+                               FrozenMap({"amount": number.amount(), "relation": "", "unit": symbol, "prefix": "",
+                                          "suffix": suffix}), recognizer=self.name)
+                continue
+            heading = not text[:start].rsplit("\n", 1)[-1].strip(" \t") and text.startswith(" ", end) \
+                and text[end + 1:end + 2].isupper()
+            if (unit is None and text[end:].lstrip(" \u00a0")[:1] not in request.data["symbols"] and not heading
+                    and cue_before(text, start).lower() not in request.data["date_cues"]):
+                yield Span(start, end, Form.DECIMAL, number.amount(), recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DimensionMark:
     """A mark of `dimension_marks` with one space on each side, between two numbers or two measures, as in
@@ -1502,11 +1571,12 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), LetterCode(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
-                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
+                 SHARED["kept_money"], SHARED["percent"], UnitRange(), DotDecimal(name="dot_measure", form=Form.MEASURE, measure=True),
+                 SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
-                 SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
+                 DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time, Form.MONEY: speak_money,

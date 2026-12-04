@@ -906,6 +906,31 @@ def _scale(text: str, end: int, scales: Sequence[str], gaps: Sequence[str] = GAP
     return "", end
 
 
+def unit_after_number(text: str, end: int, fractional: bool, request: Request,
+                      gaps: Sequence[str] | None = None) -> tuple[str, int, str] | None:
+    """The unit that follows a number that ends at `end`, after one of the `gaps` (by default `number_gaps`), as its
+    symbol, the end of the span with a declared case ending, and that ending."""
+    data = request.data
+    for gap in number_gaps(data) if gaps is None else gaps:
+        if not text.startswith(gap, end):
+            continue
+        candidates = units_at(text, end + len(gap), request)
+        if not gap:
+            candidates = (*candidates, *(u for u in joined_table(request) if text.startswith(u, end)))
+        if fractional:
+            at = end + len(gap)
+            candidates = (*candidates, *(u for u in decimal_table(request) if text.startswith(u, at)
+                                         and not is_word_char(text[at + len(u):at + len(u) + 1] or " ")))
+        found = next(((unit, ending) for unit in candidates
+                      if (ending := _suffix(text, end + len(gap) + len(unit), data)) is not None
+                      and not (not gap and unit in data.get("spaced_unit_symbols", ()))
+                      and not _per_unit(text, end + len(gap) + len(unit))
+                      and not _elided(text, end + len(gap) + len(unit), data)), None)
+        if found is not None:
+            return found[0], found[1][0], found[1][1]
+    return None
+
+
 @dataclass(frozen=True)
 class Measure:
     """`10kg`, `25°C`, `5 km/h`, `15x8 cm` and `10 × 20 cm`, where a dimension mark reads as the language's
@@ -929,28 +954,13 @@ class Measure:
                     relation = kind
                     amounts.append(following)
                     end = following.end
-            for gap in number_gaps(data):
-                if not text.startswith(gap, end):
-                    continue
-                candidates = units_at(text, end + len(gap), request)
-                if not gap:
-                    candidates = (*candidates, *(u for u in joined_table(request) if text.startswith(u, end)))
-                if amounts[-1].fraction:
-                    at = end + len(gap)
-                    candidates = (*candidates, *(u for u in decimal_table(request) if text.startswith(u, at)
-                                                 and not is_word_char(text[at + len(u):at + len(u) + 1] or " ")))
-                found = next(((unit, ending) for unit in candidates
-                              if (ending := _suffix(text, end + len(gap) + len(unit), data)) is not None
-                              and not (not gap and unit in data.get("spaced_unit_symbols", ()))
-                              and not _per_unit(text, end + len(gap) + len(unit))
-                              and not _elided(text, end + len(gap) + len(unit), data)), None)
-                if found is not None:
-                    unit, (stop, suffix) = found
-                    amount = amounts[0].amount() if len(amounts) == 1 else tuple(a.amount() for a in amounts)
-                    yield Span(before[0], stop, Form.MEASURE,
-                               FrozenMap({"amount": amount, "relation": relation, "unit": unit,
-                                          "prefix": before[1], "suffix": suffix}), recognizer=self.name)
-                    break
+            found = unit_after_number(text, end, bool(amounts[-1].fraction), request)
+            if found is not None:
+                unit, stop, suffix = found
+                amount = amounts[0].amount() if len(amounts) == 1 else tuple(a.amount() for a in amounts)
+                yield Span(before[0], stop, Form.MEASURE,
+                           FrozenMap({"amount": amount, "relation": relation, "unit": unit,
+                                      "prefix": before[1], "suffix": suffix}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
