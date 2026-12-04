@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a267](https://github.com/TigreGotico/text2spoken/tree/0.0.2a267) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a266...0.0.2a267)
+
+**Merged pull requests:**
+
+- feat\(it\): reading options for zero-padded numbers, numeric dates, letter codes and decimal fractions [\#1029](https://github.com/TigreGotico/text2spoken/pull/1029) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a266](https://github.com/TigreGotico/text2spoken/tree/0.0.2a266) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a265...0.0.2a266)
@@ -258,10 +266,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a234...0.0.2a235)
 
-**Merged pull requests:**
-
-- test: score normalize against the pinned Hub regression set [\#878](https://github.com/TigreGotico/text2spoken/pull/878) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a234](https://github.com/TigreGotico/text2spoken/tree/0.0.2a234) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a233...0.0.2a234)
@@ -273,10 +277,6 @@
 ## [0.0.2a232](https://github.com/TigreGotico/text2spoken/tree/0.0.2a232) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a231...0.0.2a232)
-
-**Merged pull requests:**
-
-- fix\(ca\): read euro cents as "amb ... cèntims" [\#880](https://github.com/TigreGotico/text2spoken/pull/880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a231](https://github.com/TigreGotico/text2spoken/tree/0.0.2a231) (2026-12-01)
 
@@ -313,10 +313,6 @@
 ## [0.0.2a227](https://github.com/TigreGotico/text2spoken/tree/0.0.2a227) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a226...0.0.2a227)
-
-**Merged pull requests:**
-
-- fix\(ca\): read clock times after "les" in the quarter system [\#881](https://github.com/TigreGotico/text2spoken/pull/881) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a226](https://github.com/TigreGotico/text2spoken/tree/0.0.2a226) (2026-12-01)
 
