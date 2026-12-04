@@ -121,9 +121,10 @@ _CHOICES = {
     "scale": frozenset({"short", "long"}),
     "register": frozenset({"formal", "colloquial"}),
     "leading_zeros": frozenset({"written", "digits"}),
+    "numeric_date": frozenset({"date", "numbers"}),
 }
 
-READING_OPTIONS = ("leading_zeros",)
+READING_OPTIONS = ("leading_zeros", "numeric_date")
 """The options that turn on a reading of text as it was spoken, each off by default."""
 
 OPTIONS = ("date_order", "clock", "minute_style", "decimal_mark", "scale", "default_gender", "register",
@@ -143,6 +144,7 @@ class NormalizationParams:
     register: Literal["formal", "colloquial"] | None = None
     phone_regions: frozenset[str] | None = None
     leading_zeros: Literal["written", "digits"] | None = None
+    numeric_date: Literal["date", "numbers"] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
     noun_gender: FrozenMap = field(default_factory=FrozenMap)
     script_languages: FrozenMap = field(default_factory=FrozenMap)

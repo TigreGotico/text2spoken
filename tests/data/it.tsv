@@ -408,3 +408,4 @@ it-427	it-IT	none	Alle tre m.	Alle tre m.	design choice: a single letter stays a
 it-428	it-IT	none	Dura tre h.	Dura tre h.	design choice: a single letter stays as written after a number word, as it may be the end of a word	unchecked
 it-429	it-IT	measure	Aspetta quattro min.	Aspetta quattro minuti.	design choice: CLDR 49 it units (Papers: cldr49_it_units.json): duration-minute unitPattern-count-other {0} minuti, gender masculine; design choice: a symbol of two letters or more reads after a number written in words; no external source claimed	unchecked
 it-430	it-IT	cardinal	Il 06 del mese.	Il 06 del mese.	design choice: a number with a leading zero stays as written unless the option leading_zeros is "digits"	unchecked
+it-431	it-IT	date	Il 08/04/2026 è una data.	Il otto aprile duemilaventisei è una data.	design choice: a numeric date reads with the name of the month unless the option numeric_date is "numbers"	unchecked

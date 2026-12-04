@@ -146,6 +146,7 @@ The marks of each variety come from CLDR. The varieties read the same words. In 
 | `phone_regions` | `AE`, `BR`, `EG`, `ES`, `FR`, `GB`, `IT`, `PT`, `SA`, `US` | `IT` |
 | `register` | changes nothing | - |
 | `leading_zeros` | `digits`, `written` | `written` |
+| `numeric_date` | `date`, `numbers` | `date` |
 
 `default_gender` sets the gender of a 1 with no word after it:
 
@@ -170,6 +171,18 @@ By default a run of digits that starts with `0` stays as written. With `leading_
 | `0123` | `it-IT` | stays as written | zero centoventitré |
 | `07:30` | `it-IT` | stays as written | stays as written |
 | `0,7` | `it-IT` | zero virgola sette | zero virgola sette |
+
+### Numeric dates
+
+By default a date of three numbers reads with the name of the month. With `numeric_date="numbers"`, a date written with `/`, `.` or `-` between the numbers, with a 2-digit or a 4-digit year, reads as its three numbers in the order written. Each number reads as a cardinal. The day loses its zero, and a month or a year with a leading zero keeps each zero as a digit word. The file inserts no word between the numbers. `date_order` tells which number is the day, so with `MDY` the first number is the month. A date that does not exist, such as `31/04/2026`, stays as written.
+
+| Written | Tag | Spoken | Spoken (`numeric_date="numbers"`) |
+| --- | --- | --- | --- |
+| `08/04/2026` | `it-IT` | otto aprile duemilaventisei | otto zero quattro duemilaventisei |
+| `8/4/2026` | `it-IT` | otto aprile duemilaventisei | otto quattro duemilaventisei |
+| `21.04.2026` | `it-IT` | ventuno aprile duemilaventisei | ventuno zero quattro duemilaventisei |
+| `8-4-26` | `it-IT` | stays as written | otto quattro ventisei |
+| `31/04/2026` | `it-IT` | stays as written | stays as written |
 
 ## Sources
 

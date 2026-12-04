@@ -454,7 +454,7 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -714,10 +714,14 @@ def after_score(text: str, start: int, request: Request) -> bool:
 
 
 def zero_padded(digits: str, request: Request) -> str:
-    """The zeros of `digits` one by one, then the rest as a cardinal: `007` reads "zero zero sette"."""
+    """The zeros that start `digits` one by one, then the rest as a cardinal: `007` reads "zero zero sette", and `26`
+    reads "ventisei"."""
     rest = digits.lstrip("0")
     zeros = spell_digits(digits[:len(digits) - len(rest)], request)
-    return f"{zeros} {SPELLER.cardinal(rest, Features(), request)}" if rest else zeros
+    if not rest:
+        return zeros
+    words = SPELLER.cardinal(rest, Features(), request)
+    return f"{zeros} {words}" if zeros else words
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
@@ -922,9 +926,15 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    """A date of `DateNumbers` reads as its three numbers, in the order written. Other dates read the words of
+    chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
     `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
+    if span.recognizer == DateNumbers.name:
+        request = context.request
+        day = SPELLER.cardinal(str(int(fields["day"])), Features(), request)
+        parts = {"D": day, "M": zero_padded(fields["month"], request), "Y": zero_padded(fields["year"], request)}
+        return " ".join(parts[letter] for letter in fields["written_order"])
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
@@ -1175,6 +1185,33 @@ class DateNumeric(CoreDateNumeric):
             yield span
 
 
+DATE_NUMBERS = re.compile(r"(?<![0-9])(?<![0-9][/.-])([0-9]{1,4})([/.-])([0-9]{1,2})\2([0-9]{1,4})(?![0-9])(?![/.-][0-9])")
+
+
+@dataclass(frozen=True)
+class DateNumbers:
+    """With `numeric_date="numbers"`, a date of three numbers that a full stop, a hyphen or a slash parts, in the
+    order of `date_order`, with a 2-digit or a 4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`. The span keeps the
+    three numbers as written, in the fields `day`, `month` and `year`, and the verbalizer reads them in the order
+    written."""
+    name: str = "date_numbers"
+    form: Form = Form.DATE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.numeric_date != "numbers":
+            return
+        order = request.params.date_order
+        for match in DATE_NUMBERS.finditer(text):
+            parts = dict(zip(order, (match[1], match[3], match[4])))
+            day, month, year = parts["D"], parts["M"], parts["Y"]
+            if is_bounded(text, match.start(), match.end()) and len(year) in (2, 4) and len(day) <= 2 \
+                    and len(month) <= 2 and is_valid(None, int(month), int(day)):
+                yield Span(match.start(), match.end(), Form.DATE,
+                           FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
+                                      "month_written": "digits", "era": "", "prefix": "", "suffix": ""}),
+                           recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
@@ -1293,7 +1330,7 @@ LANGUAGE = LanguageSpec(
     cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNumbers(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
                  SHARED["word_measure"], SHARED["unit_first_measure"],
@@ -1320,6 +1357,6 @@ LANGUAGE = LanguageSpec(
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
-             "leading_zeros": frozenset({"written", "digits"})},
+             "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"})},
     not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )
