@@ -284,6 +284,15 @@ code, as in `chiama il 112` and `telefona al 113` (Wikizionario, "il": "articolo
 "al": "contrazione di a ed il"). Two years that a dash or a space joins, a number of three digits before or after a
 year, a number with full-stop groups, and a group that starts with `00` before a dash and thousands groups have no
 phone evidence: `00` is the international call prefix, not the start of an area code.
+
+`letter_names` gives the name of each letter, for the say-as `characters` reading of a run. Vocabolario Treccani gives
+17 of the names, each in the entry of the letter: c ci, d di, f effe, g gi, h acca, k cappa, m emme, p pi, q cu,
+r erre, s esse, t ti, v vu, w vu doppia, x ics, y ipsilon and z zeta (for example "Nome della consonante C, e del segno che
+la rappresenta"). Wikipedia, "Alfabeto italiano", is the only source of b bi, e e, i i, j i lunga, l elle, n enne, o o
+and u u: a silver source. The Treccani entry for "a" gives no Italian name for the letter, only "il suo nome greco
+alfa", so "a" reads "a" from the same Wikipedia table. Treccani lists "kappa", "vi", "doppia vu" and "i greca" as other
+names; the table holds the first one given. A digit of a run reads as a digit word. The file offers no `LETTERS`
+form, because it holds no syllable sets that tell an acronym from a spelled sigla.
 """
 from __future__ import annotations
 
@@ -322,6 +331,11 @@ DATA = freeze({
     "fraction_denominators": ("1000",),
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "meno", "+": "più"},
+    "letter_names": {
+        "a": "a", "b": "bi", "c": "ci", "d": "di", "e": "e", "f": "effe", "g": "gi", "h": "acca", "i": "i",
+        "j": "i lunga", "k": "cappa", "l": "elle", "m": "emme", "n": "enne", "o": "o", "p": "pi", "q": "cu", "r": "erre",
+        "s": "esse", "t": "ti", "u": "u", "v": "vu", "w": "vu doppia", "x": "ics", "y": "ipsilon", "z": "zeta",
+    },
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
     "leads": {"pag. ": "pagina"},

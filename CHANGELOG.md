@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a262](https://github.com/TigreGotico/text2spoken/tree/0.0.2a262) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a261...0.0.2a262)
+
+**Merged pull requests:**
+
+- feat\(it\): letter names, so Italian spells letter by letter [\#1021](https://github.com/TigreGotico/text2spoken/pull/1021) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a261](https://github.com/TigreGotico/text2spoken/tree/0.0.2a261) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a260...0.0.2a261)
+
 ## [0.0.2a260](https://github.com/TigreGotico/text2spoken/tree/0.0.2a260) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a259...0.0.2a260)
@@ -301,10 +313,6 @@
 ## [0.0.2a224](https://github.com/TigreGotico/text2spoken/tree/0.0.2a224) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a223...0.0.2a224)
-
-**Merged pull requests:**
-
-- fix\(pt\): read noun gender and words in capitals from own data [\#863](https://github.com/TigreGotico/text2spoken/pull/863) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a223](https://github.com/TigreGotico/text2spoken/tree/0.0.2a223) (2026-12-01)
 
