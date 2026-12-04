@@ -1743,15 +1743,22 @@ class SpaceGroups:
 class SeriesRoman:
     """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
     `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
-    apart. Any other numeral stays as written. The numeral reads as an ordinal up to `roman_ordinal_limit` and as a
-    cardinal above it. A numeral that a full stop and a capital letter follow is the initial of a name, so it stays."""
+    apart. A numeral that a word of `list_links` or a comma joins to a numeral after such a noun belongs to the same
+    noun, except a lone numeral of `roman_article_numerals`, which is as often an article: `classi I, II e III`. Any other numeral stays as written.
+    The numeral reads as an ordinal up to `roman_ordinal_limit` and as a cardinal above it, in the feminine after a
+    noun of `roman_feminine_nouns` (the role "ordinal feminine"). A lone numeral that a full stop and a capital letter
+    follow is the initial of a name, and a lone numeral of `roman_article_numerals` before a word is an article, so each stays."""
     name: str = "roman"
     form: Form = Form.ROMAN
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         after, before = frozenset(data["roman_nouns_after"]), frozenset(data["roman_nouns_before"])
-        names = frozenset(data["roman_names"])
+        names, feminine = frozenset(data["roman_names"]), frozenset(data["roman_feminine_nouns"])
+        articles = frozenset(data["roman_article_numerals"])
+        links = "|".join(map(re.escape, data["list_links"]))
+        joint = re.compile(rf" (?:{links}) |, ")
+        member_noun, member_end = None, -1
         for run in re.finditer("[IVX]+", text):
             start, end = run.span()
             value = roman.value(run.group())
@@ -1760,20 +1767,28 @@ class SeriesRoman:
             word = re.search(r"(\w+) $", text[:start])
             following = re.match(r" (\w+)", text[end:])
             initial = re.match(r"\. [A-Z]", text[end:])
-            if (word and (word.group(1).lower() in after or (word.group(1) in names and not initial))) \
+            noun = word.group(1).lower() if word and word.group(1).lower() in after else None
+            if noun is None and member_noun and run.group() not in articles and joint.fullmatch(text[member_end:start]):
+                noun = member_noun
+            article = run.group() in articles and re.match(rf" (?!(?:{links}) [IVX])\w", text[end:])
+            if noun and len(run.group()) == 1 and (initial or article):
+                continue
+            if noun or (word and word.group(1) in names and not initial) \
                     or (following and following.group(1).lower() in before):
-                role = "ordinal" if value <= data["roman_ordinal_limit"] else "cardinal"
+                member_noun, member_end = noun, end
+                role = "cardinal" if value > data["roman_ordinal_limit"] \
+                    else "ordinal feminine" if noun in feminine else "ordinal"
                 yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
                            recognizer=self.name)
 
 
 def speak_roman(span: Span, context: SpanContext) -> str:
-    """The masculine ordinal or the cardinal of the value."""
+    """The ordinal of the value, masculine unless the numeral follows a feminine noun, or the cardinal."""
     request, fields = context.request, span.fields
     digits = str(fields["value"])
-    if fields["role"] == "ordinal":
-        return request.language.spellers[Form.ORDINAL].ordinal(digits, Features(gender=GrammaticalGender.MASCULINE),
-                                                                request)
+    if fields["role"].startswith("ordinal"):
+        gender = GrammaticalGender.FEMININE if fields["role"].endswith("feminine") else GrammaticalGender.MASCULINE
+        return request.language.spellers[Form.ORDINAL].ordinal(digits, Features(gender=gender), request)
     return request.language.spellers[Form.CARDINAL].cardinal(digits, Features(), request)
 
 
