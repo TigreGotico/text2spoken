@@ -1034,6 +1034,9 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     key = span.fields["key"]
     if span.recognizer == DimensionMark.name:
         return data["dimension_word"]
+    if span.recognizer == GluedDimension.name:
+        return f" {data['dimension_word']} ".join(SPELLER.cardinal(part, Features(), request)
+                                                  for part in re.split("[^0-9]+", key))
     if span.recognizer == LetterCode.name:
         bare = request.params.letter_code == "letters"
         return " ".join(f"{letter.lower() if bare else data['letter_names'][letter.lower()]} "
@@ -1513,6 +1516,31 @@ class DimensionMark:
                                recognizer=self.name)
 
 
+@lru_cache(maxsize=4)
+def glued_dimension_pattern(marks: tuple[str, ...]) -> re.Pattern:
+    """Two or more digit runs that a mark of `dimension_marks` joins with no space."""
+    mark = "|".join(re.escape(mark) for mark in marks)
+    return re.compile(f"[0-9]+(?:(?:{mark})[0-9]+)+")
+
+
+@dataclass(frozen=True)
+class GluedDimension:
+    """`10x15`, `10×15x20`: digit runs that a mark of `dimension_marks` joins, with no unit, read with the
+    `dimension_word`. A run with a leading zero, as in `0x10` and `007x3`, a letter or a sign that touches the
+    pair, as in `a3x2`, `1920x1080p` and `10-15x20`, and a decimal next to it stay as written."""
+    name: str = "glued_dimension"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in glued_dimension_pattern(tuple(request.data["dimension_marks"])).finditer(text):
+            start, end = match.span()
+            parts = re.split("[^0-9]+", match[0])
+            if (stands_alone(text, start, end) and not any(part[0] == "0" and len(part) > 1 for part in parts)
+                    and parts[0] != "0" and all(bounded_integer(part) is not None for part in parts)):
+                yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": match[0]}),
+                           recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
@@ -1631,7 +1659,7 @@ LANGUAGE = LanguageSpec(
                  SHARED["kept_money"], SHARED["percent"], UnitRange(), DotDecimal(name="dot_measure", form=Form.MEASURE, measure=True),
                  SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
-                 KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), SHARED["fraction"],
+                 KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
                  Ordinal(), SHARED["roman"], Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
                  DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),

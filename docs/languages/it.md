@@ -140,7 +140,7 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
 
-A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written.:
+A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written. Two or more digit runs that a mark joins with no space and with no unit, as in `10x15` and `10x15x20`, read the same way. The pair stays as written when a letter, a sign or a decimal touches it, as in `a3x2`, `1920x1080p` and `3,5x2`, and when its first run is 0, as in the hexadecimal number `0x1F`:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -148,6 +148,11 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `Sono 3 x 2 pezzi.` | `it-IT` | Sono tre per due pezzi. |
 | `I raggi x sono utili.` | `it-IT` | I raggi x sono utili. |
 | `Premi x 2 volte.` | `it-IT` | Premi x due volte. |
+| `Ho stampato una foto 10x15.` | `it-IT` | Ho stampato una foto dieci per quindici. |
+| `La scatola è 10x15x20.` | `it-IT` | La scatola è dieci per quindici per venti. |
+| `Il file 1920x1080p resta.` | `it-IT` | Il file 1920x1080p resta. |
+| `Il valore 0x1F resta.` | `it-IT` | Il valore 0x1F resta. |
+| `Il valore è 3,5x2.` | `it-IT` | Il valore è 3,5x2. |
 
 A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range with no unit, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
 

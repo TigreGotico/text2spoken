@@ -1,10 +1,12 @@
-"""Italian: the sourced abbreviations of books, contracts and letters. The expected
+"""Italian: the sourced abbreviations of books, contracts and letters, and the glued dimension pair. The expected
 texts are written by hand from the readings of the sources, not read back from the code."""
 import pytest
 
 from text2spoken import NormalizationParams, normalize
 
 SPOKEN = NormalizationParams(punctuation="spoken")
+ALL = NormalizationParams(leading_zeros="digits", numeric_date="numbers", decimal_fraction="number",
+                          punctuation="spoken")
 
 READS = [
     ("Leggi il vol. 2 della raccolta.", "Leggi il volume due della raccolta."),
@@ -74,6 +76,18 @@ SENTENCE_END = [
      "Ricevuta la lettera del tre ultimo scorso punto"),
     ("Edizione riveduta, 3ª ed.", "Edizione riveduta, terza edizione.", "Edizione riveduta virgola terza edizione punto"),
 ]
+DIMENSIONS = [
+    ("Ho stampato una foto 10x15.", "Ho stampato una foto dieci per quindici."),
+    ("La scatola è 10x15x20.", "La scatola è dieci per quindici per venti."),
+    ("Ho una foto 10×15 sul tavolo.", "Ho una foto dieci per quindici sul tavolo."),
+    ("Compro una 4x4 rossa.", "Compro una quattro per quattro rossa."),
+    ("Servono piastrelle 20x20 e 30x30.", "Servono piastrelle venti per venti e trenta per trenta."),
+    ("Ho stampato una foto (10x15).", "Ho stampato una foto (dieci per quindici)."),
+]
+DIMENSIONS_STAY = ["Il codice a3x2 resta.", "Il file 1920x1080p resta.", "Il valore 3x2b resta.", "Il valore 0x1F resta.",
+                   "Il valore 0x10 resta.", "Il valore è x2.", "Il fattore è 2x.", "Il valore è 3,5x2.",
+                   "Il valore è 3x2,5.", "Il valore è 3.5x2.", "Il tubo 10-15x20 resta.", "Il valore x10x15 resta.",
+                   "Il valore 10x15x resta.", "Il valore 007x3 resta."]
 
 
 @pytest.mark.parametrize(("text", "expected"), [*READS, *CAPITALS])
@@ -117,6 +131,28 @@ def test_sentence_end_keeps_the_stop(text, expected, spoken):
     assert normalize(text, "it-IT", SPOKEN) == spoken
 
 
+@pytest.mark.parametrize(("text", "expected"), DIMENSIONS)
+def test_glued_dimension_pair_reads_per(text, expected):
+    assert normalize(text, "it-IT") == expected
+
+
+def test_glued_dimension_pair_under_all_options():
+    assert normalize("Ho stampato una foto (10x15).", "it-IT", ALL) == "Ho stampato una foto aperta parentesi dieci per quindici chiusa parentesi punto"
+    assert normalize("Il valore è 3.5x2.", "it-IT", ALL) == "Il valore è 3.5x2 punto"
+
+
+@pytest.mark.parametrize("text", DIMENSIONS_STAY)
+def test_glued_dimension_pair_stays_as_written(text):
+    assert normalize(text, "it-IT") == text
+
+
+def test_letter_code_names_leaves_the_pair_alone():
+    names = NormalizationParams(letter_code="names")
+    assert normalize("Ho una foto 10x15.", "it-IT", names) == "Ho una foto dieci per quindici."
+    assert normalize("Il codice a3x2 resta.", "it-IT", names) == "Il codice a3x2 resta."
+
+
 @pytest.mark.parametrize("tag", ["it-CH", "it-SM"])
 def test_other_varieties_read_the_same(tag):
     assert normalize("Leggi il vol. 2 della raccolta.", tag) == "Leggi il volume due della raccolta."
+    assert normalize("Ho stampato una foto 10x15.", tag) == "Ho stampato una foto dieci per quindici."
