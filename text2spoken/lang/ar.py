@@ -109,8 +109,11 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads through the
-ordinal of ovos-number-parser in the default gender, the masculine: `3` reads "الثالث".
+The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads in the default
+gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
+follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
+accusative reads as the genitive in unvowelled script. The ordinals from 100 and the ordinals of a lect come from
+ovos-number-parser, because numtag writes neither.
 
 Ryding 2005 is Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic*, Cambridge University Press. Wright
 1896 is W. Wright, *A Grammar of the Arabic Language*, 3rd edition, volume 1.
@@ -127,7 +130,7 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, plural_cat
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
                                          TimeClock, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import OvosNumberSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
@@ -389,12 +392,14 @@ LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGI
 
 class ArabicSpeller:
     """ovos-number-parser, with the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and
-    with the tag `ar` for every other request: the formal register reads the literary words. A decimal reads the
+    with the tag `ar` for every other request: the formal register reads the literary words. The ordinals from 1 to
+    99 in the tag `ar` read through numtag. A decimal reads the
     integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction reads its
     denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
     def __init__(self):
         self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
+        self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -406,7 +411,12 @@ class ArabicSpeller:
         return self.ovos.cardinal(digits, features, self._writer(request))
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.ovos.ordinal(digits, features, self._writer(request))
+        writer = self._writer(request)
+        if writer.tag == "ar" and 1 <= int(digits) <= 99:
+            case = "genitive" if features.case == OBLIQUE else NOMINATIVE
+            gender = features.gender or MASCULINE
+            return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), writer)
+        return self.ovos.ordinal(digits, features, writer)
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         return self.cardinal(digits, features, request)

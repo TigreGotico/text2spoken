@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.0.2a260](https://github.com/TigreGotico/text2spoken/tree/0.0.2a260) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a259...0.0.2a260)
+
+**Merged pull requests:**
+
+- fix\(es,de,fr\): read millilitres, milligrams and per-unit doses [\#1008](https://github.com/TigreGotico/text2spoken/pull/1008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(it\): read millilitres, milligrams and other volume and mass symbols [\#1007](https://github.com/TigreGotico/text2spoken/pull/1007) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(ar\): read ordinals 1-99 through numtag [\#1002](https://github.com/TigreGotico/text2spoken/pull/1002) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a259](https://github.com/TigreGotico/text2spoken/tree/0.0.2a259) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a258...0.0.2a259)
+
+## [0.0.2a258](https://github.com/TigreGotico/text2spoken/tree/0.0.2a258) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a257...0.0.2a258)
+
+**Merged pull requests:**
+
+- refactor\(it\): read dates and times through chronologia [\#1001](https://github.com/TigreGotico/text2spoken/pull/1001) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): 1/2 before de, do or da reads metade [\#983](https://github.com/TigreGotico/text2spoken/pull/983) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a257](https://github.com/TigreGotico/text2spoken/tree/0.0.2a257) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a256...0.0.2a257)
+
 ## [0.0.2a256](https://github.com/TigreGotico/text2spoken/tree/0.0.2a256) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a255...0.0.2a256)
@@ -283,33 +310,17 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a222...0.0.2a223)
 
-**Merged pull requests:**
-
-- fix\(ca\): read common-gender nouns in -ista in the default gender [\#857](https://github.com/TigreGotico/text2spoken/pull/857) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a222](https://github.com/TigreGotico/text2spoken/tree/0.0.2a222) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a221...0.0.2a222)
-
-**Merged pull requests:**
-
-- fix\(nl\): an amount after "om" is no clock time [\#858](https://github.com/TigreGotico/text2spoken/pull/858) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a221](https://github.com/TigreGotico/text2spoken/tree/0.0.2a221) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a220...0.0.2a221)
 
-**Merged pull requests:**
-
-- fix\(ca\): scale noun takes de only before a known noun [\#856](https://github.com/TigreGotico/text2spoken/pull/856) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a220](https://github.com/TigreGotico/text2spoken/tree/0.0.2a220) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a219...0.0.2a220)
-
-**Merged pull requests:**
-
-- fix\(ja\): keep version strings and URL paths out of JaDate [\#855](https://github.com/TigreGotico/text2spoken/pull/855) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a219](https://github.com/TigreGotico/text2spoken/tree/0.0.2a219) (2026-12-01)
 

@@ -333,7 +333,7 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min", "s"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "ml", "h", "min", "s"],
     "spaced_unit_symbols": ["s"],
     "roman_nouns_after": [
         "capitolo", "capitoli", "volume", "volumi", "tomo", "tomi", "libro", "libri", "atto", "atti", "scena", "scene",
@@ -539,7 +539,7 @@ def ends_in_scale_word(digits: str, request: Request) -> bool:
 
 @lru_cache(maxsize=None)
 def month_names(tag: str) -> tuple[str, ...]:
-    """The month names of ovos-date-parser, January first."""
+    """The month names of chronologia, January first."""
     return tuple(parsers.spoken_date(tag, month=month) for month in range(1, 13))
 
 
@@ -879,21 +879,21 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of ovos-date-parser: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    """The date words of chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
     `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
     if span.recognizer.endswith(":elided"):
         return f"{SPELLER.cardinal('1', Features(), context.request)} {reading.split(' ', 1)[1]}"
     return reading
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
-    """The time words of ovos-date-parser: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
+    """The time words of chronologia: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
     "mezzogiorno", unless the word before it is a word of `time_articles` with no form for that hour, as "le". The
     word of `time_articles` that `Clock` puts in the `prefix` field takes the form of its entry: "alle 12:00" reads "a
     mezzogiorno" and "alle 1:30" "all'una e trenta"."""
@@ -909,7 +909,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         else:
             reading = parsers.spoken_time(request.variety.tag, hour, minute)
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no time {hour}:{minute:02}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no time {hour}:{minute:02}: {error}") from error
     if not word:
         return reading
     if word[-1] in ELISION_MARKS:
@@ -1093,7 +1093,7 @@ class KeptPair:
 
 @dataclass(frozen=True)
 class DateNamed:
-    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
+    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of chronologia. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
     elided article, as in `dall'1 maggio`, takes the recognizer name `date_named:elided`, and with the degree sign
     it stays as written."""
