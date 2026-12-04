@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a264](https://github.com/TigreGotico/text2spoken/tree/0.0.2a264) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a263...0.0.2a264)
+
+**Merged pull requests:**
+
+- fix\(it\): read mcg as microgrammi and mL, cL, dL as units [\#1020](https://github.com/TigreGotico/text2spoken/pull/1020) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a263](https://github.com/TigreGotico/text2spoken/tree/0.0.2a263) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a262...0.0.2a263)
@@ -308,11 +316,6 @@
 ## [0.0.2a225](https://github.com/TigreGotico/text2spoken/tree/0.0.2a225) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a224...0.0.2a225)
-
-**Merged pull requests:**
-
-- fix\(nl\): read 3/4 as drie kwart and clock times after het is [\#870](https://github.com/TigreGotico/text2spoken/pull/870) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(es\): read 1-12 o'clock times with y and menos [\#869](https://github.com/TigreGotico/text2spoken/pull/869) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a224](https://github.com/TigreGotico/text2spoken/tree/0.0.2a224) (2026-12-01)
 

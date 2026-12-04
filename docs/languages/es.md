@@ -14,6 +14,8 @@ The file `text2spoken/lang/es.py` reads Spanish. Its number words come from `num
 
 The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, Roman numerals, dates, times, money, measures, percentages, telephone numbers, abbreviations and lexicon entries. A number agrees with its noun: `uno` takes the apocope `un` before a masculine noun, and the feminine `una` and `-ientas` before a feminine noun. A Roman numeral reads after `siglo` and after the name of a sovereign or pope in `roman_names`, such as `Felipe IV`. It reads as a masculine ordinal up to ten (`siglo II`, "siglo segundo") and as a cardinal above ten (`Luis XVI`, "Luis dieciséis"). Any other Roman numeral stays as written.
 
+A numeral that `y` or `o` joins to one after `siglos` takes the same noun: `los siglos XIX y XX`, as in the table below.
+
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Hay 21 libros.` | `es-ES` | Hay veintiún libros. |
@@ -32,6 +34,7 @@ The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, Ro
 | `Subió un 100 %.` | `es-MX` | Subió un ciento por ciento. |
 | `Cuesta 23,88 €.` | `es-MX` | Cuesta veintitrés euros con ochenta y ocho céntimos. |
 | `Fue en el siglo II.` | `es-ES` | Fue en el siglo segundo. |
+| `Los siglos XIX y XX cambiaron todo.` | `es-ES` | Los siglos diecinueve y veinte cambiaron todo. |
 | `Reinó Felipe IV aquí.` | `es-ES` | Reinó Felipe cuarto aquí. |
 | `Reinó Luis XVI aquí.` | `es-ES` | Reinó Luis dieciséis aquí. |
 | `Hay 1000000000000000000000000000000000 granos.` | `es-ES` | Hay mil quintillones de granos. |
