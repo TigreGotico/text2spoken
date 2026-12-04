@@ -121,6 +121,8 @@ DATA = freeze({
         "году": ["dative", "prepositional"], "года": ["genitive"], "годом": ["instrumental"],
         "часу": ["prepositional"], "месяце": ["prepositional"],
     },
+    "label_nouns": ["дом", "квартира", "корпус", "строение", "подъезд", "этаж", "кабинет", "комната", "офис", "палата",
+                    "аудитория", "номер", "кв", "д", "корп", "стр", "каб", "оф"],
     "feminine_nouns": ["квартире", "комнате", "школе", "книге", "улице", "стране", "семье", "неделе", "минуте",
                        "секунде", "машине", "кухне", "работе", "области", "деревне", "больнице", "библиотеке"],
     "feminine_accusatives": ["книгу", "квартиру", "комнату", "школу", "улицу", "страну", "семью", "неделю", "минуту",
@@ -399,7 +401,9 @@ def agreement(digits: str, context: SpanContext) -> Features:
     if word.lower() in request.data["feminine_accusatives"] and category == "one" and case == "nominative":
         return Features(gender=F, case="accusative")
     noun = word.lower()
-    if category != "one" and "nominative" in request.data["ordinal_nouns"].get(noun, ()):
+    label = context.before[-1].lower().rstrip(".") if context.before else ""
+    if (category != "one" and "nominative" in request.data["ordinal_nouns"].get(noun, ())
+            and label not in request.data["label_nouns"]):
         raise DeclinedReading(f"{digits} before {word}: the number may name a place in a series, or belong to the "
                               "noun before it")
     if _singular_noun(noun, request.data) and (category != "one" or (case == "nominative" and noun.endswith(("у", "ю")))):

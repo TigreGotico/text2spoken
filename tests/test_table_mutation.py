@@ -251,7 +251,7 @@ ENTRIES = {
         "whole": DELETE, "fraction_endings": "one", "decimal_denominators": "десят", "governed_cases": "до",
         "case_choices": "в", "plural_endings": "ах",
         "ordinal_endings": "м", "cardinal_endings": "ти", "elision_marks": ".", "feminine_accusatives": "книгу", "feminine_nouns": "квартире",
-        "ordinal_nouns": "веке", "oblique_nouns": "человеку", "adjective_endings": "ый", "before_vtor": "в", "before_vowel": "о",
+        "ordinal_nouns": "веке", "label_nouns": "дом", "oblique_nouns": "человеку", "adjective_endings": "ый", "before_vtor": "в", "before_vowel": "о",
         "feminine_abbreviations": "л.с", "percent": "noun", "currencies": "USD", "scales": "млн", "scale_nouns": "миллион",
         "units": "кг", "titles": "проф.", "abbreviations": "р-н",
     },
