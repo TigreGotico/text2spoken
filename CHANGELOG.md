@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a275](https://github.com/TigreGotico/text2spoken/tree/0.0.2a275) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a274...0.0.2a275)
+
+**Merged pull requests:**
+
+- refactor: decimals with trailing zeros read through numtag [\#1057](https://github.com/TigreGotico/text2spoken/pull/1057) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a274](https://github.com/TigreGotico/text2spoken/tree/0.0.2a274) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a273...0.0.2a274)
@@ -313,7 +321,6 @@
 **Merged pull requests:**
 
 - test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: regenerate the forms-per-language figure [\#907](https://github.com/TigreGotico/text2spoken/pull/907) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
 
