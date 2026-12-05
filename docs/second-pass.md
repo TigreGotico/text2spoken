@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the guarantee that a second normalize call on the output of a first call changes nothing, and the known limits where it does not.
-source: tests/test_rows.py:test_row_is_idempotent, tests/known_limits.py:known_limit, tests/test_review_rules.py, tests/test_letters.py, tests/test_core_open_issues.py
+source: tests/test_rows.py:test_row_is_idempotent, tests/known_limits.py:known_limit, tests/test_review_rules.py, tests/test_letters.py, tests/test_emoji.py, tests/test_core_open_issues.py
 generated: no
 verify: `python scripts/check_doc_page.py docs/second-pass.md`
 see: how-it-works.md, how-it-reads.md, development.md
@@ -21,7 +21,7 @@ True
 
 ## The guarantee
 
-For the same tag and params, `normalize(normalize(text, tag, params), tag, params)` equals `normalize(text, tag, params)`. The row test `tests/test_rows.py::test_row_is_idempotent` checks this for each row of `tests/data`, in each language file, with the params of the row. Random-text tests check it for English, Portuguese and French with the default params, and for English and Portuguese with the `LETTERS` form on. The one exception is a text in a known limit below.
+For the same tag and params, `normalize(normalize(text, tag, params), tag, params)` equals `normalize(text, tag, params)`. The row test `tests/test_rows.py::test_row_is_idempotent` checks this for each row of `tests/data`, in each language file, with the params of the row. Random-text tests check it for English, Portuguese and French with the default params, for English and Portuguese with the `LETTERS` form on, and for the languages of `tests/test_emoji.py` with the `EMOJI` form on. The only exceptions are the texts in a known limit below.
 
 A known limit has one cause. A word of a reading becomes the key or the context of another form on the second pass. An address keeps some written forms inside its reading, and the second pass reads them. The `LETTERS` form can spell a run, and the second pass then reads a neighbour of the run that waited on a joined character.
 
@@ -39,6 +39,7 @@ Each row gives a text, its reading on the first pass, and its reading on the sec
 | An address keeps a Roman numeral as written, and the second pass reads it | `Chapter XIV٢http://x` | `en-GB` | Chapter XIV two aitch tee tee pee colon slash slash ex | Chapter Fourteen two aitch tee tee pee colon slash slash ex | `known_limit` and the random-text tests |
 | A currency sign that starts an address stays as written in its reading, and the second pass reads it with the number before the address as money | `Pay 2,51 €m.www.x.in` | `en-GB` | Pay 2,51 € em dot double-u double-u double-u dot ex dot i en | Pay two euros and fifty-one cents em dot double-u double-u double-u dot ex dot i en | rows `en-595`, `en-596` |
 | A currency sign between a range and another sign keeps the range as written, and the second pass reads it | `0–2$€0` | `en-GB` | 0–2$zero euros | zero to two$zero euros | [Money, units and symbols](money-units-and-symbols.md) |
+| A currency sign at the end of an address stays as written in the address, and the second pass reads it with the number next to it | `x@€ 08` | `en-GB` | ex at € 08 | ex at eight euros | [English](languages/en.md#currency-signs-next-to-other-text) |
 
 With the `LETTERS` form on, one more limit holds. A number that a joining character ties to other text stays as written on the first pass. The first pass spells the run next to it, and the second pass reads the number:
 
@@ -48,7 +49,19 @@ With the `LETTERS` form on, one more limit holds. A number that a joining charac
 
 With the form off, a second pass changes nothing for this text.
 
-The pages of the languages list the same cases for their languages: [English](languages/en.md#addresses-on-a-second-pass) and [Portuguese](languages/pt.md#edge-cases).
+A caller lexicon is a third limit. A lexicon key matches the text as written, and an address keeps an emoji sequence whole, so the key does not match in the address. The reading of the address puts a space before the sequence, and the second pass then reads the key. `tests/test_emoji.py::test_normalize_with_the_form_on_is_idempotent_on_random_text` excuses this break. [Addresses, letters and emoji](addresses-letters-and-emoji.md#limits-of-the-emoji-form) shows the case with the form on:
+
+```python
+>>> from text2spoken import FrozenMap, NormalizationParams
+>>> grin = NormalizationParams(lexicon=FrozenMap({"en": FrozenMap({"😀": "grin"})}))
+>>> once = normalize("x.org😀", "en-GB", grin)
+>>> once
+'ex dot org 😀'
+>>> normalize(once, "en-GB", grin)
+'ex dot org grin'
+```
+
+The pages of English and Portuguese list these cases with the reason for each, and more cases of their languages: [English](languages/en.md#addresses-on-a-second-pass) and [Portuguese](languages/pt.md#edge-cases).
 
 ## Open defects
 
