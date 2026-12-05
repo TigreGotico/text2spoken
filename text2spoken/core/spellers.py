@@ -15,10 +15,10 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Protocol
 
 from text2spoken.core import parsers
-from text2spoken.core.language import cldr_locale, language_file, rbnf_locales
+from text2spoken.core.language import cldr_locale, language_file, rbnf_locales, resolve
 from text2spoken.core.spans import Features
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import GrammaticalGender
+from text2spoken.params import GrammaticalGender, NormalizationParams
 
 if TYPE_CHECKING:
     from unicode_rbnf import RbnfEngine
@@ -29,6 +29,24 @@ if TYPE_CHECKING:
 def words(text: str) -> str:
     """Speller output as words separated by single spaces; a comma between words is written style, not a word."""
     return " ".join(text.replace(",", " ").split())
+
+
+@lru_cache(maxsize=None)
+def scale_words(speller: NumberSpeller, tag: str) -> frozenset[str]:
+    """The scale nouns that numtag writes after a number, as "milió" and "milions". A thousand of a scale, as in
+    "dos mil bilions", adds no noun. The list stops where numtag writes no scale noun."""
+    request = resolve(tag, NormalizationParams())
+    words = set()
+    for power in range(6, DIGIT_BOUND, 3):
+        try:
+            readings = [speller.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
+        except DeclinedReading:
+            break
+        if all(len(reading) == 2 for reading in readings):
+            words.update(reading[1] for reading in readings)
+        elif any(reading[-1] not in words for reading in readings):
+            break
+    return frozenset(words)
 
 
 class NumberSpeller(Protocol):

@@ -1404,8 +1404,15 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return words
 
 
+def check_sign(sign: str, request: Request) -> None:
+    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
+    if sign and sign not in request.data["sign_words"]:
+        raise DeclinedReading(f"no word for the sign {sign!r}")
+
+
 def signed(words: str, sign: str, request: Request) -> str:
     """The words of a number after the word of its sign in `sign_words`."""
+    check_sign(sign, request)
     return f"{request.data['sign_words'][sign]} {words}" if sign else words
 
 
@@ -1833,6 +1840,98 @@ class SpaceGroups:
 
 
 @dataclass(frozen=True)
+class Year:
+    """A year from 1000 to 2099 (section 4.2): after a year word, as in `In 1984`; two years that a range mark
+    joins, the lower one first, as in `1939-1945`, or a year and a higher two-digit end after a year word, as in
+    `during 1939-45`; and a number that a link joins to a year, as in `In 1066 and 1215`. A comma alone links
+    only inside a list that a link word ends, as in `In 1066, 1215 and 1415`.
+
+    A count read as a year is wrong, so the follower of a linked list decides for all its years, and a range is
+    one link of a list. A lowercase word that is not in `function_words` blocks them, as in `in 1234 steps`, and
+    so do a symbol of the unit table in any case, another unit symbol in its own case, an operator and a dimension
+    mark, as in `in 2048 MB`, `in 2020 mA` and `in 1920 × 1080`. The symbols that match in any case are
+    `unit_symbols`, or the keys of `units` when a file has no `unit_symbols`. An acronym that only matches a unit
+    symbol in another case, such as `EV` or `MA`, is a capitalised name, so `In 2023 EV sales rose.` keeps its year."""
+    name: str = "year"
+    form: Form = Form.YEAR
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return join_ranges(self._years(text, tokens, request), text, request)
+
+    def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        year_words = frozenset(data["year_words"])
+        function_words = frozenset(data["function_words"])
+        marks = frozenset(data["range_marks"])
+        units = unit_table(request)
+        listed = frozenset(symbol.lower() for symbol in data["unit_symbols" if "unit_symbols" in data else "units"])
+        signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
+        word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
+                   and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
+
+        def year(number: Number) -> bool:
+            return number.end - number.start == 4 and 1000 <= int(number.integer) <= 2099
+
+        def after_year_word(number: Number) -> bool:
+            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
+            return bool(before) and before[0].lower() in year_words
+
+        def free(end: int) -> bool:
+            start = end
+            while start < len(text) and text[start].isspace():
+                start += 1
+            if start in (end, len(text)):
+                return True
+            stop = start
+            while stop < len(text) and not text[stop].isspace():
+                stop += 1
+            follower = text[start:stop].rstrip(".,;:!?)")
+            if (text[start] in signs and not text[start].isalpha()) or follower in units or follower.lower() in listed:
+                return False
+            stop = start
+            while stop < len(text) and text[stop].isalpha():
+                stop += 1
+            word = text[start:stop]
+            return not word.islower() or word in function_words
+
+        claimed = {}
+        partners = {}
+        for first, second in zip(numbers, numbers[1:]):
+            if not (year(first) and text[first.end:second.start] in marks):
+                continue
+            if year(second) and int(first.integer) < int(second.integer):
+                claimed |= {first: first.integer, second: second.integer}
+                partners |= {first: second, second: first}
+            elif (second.end - second.start == 2 and int(first.integer) % 100 < int(second.integer)
+                  and after_year_word(first)):
+                claimed |= {first: first.integer, second: first.integer[:2] + second.integer}
+                partners |= {first: second, second: first}
+        chains: list[list[Number]] = []
+        for number in numbers:
+            if not (year(number) or number in claimed):
+                continue
+            gap = text[chains[-1][-1].end:number.start] if chains else ""
+            if chains and (gap == ", " or word_link.fullmatch(gap) or partners.get(number) is chains[-1][-1]):
+                chains[-1].append(number)
+            elif number in claimed or after_year_word(number):
+                chains.append([number])
+        for chain in chains:
+            while len(chain) > 1 and text[chain[-2].end:chain[-1].start] == ", ":
+                chain.pop()
+            if free(chain[-1].end):
+                claimed |= {number: number.integer for number in chain if number not in claimed}
+            else:
+                for number in chain:
+                    claimed.pop(number, None)
+        for number, digits in claimed.items():
+            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
+                       recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class SeriesRoman:
     """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
     `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
@@ -1892,5 +1991,5 @@ RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
                               Percent(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
-                              SpaceGroups(), SeriesRoman(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
+                              SpaceGroups(), SeriesRoman(), Year(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""

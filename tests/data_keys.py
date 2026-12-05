@@ -196,6 +196,8 @@ SHAPES: dict[str, Shape] = {
     "label_determiners": WORDS,
     "decimal_unit_symbols": WORDS,
     "units": map_of(word, anything),
+    "year_words": WORDS,
+    "year_links": WORDS,
 }
 """Each key that the core reads, with its shape. A shape names only what the core reads: the value of a unit is
 for the verbalizers of the file, so the core reads the unit names only."""
@@ -235,6 +237,8 @@ READERS: dict[str, frozenset[str]] = {
                               "unjoined_symbols", "decimal_unit_symbols", "units", "number_marks", "elision_marks",
                               "symbols"}),
     "unit_first_measure": frozenset({"unit_first_symbols", "label_determiners", "number_marks", "symbols"}),
+    "year": frozenset({"year_words", "year_links", "function_words", "range_marks", "range_word", "number_marks",
+                       "units", "unit_symbols", "unit_aliases", "operators", "dimension_marks"}),
     "color": frozenset({"color_words"}),
     "electronic": frozenset({"electronic_schemes", "electronic_tlds"}),
     "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds",

@@ -148,10 +148,10 @@ from text2spoken.core.recognizers import (
     Range,
     Telephone,
     TimeClock,
+    Year,
     _affixes,
     _scale,
     amount_words,
-    join_ranges,
     number_gaps,
     numbers_in,
     signed,
@@ -162,7 +162,7 @@ from text2spoken.core.recognizers import (
     speak_lexicon,
     speak_mixed_half,
 )
-from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, spell_digits
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import (
@@ -1670,95 +1670,6 @@ class FrenchPercent(Percent):
             if "‰" in written or "%o" in written:
                 span = replace(span, fields=FrozenMap({**span.fields, "sign_position": "permille"}))
             yield span
-
-
-@dataclass(frozen=True)
-class Year:
-    """A year from 1000 to 2099 (design section 4.2): after a year word, as in `en 1984`; two years that a range
-    mark joins, the lower one first, as in `1939-1945`, or a year and a higher two-digit end after a year word, as
-    in `en 1939-45`; and a number that a link joins to a year, as in `en 1066 et 1215`. A comma alone links only
-    inside a list that a link word ends, as in `en 1066, 1215 et 1415`.
-
-    A count read as a year is wrong, so the follower of a linked list decides for all its years, and a range is
-    one link of a list. A lowercase word that is not in `function_words` blocks them, as in `en 1234 étapes`, and
-    so do a unit of the units table in any case, an operator and a dimension mark, as in `en 2048 Mo` and
-    `en 1920 × 1080`. The rule is the year rule of `en.py`, read with the French tables."""
-    name: str = "year"
-    form: Form = Form.YEAR
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        return join_ranges(self._years(text, tokens, request), text, request)
-
-    def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        data = request.data
-        year_words = frozenset(data["year_words"])
-        function_words = frozenset(data["function_words"])
-        marks = frozenset(data["range_marks"])
-        units = frozenset(unit.lower() for unit in data["units"])
-        signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
-        word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens, request.memo)
-        breaks = clause_breaks(text)
-        numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
-                   and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
-
-        def year(number: Number) -> bool:
-            return number.end - number.start == 4 and 1000 <= int(number.integer) <= 2099
-
-        def after_year_word(number: Number) -> bool:
-            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            return bool(before) and before[0].lower() in year_words
-
-        def free(end: int) -> bool:
-            start = end
-            while start < len(text) and text[start].isspace():
-                start += 1
-            if start in (end, len(text)):
-                return True
-            stop = start
-            while stop < len(text) and not text[stop].isspace():
-                stop += 1
-            follower = text[start:stop].rstrip(".,;:!?)")
-            if (text[start] in signs and not text[start].isalpha()) or follower.lower() in units:
-                return False
-            stop = start
-            while stop < len(text) and text[stop].isalpha():
-                stop += 1
-            word = text[start:stop]
-            return not word.islower() or word in function_words
-
-        claimed = {}
-        partners = {}
-        for first, second in zip(numbers, numbers[1:]):
-            if not (year(first) and text[first.end:second.start] in marks):
-                continue
-            if year(second) and int(first.integer) < int(second.integer):
-                claimed |= {first: first.integer, second: second.integer}
-                partners |= {first: second, second: first}
-            elif (second.end - second.start == 2 and int(first.integer) % 100 < int(second.integer)
-                  and after_year_word(first)):
-                claimed |= {first: first.integer, second: first.integer[:2] + second.integer}
-                partners |= {first: second, second: first}
-        chains: list[list[Number]] = []
-        for number in numbers:
-            if not (year(number) or number in claimed):
-                continue
-            gap = text[chains[-1][-1].end:number.start] if chains else ""
-            if chains and (gap == ", " or word_link.fullmatch(gap) or partners.get(number) is chains[-1][-1]):
-                chains[-1].append(number)
-            elif number in claimed or after_year_word(number):
-                chains.append([number])
-        for chain in chains:
-            while len(chain) > 1 and text[chain[-2].end:chain[-1].start] == ", ":
-                chain.pop()
-            if free(chain[-1].end):
-                claimed |= {number: number.integer for number in chain if number not in claimed}
-            else:
-                for number in chain:
-                    claimed.pop(number, None)
-        for number, digits in claimed.items():
-            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
-                       recognizer=self.name)
 
 
 @dataclass(frozen=True)

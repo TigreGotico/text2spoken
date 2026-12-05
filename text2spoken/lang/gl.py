@@ -110,22 +110,21 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
-from functools import lru_cache
 
 from text2spoken.core.currencies import currency_name, currency_table
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, resolve
+from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import written_amount
-from text2spoken.core.recognizers import (SHARED, Money, SpaceGroups, numbers_in, signed as core_signed,
+from text2spoken.core.recognizers import (SHARED, Money, SpaceGroups, numbers_in, check_sign, signed,
                                           speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
                                           speak_decimal as core_speak_decimal, speak_lexicon,
                                           speak_percent as core_speak_percent, written_shapes)
 from text2spoken.core.spans import Features, Span, SpanContext
-from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, bounded_integer, scale_words
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.tokens import Token, digit_script, fold_digits
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -237,7 +236,7 @@ def feminine(masculine: str) -> str | None:
         else:
             changed = word
         following = words[index + 1] if index + 1 < len(words) else ""
-        if changed != word and following in scale_words():
+        if changed != word and following in scale_words(SPELLER, "gl-ES"):
             changed = word
         elif changed != word and following == "mil":
             return None
@@ -248,24 +247,6 @@ def feminine(masculine: str) -> str | None:
 def gendered(words: str) -> bool:
     """Whether the words of a cardinal change in the feminine, or have no feminine that the file gives."""
     return feminine(words) != words
-
-
-@lru_cache(maxsize=1)
-def scale_words() -> frozenset[str]:
-    """The scale nouns that numtag writes after a number: "millón", "millóns". The list stops where numtag writes no
-    scale noun."""
-    request = resolve("gl-ES", NormalizationParams())
-    words = set()
-    for power in range(6, DIGIT_BOUND, 3):
-        try:
-            readings = [SPELLER.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
-        except DeclinedReading:
-            break
-        if all(len(reading) == 2 for reading in readings):
-            words.update(reading[1] for reading in readings)
-        elif any(reading[-1] not in words for reading in readings):
-            break
-    return frozenset(words)
 
 
 def counted(digits: str, gender: str | None, request: Request) -> str:
@@ -281,7 +262,7 @@ def counted(digits: str, gender: str | None, request: Request) -> str:
 
 def before_noun(words: str, noun: str) -> str:
     """The number words and the noun, with de after a scale noun: "tres millóns de quilómetros"."""
-    return f"{words} de {noun}" if words.split()[-1] in scale_words() else f"{words} {noun}"
+    return f"{words} de {noun}" if words.split()[-1] in scale_words(SPELLER, "gl-ES") else f"{words} {noun}"
 
 
 def gender_of(word: str, request: Request) -> GrammaticalGender | None:
@@ -304,18 +285,6 @@ def counted_gender(context: SpanContext) -> GrammaticalGender | None:
         return context.hint.gender
     found = gender_of(context.after[0], context.request) if context.after else None
     return found or context.request.params.default_gender.get(LANGUAGE.code)
-
-
-def check_sign(sign: str, request: Request) -> None:
-    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
-    if sign and sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign!r}")
-
-
-def signed(words: str, sign: str, request: Request) -> str:
-    """The words of a number after the word of its sign."""
-    check_sign(sign, request)
-    return core_signed(words, sign, request)
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:

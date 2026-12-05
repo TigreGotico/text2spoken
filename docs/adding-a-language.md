@@ -403,6 +403,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |
 | `space_groups` | `CARDINAL` | none | none |
 | `roman` | `ROMAN` | `roman_names`, `roman_nouns_after`, `roman_feminine_nouns`, `roman_article_numerals`, `roman_nouns_before`, `roman_ordinal_limit`, `list_links` | none |
+| `year` | `YEAR` | `dimension_marks`, `number_marks`, `operators`, `unit_symbols`, `units`, `year_links`, `year_words` | `function_words`, `range_marks`, `range_word`, `unit_aliases` |
 | `color` | `COLOR` | `color_words` | none |
 | `electronic` | `ELECTRONIC` | none | `electronic_schemes`, `electronic_tlds` |
 | `letters` | `LETTERS` | `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_label_nouns`, `letter_runs`, `letter_words` |
