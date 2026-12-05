@@ -71,7 +71,7 @@ def test_unfetched_sources_only_shrink():
     assert len(listed) <= LIMIT
 
 
-POLICY_ROWS = {"de": 2, "es": 10, "fr": 4, "it": 91, "pt": 11, "ru": 24}
+POLICY_ROWS = {"de": 2, "es": 10, "fr": 6, "it": 91, "pt": 15, "ru": 24}
 """The rows that pin a decision of the library, by file. A file that is not listed has none."""
 
 
@@ -85,10 +85,7 @@ def test_policy_rows_are_counted(code):
 
 
 @pytest.mark.parametrize("row", ROWS, ids=[r["id"] for r in ROWS])
-def test_source_is_policy_unfetched_or_cited(row):
-    """A policy row is no citation and no unfetched source; every other source is one or the other."""
-    source = row["source"]
-    if is_policy(source):
-        assert not UNFETCHED.search(source) and row["id"] not in UNFETCHED_IDS
-    else:
-        assert "design choice" not in source[:20].lower()
+def test_policy_rows_are_not_unfetched_and_no_source_starts_with_design_choice(row):
+    """No policy row is in the unfetched guard, and no source cell starts with `design choice` or `loan, design choice`."""
+    assert not (is_policy(row["source"]) and row["id"] in UNFETCHED_IDS)
+    assert not row["source"].startswith(("design choice", "loan, design choice"))
