@@ -976,7 +976,7 @@ class WordMeasure:
         gap = text.find(" ")
         while gap != -1:
             unit = next(units_at(text, gap + 1, request), None)
-            if unit in listed and is_bounded(text, gap + 1, gap + 1 + len(unit)):
+            if unit in listed and not text[gap - 1:gap].isdigit() and is_bounded(text, gap + 1, gap + 1 + len(unit)):
                 mention = _number_words(text, request).get(gap)
                 if mention is not None:
                     integer, _, fraction = mention.value.partition(".")
