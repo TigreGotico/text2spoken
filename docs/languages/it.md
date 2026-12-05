@@ -94,6 +94,35 @@ A title reads as the word that stands before a name, in lowercase, and takes a c
 | `Gentilissima Dott. Neri, le scrivo.` | `it-IT` | Gentilissima dottoressa Neri, le scrivo. |
 | `Come nota Prof. Rossi, il dato è basso.` | `it-IT` | Come nota Prof. Rossi, il dato è basso. |
 
+An abbreviation of a book, a contract or a letter reads as its word, in lowercase, and takes a capital only where a clause starts. The capitals of the written form do not carry over, so `FIG. 3` and `fig. 3` read the same. The word replaces the abbreviation and its full stop, so `punctuation="spoken"` reads no "punto" for it. Most abbreviations read only where a condition holds, because the short form is also a word or another abbreviation:
+
+| Written | Reads | Condition |
+| --- | --- | --- |
+| `vol.`, `art.`, `tab.`, `fig.`, `cap.`, `pag.` | volume, articolo, tabella, figura, capitolo, pagina | A number or a Roman numeral follows, as in `cap. IV`. `cap.`, `vol.` and `art.` read a Roman numeral as an ordinal, as their full words do. `cap.` before a name is "capitano". |
+| `voll.`, `artt.`, `tabb.`, `figg.`, `capp.`, `pagg.` | volumi, articoli, tabelle, figure, capitoli, pagine | A digit follows. |
+| `n.`, `nn.`, `par.`, `parr.`, `all.`, `ca.` | numero, numeri, paragrafo, paragrafi, allegato, circa | A digit follows. `N. Rossi` stays. |
+| `es.` | esempio | `ad` or `per` comes before it, an opening bracket comes before it, or a colon follows it. |
+| `ed.` | edizione | An ordinal mark comes before it, as in `3ª ed.`, or a year follows it. |
+| `u.s.`, `p.v.`, `c.m.` | ultimo scorso, prossimo venturo, corrente mese | A number or a month name comes before it, as in `il 5 c.m.`. |
+| `p. es.`, `p.es.`, `cfr.`, `s.d.`, `N.B.` | per esempio, confronta, senza data, nota bene | None. |
+| `sigg.` | signori | A name follows. |
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Leggi il vol. 2 della raccolta.` | `it-IT` | Leggi il volume due della raccolta. |
+| `Leggi gli artt. 5 e 7 del contratto.` | `it-IT` | Leggi gli articoli cinque e sette del contratto. |
+| `Vedi l'art. IV del contratto.` | `it-IT` | Vedi l'articolo quarto del contratto. |
+| `Compra frutta, p. es. mele.` | `it-IT` | Compra frutta, per esempio mele. |
+| `Ti ho scritto il 3 u.s. per la consegna.` | `it-IT` | Ti ho scritto il tre ultimo scorso per la consegna. |
+| `Abito in via Roma n. 5.` | `it-IT` | Abito in via Roma numero cinque. |
+| `Il cap. Bianchi comanda la nave.` | `it-IT` | Il cap. Bianchi comanda la nave. |
+| `Una mela, es. questa.` | `it-IT` | Una mela, es. questa. |
+| `Edizione riveduta, 3ª ed.` | `it-IT` | Edizione riveduta, terza edizione. |
+
+The keys `s.d.`, `u.s.`, `p.v.`, `c.m.` and `ed.` are in `sentence_final`: before a capital letter or at the end of the text, the full stop of the sentence stays, as in the last example above. The conditions are the lists of `abbreviation_guards`. A key with a list reads only where one condition of the list holds, and a key with no list reads everywhere.
+
+Sources: Vocabolario Treccani, entries "vol", "art", "tab", "pagina", "esempio", "cfr", "sig", "u.s.", "p.v.", "c.m." and "s.d."; Enciclopedia dell'Italiano Treccani (2010), "Abbreviazioni"; E. Bustreo, *Tesi di laurea step by step*, Hoepli 2015, table "Abbreviazioni".
+
 A day and a month, as `13/11`, read as a date only after a word of `date_words`, such as `il` and `dal`, and only when the day is above 12. With a day of 12 or below, the pair can be a fraction, a time signature, a day range or a rating, as in `il 4/4`, so it stays as written. `24/7` also stays as written:
 
 | Written | Tag | Spoken |
@@ -111,7 +140,7 @@ A unit symbol of two letters or more reads after a number written in words, as i
 | `Peso kg 70.` | `it-IT` | Peso chilogrammi settanta. |
 | `Lunghezza mm 1.` | `it-IT` | Lunghezza millimetri uno. |
 
-A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written:
+A mark of `dimension_marks`, as `x`, with one space on each side reads "per" between two numbers or two measures, as it does in `12x8 mm`. With a number or a measure on one side only, it stays as written. Two or more digit runs that a mark joins with no space and with no unit, as in `10x15` and `10x15x20`, read the same way. The pair stays as written when a letter, a sign or a decimal touches it, as in `a3x2`, `1920x1080p` and `3,5x2`, and when its first run is 0, as in the hexadecimal number `0x1F`:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -119,6 +148,11 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `Sono 3 x 2 pezzi.` | `it-IT` | Sono tre per due pezzi. |
 | `I raggi x sono utili.` | `it-IT` | I raggi x sono utili. |
 | `Premi x 2 volte.` | `it-IT` | Premi x due volte. |
+| `Ho stampato una foto 10x15.` | `it-IT` | Ho stampato una foto dieci per quindici. |
+| `La scatola è 10x15x20.` | `it-IT` | La scatola è dieci per quindici per venti. |
+| `Il file 1920x1080p resta.` | `it-IT` | Il file 1920x1080p resta. |
+| `Il valore 0x1F resta.` | `it-IT` | Il valore 0x1F resta. |
+| `Il valore è 3,5x2.` | `it-IT` | Il valore è 3,5x2. |
 
 A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range with no unit, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
 
@@ -241,7 +275,7 @@ With the option on, three more shapes read as their numbers. The day loses its z
 
 By default a letter with digits, as `L4`, stays as written. With `letter_code="names"` or `"letters"`, a token that holds only single letters and digit runs, with at least one of each, reads as words: `A4`, `3D`, `B2B`, `H1N1`, `4K` and `b800`. Each letter reads as its name and each digit run reads as a number, so `T12` reads `ti dodici` and `b800` reads `bi ottocento`. A zero at the start of a run reads as a digit word, so `T02` reads `ti zero due`. The letter can be a capital or not. With `letter_code="letters"`, the letter stays as the bare lowercase letter and only the digit runs read as numbers: `L4` reads `l quattro`. Codes that a hyphen or one space parts read one after the other.
 
-A token with two letters in a row, as `USB3x`, `CO2`, `mp3`, `2nd` and `10am`, stays as written, because a run of letters can be a word. A token stays as written when another form reads it, as the measure `5m`, the clock time `15h30` and the dimension `3x2`: a digit run, one letter of `unit_symbols` or `dimension_marks`, and a digit run stay as written. A token in an e-mail address, a link, a hex colour, a hashtag or a name with `_` stays as written. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
+A token with two letters in a row, as `USB3x`, `CO2`, `mp3`, `2nd` and `10am`, stays as written, because a run of letters can be a word. A token stays as written when another form reads it, as the measure `5m` and the dimension `3x2`. A digit run, one letter of `unit_symbols`, and a digit run, as `15h30`, stay as written. A token in an e-mail address, a link, a hex colour, a hashtag or a name with `_` stays as written. The KIParla corpus conventions for the transcription of speech write the letter names as separate words and the digits as words: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`".
 
 | Written | Tag | Spoken | Spoken (`letter_code="names"`) |
 | --- | --- | --- | --- |
@@ -354,7 +388,7 @@ A mark reads as punctuation only when no other reading owns it. The option reads
 | `1.200` | `it-IT` | milleduecento | milleduecento |
 | `S.p.A.` | `it-IT` | stays as written | stays as written |
 | `vedi art. 5` | `it-IT` | vedi articolo cinque | vedi articolo cinque |
-| `n. 3` | `it-IT` | n. tre | n. tre |
+| `vedi n. 3` | `it-IT` | vedi numero tre | vedi numero tre |
 | `alle 15.30` | `it-IT` | alle quindici e trenta | alle quindici e trenta |
 | `il 12/03/2024` | `it-IT` | il dodici marzo duemilaventiquattro | il dodici marzo duemilaventiquattro |
 | `1/2 litro` | `it-IT` | mezzo litro | mezzo litro |

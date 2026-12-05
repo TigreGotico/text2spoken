@@ -1824,7 +1824,8 @@ class SeriesRoman:
     """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
     `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
     apart. A numeral that a word of `list_links` or a comma joins to a numeral after such a noun belongs to the same
-    noun, except a lone numeral of `roman_article_numerals`, which is as often an article: `classi I, II e III`. Any other numeral stays as written.
+    noun, except a lone numeral of `roman_article_numerals`, which is as often an article: `classi I, II e III`. A noun of the
+    list may end in a full stop, as an abbreviation does. Any other numeral stays as written.
     The numeral reads as an ordinal up to `roman_ordinal_limit` and as a cardinal above it, in the feminine after a
     noun of `roman_feminine_nouns` (the role "ordinal feminine"). A lone numeral that a full stop and a capital letter
     follow is the initial of a name, and a lone numeral of `roman_article_numerals` before a word is an article, so each stays."""
@@ -1844,7 +1845,7 @@ class SeriesRoman:
             value = roman.value(run.group())
             if value is None or value > 39 or not is_bounded(text, start, end):
                 continue
-            word = re.search(r"(\w+) $", text[:start])
+            word = re.search(r"(\w+\.?) $", text[:start])
             following = re.match(r" (\w+)", text[end:])
             initial = re.match(r"\. [A-Z]", text[end:])
             noun = word.group(1).lower() if word and word.group(1).lower() in after else None
