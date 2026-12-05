@@ -578,7 +578,7 @@ class BasqueTime:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         time_words = frozenset(data["time_words"])
         time_verbs = frozenset(data["time_verbs"])

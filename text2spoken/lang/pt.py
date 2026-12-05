@@ -1530,7 +1530,7 @@ class Clock(TimeClock):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         own = [*self._ranges(text, tokens, request), *self._marked(text, request)]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         day_ends = []
         for match in re.finditer("24:00", text):
             start, end = match.span()
@@ -1550,7 +1550,7 @@ class Clock(TimeClock):
     @staticmethod
     def _contracted(text: str, tokens: Sequence[Token], spans: list[Span], request: Request) -> list[Span]:
         contractions = request.data["time_contractions"]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         out: list[Span] = []
         books = request.data["bible_books"]
         for span in spans:
@@ -1703,7 +1703,7 @@ class Clock(TimeClock):
         data = request.data
         time = "([0-9][0-9]?)(?:h([0-9][0-9])?|:([0-9][0-9]))"
         marks = "|".join(map(re.escape, data["range_marks"]))
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         time_words = frozenset(word.lower() for word in data["time_words"])
         pair = re.compile(f"{time}(?:{marks}){time}")
         for chain in re.finditer(f"{time}(?:(?:{marks}){time})+", text):
@@ -2001,7 +2001,7 @@ class PointDecimal(CoreDecimal):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         points = _point_starts(text, request)
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         names = _unit_names(request.variety.tag, unit_table(request), joined_table(request))
         for span in super().find(text, tokens, request):
             if span.start + len(span.fields["prefix"]) not in points:
@@ -2323,7 +2323,7 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         links = frozenset(link.lower() for link in data["list_links"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         clauses = capital_clauses(text, request)
         members: dict[int, str] = {}

@@ -501,7 +501,7 @@ class ListedFraction:
         if not spans:
             return
         data, nouns = request.data, noun_readings()
-        words, breaks = context_words(tokens), clause_breaks(text)
+        words, breaks = context_words(tokens, request.memo), clause_breaks(text)
         for span in spans:
             fields = span.fields
             numerator, denominator = fields["numerator"], fields["denominator"]
