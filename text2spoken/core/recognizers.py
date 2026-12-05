@@ -1978,5 +1978,5 @@ RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
                               Percent(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
-                              SpaceGroups(), SeriesRoman(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
+                              SpaceGroups(), SeriesRoman(), Year(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""
