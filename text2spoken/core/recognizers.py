@@ -708,7 +708,7 @@ class TimeClock:
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         time_words = frozenset(w.lower() for w in data.get("time_words", ()))
         time_leads = tuple(tuple(lead.split()) for lead in data.get("time_leads", ()))
@@ -976,7 +976,7 @@ class WordMeasure:
         gap = text.find(" ")
         while gap != -1:
             unit = next(units_at(text, gap + 1, request), None)
-            if unit in listed and is_bounded(text, gap + 1, gap + 1 + len(unit)):
+            if unit in listed and not text[gap - 1:gap].isdigit() and is_bounded(text, gap + 1, gap + 1 + len(unit)):
                 mention = _number_words(text, request).get(gap)
                 if mention is not None:
                     integer, _, fraction = mention.value.partition(".")
@@ -1054,12 +1054,13 @@ def _linked(text: str, end: int, marks: Sequence[str], by_start: dict[int, Numbe
     return None
 
 
-def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]]) -> tuple[Word, ...]:
+def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]],
+                  memo: dict) -> tuple[Word, ...]:
     """The context words of the text, where each piece of `marks`, as the characters that `SYMBOL` reads, stands for
     its name. A sequence of such pieces that only spaces part is one word, whose text is the names, so it fills one
     slot of a window however many words the names hold."""
     if not marks:
-        return context_words(tokens)
+        return context_words(tokens, memo)
     runs: list[list[tuple[int, int, str]]] = []
     for mark in marks:
         if runs and not text[runs[-1][-1][1]:mark[0]].strip():
@@ -1277,7 +1278,7 @@ class Telephone:
         abbreviations = [(span.start, span.end, readings[span.fields["key"]])
                          for span in (Abbreviation().find(text, tokens, request) if readings else ())
                          if span.fields["key"] in readings and span.start not in symbols]
-        words = _spoken_words(text, tokens, sorted(pieces + abbreviations))
+        words = _spoken_words(text, tokens, sorted(pieces + abbreviations), request.memo)
         covered = frozenset(index for start, end, _ in pieces for index in range(start, end))
         shapes = [re.compile(shape) for shape in data.get("phone_shapes", ())]
         unit_shapes = [re.compile(shape) for shape in data.get("phone_unit_shapes", ())]

@@ -478,9 +478,17 @@ class Word:
     clause_end: bool
 
 
-def context_words(tokens: Sequence[Token], schemes: Mapping[str, str] = FrozenMap()) -> tuple[Word, ...]:
+def context_words(tokens: Sequence[Token], memo: dict, schemes: Mapping[str, str] = FrozenMap()) -> tuple[Word, ...]:
     """The words of the tokens. A scheme of `schemes` that the language drops, with its `://`, gives no word, as it
-    gives no word in the reading."""
+    gives no word in the reading. `memo` keeps the words for the call, by the identity of `tokens` and `schemes`."""
+    key = ("context_words", id(tokens), id(schemes))
+    if key not in memo:
+        # The entry holds `tokens` and `schemes`, so their ids stay unique while the entry lives.
+        memo[key] = (tokens, schemes, _context_words(tokens, schemes))
+    return memo[key][2]
+
+
+def _context_words(tokens: Sequence[Token], schemes: Mapping[str, str]) -> tuple[Word, ...]:
     found = []
     for index, token in enumerate(tokens):
         if schemes.get(token.text.lower()) == "drop" and "".join(t.text for t in tokens[index + 1:index + 4]) == "://" \
@@ -655,7 +663,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
     letters = Form.LETTERS in request.params.forms and Form.LETTERS in language.verbalizers
     hints = check_hints(hints or {}, analysis)
     schemes = request.data.get("electronic_schemes", FrozenMap())
-    words = context_words(analysis.tokens, schemes) if language.context_words else ()
+    words = context_words(analysis.tokens, request.memo, schemes) if language.context_words else ()
     breaks = clause_breaks(analysis.text)
     marks = punctuation_regions(analysis.text, analysis.spans, analysis.blocks, request)
     say_as = request.say_as

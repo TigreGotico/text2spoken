@@ -826,7 +826,7 @@ class Year:
         listed = frozenset(symbol.lower() for symbol in data["unit_symbols"])
         signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
         word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
                    and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
@@ -924,7 +924,7 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         letter_words = frozenset(data["letter_words"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         for match in re.finditer("[IVXLCDM]+", text):
             start, end = match.span()

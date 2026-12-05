@@ -127,8 +127,12 @@ def _takes_power(symbol: str) -> bool:
 
 
 @lru_cache(maxsize=64)
-def _by_length(table: FrozenMap) -> tuple[str, ...]:
-    return tuple(sorted(table, key=len, reverse=True))
+def _by_first_char(table: FrozenMap) -> dict[str, tuple[str, ...]]:
+    """The symbols of the table by their first character, the longest first."""
+    index: dict[str, list[str]] = {}
+    for symbol in sorted(table, key=len, reverse=True):
+        index.setdefault(symbol[0], []).append(symbol)
+    return {char: tuple(symbols) for char, symbols in index.items()}
 
 
 def elided(text: str, end: int) -> bool:
@@ -142,11 +146,11 @@ def units_at(text: str, start: int, request: Request) -> Iterator[str]:
     `²` or `³` after it, and a symbol may take `/` and a second symbol, as in `kg/m²` and `km/h²`. A symbol before
     an apostrophe and a letter is an elided word, so `2007 l'ano` holds no unit."""
     table = unit_table(request)
-    symbols = _by_length(table)
+    by_first_char = _by_first_char(table)
     compound = "unit_symbols" in request.data
 
     def bases(at: int) -> Iterator[str]:
-        for symbol in symbols:
+        for symbol in by_first_char.get(text[at:at + 1], ()):
             if text.startswith(symbol, at):
                 power = text[at + len(symbol):at + len(symbol) + 1]
                 if compound and power in POWERS and _takes_power(symbol):

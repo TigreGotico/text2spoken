@@ -19,7 +19,7 @@ def pr25_tokenizer(text, lang):
 
 def words(text, tokenizer, marks=frozenset()):
     tokens = join_split_words(check_tokens(tokenizer(text, "und"), text), text, marks)
-    return [w.text for w in context_words(tokens)]
+    return [w.text for w in context_words(tokens, {})]
 
 
 # Each row: the text and its context words, written by hand from the rule of section 2.1.
@@ -98,7 +98,7 @@ def test_a_clause_end_token_stops_the_window():
                                          ("one two three four 14:30", ("two", "three", "four")),
                                          ("x! y 14:30", ("y",)), ("e.g. b 14:30", ("e.g", "b"))])
 def test_the_window_stops_at_a_clause_mark_and_holds_three_words(text, before):
-    found = context_words(default_tokenizer(text, "en"))
+    found = context_words(default_tokenizer(text, "en"), {})
     start = text.index("14:30")
     assert clause_window(text, found, start, start + 5, -1) == before
 
@@ -120,7 +120,7 @@ def test_the_clauses_give_the_clause_window_with_no_limit(every):
         tokens = default_tokenizer(text, "en")
         if every:
             tokens = tuple(replace(t, clause_end=t.clause_end or i % every == 0) for i, t in enumerate(tokens))
-        found = context_words(tokens)
+        found = context_words(tokens, {})
         breaks = clause_breaks(text)
         clauses = Clauses(found, breaks)
         for start in range(len(text) + 1):
@@ -165,7 +165,7 @@ def test_a_clause_window_from_clauses_takes_the_same_steps_for_a_short_and_a_lon
         words = " ".join(["word"] * size)
         text = f"#fff {words}" if span_first else f"{words} #fff"
         start = 0 if span_first else len(text) - 4
-        found = context_words(default_tokenizer(text, "en"))
+        found = context_words(default_tokenizer(text, "en"), {})
         clauses = Clauses(found, clause_breaks(text))
         windows = []
         count = _lines_run_in_spans(lambda: windows.extend(clauses.around(start, start + 4)))
