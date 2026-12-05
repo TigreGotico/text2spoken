@@ -1515,8 +1515,9 @@ class DotDecimal:
     variety. With `measure`, the recognizer reads such a number and the unit after it, as `3.4 mm`. Three digits
     after the point may be a thousands group, and a first group with a leading zero or a digit after a space may be
     part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair
-    after a currency sign, a pair after a word of `date_cues` or `version_words`, a section number at the start of a
-    line before a capital letter, and a number that a letter, a digit or another group of digits touches."""
+    after a currency sign (not a currency word), a pair after a word of `date_cues` or `version_words`, a section
+    number at the start of a line before a capital letter, and a number that a letter, a digit or another group of
+    digits touches."""
     name: str = "dot_decimal"
     form: Form = Form.DECIMAL
     measure: bool = False
@@ -1540,13 +1541,16 @@ class DotDecimal:
                                FrozenMap({"amount": number.amount(), "relation": "", "unit": symbol, "prefix": "",
                                           "suffix": suffix}), recognizer=self.name)
                 continue
-            before = text[max(start - 2, 0):start].rstrip(" \u00a0")[-1:]
+            sign = start
+            while sign and text[sign - 1] in " \u00a0":
+                sign -= 1
+            before = text[sign - 1] if sign else ""
             heading = not text[:start].rsplit("\n", 1)[-1].strip(" \t") and text.startswith(" ", end) \
                 and text[end + 1:end + 2].isupper()
             cue = cue_before(text, start).lower()
             if (unit is None and text[end:].lstrip(" \u00a0")[:1] not in request.data["symbols"] and not heading
-                    and request.data["symbols"].get(before) != "money" and cue not in request.data["date_cues"]
-                    and cue not in request.data["version_words"]):
+                    and request.data["symbols"].get(before) != "money"
+                    and cue not in request.data["date_cues"] and cue not in request.data["version_words"]):
                 yield Span(start, end, Form.DECIMAL, number.amount(), recognizer=self.name)
 
 

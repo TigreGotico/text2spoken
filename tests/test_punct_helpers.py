@@ -137,6 +137,9 @@ def test_words2punct_spacing(spoken, written):
     ("riga uno punto riga due", "riga uno. riga due"),
     ("riga uno\nriga due punto riga tre", "riga uno\nriga due. riga tre"),
     ("riga uno punto   riga due", "riga uno. riga due"),
+    ("riga uno punto\r\nriga due", "riga uno.\r\nriga due"),
+    ("riga uno punto \r\n\r\nriga due", "riga uno.\r\n\r\nriga due"),
+    ("riga uno punto\n\r\n riga due", "riga uno.\n\r\nriga due"),
 ])
 def test_words2punct_keeps_a_line_break_after_a_mark(spoken, written):
     assert words2punct(spoken, "it") == written

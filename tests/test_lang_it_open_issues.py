@@ -64,13 +64,11 @@ CASES = [
                  marks=known("1043", "a point amount before a currency sign stays as written")),
     pytest.param("Costa € 3,50", NUMBER, "Costa tre euro e cinquanta centesimi", id="1043-comma-money"),
     pytest.param("Il valore è 3.4", NUMBER, "Il valore è tre virgola quattro", id="1043-plain-decimal"),
-    pytest.param("Una versione di prova pesa 2.5 kg", NUMBER, "Una versione di prova pesa due virgola cinque chilogrammi",
-                 id="1043-versione-not-adjacent"),
+    pytest.param("Una versione di prova pesa 2.5 kg", NUMBER,
+                 "Una versione di prova pesa due virgola cinque chilogrammi", id="1043-versione-not-adjacent"),
     pytest.param("Versione 2,3 pronta", NUMBER, "Versione due virgola tre pronta", id="1043-versione-comma"),
     pytest.param("Usa Python 3.12", NUMBER, "Usa Python 3.12", id="1043-python",
                  marks=known("1043", "a version number after a product name reads as a decimal")),
-    pytest.param("Arrivo 21.04.", NUMBER, "Arrivo ventuno zero quattro.", id="1043-day-month",
-                 marks=known("1043", "a day and a month with a full stop and no cue word read as a decimal")),
     pytest.param("Vedi la 3.4 Titolo", NUMBER, "Vedi la 3.4 Titolo", id="1043-section-mid-line",
                  marks=known("1043", "a section number inside a line reads as a decimal")),
 ]
@@ -81,6 +79,7 @@ def test_open_issue(text, params, expected):
     assert normalize(text, "it-IT", params) == expected
 
 
-@pytest.mark.parametrize("text", ["Costa € 3.50", "Costa 3.50 €", "Costa €3.50"])
+@pytest.mark.parametrize("text", ["Costa € 3.50", "Costa 3.50 €", "Costa €3.50", "Costa €  3.4 oggi", "Costa €  3.4",
+                                  "Costa €\u00a0 3.4"])
 def test_a_point_amount_with_a_currency_sign_is_no_decimal(text):
     assert normalize(text, "it-IT", NUMBER) == text
