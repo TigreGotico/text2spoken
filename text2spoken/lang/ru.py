@@ -217,7 +217,7 @@ class RussianSpeller(NumtagSpeller):
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """"одна целая шесть десятых" (Грамматика-80 § 1367), "ноль целых" (Розенталь § 45, п. 7). The parts are
-        feminine, as "целая" and "десятая" are. numtag reads no fraction of zeros, so "1,0" reads "одна целая ноль
+        feminine, as "целая" and "десятая" are. numtag drops a fraction of zeros, so "1,0" reads "одна целая ноль
         десятых" from the parts."""
         case = features.case or "nominative"
         if fraction.strip("0"):
