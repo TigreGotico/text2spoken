@@ -392,6 +392,7 @@ DATA = freeze({
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "cL", "dL", "ml", "h", "min", "s"],
     "unit_aliases": {"mL": "ml", "mcg": "µg"},
+    "range_words": ["giorni", "settimane", "mesi", "anni", "gradi"],
     "spaced_unit_symbols": ["s"],
     "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
     "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "ml"],
@@ -896,6 +897,8 @@ def speak_measure(span: Span, context: SpanContext) -> str:
         return f"{name} {plain_amount(span.fields['amount'], request)}"
     amounts = span.fields["amount"]
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
+    if not span.fields["unit"]:
+        return " ".join(plain_amount(a, request) for a in amounts)
     pattern, gender = unit_reading(request, span.fields["unit"], plural_category(request, written_amount(amounts[-1])))
     noun = pattern.replace("{0}", "").split()[0]
     gender = noun_genders().get(noun) or gender
@@ -1466,8 +1469,10 @@ DOT_DECIMAL = re.compile("[0-9]+[.][0-9]+")
 @dataclass(frozen=True)
 class UnitRange:
     """Two numbers that a hyphen or an en dash joins with no space, and a unit after one space, as `2-3 mm`: a
-    measure whose numbers read one after the other and whose unit agrees with the second. A pair with no unit, a third
-    number, a sign before the pair and a letter or a digit that touches the pair stay as written."""
+    measure whose numbers read one after the other and whose unit agrees with the second. A word of `range_words` or
+    the plural name of a unit symbol after the pair, as `2-3 giorni`, stays as written and the numbers read one after
+    the other. A pair with no unit or word, a third number, a sign before the pair and a letter or a digit that
+    touches the pair stay as written."""
     name: str = "unit_range"
     form: Form = Form.MEASURE
 
@@ -1487,6 +1492,20 @@ class UnitRange:
                 yield Span(start, stop, Form.MEASURE,
                            FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": symbol,
                                       "prefix": "", "suffix": suffix}), recognizer=self.name)
+            elif self.reads_word(text, end, request):
+                yield Span(start, end, Form.MEASURE,
+                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": "",
+                                      "prefix": "", "suffix": ""}), recognizer=self.name)
+
+    @staticmethod
+    def reads_word(text: str, end: int, request: Request) -> bool:
+        """Whether one space and a word of `range_words` or the plural name of a unit symbol follow text[:end]."""
+        word = "".join(takewhile(str.isalpha, text[end + 1:])) if text.startswith(" ", end) else ""
+        if not word or not is_bounded(text, end + 1, end + 1 + len(word)):
+            return False
+        symbols = (*request.data["unit_symbols"], *request.data["unit_aliases"])
+        return word in request.data["range_words"] or any(
+            unit_reading(request, symbol, "other")[0] == f"{{0}} {word}" for symbol in symbols)
 
 
 @dataclass(frozen=True)

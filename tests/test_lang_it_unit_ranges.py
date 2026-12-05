@@ -19,6 +19,7 @@ RANGES = [
     ("un tubo di 1,5-2 mm", "un tubo di uno virgola cinque due millimetri"),
     ("un tubo di 1,5-2,5 mm", "un tubo di uno virgola cinque due virgola cinque millimetri"),
     ("la corsa dura 20-30 min", "la corsa dura venti trenta minuti"),
+    ("servono 2-3 ore", "servono due tre ore"),
 ]
 
 UNCHANGED_RANGES = [
@@ -30,7 +31,7 @@ UNCHANGED_RANGES = [
     "il tubo 2-3a mm",
     "del 2-3 giugno",
     "il 2-3 giugno",
-    "del 2-3 ore",
+    "ha comprato 2-3 mele",
     "da 5 -3 gradi",
     "un tubo di -2-3 mm",
 ]

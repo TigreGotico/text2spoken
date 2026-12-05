@@ -154,13 +154,16 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `Il valore 0x1F resta.` | `it-IT` | Il valore 0x1F resta. |
 | `Il valore è 3,5x2.` | `it-IT` | Il valore è 3,5x2. |
 
-A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range with no unit, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
+A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range before a word of `range_words` (`giorni`, `settimane`, `mesi`, `anni`, `gradi`) or before the plural name of a unit symbol (`minuti`, `ore`, `millimetri`) reads the same way, and the word stays as written. A range with no unit or word, a word that the lists leave out, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Serve un tubo di 2-3 mm.` | `it-IT` | Serve un tubo di due tre millimetri. |
 | `Aggiungi 5-10 g di sale.` | `it-IT` | Aggiungi cinque dieci grammi di sale. |
 | `Corri 3-4 km.` | `it-IT` | Corri tre quattro chilometri. |
+| `Dura 2-3 giorni.` | `it-IT` | Dura due tre giorni. |
+| `Aspetta 5-10 minuti.` | `it-IT` | Aspetta cinque dieci minuti. |
+| `Ha comprato 2-3 mele.` | `it-IT` | Ha comprato 2-3 mele. |
 | `Finì 2-3.` | `it-IT` | Finì 2-3. |
 | `Il tubo da 2-3-4 mm.` | `it-IT` | Il tubo da 2-3-4 mm. |
 | `Il 2-3 giugno piove.` | `it-IT` | Il 2-3 giugno piove. |
@@ -466,9 +469,9 @@ Italian leaves these forms as written, or reads them as shown:
 | `Peso KG 70.` | `it-IT` | Peso KG settanta. | Only a lowercase symbol reads before a number. |
 | `Lunghezza m 5.` | `it-IT` | Lunghezza m cinque. | A single-letter symbol reads before no number. |
 | `Ha 10.000.000 follower.` | `it-IT` | stays as written | A number that ends in a scale word reads before a noun of the noun list, its regular plural and a function word that is no noun. The loanword "follower" is in neither list, and a word that no list holds may be a verb. |
-| `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and the file holds no range word. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
+| `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and a range reads only before a unit or a word of time or measure. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
-| `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the file holds no range word. 1/2 before a noun reads "mezzo". |
+| `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the text does not show which. 1/2 before a noun reads "mezzo". |
 | `Più 6/7 di bonus.` | `it-IT` | stays as written | Before "di" with no article, a fraction reads only before a unit name, as in `3/4 di litro`. Another noun may count two amounts, here six or seven million. |
 | `Il 3/4 è una frazione.` | `it-IT` | stays as written | With `numeric_date="numbers"` it reads "Il tre quattro è una frazione." A cue word before two numbers with a slash makes a date, and a fraction after a cue word is not told from a day and a month. |
 | `Servizi sperimentali 0/6.` | `it-IT` | stays as written | A fraction counts one or more parts of a whole, and 0 counts none. The slash writes a range, a pair or a score. |
