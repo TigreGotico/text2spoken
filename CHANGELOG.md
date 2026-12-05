@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a285](https://github.com/TigreGotico/text2spoken/tree/0.0.2a285) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a284...0.0.2a285)
+
+**Merged pull requests:**
+
+- test: mark the rows that pin a decision of the library as policy [\#1084](https://github.com/TigreGotico/text2spoken/pull/1084) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
@@ -20,7 +28,6 @@
 - test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: span defaults and one ordinal-mark recognizer in the core [\#1080](https://github.com/TigreGotico/text2spoken/pull/1080) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(ar\): spell numbers with numtag [\#947](https://github.com/TigreGotico/text2spoken/pull/947) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a282](https://github.com/TigreGotico/text2spoken/tree/0.0.2a282) (2026-12-05)
 
