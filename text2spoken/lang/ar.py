@@ -965,7 +965,6 @@ class DateNamed:
 LANGUAGE = LanguageSpec(
     code="ar",
     serves=SERVES,
-    cldr_aliases=(),
     varieties=VARIETIES + LECT_VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], EraDate(), DateNamed(), SHARED["date_numeric"], Clock(), Money(),
@@ -980,9 +979,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     attach=attach,
     join_range=join_range,

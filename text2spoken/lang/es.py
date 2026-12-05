@@ -815,8 +815,6 @@ class Abbreviation(CoreAbbreviation):
 
 LANGUAGE = LanguageSpec(
     code="es",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["date_numeric"], Clock(), Telephone(),
@@ -837,9 +835,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one suffix, the time symbol `h`, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

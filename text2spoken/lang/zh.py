@@ -440,7 +440,6 @@ def speak_date(span: Span, context: SpanContext) -> str:
 LANGUAGE = LanguageSpec(
     code="zh",
     serves=("cmn",),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], ZhMoney(), ZhPercent(), ZhMeasure(), ZhFraction(), ZhDate(), ZhDecimal(),
@@ -454,9 +453,6 @@ LANGUAGE = LanguageSpec(
               Form.FRACTION: SPELLER},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={},
     not_applicable=frozenset(OPTIONS),

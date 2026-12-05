@@ -1701,8 +1701,6 @@ class Ordinal:
 
 LANGUAGE = LanguageSpec(
     code="it",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
@@ -1728,9 +1726,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one prefix, a word of `time_articles` before a time, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),

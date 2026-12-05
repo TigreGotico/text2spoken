@@ -882,8 +882,6 @@ DATA = freeze({
 
 LANGUAGE = LanguageSpec(
     code="eu",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("eu-ES"),),
     data=DATA,
     recognizers=(SHARED["lexicon"], RomanMonthDate(), KEPT_SPACE_GROUPS, LetterCode(), LawNumber(),
@@ -900,9 +898,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
