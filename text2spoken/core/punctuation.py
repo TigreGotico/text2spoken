@@ -188,7 +188,7 @@ def _gap(before: str, after: str, written: str) -> str:
     if "break" in (before, after) or after == "close" or before == "open":
         return ""
     if "dash" in (before, after) or after == "open" or before == "close":
-        return " "
+        return "\n" * written.count("\n") or " "
     return written
 
 

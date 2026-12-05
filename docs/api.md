@@ -196,7 +196,7 @@ A test can assert the effective params of a call, with no log to read.
 
 ## punct2words and words2punct
 
-`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
+`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. A line break that the text has after a name stays after the mark. A name that also means a count, as `due punti` in `due punti in classifica`, reads as its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
 
 ```python
 >>> from text2spoken import punct2words, words2punct

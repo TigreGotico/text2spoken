@@ -128,6 +128,26 @@ def test_words2punct_spacing(spoken, written):
     assert words2punct(spoken, "it") == written
 
 
+@pytest.mark.parametrize("spoken,written", [
+    ("riga uno punto\nriga due", "riga uno.\nriga due"),
+    ("riga uno virgola\nriga due", "riga uno,\nriga due"),
+    ("riga uno punto\n\nriga due", "riga uno.\n\nriga due"),
+    ("riga uno punto \t\n riga due", "riga uno.\nriga due"),
+    ("riga uno punto esclamativo\nriga due", "riga uno!\nriga due"),
+    ("riga uno punto riga due", "riga uno. riga due"),
+    ("riga uno\nriga due punto riga tre", "riga uno\nriga due. riga tre"),
+    ("riga uno punto   riga due", "riga uno. riga due"),
+])
+def test_words2punct_keeps_a_line_break_after_a_mark(spoken, written):
+    assert words2punct(spoken, "it") == written
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="issue #1044: due punti before a word that makes it a count reads as a colon")
+def test_words2punct_due_punti_as_a_count():
+    assert words2punct("abbiamo due punti in classifica", "it") == "abbiamo due punti in classifica"
+
+
 def test_words2punct_takes_the_longest_name_first():
     assert words2punct("a punto e virgola b punto c", "it") == "a; b. c"
     assert words2punct("a punto interrogativo b", "it") == "a? b"
