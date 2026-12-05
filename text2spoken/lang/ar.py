@@ -392,7 +392,6 @@ def _lect_variety(code: str, region: str) -> Variety:
 LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGIONS.items())
 
 
-CARDINAL_MAXIMUM = int(numtag_forms("ar")["cardinal"]["maximum"])
 JOINED = frozenset({"joined"})
 
 
@@ -408,6 +407,7 @@ class ArabicSpeller:
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
         # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
         self.cardinals: dict[tuple, str] = {}
+        self.maximum = None
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -420,7 +420,9 @@ class ArabicSpeller:
         ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often united with مائة
         into one word". ovos-number-parser writes the words of a lect and the numbers above the maximum."""
         writer = self._writer(request)
-        if writer.tag != "ar" or int(digits) > CARDINAL_MAXIMUM:
+        if self.maximum is None:
+            self.maximum = int(numtag_forms("ar")["cardinal"]["maximum"])
+        if writer.tag != "ar" or int(digits) > self.maximum:
             return self.ovos.cardinal(digits, features, writer)
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)
