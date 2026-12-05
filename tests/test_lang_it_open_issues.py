@@ -1,5 +1,5 @@
 """Italian: one case for each open issue that states a single expected text. The expected texts are the Expected
-sections of the issues. A strict xfail names its issue; a case that passes reads right on dev."""
+sections of the issues. A strict xfail names its issue; a case with no mark guards a reading that an issue asked for."""
 import pytest
 
 from text2spoken import NormalizationParams, normalize
