@@ -1639,10 +1639,14 @@ class OrdinalMark:
             if number.sign or number.fraction is not None:
                 continue
             mark = next((m for m in marks if text.startswith(m, number.end)), None)
-            if mark is None or not is_bounded(text, number.start, number.end + len(mark)) \
+            if mark is None or (number.start and is_word_char(text[number.start - 1])) \
                     or (self.accept and not self.accept(text, number, mark, request)):
                 continue
             end, keep = self.claim(text, number, mark, request) if self.claim else (number.end + len(mark), False)
+            if end < len(text) and is_word_char(text[end]):
+                while end < len(text) and is_word_char(text[end]):
+                    end += 1
+                keep = True
             yield Span(number.start, end, Form.ORDINAL,
                        FrozenMap({"digits": number.integer, "marker": mark, "script": number.script}),
                        recognizer=self.name, keep=keep)
