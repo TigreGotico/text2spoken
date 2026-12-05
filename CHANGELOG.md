@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a272](https://github.com/TigreGotico/text2spoken/tree/0.0.2a272) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a271...0.0.2a272)
+
+**Merged pull requests:**
+
+- feat: a language with no file reads its numbers through numtag where numtag writes it [\#1047](https://github.com/TigreGotico/text2spoken/pull/1047) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a271](https://github.com/TigreGotico/text2spoken/tree/0.0.2a271) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a270...0.0.2a271)
@@ -273,7 +281,6 @@
 **Merged pull requests:**
 
 - fix\(pt\): say e before a round last class \(dois milhões e trezentos mil\) [\#918](https://github.com/TigreGotico/text2spoken/pull/918) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(da\): read an ordinal before a lowercase word [\#894](https://github.com/TigreGotico/text2spoken/pull/894) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a237](https://github.com/TigreGotico/text2spoken/tree/0.0.2a237) (2026-12-02)
 
@@ -319,10 +326,6 @@
 ## [0.0.2a229](https://github.com/TigreGotico/text2spoken/tree/0.0.2a229) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a228...0.0.2a229)
-
-**Merged pull requests:**
-
-- fix\(da\): read a year 1100-1999 after "i" in hundreds [\#893](https://github.com/TigreGotico/text2spoken/pull/893) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a228](https://github.com/TigreGotico/text2spoken/tree/0.0.2a228) (2026-12-01)
 
