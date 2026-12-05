@@ -103,13 +103,15 @@ def support_table() -> str:
         source = f"`{code}.tsv`" if code in files else "none"
         silvered = sum(map(silver, pool))
         policed = sum(map(policy, pool))
-        lines.append(f"| {name} | `{shown}` | {source} | {listed} | {len(pool)} | {of_tag} | {len(pool) - silvered - policed} | "
-                     f"{policed} | {silvered} | {share(sum(map(checked, pool)), len(pool))} |")
+        lines.append(f"| {name} | `{shown}` | {source} | {listed} | {len(pool)} | {of_tag} | "
+                     f"{len(pool) - silvered - policed} | {policed} | {silvered} | "
+                     f"{share(sum(map(checked, pool)), len(pool))} |")
     every = [row for code in files for row in read_rows(code)]
     files_with = [code for code in files if any(map(silver, read_rows(code)))]
     files_without = [code for code in files if code not in files_with]
     names = lambda listed: ", ".join(f"`{code}`" for code in listed)
-    sentence = (f"The {len(files)} files hold {len(every):,} test rows. {sum(map(policy, every))} rows are policy rows. {sum(map(silver, every))} rows are silver, in "
+    sentence = (f"The {len(files)} files hold {len(every):,} test rows. "
+                f"{sum(map(policy, every))} rows are policy rows. {sum(map(silver, every))} rows are silver, in "
                 f"{len(files_with)} files: {names(files_with)}. The other {len(files_without)} files hold only cited rows: "
                 f"{names(files_without)}. {sum(map(checked, every))} of {len(every):,} rows ("
                 f"{sum(map(checked, every)) / len(every) * 100:.1f} %) have a `checked_by` value other than `unchecked`; every other "
