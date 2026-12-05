@@ -46,8 +46,9 @@ class StreetAbbreviation:
 
     With `address_position` `last`, as in English, a street part is the text up to the first comma or line break,
     and each later part that opens with a house number. Its last word, before a secondary unit, a `#` or a number,
-    is the type of street. A direction opens the street part or follows the house number, with two more words
-    after it. A saint name opens a name. A secondary unit takes a number or `#`. A state code in capitals stays as
+    is the type of street, or the word before a direction that ends the part, as in `Park Ave S`. A word that is
+    not a number comes before it, so `12 St` stays. A direction also opens the street part or follows the house
+    number, with two more words after it. A saint name opens a name. A secondary unit takes a number or `#`. A state code in capitals stays as
     written after a comma or before a ZIP code.
 
     With `first`, as in French, the type of street in a street part is its first word, or the word after the house
@@ -95,8 +96,16 @@ class StreetAbbreviation:
         stop = next((i for i in range(1, len(words)) if unit(i) or words[i].written[0] == "#"
                      or _ZIP.fullmatch(words[i].written)), len(words))
         last = stop - 1
+
+        def named(i: int) -> bool:
+            return any(_ZIP.fullmatch(before.written) is None for before in words[:i])
+
+        after = street and last >= 2 and words[last].key in directions and named(last - 1) and not state(last)
+        if after:
+            yield _reading(words[last], directions[words[last].key], self.name)
+            last -= 1
         direction_at = 1 if words[0].opens_number else 0
-        for i, word in enumerate(words):
+        for i, word in enumerate(words[:last + 1]):
             key = word.key
             if unit(i):
                 yield _reading(word, units[key], self.name)
@@ -104,9 +113,11 @@ class StreetAbbreviation:
                 yield _reading(word, directions[key], self.name)
             elif key in saints and i < last and words[i + 1].written[0].isupper():
                 yield _reading(word, saints[key], self.name)
-            elif (key in suffixes and street and i == last and not state(i)
-                  and any(not before.opens_number for before in words[:i])):
+            elif key in suffixes and street and i == last and not state(i) and named(i):
                 yield _reading(word, suffixes[key], self.name)
+        for i in range(last + 2 if after else last + 1, len(words)):
+            if unit(i):
+                yield _reading(words[i], units[words[i].key], self.name)
 
 
 def speak_address(span: Span, context: SpanContext) -> str:

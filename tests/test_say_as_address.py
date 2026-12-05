@@ -184,3 +184,17 @@ DROPS = [
 def test_dropping_an_entry_changes_the_reading(monkeypatch, spec, table, entry, text, tag, expected):
     _registered(monkeypatch, _without(spec, table, entry))
     assert normalize(text, tag, say_as=ADDRESS) == expected
+
+
+@pytest.mark.parametrize("text, spoken", [
+    ("2 Park Ave S", "two Park Avenue South"),
+    ("1600 Pennsylvania Ave NW, Washington, DC 20500",
+     "one thousand six hundred Pennsylvania Avenue Northwest, Washington, DC twenty thousand five hundred"),
+    ("350 5th Ave", "three hundred fifty fifth Avenue"),
+    ("10 N St NW", "ten N Street Northwest"),
+    ("5 Main St N Apt 2", "five Main Street North Apartment two"),
+    ("123 Avenue E", "one hundred twenty-three Avenue E"),
+    ("12 St", "twelve St"),
+])
+def test_a_direction_after_the_suffix_and_a_numbered_street(text, spoken):
+    assert normalize(text, "en-US", say_as=SayAs(interpret_as="address")) == spoken
