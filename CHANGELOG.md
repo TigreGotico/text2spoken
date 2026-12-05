@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a286](https://github.com/TigreGotico/text2spoken/tree/0.0.2a286) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a285...0.0.2a286)
+
+**Merged pull requests:**
+
+- test\(gl\): strict xfails for an ordinal mark that a letter touches [\#1097](https://github.com/TigreGotico/text2spoken/pull/1097) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a285](https://github.com/TigreGotico/text2spoken/tree/0.0.2a285) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a284...0.0.2a285)
@@ -311,8 +319,6 @@
 - refactor\(eu\): read cardinals through numtag [\#956](https://github.com/TigreGotico/text2spoken/pull/956) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: label the rows that rest on a design choice [\#954](https://github.com/TigreGotico/text2spoken/pull/954) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(gl\): join euros and cents with con [\#951](https://github.com/TigreGotico/text2spoken/pull/951) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- perf: import only the language that a call needs [\#949](https://github.com/TigreGotico/text2spoken/pull/949) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(pt\): cite the sources of the D. rows [\#948](https://github.com/TigreGotico/text2spoken/pull/948) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
 
