@@ -113,10 +113,10 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
-from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (SHARED, Money, OrdinalMark, SpaceGroups, numbers_in, check_sign,
-                                          signed, speak_abbreviation, speak_cardinal as core_speak_cardinal,
-                                          speak_cldr_date, speak_decimal as core_speak_decimal, speak_lexicon,
+from text2spoken.core.numbers import written_amount
+from text2spoken.core.recognizers import (SHARED, Money, SpaceGroups, numbers_in, check_sign, signed,
+                                          speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
+                                          speak_decimal as core_speak_decimal, speak_lexicon,
                                           speak_percent as core_speak_percent, written_shapes)
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, scale_words
@@ -437,10 +437,6 @@ class KeptGrouped:
                                       "script": number.script}), recognizer=self.name, keep=True)
 
 
-def ordinal_reads(text: str, number: Number, mark: str, request: Request) -> bool:
-    return mark != "º" and text[number.start:number.end].isdigit()
-
-
 def ordinal_marks(text: str, request: Request) -> Iterator[tuple[object, str, bool]]:
     """Each whole number with an ordinal mark of `ordinal_marks`, its mark, and whether it reads. A bare `º` is
     also the degree sign and never reads; a number with group marks takes no ordinal."""
@@ -449,7 +445,22 @@ def ordinal_marks(text: str, request: Request) -> Iterator[tuple[object, str, bo
         mark = next((mark for mark in marks if text.startswith(mark, number.end)), None)
         if mark is None or number.fraction is not None:
             continue
-        yield number, mark, not number.sign and ordinal_reads(text, number, mark, request)
+        reads = mark != "º" and not number.sign and text[number.start:number.end].isdigit()
+        yield number, mark, reads
+
+
+@dataclass(frozen=True)
+class Ordinal:
+    """An ordinal in figures that reads, as `1.º` or `11ª`. The mark gives the gender."""
+    name: str = "ordinal"
+    form: Form = Form.ORDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for number, mark, reads in ordinal_marks(text, request):
+            if reads:
+                yield Span(number.start, number.end + len(mark), Form.ORDINAL,
+                           FrozenMap({"digits": number.integer, "marker": mark,
+                                      "script": number.script}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -491,8 +502,7 @@ LANGUAGE = LanguageSpec(
     code="gl",
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(),
-                 OrdinalMark(accept=ordinal_reads), KeptOrdinal(), Money(scale_before_symbol=True),
+    recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), Ordinal(), KeptOrdinal(), Money(scale_before_symbol=True),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], KeptMeasure(), SHARED["fraction"],
                  SHARED["abbreviation"], SHARED["decimal"], KeptGrouped(), SHARED["cardinal"],
                  SHARED["emoji"], SHARED["symbol"]),
