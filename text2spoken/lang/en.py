@@ -32,6 +32,12 @@ English noun, with the plural `Profs.`, that abbreviates Professor (after the Co
 comma before or after `€`, as in `23,88 €`, reads in both varieties, because CLDR 49 writes the euro with that comma in
 de, es, fr and it, and an en group has three digits.
 
+Under the say-as `address`, a street suffix reads as its primary name, a direction as its word, and a secondary unit
+as its word, all from USPS Publication 28 (July 2006): Appendix C1 "Street Suffix Abbreviations", Appendix B
+"Geographic Directional" and Appendix C2 "Secondary Unit Designators". The Publication has no rule for "St" as a saint,
+so `St` reads "Saint" before a capitalised word of the street name and "Street" at its end. A form in capitals that
+Appendix B lists as a state code stays as written after a comma or before a ZIP code.
+
 A character that no other form claims reads by its CLDR 49 annotation name (`cldr-annotations-full` and
 `cldr-annotations-derived-full`): `©` reads "copyright", `→` "right-pointing arrow" and `¶` "paragraph mark".
 
@@ -272,6 +278,84 @@ _CODAS = [*"bcdfgklmnprstvxz", "ch", "sh", "th", "ng", "lp", "lb", "lt", "ld", "
           "lm", "ln", "rm", "rn", "rl", "mp", "nt", "nd", "nch", "nk", "mph", "nth", "nz", "ft", "sp",
           "st", "sk", "pt", "ct", "fth", "pth", "ps", "tz", "dth", "xt", "rst"]
 
+# USPS Publication 28 (July 2006), Appendix C1: the primary name, the common forms and the standard abbreviation of
+# each street suffix. A form that two primary names share (MDW, PKWY), a form that is a whole word (Express), a
+# plural form of a primary name (Tracks) and a form equal to its primary name carry no entry.
+STREET_SUFFIXES = {
+    "allee": "Alley", "ally": "Alley", "aly": "Alley", "anex": "Annex", "annx": "Annex", "anx": "Annex",
+    "arc": "Arcade", "av": "Avenue", "ave": "Avenue", "aven": "Avenue", "avenu": "Avenue", "avn": "Avenue",
+    "avnue": "Avenue", "bayoo": "Bayou", "bch": "Beach", "bg": "Burg", "bgs": "Burgs", "blf": "Bluff",
+    "blfs": "Bluffs", "bluf": "Bluff", "blvd": "Boulevard", "bnd": "Bend", "bot": "Bottom", "bottm": "Bottom",
+    "boul": "Boulevard", "boulv": "Boulevard", "br": "Branch", "brdge": "Bridge", "brg": "Bridge", "brk": "Brook",
+    "brks": "Brooks", "brnch": "Branch", "btm": "Bottom", "byp": "Bypass", "bypa": "Bypass", "bypas": "Bypass",
+    "byps": "Bypass", "byu": "Bayou", "canyn": "Canyon", "causway": "Causeway", "cen": "Center", "cent": "Center",
+    "centr": "Center", "centre": "Center", "cir": "Circle", "circ": "Circle", "circl": "Circle", "cirs": "Circles",
+    "clb": "Club", "clf": "Cliff", "clfs": "Cliffs", "cmn": "Common", "cmns": "Commons", "cmp": "Camp",
+    "cnter": "Center", "cntr": "Center", "cnyn": "Canyon", "cor": "Corner", "cors": "Corners", "cp": "Camp",
+    "cpe": "Cape", "crcl": "Circle", "crcle": "Circle", "cres": "Crescent", "crk": "Creek", "crse": "Course",
+    "crsent": "Crescent", "crsnt": "Crescent", "crssng": "Crossing", "crst": "Crest", "cswy": "Causeway",
+    "ct": "Court", "ctr": "Center", "ctrs": "Centers", "cts": "Courts", "curv": "Curve", "cv": "Cove", "cvs": "Coves",
+    "cyn": "Canyon", "div": "Divide", "dl": "Dale", "dm": "Dam", "dr": "Drive", "driv": "Drive", "drs": "Drives",
+    "drv": "Drive", "dv": "Divide", "dvd": "Divide", "est": "Estate", "ests": "Estates", "exp": "Expressway",
+    "expr": "Expressway", "expw": "Expressway", "expy": "Expressway", "ext": "Extension", "extn": "Extension",
+    "extnsn": "Extension", "exts": "Extensions", "fld": "Field", "flds": "Fields", "fls": "Falls", "flt": "Flat",
+    "flts": "Flats", "forg": "Forge", "frd": "Ford", "frds": "Fords", "freewy": "Freeway", "frg": "Forge",
+    "frgs": "Forges", "frk": "Fork", "frks": "Forks", "frry": "Ferry", "frst": "Forest", "frt": "Fort",
+    "frway": "Freeway", "frwy": "Freeway", "fry": "Ferry", "ft": "Fort", "fwy": "Freeway", "gardn": "Garden",
+    "gatewy": "Gateway", "gatway": "Gateway", "gdn": "Garden", "gdns": "Gardens", "gln": "Glen", "glns": "Glens",
+    "grden": "Garden", "grdn": "Garden", "grdns": "Gardens", "grn": "Green", "grns": "Greens", "grov": "Grove",
+    "grv": "Grove", "grvs": "Groves", "gtway": "Gateway", "gtwy": "Gateway", "harb": "Harbor", "harbr": "Harbor",
+    "hbr": "Harbor", "hbrs": "Harbors", "highwy": "Highway", "hiway": "Highway", "hiwy": "Highway", "hl": "Hill",
+    "hllw": "Hollow", "hls": "Hills", "holw": "Hollow", "holws": "Hollow", "hrbor": "Harbor", "ht": "Heights",
+    "hts": "Heights", "hvn": "Haven", "hway": "Highway", "hwy": "Highway", "inlt": "Inlet", "is": "Island",
+    "islnd": "Island", "islnds": "Islands", "iss": "Islands", "jct": "Junction", "jction": "Junction",
+    "jctn": "Junction", "jctns": "Junctions", "jcts": "Junctions", "junctn": "Junction", "juncton": "Junction",
+    "knl": "Knoll", "knls": "Knolls", "knol": "Knoll", "ky": "Key", "kys": "Keys", "lck": "Lock", "lcks": "Locks",
+    "ldg": "Lodge", "ldge": "Lodge", "lf": "Loaf", "lgt": "Light", "lgts": "Lights", "lk": "Lake", "lks": "Lakes",
+    "ln": "Lane", "lndg": "Landing", "lndng": "Landing", "lodg": "Lodge", "mdws": "Meadows", "medows": "Meadows",
+    "missn": "Mission", "ml": "Mill", "mls": "Mills", "mnr": "Manor", "mnrs": "Manors", "mnt": "Mount",
+    "mntain": "Mountain", "mntn": "Mountain", "mntns": "Mountains", "mountin": "Mountain", "msn": "Mission",
+    "mssn": "Mission", "mt": "Mount", "mtin": "Mountain", "mtn": "Mountain", "mtns": "Mountains", "mtwy": "Motorway",
+    "nck": "Neck", "opas": "Overpass", "orch": "Orchard", "orchrd": "Orchard", "ovl": "Oval", "parkwy": "Parkway",
+    "pkway": "Parkway", "pkwys": "Parkways", "pky": "Parkway", "pl": "Place", "pln": "Plain", "plns": "Plains",
+    "plz": "Plaza", "plza": "Plaza", "pne": "Pine", "pnes": "Pines", "pr": "Prairie", "prk": "Park", "prr": "Prairie",
+    "prt": "Port", "prts": "Ports", "psge": "Passage", "pt": "Point", "pts": "Points", "rad": "Radial",
+    "radiel": "Radial", "radl": "Radial", "ranches": "Ranch", "rd": "Road", "rdg": "Ridge", "rdge": "Ridge",
+    "rdgs": "Ridges", "rds": "Roads", "riv": "River", "rivr": "River", "rnch": "Ranch", "rnchs": "Ranch",
+    "rpd": "Rapid", "rpds": "Rapids", "rst": "Rest", "rte": "Route", "rvr": "River", "shl": "Shoal", "shls": "Shoals",
+    "shoar": "Shore", "shoars": "Shores", "shr": "Shore", "shrs": "Shores", "skwy": "Skyway", "smt": "Summit",
+    "spg": "Spring", "spgs": "Springs", "spng": "Spring", "spngs": "Springs", "sprng": "Spring", "sprngs": "Springs",
+    "sq": "Square", "sqr": "Square", "sqre": "Square", "sqrs": "Squares", "sqs": "Squares", "squ": "Square",
+    "st": "Street", "sta": "Station", "statn": "Station", "stn": "Station", "str": "Street", "stra": "Stravenue",
+    "strav": "Stravenue", "straven": "Stravenue", "stravn": "Stravenue", "streme": "Stream", "strm": "Stream",
+    "strt": "Street", "strvn": "Stravenue", "strvnue": "Stravenue", "sts": "Streets", "sumit": "Summit",
+    "sumitt": "Summit", "ter": "Terrace", "terr": "Terrace", "tpke": "Turnpike", "trak": "Track", "trce": "Trace",
+    "trfy": "Trafficway", "trk": "Track", "trks": "Track", "trl": "Trail", "trlr": "Trailer", "trlrs": "Trailer",
+    "trls": "Trail", "trnpk": "Turnpike", "trwy": "Throughway", "tunel": "Tunnel", "tunl": "Tunnel",
+    "tunls": "Tunnel", "tunnl": "Tunnel", "turnpk": "Turnpike", "un": "Union", "uns": "Unions", "upas": "Underpass",
+    "vally": "Valley", "vdct": "Viaduct", "via": "Viaduct", "viadct": "Viaduct", "vill": "Village",
+    "villag": "Village", "villg": "Village", "villiage": "Village", "vis": "Vista", "vist": "Vista", "vl": "Ville",
+    "vlg": "Village", "vlgs": "Villages", "vlly": "Valley", "vly": "Valley", "vlys": "Valleys", "vst": "Vista",
+    "vsta": "Vista", "vw": "View", "vws": "Views", "wl": "Well", "wls": "Wells", "wy": "Way", "xing": "Crossing",
+    "xrd": "Crossroad", "xrds": "Crossroads",
+}
+
+# USPS Publication 28, Appendix B, "Geographic Directional".
+DIRECTIONALS = {"n": "North", "e": "East", "s": "South", "w": "West", "ne": "Northeast", "se": "Southeast",
+                "nw": "Northwest", "sw": "Southwest"}
+
+# USPS Publication 28, Appendix C2: the approved abbreviation of each secondary unit designator that takes a range.
+SECONDARY_UNITS = {"apt": "Apartment", "bldg": "Building", "dept": "Department", "fl": "Floor", "hngr": "Hanger",
+                   "rm": "Room", "spc": "Space", "ste": "Suite", "trlr": "Trailer"}
+
+# USPS Publication 28, Appendix B, "Two-Letter State and Possession Abbreviations", with the military "states".
+STATE_CODES = (
+    "AL", "AK", "AS", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "GU", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+    "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "MP", "OH", "OK",
+    "OR", "PW", "PA", "PR", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VI", "VA", "WA", "WV", "WI", "WY", "AE", "AP", "AA",
+)
+
+
 DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ".", "group": ","}, {"decimal": ",", "group": "."}]},
     "defaults": {"date_order": "DMY", "clock": "12h", "minute_style": "number", "decimal_mark": ".",
@@ -330,6 +414,12 @@ DATA = freeze({
     "abbreviations": {"etc.": "et cetera", "e.g.": "for example", "i.e.": "that is", "vs.": "versus",
                       "Prof.": "Professor"},
     "sentence_final": ["etc.", "Prof."],
+    "address_position": "last",
+    "address_suffixes": STREET_SUFFIXES,
+    "address_directions": DIRECTIONALS,
+    "address_units": SECONDARY_UNITS,
+    "address_saints": {"st": "Saint"},
+    "address_states": STATE_CODES,
     "number_abbreviations": {"No.": "number"},
     "symbols": {"%": "percent", "$": "money", "£": "money", "€": "money", "¥": "money", "°": "measure",
                 "×": "measure"},

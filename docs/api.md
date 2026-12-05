@@ -77,6 +77,7 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 | `digits` | | | Digit by digit |
 | `characters`, `spell-out`, `letters`, `verbatim` | `characters` | | Letter by letter, and digit by digit |
 | `fraction`, `unit`, `currency` | | | As a fraction, a measure or an amount of money |
+| `address` | | | A street abbreviation in English and French as its name |
 
 `digits` and `telephone` read in every language that has a word for each digit: the digit words of its language file, else the cardinal of each digit from numtag, else from ovos-number-parser, else from the CLDR rule set `spellout-numbering`. `characters` reads there too. A language with no table of letter names keeps each letter as written, alone, with a `ParameterNotHonouredWarning`. `ordinal` reads in every language with an ordinal speller: its language file, else the ordinal of numtag, else the ordinal of ovos-number-parser, else the CLDR rule set `spellout-ordinal`. `date` reads in each language whose file offers the `DATE` form, and in four files that offer no `DATE` form: Dutch reads it through ovos-date-parser, Catalan and Japanese by the CLDR `long` date pattern, and Korean by the date reading of its file. A language with no file reads it by the CLDR `long` date pattern (see [How it reads](how-it-reads.md)). A `+` before a country code drops, with one logged `WARNING`, in a language with no word for it:
 
@@ -91,7 +92,25 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 'X K sieben'
 ```
 
-The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `address`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnreadFormError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
+`address` reads the abbreviations of a street address in the languages whose file has the keys `address_position` and `address_suffixes`: English and French. The house number and every other word read as plain text:
+
+```python
+>>> address = SayAs(interpret_as="address")
+>>> normalize("221 Baker St., Springfield, IL 62704", "en-US", say_as=address)
+'two hundred twenty-one Baker Street, Springfield, IL sixty-two thousand seven hundred four'
+>>> normalize("St. James St.", "en-US", say_as=address)
+'Saint James Street'
+>>> normalize("123 N. Main St", "en-US", say_as=address)
+'one hundred twenty-three North Main Street'
+>>> normalize("4 Elm Rd., Apt. 3", "en-US", say_as=address)
+'four Elm Road, Apartment three'
+>>> normalize("12 av. Foch", "fr-FR", say_as=address)
+'douze avenue Foch'
+```
+
+An abbreviation reads in its position only. In English, a street suffix reads as the last word of the street part, which ends at a comma, a line break, a secondary unit, a `#` or a number. A direction that ends the street part reads too, and the suffix is then the word before it, as in `2 Park Ave S`. A word that is not a number comes before the suffix, so `12 St` stays as written. `St` reads as `Saint` when a capitalised word of the name follows it, and as `Street` at the end of the street part. A single letter reads as a direction beside the house number when two more words of the street part follow it, so `12 E St` stays `E Street`. A state code in capitals stays as written after a comma or before a ZIP code. In French, the type of street is the first word, or the word after the house number. Neither language reads an abbreviation that its tables do not list, as `ch.` in French. An address with no abbreviation reads as plain text, with no warning.
+
+The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `name`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnreadFormError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
 
 ## analyze and render
 

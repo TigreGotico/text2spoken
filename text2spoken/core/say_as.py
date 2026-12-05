@@ -11,6 +11,9 @@ The values come from the W3C Note "SSML 1.0 say-as attribute values" (26 May 200
 Synthesis Markup Language (SSML)") defines `currency` and the alias `verbatim`. IBM Watson Text to Speech ("SSML
 elements") defines the alias `letters`: "The `letters` value spells out the characters in the word within the
 element."
+
+The value `address` reads the abbreviations of a street address from the tables of the language file
+(`text2spoken/core/address.py`).
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from text2spoken.core.address import StreetAbbreviation, speak_address
 from text2spoken.core.dates import is_valid, resolve as resolve_date
 from text2spoken.core.language import not_honoured
 from text2spoken.core.recognizers import (_DATE, PHONE_PLANS, Telephone, _cluster_edge, _edge, _period_after,
@@ -67,9 +71,10 @@ VALUES: Mapping[str, frozenset[Form]] = MappingProxyType({
     "fraction": frozenset({Form.FRACTION}),
     "digits": frozenset(),
     "characters": frozenset(),
+    "address": frozenset(),
 })
-"""Each value that reads, with the forms whose recognizers of the language read it first. `digits` and
-`characters` read only through the core readings of this module. A `date` with the format `y` reads `YEAR`."""
+"""Each value that reads, with the forms whose recognizers of the language read it first. `digits`,
+`characters` and `address` read only through the core readings of this module. A `date` with the format `y` reads `YEAR`."""
 
 DATE_FORMATS: Mapping[str, str] = MappingProxyType({"dmy": "DMY", "mdy": "MDY", "ymd": "YMD"})
 """The three-field date formats of the Note, by the written order of the `DATE` fields."""
@@ -388,7 +393,8 @@ def speak_characters(span: Span, context: SpanContext) -> str:
 
 
 READINGS = MappingProxyType({BareOrdinal.name: speak_bare_ordinal, DigitRun.name: speak_digits,
-                             CharacterRun.name: speak_characters, BareTelephone.name: speak_bare_telephone})
+                             CharacterRun.name: speak_characters, BareTelephone.name: speak_bare_telephone,
+                             StreetAbbreviation.name: speak_address})
 """The core readings, by the name of the recognizer whose spans they speak. Every other say-as span reads through
 the verbalizer of the language."""
 
@@ -430,8 +436,8 @@ class ResolvedSayAs:
         return (span.start, span.end) in request.memo.get(SAY_AS_SPANS, ())
 
     def read_in(self, spans: Sequence[Span], request: Request) -> bool:
-        """Whether one of the spans reads the say-as."""
-        return any(self.claims(span, request) for span in spans)
+        """Whether one of the spans reads the say-as. An address with no abbreviation reads as written."""
+        return self.value == "address" or any(self.claims(span, request) for span in spans)
 
 
 def _reads(value: str, tag: str, language: LanguageSpec, data: FrozenMap) -> bool:
@@ -441,6 +447,8 @@ def _reads(value: str, tag: str, language: LanguageSpec, data: FrozenMap) -> boo
         return digit_words(tag, language, data) is not None
     if value == "ordinal":
         return Form.ORDINAL in language.spellers
+    if value == "address":
+        return "address_suffixes" in data
     return all(form in language.verbalizers for form in VALUES[value] - {Form.DECIMAL})
 
 
@@ -530,6 +538,8 @@ def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
             forced = BareOrdinal()
         elif value == "digits":
             forced = DigitRun()
+        elif value == "address":
+            forced = StreetAbbreviation()
         elif value == "fraction":
             forced = PlusMixedNumber()
     return ResolvedSayAs(value=value, format=attributes["format"], detail=attributes["detail"], forms=forms,

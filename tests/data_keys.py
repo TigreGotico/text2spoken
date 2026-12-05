@@ -115,6 +115,12 @@ WORDS = list_of(word)
 
 SHAPES: dict[str, Shape] = {
     "abbreviations": map_of(word, reading),
+    "address_directions": map_of(lower, word),
+    "address_position": one_of("first", "last"),
+    "address_saints": map_of(lower, word),
+    "address_states": WORDS,
+    "address_suffixes": map_of(lower, word),
+    "address_units": map_of(lower, word),
     "case_suffixes": WORDS,
     "roman_nouns_after": WORDS,
     "roman_feminine_nouns": WORDS,
@@ -241,6 +247,8 @@ READERS: dict[str, frozenset[str]] = {
                           "letter_runs", "letter_words", "letter_label_nouns"}),
     "symbol": SYMBOL_KEYS,
     "emoji": SYMBOL_KEYS,
+    "say_as_address": frozenset({"address_directions", "address_position", "address_saints", "address_states",
+                                 "address_suffixes", "address_units"}),
     "speak_cardinal": frozenset({"digit_words", "sign_words", "leads"}),
     "speak_lexicon": frozenset(),
     "speak_electronic": frozenset({"electronic_symbols", "letter_names", "electronic_vowels", "electronic_labels",

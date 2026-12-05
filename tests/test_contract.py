@@ -244,7 +244,7 @@ def test_the_declared_keys_are_the_keys_the_core_reads():
 
 
 def test_each_reader_is_a_shared_recognizer_or_a_named_core_reader():
-    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params"} == set(SHARED)
+    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params", "say_as_address"} == set(SHARED)
 
 
 class _Recorder(FrozenMap):

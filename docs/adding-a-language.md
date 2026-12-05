@@ -442,6 +442,8 @@ The shared verbalizers read these keys:
 
 `speak_fraction` reads a mixed number of a half, such as `2 1/2`, when the file gives `mixed_word` and `mixed_half`. `mixed_word` is the word between the two parts. `mixed_half` gives the half by gender, with the key `other` for any other gender or none. Portuguese gives `"mixed_word": "e"` and `"mixed_half": {"feminine": "meia", "other": "meio"}`. A file without these keys keeps every mixed number as written.
 
+The say-as `address` reads `address_position`, `address_suffixes`, `address_directions`, `address_units`, `address_saints` and `address_states`, through `say_as_address` in `READERS`. A file that gives `address_suffixes` and `address_position` offers the value. `address_position` is `last` when the type of street ends the street name, as in English, and `first` when it comes before the name, as in French. `address_suffixes` maps each lowercase abbreviation, with no full stop, to its reading. A file with `last` also gives the other four tables: a direction, a secondary unit and a saint name each map an abbreviation to a word, and `address_states` lists the state codes in capitals that stay as written. A row of the file cannot show these keys, so `tests/test_say_as_address.py` checks them.
+
 `READERS` and `OPTIONAL` in `tests/data_keys.py` list the same keys, and `SHAPES` gives the shape of each key.
 
 ### Punctuation read aloud
