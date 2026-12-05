@@ -1,4 +1,5 @@
 """The sentence rows of tests/data: expected values from a cited source, never from a run of the code."""
+import re
 from importlib.resources import files
 
 import pytest
@@ -54,3 +55,17 @@ def test_rows_cover_every_form_and_variety(code):
 @pytest.mark.parametrize("row", ROWS, ids=[r["id"] for r in ROWS])
 def test_row_cites_a_source(row):
     assert row["source"].strip() and row["checked_by"].strip()
+
+
+UNFETCHED = re.compile(r"from memory|not fetched|was not opened", re.IGNORECASE)
+UNFETCHED_IDS = (DATA / "unfetched_sources.txt").read_text(encoding="utf-8").split()
+LIMIT = 142  # Rows whose source the author did not fetch. Only goes down.
+
+
+def test_unfetched_sources_only_shrink():
+    unfetched = {r["id"] for r in ROWS if UNFETCHED.search(r["source"])}
+    listed = set(UNFETCHED_IDS)
+    assert UNFETCHED_IDS == sorted(UNFETCHED_IDS) and len(listed) == len(UNFETCHED_IDS), "the list is sorted, no repeats"
+    assert not unfetched - listed, f"rows with an unfetched source that the list lacks: {sorted(unfetched - listed)}"
+    assert not listed - unfetched, f"listed ids that no longer have an unfetched source: {sorted(listed - unfetched)}"
+    assert len(listed) <= LIMIT
