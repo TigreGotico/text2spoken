@@ -53,9 +53,10 @@ FIELDS: Mapping[Form, frozenset[str]] = {
 
 _DEFAULTS = {form: tuple((name, value) for name, value in (("prefix", ""), ("suffix", ""), ("written_order", "DMY"))
                          if name in names) for form, names in FIELDS.items()}
-_SIZES = {form: len(FIELDS[form]) for form, defaults in _DEFAULTS.items() if defaults}
 """The fields that a recognizer may leave out, with their values: no text before or after the number, and the
 day first in a date."""
+_SIZES = {form: len(FIELDS[form]) for form, defaults in _DEFAULTS.items() if defaults}
+"""The field count of each form that has a default: a span with fewer fields left one out."""
 
 
 @dataclass(frozen=True)

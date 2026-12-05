@@ -5,6 +5,9 @@ from importlib.resources import files
 import pytest
 
 from text2spoken import normalize
+from text2spoken.core.recognizers import _longest_first
+from text2spoken.core.spans import Span
+from text2spoken.params import Form, FrozenMap
 
 PAIRS = [
     ("ca-ES", "1r", "primer"), ("ca-ES", "2a", "segona"), ("ca-ES", "5è", "cinquè"),
@@ -48,3 +51,22 @@ def own_ordinal_classes():
 
 def test_language_files_hold_no_other_ordinal_recognizer_class():
     assert own_ordinal_classes() == {code: name for code, (name, _) in OWN_CLASS.items()}
+
+
+def test_a_span_takes_the_fields_that_its_recognizer_left_out():
+    cardinal = Span(0, 1, Form.CARDINAL, FrozenMap({"digits": "1", "sign": "", "lead": "", "script": "Latn"}))
+    assert (cardinal.fields["prefix"], cardinal.fields["suffix"]) == ("", "")
+    date = Span(0, 3, Form.DATE, FrozenMap({"day": "1", "month": "2"}))
+    assert date.fields["written_order"] == "DMY"
+
+
+def test_a_span_keeps_the_fields_that_its_recognizer_gave():
+    cardinal = Span(0, 2, Form.CARDINAL, FrozenMap({"digits": "1", "sign": "", "lead": "", "script": "Latn",
+                                                    "prefix": "n", "suffix": ""}))
+    assert cardinal.fields["prefix"] == "n"
+    date = Span(0, 3, Form.DATE, FrozenMap({"day": "1", "month": "2", "written_order": "MDY"}))
+    assert date.fields["written_order"] == "MDY"
+
+
+def test_a_mark_that_starts_another_mark_comes_after_it():
+    assert _longest_first((("e", "ste"), ("ee",))) == ("ste", "ee", "e")
