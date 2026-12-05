@@ -27,7 +27,7 @@ from text2spoken.params import Form, freeze, thaw
 
 BRACKET_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #615: a number in brackets before a run keeps the run as written")
 GLUED_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError,
-                               reason="issue #523: under say-as telephone, the digits after a glued group read as a quantity")
+                               reason="issue #523: under say-as telephone, the group before a group with a glued letter reads as a quantity")
 WORD_BACK_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #585: a phone word more than one word back names no run")
 
 
@@ -1156,7 +1156,7 @@ def test_say_as_telephone_reads_no_kept_run_glued_to_a_word(text, lang, expected
     pytest.param("Text 0800 123 456–00 44", "en-GB", None, "Text 0800 123 456–00 44",
                  marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #616: a group after a kept run reads as a quantity")),
     pytest.param("teléfono 2 062 6 9.30 aquí.", "es-ES", None, "teléfono dos cero seis dos seis 9.30 aquí.",
-                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="a time after a short code reads digit by digit")),
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #1072: a time after a short code reads digit by digit")),
     pytest.param("telefone le (12) 872 523 454,71.", "pt-PT", None,
                  "telefone le (doze) oitocentos e setenta e dois milhões quinhentos e vinte e três mil quatrocentos "
                  "e cinquenta e quatro vírgula setenta e um.",
