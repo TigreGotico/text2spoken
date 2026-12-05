@@ -17,6 +17,8 @@ CASES = [
     pytest.param('o 1º de maio', 'gl-ES', 'o primeiro de maio', id="211-ordinal-glued",
                  marks=known("211", "the ordinal mark º stays as written")),
     pytest.param('o 1.º de maio', 'gl-ES', 'o primeiro de maio', id="211-ordinal-dotted"),
+    pytest.param('H1.º', 'gl-ES', 'H1.º', id="1096-letter-before"),
+    pytest.param('Sala B2ª planta', 'gl-ES', 'Sala B2ª planta', id="1096-letter-before-in-sentence"),
 ]
 
 

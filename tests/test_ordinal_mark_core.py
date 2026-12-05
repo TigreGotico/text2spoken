@@ -13,6 +13,7 @@ PAIRS = [
     ("ca-ES", "1r", "primer"), ("ca-ES", "2a", "segona"), ("ca-ES", "5è", "cinquè"),
     ("en-US", "1st", "first"), ("en-US", "22nd", "twenty-second"), ("en-US", "2rd", "2rd"),
     ("es-ES", "1.º", "primero"), ("es-ES", "2.ª", "segunda"), ("es-ES", "1º", "1º"),
+    ("gl-ES", "1.º", "primeiro"), ("gl-ES", "2ª", "segunda"),
     ("it-IT", "1º", "primo"), ("it-IT", "2ª", "seconda"), ("it-IT", "3°", "3°"),
     ("nl-NL", "1e", "eerste"), ("nl-NL", "3de", "derde"), ("nl-NL", "21ste", "eenentwintigste"),
 ]
@@ -28,7 +29,6 @@ OWN_CLASS = {
     "de": ("Ordinal", "a full stop after a determiner, with no mark"),
     "eu": ("BasqueOrdinal", "a full stop and a follower word or case ending, with no mark table"),
     "fr": ("Ordinal", "the mark table is grouped by kind, and each kind limits the number"),
-    "gl": ("Ordinal", "a mark after any number, with no word boundary; the kept ordinal shares the scan"),
     "pt": ("Ordinal", "a digit run in any digit script, with an optional full stop before the mark"),
     "ru": ("HyphenOrdinal", "digits in groups, a hyphen and a case ending, with no mark table"),
 }
