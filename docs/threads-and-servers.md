@@ -77,7 +77,7 @@ with ProcessPoolExecutor(max_workers=4, initializer=warm_up) as pool:
     spoken = list(pool.map(read_one, jobs))
 ```
 
-`read_one` is a function at the top level of a module that calls `normalize`, so that the pool can send it to a worker. A test with a pool of two workers returned the output of the serial loop. In a process pool, the `warnings` problem above stays inside each worker, so a `say_as` needs no lock between workers. Inside one worker that uses threads, it still does.
+`read_one` is a function at the top level of a module that calls `normalize`, so that the pool can send it to a worker.
 
 ---
 [← Performance](performance.md) · [Home](index.md) · [API →](api.md)
