@@ -1,13 +1,21 @@
 # Changelog
 
+## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
+
+**Merged pull requests:**
+
+- refactor: catch numtag errors by class [\#1091](https://github.com/TigreGotico/text2spoken/pull/1091) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(pt\): strict xfails for the gender of the first number of a pair [\#1090](https://github.com/TigreGotico/text2spoken/pull/1090) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: page for the second-pass guarantee and its limits [\#1089](https://github.com/TigreGotico/text2spoken/pull/1089) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a283](https://github.com/TigreGotico/text2spoken/tree/0.0.2a283) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a282...0.0.2a283)
 
 **Merged pull requests:**
 
-- test\(pt\): strict xfails for the gender of the first number of a pair [\#1090](https://github.com/TigreGotico/text2spoken/pull/1090) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: page for the second-pass guarantee and its limits [\#1089](https://github.com/TigreGotico/text2spoken/pull/1089) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs: list each workflow and give every page its footer [\#1088](https://github.com/TigreGotico/text2spoken/pull/1088) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
@@ -302,10 +310,6 @@
 ## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a246...0.0.2a247)
-
-**Merged pull requests:**
-
-- fix\(gl\): read an amount of money with cents [\#942](https://github.com/TigreGotico/text2spoken/pull/942) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a246](https://github.com/TigreGotico/text2spoken/tree/0.0.2a246) (2026-12-02)
 
