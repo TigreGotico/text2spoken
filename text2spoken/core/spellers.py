@@ -231,7 +231,7 @@ class NumtagSpeller:
 class CoreNumtagSpeller(NumtagSpeller):
     """numtag for a language with no file. A cardinal or an ordinal above the maximum that `numtag.capabilities`
     gives for the form reads through `beyond`, or declines when `beyond` is None. A decimal reads its digits one by
-    one, with the zeros at its end. A fraction of only zeros declines."""
+    one, with the zeros at its end."""
 
     def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...],
                  maximum: Mapping[str, int], beyond: NumberSpeller | None):
@@ -266,8 +266,6 @@ class CoreNumtagSpeller(NumtagSpeller):
         return super().ordinal(digits, features, request)
 
     def _decimal(self, sign: str, integer: str, fraction: str, features: Features, request: Request) -> str:
-        if not fraction.strip("0"):
-            raise DeclinedReading(f"numtag reads no fraction of zeros in {request.tag}")
         return self._spell(f"{sign}{_integer(integer or '0')}.{fraction}", features, request, decimals="digits",
                            places=len(fraction))
 
