@@ -74,7 +74,8 @@ from dataclasses import dataclass, replace
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, numbers_in, signed, speak_decimal,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, numbers_in, signed,
+                                          speak_decimal,
                                           speak_expression, speak_lexicon, speak_mixed_half, speak_roman,
                                           speak_telephone)
 from text2spoken.core.spans import Features, Span, SpanContext
@@ -700,7 +701,8 @@ def ordinal_fits(text: str, number: Number, mark: str, request: Request) -> bool
     degree, so `1º` reads as the ordinal only in the contexts of `_ordinal_context`."""
     if mark not in request.data["degree_marks"]:
         return True
-    return bounded_integer(number.integer) != 0 and _ordinal_context(text, number.start, number.end + len(mark), request)
+    return (bounded_integer(number.integer) != 0
+            and _ordinal_context(text, number.start, number.end + len(mark), request))
 
 
 def ordinal_claim(text: str, number: Number, mark: str, request: Request) -> tuple[int, bool]:
@@ -809,7 +811,8 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["date_numeric"], Clock(), Telephone(),
                  SHARED["money"], NamedEuroAmount(),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
-                 SHARED["range"], OrdinalMark(accept=ordinal_fits, claim=ordinal_claim), SHARED["roman"], CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
+                 SHARED["range"], OrdinalMark(accept=ordinal_fits, claim=ordinal_claim), SHARED["roman"],
+                 CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
                  SHARED["cardinal"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time,

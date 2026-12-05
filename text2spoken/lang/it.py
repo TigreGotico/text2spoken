@@ -343,7 +343,8 @@ from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, TimeClock, UnitFirstMeasure, number_gaps, numbers_in,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, TimeClock, UnitFirstMeasure,
+                                          number_gaps, numbers_in,
                                           signed, speak_decimal, speak_expression, speak_roman, speak_telephone,
                                           unit_after_number)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
@@ -1694,7 +1695,8 @@ LANGUAGE = LanguageSpec(
                  SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
-                 OrdinalMark(accept=ordinal_fits, tables=("ordinal_marks", "noun_ordinal_marks")), SHARED["roman"], Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
+                 OrdinalMark(accept=ordinal_fits, tables=("ordinal_marks", "noun_ordinal_marks")), SHARED["roman"],
+                 Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
                  KeptCommaTime(),
                  DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),

@@ -213,7 +213,8 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, plural_cat
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, OrdinalMark, Telephone, Year, amount_words,
-                                          join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal, speak_decimal,
+                                          join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal,
+                                          speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
                                           speak_percent, speak_range, speak_telephone, unit_after)
@@ -942,7 +943,8 @@ LANGUAGE = LanguageSpec(
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
                  VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits), Roman(), SHARED["abbreviation"],
+                 SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
+                 Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,

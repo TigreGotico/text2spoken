@@ -51,8 +51,9 @@ FIELDS: Mapping[Form, frozenset[str]] = {
 }
 """The fields of each form (section 4.4). A span has exactly these."""
 
-_DEFAULTS = {form: {name: value for name, value in (("prefix", ""), ("suffix", ""), ("written_order", "DMY"))
-                    if name in names} for form, names in FIELDS.items()}
+_DEFAULTS = {form: tuple((name, value) for name, value in (("prefix", ""), ("suffix", ""), ("written_order", "DMY"))
+                         if name in names) for form, names in FIELDS.items()}
+_SIZES = {form: len(FIELDS[form]) for form, defaults in _DEFAULTS.items() if defaults}
 """The fields that a recognizer may leave out, with their values: no text before or after the number, and the
 day first in a date."""
 
@@ -71,9 +72,9 @@ class Span:
     """A span that keeps its text as written: it claims its characters, so that no other span reads them."""
 
     def __post_init__(self):
-        missing = {name: value for name, value in _DEFAULTS[self.form].items() if name not in self.fields}
-        if missing:
-            object.__setattr__(self, "fields", FrozenMap({**self.fields, **missing}))
+        if len(self.fields) < _SIZES.get(self.form, 0):
+            missing = [(name, value) for name, value in _DEFAULTS[self.form] if name not in self.fields]
+            object.__setattr__(self, "fields", FrozenMap([*self.fields.items(), *missing]))
 
 
 @dataclass(frozen=True)

@@ -583,7 +583,8 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
                  SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"],
-                 OrdinalMark(claim=ordinal_claim), OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"], SHARED["decimal"],
+                 OrdinalMark(claim=ordinal_claim), OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"],
+                 SHARED["decimal"],
                  ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
