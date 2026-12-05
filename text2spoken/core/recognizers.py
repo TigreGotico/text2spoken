@@ -585,7 +585,7 @@ class Fraction:
                         or not one_digit_set(text[begin:start - 1] + text[matched_start:matched_end]))
                 yield Span(begin - 1 if signed_whole else begin, end, Form.FRACTION,
                            FrozenMap({"whole": fold_digits(text[begin:start - 1]), "numerator": numerator,
-                                      "denominator": denominator, "sign": "", "prefix": "", "suffix": suffix}),
+                                      "denominator": denominator, "sign": "", "suffix": suffix}),
                            recognizer=self.name, keep=keep)
             denominators = request.data.get("fraction_denominators", ())
             if unclear or (bottom is not None and (2 <= bottom <= 100 or denominator in denominators)
@@ -759,7 +759,7 @@ class TimeClock:
                         continue
                 yield Span(start, end + len(suffix), Form.TIME,
                            FrozenMap({"hour": hour, "minute": minute, "second": second, "period": period,
-                                      "prefix": "", "suffix": suffix}), trail=trail, recognizer=self.name)
+                                      "suffix": suffix}), trail=trail, recognizer=self.name)
 
 
 def _starts_word(text: str, start: int) -> bool:
@@ -980,11 +980,9 @@ class WordMeasure:
                 mention = _number_words(text, request).get(gap)
                 if mention is not None:
                     integer, _, fraction = mention.value.partition(".")
-                    amount = FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "prefix": "",
-                                        "suffix": "", "script": "Latn"})
+                    amount = Number(*mention.char_span, "", integer, fraction, "Latn").amount()
                     yield Span(mention.char_span[0], gap + 1 + len(unit), Form.MEASURE,
-                               FrozenMap({"amount": amount, "relation": "", "unit": unit, "prefix": "",
-                                          "suffix": ""}), recognizer=self.name)
+                               FrozenMap({"amount": amount, "relation": "", "unit": unit}), recognizer=self.name)
             gap = text.find(" ", gap + 1)
 
 
@@ -1023,8 +1021,8 @@ class UnitFirstMeasure:
                         and _edge(text, number.start, number.end) and not _zero_padded(text, number)
                         and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
                     yield Span(at, number.end, Form.MEASURE,
-                               FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol,
-                                          "prefix": "", "suffix": ""}), recognizer=self.name)
+                               FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol}),
+                               recognizer=self.name)
                 at = text.find(symbol, end)
 
 
@@ -1353,13 +1351,13 @@ class Telephone:
                      and (clock or end in symbols or _clean_end(text, end)) and not short_tail)
             if readable and clean and (in_run or named) and not part:
                 yield Span(start, end, Form.TELEPHONE,
-                           FrozenMap({"country_code": country_code, "groups": tuple(groups), "prefix": "",
-                                      "suffix": ""}), recognizer=self.name), False
+                           FrozenMap({"country_code": country_code, "groups": tuple(groups)}),
+                           recognizer=self.name), False
             elif in_run or part or (direct and (unreadable or readable or (shaped and len(digits) >= 3 and not clean))):
                 first, last = _glued_extent(text, start, end, symbols)
                 yield Span(first, last, Form.TELEPHONE,
-                           FrozenMap({"country_code": "", "groups": tuple(_DIGIT_RUN.findall(written)), "prefix": "",
-                                      "suffix": ""}), recognizer=self.name, keep=True), True
+                           FrozenMap({"country_code": "", "groups": tuple(_DIGIT_RUN.findall(written))}),
+                           recognizer=self.name, keep=True), True
             else:
                 # Thousands that spaces group stay as written, as `1 000 000` in `1 000 000 2nd`, less a last group
                 # that may be an hour or a count, as `8` in `US$5 023 8am`. Any other run of 7 to 15 digits that no
@@ -1378,8 +1376,8 @@ class Telephone:
                     continue
                 stop = stop or end
                 yield Span(start, stop, Form.TELEPHONE,
-                           FrozenMap({"country_code": "", "groups": tuple(_DIGIT_RUN.findall(text, start, stop)),
-                                      "prefix": "", "suffix": ""}), recognizer=self.name, keep=True), False
+                           FrozenMap({"country_code": "", "groups": tuple(_DIGIT_RUN.findall(text, start, stop))}),
+                           recognizer=self.name, keep=True), False
 
 
 def speak_lexicon(span: Span, context: SpanContext) -> str:
@@ -1613,8 +1611,41 @@ class OrdinalStop:
                 end += 1
             if end > stop + 1 or (self.bare_stop and text[end:end + 1].isspace() and next_visible(text, end)):
                 yield Span(number.start, end, Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": text[stop:end], "prefix": "", "suffix": "",
+                           FrozenMap({"digits": number.integer, "marker": text[stop:end],
                                       "script": number.script}), recognizer=self.name)
+
+
+@lru_cache(maxsize=32)
+def _longest_first(tables: tuple) -> tuple[str, ...]:
+    return tuple(sorted({mark for table in tables for mark in table}, key=len, reverse=True))
+
+
+@dataclass(frozen=True)
+class OrdinalMark:
+    """A whole number with no sign and no fraction that a mark of the `ordinal_marks` table follows with no space, as
+    `1º`, `3rd` and `21ste`. The longest mark that fits is the one, and no word character may touch the span. The
+    `accept` function tells whether the mark fits the number, with the text, the number, the mark and the request.
+    The `claim` function gives the end of the span and whether it stays as written; without it the span ends with
+    the mark and reads. A language with `tables` reads the marks of each table."""
+    accept: Callable[[str, Number, str, Request], bool] | None = None
+    claim: Callable[[str, Number, str, Request], tuple[int, bool]] | None = None
+    tables: tuple[str, ...] = ("ordinal_marks",)
+    name: str = "ordinal"
+    form: Form = Form.ORDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        marks = _longest_first(tuple(request.data[table] for table in self.tables))
+        for number in numbers_in(text, request):
+            if number.sign or number.fraction is not None:
+                continue
+            mark = next((m for m in marks if text.startswith(m, number.end)), None)
+            if mark is None or not is_bounded(text, number.start, number.end + len(mark)) \
+                    or (self.accept and not self.accept(text, number, mark, request)):
+                continue
+            end, keep = self.claim(text, number, mark, request) if self.claim else (number.end + len(mark), False)
+            yield Span(number.start, end, Form.ORDINAL,
+                       FrozenMap({"digits": number.integer, "marker": mark, "script": number.script}),
+                       recognizer=self.name, keep=keep)
 
 
 @dataclass(frozen=True)
@@ -1680,8 +1711,8 @@ class KeptMoney:
             sign = text[number.start - 1:number.start]
             if number.sign and signs.get(sign) == "money" and not _read_by_the_language(sign, request):
                 yield Span(number.start - 1, number.end, Form.MONEY,
-                           FrozenMap({"amount": number.amount(), "currency": "Sc", "written_symbol": sign, "scale": "",
-                                      "prefix": "", "suffix": ""}), recognizer=self.name, keep=True)
+                           FrozenMap({"amount": number.amount(), "currency": "Sc", "written_symbol": sign,
+                                      "scale": ""}), recognizer=self.name, keep=True)
 
 
 def _read_by_the_language(sign: str, request: Request) -> bool:
@@ -1835,7 +1866,7 @@ class SpaceGroups:
                 continue
             digits = _NON_DIGITS.sub("", match.group())
             yield Span(start, end, Form.CARDINAL,
-                       FrozenMap({"digits": digits, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": digits, "sign": "", "lead": "",
                                   "script": script}), recognizer=self.name, keep=True)
 
 
@@ -1927,7 +1958,7 @@ class Year:
                 for number in chain:
                     claimed.pop(number, None)
         for number, digits in claimed.items():
-            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
+            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits}),
                        recognizer=self.name)
 
 
@@ -1971,7 +2002,7 @@ class SeriesRoman:
                 member_noun, member_end = noun, end
                 role = "cardinal" if value > data["roman_ordinal_limit"] \
                     else "ordinal feminine" if noun in feminine else "ordinal"
-                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role}),
                            recognizer=self.name)
 
 

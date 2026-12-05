@@ -923,7 +923,7 @@ class EraDate:
                 continue
             yield Span(start, end, Form.DATE,
                        FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
-                                  "month_written": "digits", "era": match.group(7), "prefix": "", "suffix": ""}),
+                                  "month_written": "digits", "era": match.group(7)}),
                        recognizer=self.name)
 
 
@@ -948,8 +948,8 @@ class DateNamed:
             if not is_valid(year, month, day):
                 continue
             yield Span(start, end, Form.DATE,
-                       FrozenMap({"year": year, "month": month, "day": day, "written_order": "DMY",
-                                  "month_written": "name", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                       FrozenMap({"year": year, "month": month, "day": day, "month_written": "name", "era": ""}),
+                       recognizer=self.name)
 
 
 LANGUAGE = LanguageSpec(
