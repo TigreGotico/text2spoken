@@ -1697,7 +1697,7 @@ class Year:
         units = frozenset(unit.lower() for unit in data["units"])
         signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
         word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
                    and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
@@ -2075,8 +2075,6 @@ class DateNamed:
 
 LANGUAGE = LanguageSpec(
     code="fr",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(
@@ -2132,9 +2130,6 @@ LANGUAGE = LanguageSpec(
     },
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY"}),

@@ -191,7 +191,7 @@ def test_the_colour_search_reads_each_word_once(monkeypatch):
     text = " ".join(["#abc and"] * 500) + " in this colour."
     analysis = analyze(text, "en")
     assert sum(span.form is Form.COLOR for span in analysis.spans) == 500
-    assert tested == len(context_words(analysis.tokens))
+    assert tested == len(context_words(analysis.tokens, {}))
 
 
 def test_tokens_that_overlap_by_one_character_raise():

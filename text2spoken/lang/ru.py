@@ -847,7 +847,7 @@ class DateNamed:
     form: Form = Form.DATE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        months, words = request.data["months"], context_words(tokens)
+        months, words = request.data["months"], context_words(tokens, request.memo)
         folded = fold_digits(text)
         ranges = f"([0-9][0-9]?)[  ](?:по|до)[  ]([0-9][0-9]?)[  ]({'|'.join(months)})(?:[  ]([0-9]{{4}}))?"
         for match in re.finditer(ranges, folded):
@@ -881,7 +881,7 @@ class LabelledDateNumeric(DateNumeric):
     """The shared numeric date, `Дата: 09.05.1945`, with the punctuation around it that `_framed` adds."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         for span in super().find(text, tokens, request):
             yield _framed(text, span, words, request)
 
@@ -1044,8 +1044,6 @@ class ExpressionGuard:
 
 LANGUAGE = LanguageSpec(
     code="ru",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], AddressGuard(), DateNamed(), LabelledDateNumeric(), Clock(), Year(), HyphenOrdinal(),
@@ -1064,9 +1062,6 @@ LANGUAGE = LanguageSpec(
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

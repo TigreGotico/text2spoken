@@ -242,8 +242,6 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 LANGUAGE = LanguageSpec(
     code="ko",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("ko-KR"),),
     data=DATA,
     recognizers=(SHARED["lexicon"], *map(Kept, SHAPES), RBNF_DECIMAL, KoCardinal()),
@@ -253,9 +251,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: ORDINAL},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={},
     not_applicable=frozenset(OPTIONS),

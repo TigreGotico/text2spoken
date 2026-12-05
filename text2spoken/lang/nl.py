@@ -701,8 +701,6 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 
 LANGUAGE = LanguageSpec(
     code="nl",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
@@ -722,9 +720,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"phone_regions": frozenset(PLANS)},
     not_applicable=frozenset(OPTIONS) - {"phone_regions"},

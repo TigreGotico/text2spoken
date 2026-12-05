@@ -558,7 +558,7 @@ class BarePrice:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         verbs = frozenset(request.data["accusative_verbs"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         for number in numbers_in(text, request):
             fraction = number.fraction or ""
@@ -668,7 +668,7 @@ class Ordinal:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         determiners = request.data["determiners"]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         for number in numbers_in(text, request):
             stop = number.end
@@ -709,7 +709,7 @@ class Year:
         year_words = frozenset(request.data["year_words"])
         date_verbs = frozenset(request.data["date_verbs"])
         marks = frozenset(request.data["range_marks"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
                    and n.end - n.start == 4 and 1000 <= int(n.integer) <= 2099 and is_bounded(text, n.start, n.end)]
@@ -777,8 +777,6 @@ _VERBALIZERS = {
 
 LANGUAGE = LanguageSpec(
     code="de",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["color"], SHARED["idiom"], DateNamed(),
@@ -794,9 +792,6 @@ LANGUAGE = LanguageSpec(
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
