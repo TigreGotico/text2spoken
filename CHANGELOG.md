@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a279](https://github.com/TigreGotico/text2spoken/tree/0.0.2a279) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a278...0.0.2a279)
+
+**Merged pull requests:**
+
+- refactor: one Year recognizer for en and fr, and the shared number code of ca and gl [\#1069](https://github.com/TigreGotico/text2spoken/pull/1069) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a278](https://github.com/TigreGotico/text2spoken/tree/0.0.2a278) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a277...0.0.2a278)
@@ -319,10 +327,6 @@
 ## [0.0.2a238](https://github.com/TigreGotico/text2spoken/tree/0.0.2a238) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a237...0.0.2a238)
-
-**Merged pull requests:**
-
-- fix\(pt\): say e before a round last class \(dois milhões e trezentos mil\) [\#918](https://github.com/TigreGotico/text2spoken/pull/918) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a237](https://github.com/TigreGotico/text2spoken/tree/0.0.2a237) (2026-12-02)
 
