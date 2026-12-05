@@ -433,8 +433,8 @@ class KeptGrouped:
                 continue
             if gendered(words):
                 yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
-                                      "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
+                                      "script": number.script}), recognizer=self.name, keep=True)
 
 
 def ordinal_marks(text: str, request: Request) -> Iterator[tuple[object, str, bool]]:
@@ -459,7 +459,7 @@ class Ordinal:
         for number, mark, reads in ordinal_marks(text, request):
             if reads:
                 yield Span(number.start, number.end + len(mark), Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": mark, "prefix": "", "suffix": "",
+                           FrozenMap({"digits": number.integer, "marker": mark,
                                       "script": number.script}), recognizer=self.name)
 
 
@@ -473,8 +473,8 @@ class KeptOrdinal:
         for number, mark, reads in ordinal_marks(text, request):
             if not reads:
                 yield Span(number.start, number.end + len(mark), Form.CARDINAL,
-                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
-                                      "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
+                                      "script": number.script}), recognizer=self.name, keep=True)
 
 
 def speak_ordinal(span: Span, context: SpanContext) -> str:
@@ -494,7 +494,7 @@ class KeptDate:
             written = text[span.start:span.end]
             yield Span(span.start, span.end, Form.CARDINAL,
                        FrozenMap({"digits": re.sub("[^0-9]", "", fold_digits(written)), "sign": "", "lead": "",
-                                  "prefix": "", "suffix": "", "script": digit_script(written)}),
+                                  "script": digit_script(written)}),
                        recognizer=self.name, keep=True)
 
 

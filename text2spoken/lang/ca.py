@@ -113,8 +113,8 @@ from functools import lru_cache
 
 from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
-from text2spoken.core.numbers import written_amount
-from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in, check_sign, signed,
+from text2spoken.core.numbers import Number, written_amount
+from text2spoken.core.recognizers import (SHARED, Money, OrdinalMark, OrdinalStop, numbers_in, check_sign, signed,
                                           speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
                                           speak_decimal as core_speak_decimal, speak_lexicon,
                                           speak_percent as core_speak_percent, written_shapes)
@@ -122,7 +122,7 @@ from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, scale_words, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
-from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char
+from text2spoken.core.tokens import Token, digit_script, fold_digits, is_word_char
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
@@ -464,33 +464,21 @@ def speak_time(span: Span, context: SpanContext) -> str:
     return f"{words} i {SPELLER.cardinal(str(minute), Features(), request)}" if minute else words
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1r`, `2n`, `4t`, `5è`, `2a`: a whole number and a letter of `ordinal_marks` that is the last letter of the
-    ordinal word of the number, in the gender of the letter. A full stop after the letter is part of the ordinal
-    when a lowercase word follows it: "Abreviacions", 8, "És optatiu posar punt després de la lletra", "1r. 1a.". At
-    the end of a sentence one full stop ends both (section 3.2, "només s'escriu un punt"), so it stays."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        marks = request.data["ordinal_marks"]
-        for number in numbers_in(text, request):
-            marker = text[number.end:number.end + 1]
-            if number.sign or number.fraction is not None or marker not in marks \
-                    or not is_bounded(text, number.start, number.end + 1):
-                continue
-            try:
-                word = SPELLER.ordinal(number.integer, Features(gender=GrammaticalGender(marks[marker])), request)
-            except DeclinedReading:
-                word = ""
-            end = number.end + 1
-            if re.match(r"\.\s+[^\W\d_]", text[end:]) and text[end:].split(maxsplit=1)[1][0].islower():
-                end += 1
-            yield Span(number.start, end, Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name,
-                       keep=not word.endswith(OPEN_E.get(marker, marker)) and not word.endswith(marker))
+def ordinal_claim(text: str, number: Number, mark: str, request: Request) -> tuple[int, bool]:
+    """`1r`, `2n`, `4t`, `5è`, `2a`: the letter is the last letter of the ordinal word of the number, in the gender of
+    the letter, and a number that the word does not end with it stays as written. A full stop after the letter is
+    part of the ordinal when a lowercase word follows it: "Abreviacions", 8, "És optatiu posar punt després de la
+    lletra", "1r. 1a.". At the end of a sentence one full stop ends both (section 3.2, "només s'escriu un punt"), so
+    it stays."""
+    try:
+        word = SPELLER.ordinal(number.integer, Features(gender=GrammaticalGender(request.data["ordinal_marks"][mark])),
+                               request)
+    except DeclinedReading:
+        word = ""
+    end = number.end + 1
+    if re.match(r"\.\s+[^\W\d_]", text[end:]) and text[end:].split(maxsplit=1)[1][0].islower():
+        end += 1
+    return end, not word.endswith(OPEN_E.get(mark, mark)) and not word.endswith(mark)
 
 
 @lru_cache(maxsize=16)
@@ -547,7 +535,7 @@ class ScaleNoun:
                 continue
             if words.split()[-1] in scale_words(SPELLER, "ca-ES"):
                 yield Span(number.start, end, Form.CARDINAL,
-                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
                                       "suffix": noun, "script": number.script}), recognizer=self.name)
 
 
@@ -569,8 +557,8 @@ class KeptGrouped:
             if counted_gender(number.integer, after, request.data) is None \
                     and gendered(SPELLER.cardinal(number.integer, Features(), request)):
                 yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
-                                      "suffix": "", "script": number.script}), recognizer=self.name, keep=True)
+                           FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
+                                      "script": number.script}), recognizer=self.name, keep=True)
 
 
 @dataclass(frozen=True)
@@ -585,7 +573,7 @@ class KeptDate:
             written = text[span.start:span.end]
             yield Span(span.start, span.end, Form.CARDINAL,
                        FrozenMap({"digits": re.sub("[^0-9]", "", fold_digits(written)), "sign": "", "lead": "",
-                                  "prefix": "", "suffix": "", "script": digit_script(written)}),
+                                  "script": digit_script(written)}),
                        recognizer=self.name, keep=True)
 
 
@@ -594,8 +582,9 @@ LANGUAGE = LanguageSpec(
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
-                 SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"], Ordinal(),
-                 OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"], SHARED["decimal"],
+                 SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"],
+                 OrdinalMark(claim=ordinal_claim), OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"],
+                 SHARED["decimal"],
                  ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,

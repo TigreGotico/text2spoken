@@ -59,7 +59,7 @@ The rules and their sources:
   are reduced to one case, the genitive-accusative" (p. 343, note 11). So the colloquial register reads the tens in
   the oblique form. It also reads every other number, the dual and the ordinals in the oblique form; no source gives
   this choice, and the README lists it. With no diacritics, the genitive and the accusative of a number are one
-  written form, the oblique form of ovos-number-parser, and the oblique dual ends in -ayni (p. 332).
+  written form, the genitive of numtag, and the oblique dual ends in -ayni (p. 332).
 - Hundreds, thousands and millions. A dual before its counted noun drops its nuun (p. 347): "The dual suffix here
   obeys the law of nuun-drop when it goes into an 'iDaafa with a following counted noun" (pp. 346-347, section 1.7).
   With no counted noun after it, 200 is miJat-aani or miJat-ayni (p. 347) and 2,000 is Jalf-aani or Jalf-ayni
@@ -109,7 +109,9 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads in the default
+The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Wright 1896, vol. I,
+section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5)
+reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
 accusative reads as the genitive in unvowelled script. The ordinals from 100 and the ordinals of a lect come from
@@ -130,7 +132,7 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, plural_cat
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
                                          TimeClock, signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer, numtag_forms
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
@@ -390,16 +392,22 @@ def _lect_variety(code: str, region: str) -> Variety:
 LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGIONS.items())
 
 
+JOINED = frozenset({"joined"})
+
+
 class ArabicSpeller:
-    """ovos-number-parser, with the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and
-    with the tag `ar` for every other request: the formal register reads the literary words. The ordinals from 1 to
-    99 in the tag `ar` read through numtag. A decimal reads the
+    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`. ovos-number-parser for the rest, with
+    the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and with the tag `ar` for every
+    other request: the formal register reads the literary words. A decimal reads the
     integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction reads its
     denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
     def __init__(self):
         self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
+        # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
+        self.cardinals: dict[tuple, str] = {}
+        self.maximum = None
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -408,7 +416,24 @@ class ArabicSpeller:
         return replace(request, tag=code if lect else "ar")
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.ovos.cardinal(digits, features, self._writer(request))
+        """numtag writes the cardinal of the tag `ar` up to its maximum, with the hundreds joined to their unit
+        ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often united with مائة
+        into one word". ovos-number-parser writes the words of a lect and the numbers above the maximum."""
+        writer = self._writer(request)
+        if self.maximum is None:
+            self.maximum = int(numtag_forms("ar")["cardinal"]["maximum"])
+        if writer.tag != "ar" or int(digits) > self.maximum:
+            return self.ovos.cardinal(digits, features, writer)
+        case = "genitive" if features.case == OBLIQUE else NOMINATIVE
+        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)
+        text = self.cardinals.get(key)
+        if text is None:
+            if len(self.cardinals) >= 4096:
+                self.cardinals.clear()
+            features = replace(features, gender=key[1], case=case)
+            spellings = self.numtag.spellings(str(key[0]), features, writer)
+            text = self.cardinals[key] = next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
+        return text
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         writer = self._writer(request)
@@ -923,7 +948,7 @@ class EraDate:
                 continue
             yield Span(start, end, Form.DATE,
                        FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
-                                  "month_written": "digits", "era": match.group(7), "prefix": "", "suffix": ""}),
+                                  "month_written": "digits", "era": match.group(7)}),
                        recognizer=self.name)
 
 
@@ -948,8 +973,8 @@ class DateNamed:
             if not is_valid(year, month, day):
                 continue
             yield Span(start, end, Form.DATE,
-                       FrozenMap({"year": year, "month": month, "day": day, "written_order": "DMY",
-                                  "month_written": "name", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                       FrozenMap({"year": year, "month": month, "day": day, "month_written": "name", "era": ""}),
+                       recognizer=self.name)
 
 
 LANGUAGE = LanguageSpec(
@@ -965,7 +990,7 @@ LANGUAGE = LanguageSpec(
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction,
         Form.RANGE: speak_range, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("ovos-number-parser",),
+    writers=("numtag", "ovos-number-parser"),
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,

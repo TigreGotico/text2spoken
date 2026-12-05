@@ -571,7 +571,7 @@ class BarePrice:
                     and not clause_window(text, words, number.start, number.end, 1, limit=1, breaks=breaks)):
                 yield Span(number.start, number.end, Form.MONEY,
                            FrozenMap({"amount": number.amount(), "currency": None, "written_symbol": "",
-                                      "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                                      "scale": ""}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -607,8 +607,8 @@ class Time:
             if (fields is not None and clock_fields(match.group(3), match.group(4) or "00", None) is not None
                     and is_bounded(text, start, end) and one_digit_set(text[start:end])):
                 yield Span(start, match.end(2), Form.TIME,
-                           FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": None,
-                                      "prefix": "", "suffix": ""}), recognizer=self.name)
+                           FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": None}),
+                           recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -676,7 +676,7 @@ class Ordinal:
                     or not is_bounded(text, number.start, stop + 1)
                     or (stop + 1 < len(text) and text[stop + 1].isdigit())):
                 continue
-            fields = FrozenMap({"digits": number.integer, "marker": ".", "prefix": "", "suffix": "",
+            fields = FrozenMap({"digits": number.integer, "marker": ".",
                                 "script": number.script})
             before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
             following = next_visible(text, stop + 1)
@@ -723,7 +723,7 @@ class Year:
             dated = (1100 <= int(number.integer) <= 1999 and before and before[0] in date_verbs
                      and not (after and after[0][:1].isupper()))
             if number in claimed or dated or (before and before[0] in year_words):
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                            recognizer=self.name)
 
 
@@ -757,8 +757,7 @@ class DateNamed:
                     continue
                 yield Span(start, end, Form.DATE,
                            FrozenMap({"year": year_value, "month": month, "day": int(day) if day else None,
-                                      "written_order": "DMY", "month_written": "name", "era": "", "prefix": "",
-                                      "suffix": ""}), recognizer=self.name)
+                                      "month_written": "name", "era": ""}), recognizer=self.name)
 
 
 DATA = freeze({**DATA, "patterns": {

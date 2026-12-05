@@ -396,7 +396,7 @@ class BasqueOrdinal:
             follower = _ordinal_follower(text, number.end + 1, request.data)
             if follower is not None:
                 yield Span(number.start, follower[0], Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": ".", "prefix": "", "suffix": follower[1],
+                           FrozenMap({"digits": number.integer, "marker": ".", "suffix": follower[1],
                                       "script": number.script}), recognizer=self.name)
 
 
@@ -517,7 +517,7 @@ class LetterCode:
                     or not _cluster_edge(text, hyphen + 1, end)):
                 continue
             yield Span(hyphen + 1, end, Form.CARDINAL,
-                       FrozenMap({"digits": match.group()[1:], "sign": "", "lead": "-", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": match.group()[1:], "sign": "", "lead": "-",
                                   "script": digit_script(text[hyphen + 1:end]) or "Latn"}),
                        recognizer=self.name, keep=True)
 
@@ -537,8 +537,8 @@ class LawNumber:
                     or not _noun_after(text, end, request.data["code_nouns"], request.data)):
                 continue
             yield Span(start, end, Form.FRACTION,
-                       FrozenMap({"whole": "", "numerator": match.group(1), "denominator": match.group(2), "sign": "",
-                                  "prefix": "", "suffix": ""}), recognizer=self.name, keep=True)
+                       FrozenMap({"whole": "", "numerator": match.group(1), "denominator": match.group(2),
+                                  "sign": ""}), recognizer=self.name, keep=True)
 
 
 @dataclass(frozen=True)
@@ -561,7 +561,7 @@ class RomanMonthDate:
             if after is not None:
                 yield Span(start, after[0], Form.DATE,
                            FrozenMap({"year": year, "month": month, "day": day, "written_order": "YMD",
-                                      "month_written": "digits", "era": "", "prefix": "", "suffix": after[1]}),
+                                      "month_written": "digits", "era": "", "suffix": after[1]}),
                            recognizer=self.name)
 
 
@@ -595,8 +595,7 @@ class BasqueTime:
                 period, stop = written_period
                 if 1 <= fields[0] <= 12:
                     yield Span(start, stop, Form.TIME,
-                               FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": period,
-                                          "prefix": "", "suffix": ""}),
+                               FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": period}),
                                trail="." if _sentence_period(text, stop) else "", recognizer=self.name)
                 continue
             after = _suffix(text, end, data, ())
@@ -611,7 +610,7 @@ class BasqueTime:
                 continue
             yield Span(start, stop, Form.TIME,
                        FrozenMap({"hour": fields[0], "minute": fields[1], "second": None, "period": None,
-                                  "prefix": "", "suffix": suffix}), recognizer=self.name)
+                                  "suffix": suffix}), recognizer=self.name)
 
 
 def _amount_spans(text: str, request: Request, symbols: Sequence[str]) -> Iterator[tuple[Number, str, int, int,

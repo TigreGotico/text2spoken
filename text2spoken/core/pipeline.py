@@ -22,13 +22,13 @@ def analyze(text: str, lang: str, params: NormalizationParams | None = None,
     in strict mode."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
-    if params is not None:
-        require_type(params, "params", NormalizationParams)
+    params = NormalizationParams() if params is None else params
+    require_type(params, "params", NormalizationParams)
     if tokenizer is not None and not callable(tokenizer):
         raise ArgumentTypeError(f"tokenizer must be callable, not {type(tokenizer).__name__}")
     if say_as is not None:
         require_type(say_as, "say_as", SayAs)
-    request = resolve(lang, params or NormalizationParams(), say_as)
+    request = resolve(lang, params, say_as)
     raw = (tokenizer or default_tokenizer)(text, request.tag)
     joined = join_split_words(check_tokens(raw, text), text, declared_marks(request.data))
     tokens = cut_tokens(joined, emoji_view(text, request.memo))

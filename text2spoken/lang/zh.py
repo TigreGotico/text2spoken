@@ -291,7 +291,7 @@ class ZhOrdinal:
             if role == "ordinal":
                 fields = span.fields
                 yield Span(span.start, span.end, Form.ORDINAL,
-                           freeze({"digits": fields["digits"], "marker": request.data["ordinal_marker"], "prefix": "",
+                           freeze({"digits": fields["digits"], "marker": request.data["ordinal_marker"],
                                    "suffix": fields["suffix"], "script": fields["script"]}), recognizer=self.name)
 
 
