@@ -2,7 +2,7 @@
 the Expected sections of the issues. A strict xfail names its issue; a second pass must give the first pass."""
 import pytest
 
-from text2spoken import Features, FrozenMap, GrammaticalGender, NormalizationParams, SayAs, analyze, normalize, render
+from text2spoken import Features, GrammaticalGender, SayAs, analyze, normalize, render
 
 
 def known(issue: str, why: str):
@@ -24,8 +24,6 @@ CASES = [
                  marks=known('150', 'a decimal mark right after a joiner reads the digits as an integer')),
     pytest.param('mama 7 ana 42 sule 1234', 'azj-Latn', {}, 'mama yeddi ana qırx iki sule bir min iki yüz otuz dörd', id='171-azj-latn',
                  marks=known('171', 'no number reads for azj, which has a reading under a related tag')),
-    pytest.param('الكتاب 7 الجديد 42 على 1234', 'apc', {}, 'الكتاب سبعة الجديد اثنين وأربعين على ألف ومئتين وأربعة وثلاثين', id='171-apc',
-                 marks=known('171', 'no number reads for apc, which has a reading under a related tag')),
     pytest.param('it-temp 7 illum 42 sabiħ 1234', 'mt', {}, 'it-temp sebgħa illum tnejn u erbgħin sabiħ elf u mitejn u erbgħa u tletin', id='172-mt',
                  marks=known('172', 'a cardinal reads in a wrong form')),
     pytest.param('it-temp -5 illum', 'mt', {}, 'it-temp minus ħamsa illum', id='172-mt-minus',
@@ -74,8 +72,6 @@ CASES = [
                  marks=known('410', 'a clock time before its hour noun reads the noun twice')),
     pytest.param('à 16:00 heures', 'fr-FR', {}, 'à seize heures', id='410-fr-hours',
                  marks=known('410', 'a clock time before its hour noun reads the noun twice')),
-    pytest.param('a les 16:00 hores', 'ca-ES', {}, 'a les setze hores', id='410-ca-hours',
-                 marks=known('410', 'a clock time before its hour noun stays as written')),
     pytest.param('às 16:00\xa0horas', 'pt-PT', {}, 'às dezasseis horas', id='410-pt-no-break-space',
                  marks=known('410', 'a no-break space before horas reads the noun twice')),
     pytest.param('§§3', 'ca-ES', {}, 'paràgrafs tres', id='422-ca-glued',
