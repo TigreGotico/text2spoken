@@ -136,7 +136,7 @@ class Ordinal:
             word = text[stop + 2:end]
             if word and word.islower() and word not in months:
                 yield Span(number.start, stop + 1, Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": ".", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": number.integer, "marker": ".",
                                       "script": number.script}), recognizer=self.name)
 
 
@@ -182,7 +182,7 @@ class Year:
             if after[:1].isalnum() or after[:1] in ".," and after[1:2].isdecimal() \
                     or after[:1] == " " and after[1:2].islower():
                 continue
-            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                        recognizer=self.name)
 
 

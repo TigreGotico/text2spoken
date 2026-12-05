@@ -191,7 +191,7 @@ from dataclasses import dataclass, replace
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, Telephone, amount_words, digit_run_matches,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words, digit_run_matches,
                                           numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_spoken_date, speak_telephone)
@@ -413,8 +413,8 @@ class SpacedMeasure:
                                                                  or text[at + len(u)] == "/")), None)
                 if unit is not None:
                     yield Span(start, at + len(unit), Form.MEASURE,
-                               FrozenMap({"amount": amount, "relation": relation, "unit": unit, "prefix": "",
-                                          "suffix": ""}), recognizer=self.name, keep=number.integer.startswith("0"))
+                               FrozenMap({"amount": amount, "relation": relation, "unit": unit}),
+                               recognizer=self.name, keep=number.integer.startswith("0"))
                     break
 
 
@@ -442,8 +442,8 @@ class SpacedCardinal:
                     or (text[number.end:number.end + 1] and is_word_char(text[number.end])):
                 continue
             yield Span(number.start, number.end, Form.CARDINAL,
-                       FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
-                                  "suffix": "", "script": number.script}), recognizer=self.name)
+                       FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
+                                  "script": number.script}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -467,8 +467,8 @@ class KeptGroups:
             if script is None or not is_group_run(folded, start, end, leading_zero):
                 continue
             yield Span(start, end, Form.CARDINAL,
-                       FrozenMap({"digits": re.sub("[^0-9]", "", match.group()), "sign": "", "lead": "", "prefix": "",
-                                  "suffix": "", "script": script}), recognizer=self.name, keep=True)
+                       FrozenMap({"digits": re.sub("[^0-9]", "", match.group()), "sign": "", "lead": "",
+                                  "script": script}), recognizer=self.name, keep=True)
 
 
 @dataclass(frozen=True)
@@ -483,7 +483,7 @@ class KeptDate:
             written = text[span.start:span.end]
             yield Span(span.start, span.end, Form.CARDINAL,
                        FrozenMap({"digits": re.sub("[^0-9]", "", fold_digits(written)), "sign": "", "lead": "",
-                                  "prefix": "", "suffix": "", "script": digit_script(written)}),
+                                  "script": digit_script(written)}),
                        recognizer=self.name, keep=True)
 
 
@@ -520,36 +520,21 @@ class Year:
                     and any(text[max(0, number.start - len(phrase) - 1):number.start - 1].lower() == phrase
                             and is_bounded(text, number.start - len(phrase) - 1, number.start - 1)
                             for phrase in request.data["year_words"]):
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                            recognizer=self.name)
             elif 1100 <= int(number.integer) and text[number.start - 1:number.start] == " " \
                     and any(text[max(0, number.start - len(word) - 1):number.start - 1].lower() == word
                             and is_bounded(text, number.start - len(word) - 1, number.start - 1)
                             for word in request.data["year_prepositions"]) \
                     and not counted(text, number.end, request):
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                            recognizer=self.name)
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1e`, `3de`, `21ste`: a whole number and an ending of `ordinal_marks` that agrees with its ordinal word."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for number in numbers_in(text, request):
-            if number.sign or number.fraction is not None:
-                continue
-            marker = next((m for m in request.data["ordinal_marks"] if text.startswith(m, number.end)), None)
-            if marker is None or not is_bounded(text, number.start, number.end + len(marker)):
-                continue
-            value = bounded_integer(number.integer)
-            if marker != "e" and (value is None or ordinal_ending(value) != marker):
-                continue
-            yield Span(number.start, number.end + len(marker), Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name)
+def ordinal_ending_fits(text: str, number: Number, mark: str, request: Request) -> bool:
+    """`1e`, `3de`, `21ste`: an ending that agrees with the ordinal word of the number; `e` fits any number."""
+    value = bounded_integer(number.integer)
+    return mark == "e" or (value is not None and ordinal_ending(value) == mark)
 
 
 @dataclass(frozen=True)
@@ -607,8 +592,7 @@ class Money(CoreMoney):
                 glued = end
                 while glued < len(text) and (is_word_char(text[glued]) or text[glued] in WORD_JOINERS):
                     glued += 1
-                fields = FrozenMap({"amount": number.amount(), "currency": code, "written_symbol": word, "scale": "",
-                                    "prefix": "", "suffix": ""})
+                fields = FrozenMap({"amount": number.amount(), "currency": code, "written_symbol": word, "scale": ""})
                 if glued > end and number.fraction is not None:
                     yield Span(number.start, glued, Form.MONEY, fields, recognizer=self.name, keep=True)
                 elif is_bounded(text, number.start, end) and text[end:glued] == text[end:glued].lower():
@@ -624,7 +608,7 @@ class Money(CoreMoney):
                 if start is not None and is_bounded(text, start, number.end):
                     yield Span(start, number.end, Form.MONEY,
                                FrozenMap({"amount": number.amount(), "currency": code, "written_symbol": symbol,
-                                          "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                                          "scale": ""}), recognizer=self.name)
                     break
 
 
@@ -705,7 +689,7 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
-                 SHARED["measure"], SHARED["expression"], SHARED["fraction"], Ordinal(), Year(), Abbreviation(),
+                 SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits), Year(), Abbreviation(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,

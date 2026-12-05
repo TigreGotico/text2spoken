@@ -211,9 +211,9 @@ from text2spoken.core.dates import is_valid
 from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
-from text2spoken.core.numbers import written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, Year, amount_words,
-                                          join_ranges, number_gaps, numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
+from text2spoken.core.numbers import Number, written_amount
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, OrdinalMark, Telephone, Year, amount_words,
+                                          join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
                                           speak_percent, speak_range, speak_telephone, unit_after)
@@ -733,8 +733,8 @@ class VulgarFraction:
                 digits -= 1
             if digits < begin and digits and unicodedata.category(text[digits - 1]) == "Sc":
                 yield Span(digits - 1, end, Form.FRACTION,
-                           FrozenMap({"whole": "", "numerator": numerator, "denominator": denominator, "sign": "",
-                                      "prefix": "", "suffix": ""}), recognizer=self.name, keep=True)
+                           FrozenMap({"whole": "", "numerator": numerator, "denominator": denominator, "sign": ""}),
+                           recognizer=self.name, keep=True)
                 continue
             if digits == begin or (digits and (is_word_char(text[digits - 1]) or text[digits - 1] in ",.:/-")):
                 digits = begin = start
@@ -749,28 +749,14 @@ class VulgarFraction:
                         break
             yield Span(digits, end, Form.FRACTION,
                        FrozenMap({"whole": fold_digits(text[digits:begin].strip()), "numerator": numerator,
-                                  "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
+                                  "denominator": denominator, "sign": ""}),
                        recognizer=self.name, trail=trail,
                        keep=joined or (not trail and unit_after(text, end, units, number_gaps(request.data))))
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1st`, `22nd`, `113th`, `1,000th`: a whole number with the suffix that it takes."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        marks = request.data["ordinal_marks"]
-        for number in numbers_in(text, request):
-            marker = text[number.end:number.end + 2]
-            if (number.sign or number.fraction is not None or marker not in marks
-                    or ordinal_suffix(int(number.integer[-2:])) != marker
-                    or not is_bounded(text, number.start, number.end + 2)):
-                continue
-            yield Span(number.start, number.end + 2, Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name)
+def ordinal_suffix_fits(text: str, number: Number, mark: str, request: Request) -> bool:
+    """`1st`, `22nd`, `113th`, `1,000th`: the mark is the suffix of the last two digits."""
+    return ordinal_suffix(int(number.integer[-2:])) == mark
 
 
 @dataclass(frozen=True)
@@ -874,7 +860,7 @@ class Roman:
             else:
                 role = None
             if role is not None:
-                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role}),
                            recognizer=self.name)
 
 
@@ -943,7 +929,7 @@ class DateNamed:
                                         FrozenMap({"year": year_value, "month": month,
                                                    "day": int(day) if day else None,
                                                    "written_order": "DMY" if order == "DMY" else "MDY",
-                                                   "month_written": "name", "era": "", "prefix": "", "suffix": ""}),
+                                                   "month_written": "name", "era": ""}),
                                         recognizer=self.name), text, request)
 
 
@@ -956,7 +942,7 @@ LANGUAGE = LanguageSpec(
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
                  VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
+                 SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits), Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,

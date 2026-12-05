@@ -1638,7 +1638,7 @@ class Clock(TimeClock):
         if fields is None:
             return None
         return Span(start, start, Form.TIME, FrozenMap({"hour": fields[0], "minute": fields[1], "second": fields[2],
-                                                        "period": None, "prefix": "", "suffix": symbol}),
+                                                        "period": None, "suffix": symbol}),
                     recognizer=self.name)
 
     def _symbols(self, text: str, request: Request) -> Iterator[Span]:
@@ -1912,7 +1912,7 @@ class SpacedRange:
         for match in _spaced(_SPACED_RANGE, text, tokens, request):
             low, high = (_digits(group) for group in match.groups())
             reads = low.endswith("000") and high.endswith("000") and int(low) < int(high)
-            yield Span(*match.span(), Form.RANGE, FrozenMap({"low": low, "high": high, "prefix": "", "suffix": ""}),
+            yield Span(*match.span(), Form.RANGE, FrozenMap({"low": low, "high": high}),
                        recognizer=self.name, keep=not reads)
 
 
@@ -1930,7 +1930,7 @@ class SpacedNumber:
             integer = _digits(whole)
             if grouped or (not fraction and (integer.endswith("000") or self._count(text, whole, end, request))):
                 yield Span(start, end, Form.CARDINAL,
-                           FrozenMap({"digits": integer, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": integer, "sign": "", "lead": "",
                                       "script": digit_script(text[start:end])}),
                            recognizer=self.name, keep=bool(grouped))
 
@@ -1981,7 +1981,7 @@ class SpelledDecimal:
                     and number.start - len(link) in ends \
                     and is_bounded(text, number.start, number.end):
                 yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": digits, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": digits, "sign": "", "lead": "",
                                       "script": number.script}), recognizer=self.name)
 
 
@@ -2147,7 +2147,7 @@ class Ordinal:
             if len(digits) > 1 and digits[0] == "0":
                 continue
             yield Span(start, end, Form.ORDINAL,
-                       FrozenMap({"digits": digits, "marker": match.group(1), "prefix": "", "suffix": "",
+                       FrozenMap({"digits": digits, "marker": match.group(1),
                                   "script": script}), recognizer=self.name)
 
 
@@ -2170,8 +2170,7 @@ class DateNamed:
                 continue
             yield Span(start, end, Form.DATE,
                        FrozenMap({"year": year_value, "month": month, "day": int(day),
-                                  "written_order": "DMY", "month_written": "name", "era": "",
-                                  "prefix": "", "suffix": ""}), recognizer=self.name)
+                                  "month_written": "name", "era": ""}), recognizer=self.name)
 
 
 def _regnal_title(text: str, word: Word, titles: frozenset[str]) -> bool:
@@ -2391,7 +2390,7 @@ class Roman:
                     reads = len(numeral) >= 2 and not is_word and value <= 30
             if reads:
                 if start in request.memo.get("pt_roman_before_noun", {}):
-                    yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "ordinal", "suffix": ""}),
+                    yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "ordinal"}),
                                recognizer=self.name)
                     continue
                 yield self._span(start, end, value, data, key)
@@ -2408,7 +2407,7 @@ class Roman:
     def _span(self, start: int, end: int, value: int, data, noun: str | None = None) -> Span:
         limit = data.get("roman_noun_ordinal_limits", {}).get(noun, data["roman_ordinal_limit"])
         role = "ordinal" if value <= limit else "cardinal"
-        return Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+        return Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role}),
                     recognizer=self.name)
 
 

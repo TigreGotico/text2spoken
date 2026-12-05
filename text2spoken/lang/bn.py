@@ -86,7 +86,7 @@ class Year:
                 continue
             following = text[number.end:].lstrip(" ").split(" ", 1)[0].rstrip("।,.")
             if text[number.end:number.end + 1] == " " and following in year_words:
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits}),
                            recognizer=self.name)
 
 

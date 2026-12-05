@@ -49,7 +49,12 @@ FIELDS: Mapping[Form, frozenset[str]] = {
     Form.SYMBOL: frozenset({"symbol"}),
     Form.EMOJI: frozenset({"sequence", "name"}),
 }
-"""The fields of each form (section 4.4). A recognizer emits exactly these."""
+"""The fields of each form (section 4.4). A span has exactly these."""
+
+_DEFAULTS = {form: {name: value for name, value in (("prefix", ""), ("suffix", ""), ("written_order", "DMY"))
+                    if name in names} for form, names in FIELDS.items()}
+"""The fields that a recognizer may leave out, with their values: no text before or after the number, and the
+day first in a date."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +69,11 @@ class Span:
     recognizer: str = ""
     keep: bool = False
     """A span that keeps its text as written: it claims its characters, so that no other span reads them."""
+
+    def __post_init__(self):
+        missing = {name: value for name, value in _DEFAULTS[self.form].items() if name not in self.fields}
+        if missing:
+            object.__setattr__(self, "fields", FrozenMap({**self.fields, **missing}))
 
 
 @dataclass(frozen=True)

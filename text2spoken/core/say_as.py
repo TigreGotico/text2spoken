@@ -106,7 +106,7 @@ class BareOrdinal:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for number in _numbers(text, request):
             yield Span(number.start, number.end, Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": "", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": number.integer, "marker": "",
                                   "script": number.script}), recognizer=self.name)
 
 
@@ -142,7 +142,7 @@ class NumericDate:
             year, month, day, order = resolved
             yield Span(start, end, Form.DATE,
                        FrozenMap({"year": year, "month": month, "day": day, "written_order": order,
-                                  "month_written": "digits", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                                  "month_written": "digits", "era": ""}), recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -154,7 +154,7 @@ class BareYear:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for number in _numbers(text, request):
             if number.end - number.start == 4 and number.integer[0] != "0":
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                            recognizer=self.name)
 
 
@@ -199,8 +199,8 @@ class BareClock:
                 if end < len(text) and is_word_char(text[end]):
                     continue
                 yield Span(start, end, Form.TIME,
-                           FrozenMap({"hour": hour, "minute": minute, "second": second, "period": period,
-                                      "prefix": "", "suffix": ""}), trail=trail, recognizer=self.name)
+                           FrozenMap({"hour": hour, "minute": minute, "second": second, "period": period}),
+                           trail=trail, recognizer=self.name)
 
 
 _PLAN_FORMAT = re.compile("[0-9]{1,3}")
@@ -253,7 +253,7 @@ class BareTelephone:
                         continue
                     groups[0] = groups[0][len(country_code):]
             yield Span(start, end, Form.TELEPHONE,
-                       FrozenMap({"country_code": country_code, "groups": tuple(groups), "prefix": "", "suffix": ""}),
+                       FrozenMap({"country_code": country_code, "groups": tuple(groups)}),
                        recognizer=self.name)
 
 
@@ -277,7 +277,7 @@ class PlusMixedNumber:
             if begin is not None and fold_digits(text[begin]) != "0" and one_digit_set(text[begin:end]):
                 yield Span(begin, end, Form.FRACTION,
                            FrozenMap({"whole": fold_digits(text[begin:start - 1]), "numerator": numerator,
-                                      "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
+                                      "denominator": denominator, "sign": ""}),
                            recognizer=self.name)
 
 

@@ -1704,11 +1704,11 @@ class Roman:
                            and (value == 1) == kind.startswith(("masculine", "feminine"))), None)
             if marker is not None:
                 yield Span(start, end + len(marker), Form.ROMAN,
-                           FrozenMap({"value": value, "role": f"ordinal {marker}", "suffix": ""}),
+                           FrozenMap({"value": value, "role": f"ordinal {marker}"}),
                            recognizer=self.name)
             elif (end == len(text) or not is_word_char(text[end])) \
                     and self._named(text, start, run.group(), value, headings, names):
-                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "cardinal", "suffix": ""}),
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "cardinal"}),
                            recognizer=self.name)
 
     @staticmethod
@@ -1786,8 +1786,8 @@ class FrenchTime(TimeClock):
             if not valid and minute is None:
                 continue
             yield Span(start, end, Form.TIME,
-                       FrozenMap({"hour": hour, "minute": minute or 0, "second": None, "period": None, "prefix": "",
-                                  "suffix": ""}), recognizer=self.name, keep=not valid)
+                       FrozenMap({"hour": hour, "minute": minute or 0, "second": None, "period": None}),
+                       recognizer=self.name, keep=not valid)
 
 
 @dataclass(frozen=True)
@@ -1815,7 +1815,7 @@ class Ordinal:
                 if (first and value != "1") or (second and value != "2") or (plain and value in ("", "1")):
                     continue
                 yield Span(number.start, end, Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
+                           FrozenMap({"digits": number.integer, "marker": marker,
                                       "script": number.script}), recognizer=self.name)
                 break
 
@@ -1980,8 +1980,7 @@ class DateNamed:
                     continue
                 yield Span(start, end, Form.DATE,
                            FrozenMap({"year": year_value, "month": month, "day": int(day) if day else None,
-                                      "written_order": "DMY", "month_written": "name", "era": "", "prefix": "",
-                                      "suffix": ""}), recognizer=self.name)
+                                      "month_written": "name", "era": ""}), recognizer=self.name)
 
 
 LANGUAGE = LanguageSpec(
