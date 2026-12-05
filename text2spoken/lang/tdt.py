@@ -215,7 +215,6 @@ READ_IN_PORTUGUESE = (Form.TIME, Form.MONEY, Form.TELEPHONE, Form.PERCENT, Form.
 
 LANGUAGE = LanguageSpec(
     code="tdt",
-    serves=(),
     cldr_aliases=("pt_PT",),
     varieties=(Variety("tdt-TL"),),
     data=DATA,
@@ -227,9 +226,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the Portuguese verbalizers say the one suffix, the `h` of `14:30h`
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"})},
     not_applicable=frozenset(OPTIONS) - {"date_order"},

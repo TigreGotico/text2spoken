@@ -53,8 +53,6 @@ class Kept(Written):
 
 LANGUAGE = LanguageSpec(
     code="kab",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("kab-DZ"),),
     data=DATA,
     recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
@@ -65,9 +63,6 @@ LANGUAGE = LanguageSpec(
     writers=("numtag",),
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={},
     not_applicable=frozenset(OPTIONS),

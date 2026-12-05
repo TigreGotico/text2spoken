@@ -64,8 +64,6 @@ RBNF = RbnfSpeller(cardinal={Features(): "spellout-cardinal"},
 
 LANGUAGE = LanguageSpec(
     code="hi",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("hi-IN"),),
     data=DATA,
     recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
@@ -77,9 +75,6 @@ LANGUAGE = LanguageSpec(
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={"default_gender": frozenset({"masculine", "feminine"})},
     not_applicable=frozenset(OPTIONS) - {"default_gender"},

@@ -2075,8 +2075,6 @@ class DateNamed:
 
 LANGUAGE = LanguageSpec(
     code="fr",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(
@@ -2132,9 +2130,6 @@ LANGUAGE = LanguageSpec(
     },
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY"}),

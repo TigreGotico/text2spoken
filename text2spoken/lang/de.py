@@ -777,8 +777,6 @@ _VERBALIZERS = {
 
 LANGUAGE = LanguageSpec(
     code="de",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["color"], SHARED["idiom"], DateNamed(),
@@ -794,9 +792,6 @@ LANGUAGE = LanguageSpec(
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

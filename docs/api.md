@@ -175,7 +175,7 @@ A hint is data. It does not change which forms the library finds. A hint for a s
 | `tag` | The tag with its region, such as `en-GB` for `en` |
 | `code` | The code of the language file, such as `en` |
 | `forms` | The `Form` values that the language reads |
-| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction |
+| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction. `animacies`, `noun_classes` and `numeral_systems` default to empty in `LanguageSpec` |
 | `options` | The values that each option can take in the language |
 | `not_applicable` | The options that change nothing in the language |
 | `context_words` | `False` when no reading of the language looks at the words around a span |

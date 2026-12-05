@@ -217,8 +217,6 @@ ORDINAL = DaOrdinalSpeller(cardinal={Features(): "spellout-cardinal-common"},
 
 LANGUAGE = LanguageSpec(
     code="da",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("da-DK"),),
     data=DATA,
     recognizers=(LEXICON, SHARED["time_clock"], Year(), Ordinal(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
@@ -230,9 +228,6 @@ LANGUAGE = LanguageSpec(
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={},
     not_applicable=frozenset(OPTIONS),

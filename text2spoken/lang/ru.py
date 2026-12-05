@@ -1044,8 +1044,6 @@ class ExpressionGuard:
 
 LANGUAGE = LanguageSpec(
     code="ru",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], AddressGuard(), DateNamed(), LabelledDateNumeric(), Clock(), Year(), HyphenOrdinal(),
@@ -1064,9 +1062,6 @@ LANGUAGE = LanguageSpec(
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

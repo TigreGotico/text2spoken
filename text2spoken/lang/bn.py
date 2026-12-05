@@ -155,8 +155,6 @@ def speak_classified(span: Span, context: SpanContext) -> str:
 
 LANGUAGE = LanguageSpec(
     code="bn",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("bn-BD"), Variety("bn-IN")),
     data=DATA,
     recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
@@ -168,9 +166,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={},
     not_applicable=frozenset(OPTIONS),

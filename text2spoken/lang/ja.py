@@ -132,8 +132,6 @@ class JaDate(DateNumeric):
 # `ja` has the RBNF rule set `digits-ordinal`, so a number with a full stop after it is no ordinal.
 LANGUAGE = LanguageSpec(
     code="ja",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("ja-JP"),),
     data=DATA,
     recognizers=(LEXICON, *(JaView(Kept(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
@@ -145,9 +143,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={},
     not_applicable=frozenset(OPTIONS),
