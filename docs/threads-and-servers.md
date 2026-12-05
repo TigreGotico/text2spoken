@@ -28,7 +28,7 @@ True
 
 ## What is safe
 
-`normalize`, `supports` and `effective_params` are safe to call from several threads, with these exceptions. A test with 16 threads started together in a fresh process, each reading texts of 13 tags in a loop, gave the output of the serial run every time, with no error.
+`normalize`, `supports` and `effective_params` are safe to call from several threads, with the exceptions below. `tests/test_threads.py` starts 16 threads together, each reading texts of 6 tags in a loop, with and without a `say_as`, and compares each output with the serial run.
 
 The reasons, from the code:
 
@@ -39,26 +39,10 @@ The reasons, from the code:
 
 ## What is not safe
 
-1. **A `say_as` that changes the params of the call.** `resolve` wraps one step in `warnings.catch_warnings()`. That context manager changes the global list `warnings.filters`, and two threads that enter and leave it in an overlapping order leave an extra `ignore` filter at the head of the list. After that, the whole process drops every warning, `ParameterNotHonouredWarning` included. Many threads that read such a `say_as` in a loop leave extra filters in the list. The cases are `interpret_as="time"` with `format="hms24"`, and `interpret_as="cardinal"` with a `format` or `detail` that names a decimal mark. A call with no `say_as`, and a `say_as` that leaves the params as they are, never enters it.
-2. **One `Analysis` in two threads.** `analyze` returns an `Analysis` that holds the `Request` of its call, and so its `memo` dict. Call `render` on an `Analysis` from one thread at a time. Two `analyze` calls never share one.
-3. **Your own tokenizer and lexicon.** A tokenizer that you give is your code, and the library calls it from the thread of the call. Make it safe, or give each thread its own.
+1. **One `Analysis` in two threads.** `analyze` returns an `Analysis` that holds the `Request` of its call, and so its `memo` dict. Call `render` on an `Analysis` from one thread at a time. Two `analyze` calls never share one.
+2. **Your own tokenizer and lexicon.** A tokenizer that you give is your code, and the library calls it from the thread of the call. Make it safe, or give each thread its own.
 
-While one thread is inside that context manager, the filter list also drops the warnings of other threads: a `ParameterNotHonouredWarning` that a plain `normalize` call in another thread raises is lost. So the lock must wrap every call into the library, not only the `say_as` calls. The safe pattern for a server that uses `say_as` is one lock around all calls:
-
-```python
-import threading
-
-from text2spoken import normalize
-
-say_as_lock = threading.Lock()
-
-
-def read(text, tag, say_as=None):
-    with say_as_lock:
-        return normalize(text, tag, say_as=say_as)
-```
-
-The lock costs nothing that threads would have given: `normalize` is Python code, and a Python build with the global interpreter lock runs one thread of Python code at a time. Threads help while one thread waits for the network or the disk. For more throughput, use processes.
+Threads give no more throughput for `normalize`: it is Python code, and a Python build with the global interpreter lock runs one thread of Python code at a time. Threads help while one thread waits for the network or the disk. For more throughput, use processes.
 
 ## Warm up
 
