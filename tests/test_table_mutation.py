@@ -90,6 +90,7 @@ FR_ENTRIES = {
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
     "units": "kg", "titles": "M.", "name_particles": "le", "abbreviations": "etc.", "sentence_final": "etc.",
     "number_abbreviations": "n°", "ordinal_marks": "masculine", "feminine_nouns": "pages", "rate_words": "mois", "preposed_adjectives": "petite", "adjective_links": "et",
+    "ordinal_spellings": "ème",
     "adjective_adverbs": "très", "no_noun_words": "voici", "determiners": "le", "era_abbreviations": "av. J.-C.",
     "label_links": " et ", "pronoun_titles": "Me", "street_titles": "bd", "title_exceptions": "Me Too",
     "patterns": "date_day_month",
