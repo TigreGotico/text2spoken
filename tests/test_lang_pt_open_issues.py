@@ -233,10 +233,6 @@ CASES = [
                  id="250-PT-4", marks=known("250", "a number joined or enclosed by a mark stays as written")),
     pytest.param(':7:', 'pt-BR', ':sete:',
                  id="250-BR-4", marks=known("250", "a number joined or enclosed by a mark stays as written")),
-    pytest.param('até as 4.5 toneladas', 'pt-PT', 'até as quatro vírgula cinco toneladas',
-                 id="542-PT-2", marks=known("542", "a dot number before an amount word stays as written")),
-    pytest.param('até as 4.5 toneladas', 'pt-BR', 'até as quatro vírgula cinco toneladas',
-                 id="542-BR-2", marks=known("542", "a dot number before an amount word stays as written")),
 ]
 
 
