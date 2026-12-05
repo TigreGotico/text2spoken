@@ -255,9 +255,9 @@ def test_a_trillion_reads_when_numtag_declines(text, expected):
 
 
 @pytest.mark.parametrize("number, features, words", [
-    (2, Features(case="oblique"), "اثنين"),  # Ryding 2005, p. 332: the oblique dual ends in -ayni
+    (2, Features(case="oblique"), "اثنين"),  # Wright 1896, vol. I, section 333: «اثْنَيْنِ اثْنَيْنِ»
     (2, Features(), "اثنان"),
-    (300, Features(gender=FEMININE), "ثلاثمئة"),  # Ryding 2005, pp. 348-350: the hundred joins its unit
+    (300, Features(gender=FEMININE), "ثلاثمئة"),  # Wright 1896, vol. I, section 325, Rem. b: often one word
     (1305, Features(gender=MASCULINE), "ألف وثلاثمئة وخمسة"),
 ])
 def test_a_cardinal_of_the_standard_register_reads_through_numtag(monkeypatch, number, features, words):

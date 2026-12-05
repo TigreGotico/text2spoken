@@ -109,7 +109,9 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Ryding 2005, pp. 348-350). The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads in the default
+The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Wright 1896, vol. I,
+section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5)
+reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
 accusative reads as the genitive in unvowelled script. The ordinals from 100 and the ordinals of a lect come from
@@ -404,6 +406,8 @@ class ArabicSpeller:
     def __init__(self):
         self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
+        # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
+        self.cardinals: dict[tuple, str] = {}
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -413,15 +417,20 @@ class ArabicSpeller:
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         """numtag writes the cardinal of the tag `ar` up to its maximum, with the hundreds joined to their unit
-        ("خمسمئة"), as the rows of this file and Ryding 2005 write them. ovos-number-parser writes the words of a
-        lect and the numbers above the maximum."""
+        ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often united with مائة
+        into one word". ovos-number-parser writes the words of a lect and the numbers above the maximum."""
         writer = self._writer(request)
         if writer.tag != "ar" or int(digits) > CARDINAL_MAXIMUM:
             return self.ovos.cardinal(digits, features, writer)
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
-        features = replace(features, gender=features.gender or MASCULINE, case=case)
-        spellings = self.numtag.spellings(str(int(digits)), features, writer)
-        return next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
+        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)
+        if key not in self.cardinals:
+            if len(self.cardinals) >= 4096:
+                self.cardinals.clear()
+            features = replace(features, gender=key[1], case=case)
+            spellings = self.numtag.spellings(str(key[0]), features, writer)
+            self.cardinals[key] = next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
+        return self.cardinals[key]
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         writer = self._writer(request)
