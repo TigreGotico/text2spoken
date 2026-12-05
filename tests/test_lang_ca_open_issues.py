@@ -18,8 +18,6 @@ CASES = [
                  marks=known("428", "a number before a minus number reads and the minus number stays")),
     pytest.param('Vam veure 2 pel·lícules.', 'ca-ES', 'Vam veure dues pel·lícules.', id="892-punt-volat",
                  marks=known("892", "the punt volat stops the gender lookup")),
-    pytest.param('1 mi/h', 'ca-ES', 'una milla per hora', id="1013-mi-h",
-                 marks=known("1013", "the unit has no gender in the CLDR data")),
 ]
 
 

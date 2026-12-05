@@ -12,8 +12,6 @@ def known(issue: str, why: str):
 CASES = [
     pytest.param('Dr. Hoxe fai.', 'gl-ES', 'Doutor Hoxe fai.', id="173-dr",
                  marks=known("173", "the title at the start of a sentence reads in lower case")),
-    pytest.param('hoxe 1/2 fai', 'gl-ES', 'hoxe un medio fai', id="211-fraction",
-                 marks=known("211", "a fraction stays as written")),
     pytest.param('hoxe 12/03/2024 fai', 'gl-ES', 'hoxe 12 de marzo de 2024 fai', id="211-numeric-date",
                  marks=known("211", "a numeric date stays as written")),
     pytest.param('o 1º de maio', 'gl-ES', 'o primeiro de maio', id="211-ordinal-glued",

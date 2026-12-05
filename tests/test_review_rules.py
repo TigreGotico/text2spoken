@@ -25,9 +25,9 @@ from text2spoken.lang import nl
 from text2spoken.lang.en import LANGUAGE as EN
 from text2spoken.params import Form, freeze, thaw
 
-BRACKET_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError, reason="a number in brackets before a run keeps the run as written")
+BRACKET_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #615: a number in brackets before a run keeps the run as written")
 GLUED_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError,
-                               reason="under say-as telephone, the digits after a glued group read as a quantity")
+                               reason="issue #616: under say-as telephone, the digits after a glued group read as a quantity")
 WORD_BACK_LOSS = pytest.mark.xfail(strict=True, raises=AssertionError, reason="a phone word more than one word back names no run")
 
 
