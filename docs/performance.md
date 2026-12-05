@@ -81,4 +81,4 @@ Three costs follow from the tables:
 The cost per character depends on the forms that a text holds. [How it works](how-it-works.md#cost) shows the straight line of wall time for one text, and how the figure comes from `docs/img/timing.json`.
 
 ---
-[← How it works](how-it-works.md) · [Home](index.md) · [Threads and servers →](threads-and-servers.md)
+[← The second pass](second-pass.md) · [Home](index.md) · [Threads and servers →](threads-and-servers.md)

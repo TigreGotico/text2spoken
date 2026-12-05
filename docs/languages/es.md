@@ -111,6 +111,7 @@ These cases come from tests that feed the library unusual text. A reader of ordi
 | `Teléfono 1990-1995.` | Teléfono mil novecientos noventa a mil novecientos noventa y cinco. | A year range matches `no_phone_shapes`, so it reads as a range, also after a phone word. |
 | `Ventas de teléfonos 2019-2024.` | Ventas de teléfonos dos mil diecinueve a dos mil veinticuatro. | The same rule. |
 | `Lo dijo D. D. Palmer.` | Lo dijo don Don Palmer. | `D.` before a capitalised word reads `don`, also after a title that reads. |
+| `Saludó a D. D.ª Ana.` | Saludó a don Doña Ana. | The same rule, with `D.ª` as the second title. |
 | `J. D. Salinger` | stays as written | After an initial that stays as written, `D.` is an initial too and stays as written. |
 | `el Sr. D. Juan` | el señor Don Juan | A title after a title takes a capital, because a full stop and a capital letter end the context of the second title. |
 
