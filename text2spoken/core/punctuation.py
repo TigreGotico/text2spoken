@@ -145,11 +145,11 @@ def sentence_trail(text: str, span, request: Request) -> str:
     return f"{span.trail[:-1]} {names['.']}" if ends else span.trail
 
 
-def _table(data, lang: str, names: dict | None) -> dict[str, str]:
+def _table(data, lang: str, names: dict) -> dict[str, str]:
     """The `punctuation_names` of the language, with the mark-to-words map `names` over it."""
     if "punctuation_names" not in data:
         raise UnsupportedParameterError(f"{lang!r} has no punctuation_names table")
-    return {**data["punctuation_names"], **(names or {})}
+    return {**data["punctuation_names"], **names}
 
 
 def punct2words(text: str, lang: str, names: dict[str, str] | None = None) -> str:
@@ -157,8 +157,9 @@ def punct2words(text: str, lang: str, names: dict[str, str] | None = None) -> st
     `names` maps a mark to its words and replaces the entries of the table of the language."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
-    require_type(names or {}, "names", dict)
-    params = NormalizationParams(punctuation="spoken", punctuation_names=freeze({lang: names or {}}))
+    names = {} if names is None else names
+    require_type(names, "names", dict)
+    params = NormalizationParams(punctuation="spoken", punctuation_names=freeze({lang: names}))
     analysis = analyze(text, lang, params)
     _table(analysis.request.data, lang, names)
     marks = punctuation_regions(text, analysis.spans, analysis.blocks, analysis.request)
@@ -214,7 +215,8 @@ def words2punct(text: str, lang: str, names: dict[str, str] | None = None) -> st
     number, as in `tre virgola cinque`, stays. `names` is as in `punct2words`."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
-    require_type(names or {}, "names", dict)
+    names = {} if names is None else names
+    require_type(names, "names", dict)
     import numtag
 
     table = _table(resolve(lang, NormalizationParams()).data, lang, names)

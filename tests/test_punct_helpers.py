@@ -198,7 +198,14 @@ def test_the_arguments_are_checked(function):
         function(5, "it")
 
 
+@pytest.mark.parametrize("names, kind", [([(",", "pausa")], "list"), ([], "list"), ("", "str"), ((), "tuple"),
+                                         (0, "int")])
 @pytest.mark.parametrize("helper", [punct2words, words2punct])
-def test_names_that_is_not_a_map_is_refused(helper):
-    with pytest.raises(ArgumentTypeError, match="names must be dict, not list"):
-        helper("ciao", "it", names=[(",", "pausa")])
+def test_names_that_is_not_a_map_is_refused(helper, names, kind):
+    with pytest.raises(ArgumentTypeError, match=f"names must be dict, not {kind}"):
+        helper("ciao", "it", names=names)
+
+
+@pytest.mark.parametrize("helper", [punct2words, words2punct])
+def test_empty_names_reads_as_no_names(helper):
+    assert helper("ciao, mondo virgola", "it", names={}) == helper("ciao, mondo virgola", "it")
