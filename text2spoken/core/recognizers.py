@@ -1403,8 +1403,15 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return words
 
 
+def check_sign(sign: str, request: Request) -> None:
+    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
+    if sign and sign not in request.data["sign_words"]:
+        raise DeclinedReading(f"no word for the sign {sign!r}")
+
+
 def signed(words: str, sign: str, request: Request) -> str:
     """The words of a number after the word of its sign in `sign_words`."""
+    check_sign(sign, request)
     return f"{request.data['sign_words'][sign]} {words}" if sign else words
 
 

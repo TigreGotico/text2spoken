@@ -26,7 +26,7 @@ from text2spoken.core.electronic import Electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import SIGNS, written_amount
 from text2spoken.core.recognizers import (SHARED, DateNumeric, _sentence_period, digit_run_matches, numbers_in,
-                                          speak_lexicon)
+                                          signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, Word, context_words
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer
 from text2spoken.core.times import clock_fields
@@ -425,22 +425,12 @@ def agreement(digits: str, context: SpanContext) -> Features:
     return Features(gender=gender or default, case=case)
 
 
-def _signed(words: str, sign: str, request: Request) -> str:
-    """The words of the number after the word of its sign. A sign with no word in `sign_words` declines the
-    reading, so the span stays as written."""
-    if not sign:
-        return words
-    if sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign}")
-    return f"{request.data['sign_words'][sign]} {words}"
-
-
 def _amount(amount: FrozenMap, gender: GrammaticalGender, case: str, request: Request) -> str:
     if amount["fraction"]:
         words = SPELLER.decimal(amount["integer"], amount["fraction"], Features(case=case), request)
     else:
         words = SPELLER.cardinal(amount["integer"], Features(gender=gender, case=case), request)
-    return _signed(words, amount["sign"], request)
+    return signed(words, amount["sign"], request)
 
 
 def _counted_amount(span: Span, amount: FrozenMap, noun: FrozenMap, context: SpanContext) -> str:
@@ -506,14 +496,14 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
             words = collective
         else:
             words = SPELLER.cardinal(digits, features, request)
-    words = _signed(words, fields["sign"], request)
+    words = signed(words, fields["sign"], request)
     return f"{request.data['leads'][fields['lead']]} {words}" if fields["lead"] else words
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
     fields, request = span.fields, context.request
     words = SPELLER.decimal(fields["integer"], fields["fraction"], Features(case=governed_case(context)), request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_fraction(span: Span, context: SpanContext) -> str:
@@ -522,7 +512,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
         raise DeclinedReading("no cited reading for a mixed number")
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], Features(case=governed_case(context)),
                              request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_percent(span: Span, context: SpanContext) -> str:
@@ -565,7 +555,7 @@ def speak_money(span: Span, context: SpanContext) -> str:
         words = " ".join(_number_and_noun(digits, noun, case, request) for digits, noun in parts)
     else:
         words = _counted_amount(span, amount, major, context)
-    return _signed(words, fields["amount"]["sign"], request)
+    return signed(words, fields["amount"]["sign"], request)
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
