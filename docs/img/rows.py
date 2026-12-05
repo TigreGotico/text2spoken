@@ -21,5 +21,10 @@ def silver(row: dict) -> bool:
     return bool(SILVER.search(row["source"]))
 
 
+def policy(row: dict) -> bool:
+    """A row is policy when its source column is `policy` or starts with `policy:`."""
+    return row["source"] == "policy" or row["source"].startswith("policy:")
+
+
 def checked(row: dict) -> bool:
     return row["checked_by"] != "unchecked"
