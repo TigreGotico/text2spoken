@@ -154,13 +154,16 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `Il valore 0x1F resta.` | `it-IT` | Il valore 0x1F resta. |
 | `Il valore è 3,5x2.` | `it-IT` | Il valore è 3,5x2. |
 
-A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range with no unit, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
+A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range before a word of `range_words` (`giorni`, `settimane`, `mesi`, `anni`, `gradi`) or before the plural name of a unit symbol (`minuti`, `ore`, `millimetri`) reads the same way, and the word stays as written. A range with no unit or word, a word that the lists leave out, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Serve un tubo di 2-3 mm.` | `it-IT` | Serve un tubo di due tre millimetri. |
 | `Aggiungi 5-10 g di sale.` | `it-IT` | Aggiungi cinque dieci grammi di sale. |
 | `Corri 3-4 km.` | `it-IT` | Corri tre quattro chilometri. |
+| `Dura 2-3 giorni.` | `it-IT` | Dura due tre giorni. |
+| `Aspetta 5-10 minuti.` | `it-IT` | Aspetta cinque dieci minuti. |
+| `Ha comprato 2-3 mele.` | `it-IT` | Ha comprato 2-3 mele. |
 | `Finì 2-3.` | `it-IT` | Finì 2-3. |
 | `Il tubo da 2-3-4 mm.` | `it-IT` | Il tubo da 2-3-4 mm. |
 | `Il 2-3 giugno piove.` | `it-IT` | Il 2-3 giugno piove. |
