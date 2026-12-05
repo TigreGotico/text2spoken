@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a280...0.0.2a281)
+
+**Merged pull requests:**
+
+- test: a strict xfail for each open pt issue [\#1076](https://github.com/TigreGotico/text2spoken/pull/1076) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a280](https://github.com/TigreGotico/text2spoken/tree/0.0.2a280) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a279...0.0.2a280)
