@@ -213,13 +213,13 @@ class NumtagSpeller:
 
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         """All the spellings of numtag, the standard one first."""
-        from numtag import spell
+        from numtag import InvalidNumberError, OutOfRangeError, UnsupportedLanguageError, spell
         gender = self.plural if self.plural and features.number == "plural" else self.gender_arg.get(features.gender)
         case = features.case if gender and features.case in self.cases else None
         try:
             return spell(value, request.tag, form=form, gender=gender, case=case, scale=request.params.scale,
                          **kwargs)
-        except ValueError as error:
+        except (UnsupportedLanguageError, InvalidNumberError, OutOfRangeError) as error:
             raise DeclinedReading(f"numtag reads no {form} of {len(value)} characters in {request.tag}: "
                                   f"{error}") from error
 
@@ -491,10 +491,10 @@ def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | 
     the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
     digit."""
     if language_file(language.code) is None and numtag_forms(language.code) is not None:
-        from numtag import spell
+        from numtag import UnsupportedLanguageError, spell
         try:
             spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
-        except ValueError:
+        except UnsupportedLanguageError:
             return None
     elif language.code in parsers.NUMBER_PARSER_LANGUAGES:
         try:

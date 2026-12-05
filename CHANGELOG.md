@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.0.2a283](https://github.com/TigreGotico/text2spoken/tree/0.0.2a283) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a282...0.0.2a283)
+
+**Merged pull requests:**
+
+- test\(pt\): strict xfails for the gender of the first number of a pair [\#1090](https://github.com/TigreGotico/text2spoken/pull/1090) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: page for the second-pass guarantee and its limits [\#1089](https://github.com/TigreGotico/text2spoken/pull/1089) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: list each workflow and give every page its footer [\#1088](https://github.com/TigreGotico/text2spoken/pull/1088) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: span defaults and one ordinal-mark recognizer in the core [\#1080](https://github.com/TigreGotico/text2spoken/pull/1080) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(ar\): spell numbers with numtag [\#947](https://github.com/TigreGotico/text2spoken/pull/947) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a282](https://github.com/TigreGotico/text2spoken/tree/0.0.2a282) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a281...0.0.2a282)
+
+**Merged pull requests:**
+
+- fix: refuse an empty names value that is not a dict [\#1081](https://github.com/TigreGotico/text2spoken/pull/1081) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: a strict xfail for each open ar, eu, el, ko and core issue [\#1077](https://github.com/TigreGotico/text2spoken/pull/1077) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a280...0.0.2a281)
@@ -288,10 +311,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a245...0.0.2a246)
 
-**Merged pull requests:**
-
-- fix: resolve a tag without changing the global warning filters [\#941](https://github.com/TigreGotico/text2spoken/pull/941) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a245](https://github.com/TigreGotico/text2spoken/tree/0.0.2a245) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a244...0.0.2a245)
@@ -300,28 +319,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a243...0.0.2a244)
 
-**Merged pull requests:**
-
-- test\(gl\): sourced reading of a decimal with unit orders [\#939](https://github.com/TigreGotico/text2spoken/pull/939) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: name chronologia and numtag where they read and write [\#937](https://github.com/TigreGotico/text2spoken/pull/937) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: pin the Hub regression set at 271ebaf5 [\#935](https://github.com/TigreGotico/text2spoken/pull/935) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a243](https://github.com/TigreGotico/text2spoken/tree/0.0.2a243) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a242...0.0.2a243)
 
-**Merged pull requests:**
-
-- test: run every locale of the Hub regression set [\#932](https://github.com/TigreGotico/text2spoken/pull/932) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a242](https://github.com/TigreGotico/text2spoken/tree/0.0.2a242) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a241...0.0.2a242)
-
-**Merged pull requests:**
-
-- test: pin the Hub regression set at af608afc [\#930](https://github.com/TigreGotico/text2spoken/pull/930) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): read D. as Dom or Dona by the name, not by noun endings [\#926](https://github.com/TigreGotico/text2spoken/pull/926) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a241](https://github.com/TigreGotico/text2spoken/tree/0.0.2a241) (2026-12-02)
 

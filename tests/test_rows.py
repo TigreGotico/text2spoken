@@ -29,10 +29,10 @@ def test_row(row):
 
 @pytest.mark.parametrize("row", ROWS, ids=[r["id"] for r in ROWS])
 def test_row_is_idempotent(row):
-    """Section 11. A row that pins a known limit of the README is one of the cases of tests/known_limits.py."""
+    """Section 11. A row that pins a known limit of docs/second-pass.md is one of the cases of tests/known_limits.py."""
     params = row_params(row)
     once = normalize(row["text"], row["tag"], params)
-    if "README limit" in row["source"]:
+    if "docs/second-pass.md limit" in row["source"]:
         assert known_limit(row["text"], row["tag"], params)
     else:
         assert normalize(once, row["tag"], params) == once
@@ -71,7 +71,7 @@ def test_unfetched_sources_only_shrink():
     assert len(listed) <= LIMIT
 
 
-POLICY_ROWS = {"de": 2, "es": 10, "fr": 6, "it": 91, "pt": 15, "ru": 24}
+POLICY_ROWS = {"de": 2, "es": 10, "fr": 6, "it": 91, "pt": 10, "ru": 24}
 """The rows that pin a decision of the library, by file. A file that is not listed has none."""
 
 

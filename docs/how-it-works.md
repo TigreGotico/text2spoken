@@ -127,7 +127,7 @@ The output of `normalize` holds no written form that `normalize` reads. So a sec
 True
 ```
 
-The test rows check this for every row. The known exceptions are on the pages of the forms and the languages that have them.
+The test rows check this for every row. [The second pass](second-pass.md) gives the guarantee and its known exceptions.
 
 ## Cost
 
@@ -149,4 +149,4 @@ The first call for a language is slower than the later calls, and [Performance](
 [Adding a language](adding-a-language.md) shows how a language file declares its recognizers, in the order that the claim step uses.
 
 ---
-[← Languages at a glance](coverage.md) · [Home](index.md) · [Performance →](performance.md)
+[← Languages at a glance](coverage.md) · [Home](index.md) · [The second pass →](second-pass.md)

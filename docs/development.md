@@ -39,7 +39,7 @@ Real sentences are the tests. Each language file has one TSV file, `tests/data/<
 
 Each expected value comes from a cited rule, from arithmetic done by hand, or from a native speaker, never from a run of the code. A reading that no source holds is marked `silver` in the `source` column. A row of the `letters` or `emoji` form runs with its form on.
 
-`tests/test_rows.py` runs each row, and checks that a second pass changes nothing. A row whose source holds the words `README limit` is a known exception to the second-pass rule, and `tests/known_limits.py` names each such case. The test also checks that each language file has a row file, and that the rows of a file cover each form that the file declares, except `LEXICON`, and each variety. The rows of each file must also hold four texts that stay as written, in rows whose expected value equals the text: `16:9`, `3:16`, `#decade` and `13/13/2024`.
+`tests/test_rows.py` runs each row, and checks that a second pass changes nothing. A row whose source holds the words `docs/second-pass.md limit` is a known exception to the second-pass rule, and `tests/known_limits.py` names each such case. The test also checks that each language file has a row file, and that the rows of a file cover each form that the file declares, except `LEXICON`, and each variety. The rows of each file must also hold four texts that stay as written, in rows whose expected value equals the text: `16:9`, `3:16`, `#decade` and `13/13/2024`.
 
 `tests/fixtures/qac.py` is a stub language whose rows, in `tests/fixtures/qac.tsv`, run beside the rows of each shipped file.
 
@@ -117,12 +117,14 @@ python scripts/extract_cldr.py --source ~/cldr-json  # read a checkout of that r
 
 ## CI
 
-| Workflow | When | What |
+| Workflow file | When | What |
 | --- | --- | --- |
-| Build Tests | A pull request to `dev` or `master`, and a push to `dev` | Runs `pytest tests` with the `test` extra on Python 3.11, 3.12 and 3.13 |
-| License Check | A pull request to `dev` or `master` | Checks the licences of the dependencies |
-| Release Alpha and Propose Stable | A merged pull request to `dev` | Publishes an alpha release to PyPI |
-| Publish Stable Release | A push to `master` | Publishes a stable release |
+| `build-tests.yml` | A pull request to `dev` or `master`, a push to `dev`, and a manual run | Runs `pytest tests` with the `test` extra on Python 3.11, 3.12 and 3.13 |
+| `docs-check.yml` | A pull request to `dev`, and a manual run | Runs the shared docs check of OpenVoiceOS with the docs standard on, for the Space `TigreGotico/text2spoken` |
+| `docs-figures.yml` | A push to `dev`, and a manual run | Runs `scripts/docs_figures.py`. If `docs/img` or `docs/coverage.md` changes, it opens or updates the pull request `chore/docs-figures` |
+| `license_tests.yml` | A pull request to `dev` or `master`, and a manual run | Checks the licences of the dependencies |
+| `release_workflow.yml` | A merged pull request to `dev`, and a manual run | Publishes an alpha release to PyPI, updates the changelog and proposes a stable release |
+| `publish_stable.yml` | A push to `master` by anyone but `github-actions[bot]`, and a manual run | Publishes a stable release to PyPI and GitHub, and syncs `dev` |
 
 The release workflows set the version from the conventional commit titles, so a pull request does not change `text2spoken/version.py`. [CHANGELOG.md](../CHANGELOG.md) lists the changes of each release.
 
