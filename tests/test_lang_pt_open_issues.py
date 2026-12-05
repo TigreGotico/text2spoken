@@ -12,8 +12,6 @@ def known(issue: str, why: str):
 CASES = [
     pytest.param('Estamos abertos das 9.30 às 17.30 horas.', 'pt-PT', 'Estamos abertos das nove horas e trinta minutos às dezassete horas e trinta minutos.',
                  id="978-1", marks=known("978", "a time range with a written horas reads one end without its unit")),
-    pytest.param('1/2 copo', 'pt-PT', 'um meio copo',
-                 id="969-1", marks=known("969", "1/2 before a masculine noun reads meio without um")),
     pytest.param('nota 9,5 L. Silva', 'pt-PT', 'nota nove vírgula cinco L. Silva',
                  id="683-1", marks=known("683", "a name initial L after a decimal reads as the litre")),
     pytest.param('A Indústria 4.0 chegou.', 'pt-PT', 'A Indústria quatro ponto zero chegou.',
