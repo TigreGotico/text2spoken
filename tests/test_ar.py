@@ -244,3 +244,25 @@ def test_a_levantine_number_above_three_has_no_gender(number):
     """Wikipedia, "Levantine Arabic grammar" (oldid 1368977674), silver: "Numbers larger than 3 do not have gender"."""
     masculine = normalize(f"عندي {number} كتاب.", "apc")
     assert normalize(f"عندي {number} قطة.", "apc") == masculine.replace("كتاب", "قطة")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("العدد 1000000000000", "العدد تريليون"),  # numtag declines 10**12; Wiktionary, تريليون
+    ("العدد 2000000000000", "العدد تريليونان"),
+])
+def test_a_trillion_reads_when_numtag_declines(text, expected):
+    assert normalize(text, "ar") == expected
+
+
+@pytest.mark.parametrize("number, features, words", [
+    (2, Features(case="oblique"), "اثنين"),  # Wright 1896, vol. I, section 333: «اثْنَيْنِ اثْنَيْنِ»
+    (2, Features(), "اثنان"),
+    (300, Features(gender=FEMININE), "ثلاثمئة"),  # Wright 1896, vol. I, section 325, Rem. b: often one word
+    (1305, Features(gender=MASCULINE), "ألف وثلاثمئة وخمسة"),
+])
+def test_a_cardinal_of_the_standard_register_reads_through_numtag(monkeypatch, number, features, words):
+    def refuse(*args):
+        raise AssertionError("ovos-number-parser read a cardinal that numtag writes")
+
+    monkeypatch.setattr(SPELLER.ovos, "cardinal", refuse)
+    assert SPELLER.cardinal(str(number), features, resolve("ar", NormalizationParams())) == words
