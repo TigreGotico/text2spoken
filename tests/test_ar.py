@@ -10,8 +10,11 @@ from packaging.requirements import Requirement
 from packaging.version import Version
 
 from text2spoken import Features, NormalizationParams, analyze, effective_params, normalize, render
-from text2spoken.lang.ar import LECT_REGIONS, SERVES
+from text2spoken.core.language import resolve
+from text2spoken.lang.ar import LECT_REGIONS, SERVES, SPELLER
 from text2spoken.params import FrozenMap, GrammaticalGender
+
+MASCULINE, FEMININE = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
 
 def test_the_colloquial_register_reads_every_number_oblique():
@@ -29,6 +32,45 @@ def test_default_gender_counts_a_feminine_noun():
 def test_a_hint_gives_the_gender_of_the_counted_noun():
     # Ryding 2005, p. 334: three before a feminine noun is thalaath.
     assert render(analyze("العدد 3", "ar"), {6: Features(gender=GrammaticalGender.FEMININE)}) == "العدد ثلاث"
+
+
+# The words are those that ovos-number-parser wrote before numtag took the ordinals from 1 to 99. Wright 1896,
+# sections 328-330: the ordinal of 21 is "al-haadii wa-l-'ishruuna" in the nominative, "-iina" in the genitive.
+ORDINALS = [
+    (MASCULINE, "nominative", 3, "الثالث"), (MASCULINE, "nominative", 21, "الحادي والعشرون"),
+    (MASCULINE, "nominative", 99, "التاسع والتسعون"), (MASCULINE, "oblique", 3, "الثالث"),
+    (MASCULINE, "oblique", 21, "الحادي والعشرين"), (MASCULINE, "oblique", 99, "التاسع والتسعين"),
+    (FEMININE, "nominative", 3, "الثالثة"), (FEMININE, "nominative", 21, "الحادية والعشرون"),
+    (FEMININE, "nominative", 99, "التاسعة والتسعون"), (FEMININE, "oblique", 3, "الثالثة"),
+    (FEMININE, "oblique", 21, "الحادية والعشرين"), (FEMININE, "oblique", 99, "التاسعة والتسعين"),
+]
+
+
+@pytest.mark.parametrize("gender, case, number, words", ORDINALS)
+def test_an_ordinal_to_99_reads_in_both_genders_and_cases(gender, case, number, words):
+    request = resolve("ar", NormalizationParams())
+    assert SPELLER.ordinal(str(number), Features(gender=gender, case=case), request) == words
+
+
+def test_an_ordinal_to_99_reads_through_numtag_and_100_and_a_lect_through_ovos_number_parser(monkeypatch):
+    calls = []
+    real = SPELLER.ovos.ordinal
+
+    def ovos_ordinal(digits, features, request):
+        calls.append((digits, request.tag))
+        return real(digits, features, request)
+
+    monkeypatch.setattr(SPELLER.ovos, "ordinal", ovos_ordinal)
+    colloquial = NormalizationParams(register="colloquial")
+    assert normalize("القرن 21", "ar") == "القرن الحادي والعشرون"
+    assert normalize("القرن 21", "ar", colloquial) == "القرن الحادي والعشرين"
+    assert calls == []
+    assert SPELLER.ordinal("100", Features(gender=MASCULINE), resolve("ar", NormalizationParams())) == "المئة"
+    assert calls == [("100", "ar")]
+    calls.clear()
+    for tag in ("arz", "apc"):
+        SPELLER.ordinal("21", Features(gender=MASCULINE), resolve(tag, colloquial))
+    assert calls == [("21", "arz"), ("21", "apc")]
 
 
 def test_the_colloquial_register_reads_a_rank_ordinal_and_a_construct_oblique():
@@ -210,3 +252,17 @@ def test_a_levantine_number_above_three_has_no_gender(number):
 ])
 def test_a_trillion_reads_when_numtag_declines(text, expected):
     assert normalize(text, "ar") == expected
+
+
+@pytest.mark.parametrize("number, features, words", [
+    (2, Features(case="oblique"), "اثنين"),  # Ryding 2005, p. 332: the oblique dual ends in -ayni
+    (2, Features(), "اثنان"),
+    (300, Features(gender=FEMININE), "ثلاثمئة"),  # Ryding 2005, pp. 348-350: the hundred joins its unit
+    (1305, Features(gender=MASCULINE), "ألف وثلاثمئة وخمسة"),
+])
+def test_a_cardinal_of_the_standard_register_reads_through_numtag(monkeypatch, number, features, words):
+    def refuse(*args):
+        raise AssertionError("ovos-number-parser read a cardinal that numtag writes")
+
+    monkeypatch.setattr(SPELLER.ovos, "cardinal", refuse)
+    assert SPELLER.cardinal(str(number), features, resolve("ar", NormalizationParams())) == words

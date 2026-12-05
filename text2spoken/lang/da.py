@@ -40,17 +40,17 @@ the CLDR `long` pattern.
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 import json
 
 from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, Written, numbers_in,
+from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, KeptCardinal, numbers_in,
                                           speak_cardinal, speak_cldr_date, speak_decimal, speak_lexicon,
                                           speak_ordinal, written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, is_bounded
@@ -71,18 +71,6 @@ DATA = freeze({
     "clock_readings": {"0": "{0}", "15": "kvart over {0}", "30": "halv {1}", "45": "kvart i {1}"},
     "year_prepositions": ["i"],
 })
-
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
-
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
 
 class DaSpeller(NumtagSpeller):
     """numtag, with the decimals digit by digit and the years in hundreds."""
@@ -217,11 +205,9 @@ ORDINAL = DaOrdinalSpeller(cardinal={Features(): "spellout-cardinal-common"},
 
 LANGUAGE = LanguageSpec(
     code="da",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("da-DK"),),
     data=DATA,
-    recognizers=(LEXICON, SHARED["time_clock"], Year(), Ordinal(), *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, SHARED["time_clock"], Year(), Ordinal(), *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  SHARED["decimal"], CARDINAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_da_cardinal, Form.DECIMAL: speak_decimal,
@@ -230,9 +216,6 @@ LANGUAGE = LanguageSpec(
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={},
     not_applicable=frozenset(OPTIONS),

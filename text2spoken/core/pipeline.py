@@ -8,7 +8,7 @@ from text2spoken.core.emoji import emoji_view
 from text2spoken.core.language import resolve
 from text2spoken.core.numbers import declared_marks
 from text2spoken.core.say_as import SayAs
-from text2spoken.core.spans import LOG, Analysis, classify, render
+from text2spoken.core.spans import LOG, Analysis, UnreadRun, classify, find_unread, render
 from text2spoken.core.tokens import (Tokenizer, check_tokens, cut_tokens, default_tokenizer, join_split_words,
                                      protect_blocks)
 from text2spoken.errors import ArgumentTypeError, UnreadFormError, require_type
@@ -52,6 +52,28 @@ def normalize(text: str, lang: str, params: NormalizationParams | None = None,
     plain = replace(params, script_languages=FrozenMap())
     return "".join(render(analyze(run, params.script_languages.get(script, lang), plain, tokenizer, say_as=say_as))
                    for script, run in script_runs(text))
+
+
+def unread(text: str, lang: str, params: NormalizationParams | None = None) -> tuple[UnreadRun, ...]:
+    """The runs of the text that `normalize` leaves as written, with their offsets in `text`, in text order: a
+    form that no verbalizer reads, and a digit or a form symbol that no form claims. Strict mode raises no error
+    and the log gets no warning."""
+    if not isinstance(params, NormalizationParams) or not params.script_languages:
+        return _unread_in(text, lang, params, 0)
+    plain = replace(params, script_languages=FrozenMap())
+    runs: list[UnreadRun] = []
+    offset = 0
+    for script, run in script_runs(text):
+        runs += _unread_in(run, params.script_languages.get(script, lang), plain, offset)
+        offset += len(run)
+    return tuple(runs)
+
+
+def _unread_in(text: str, lang: str, params: NormalizationParams | None, offset: int) -> tuple[UnreadRun, ...]:
+    """The unread runs of one call, moved by `offset`."""
+    quiet = replace(params, strict=False) if isinstance(params, NormalizationParams) else params
+    return tuple(UnreadRun(run.start + offset, run.end + offset, run.text)
+                 for run in find_unread(analyze(text, lang, quiet)))
 
 
 def _script(char: str) -> str | None:

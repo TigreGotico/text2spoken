@@ -4,16 +4,17 @@ The sources are the Ortografia catalana of the Institut d'Estudis Catalans (OIEC
 valencià of the Acadèmia Valenciana de la Llengua (DNV), the guide "Abreviacions" of the Generalitat de Catalunya
 (Criteris lingüístics 28, third edition, 2021), which the Optimot service publishes, and CLDR 49.
 
-Cardinals come from numtag (design section 5.4). The masculine words follow the
+Cardinals come from numtag (design section 5.4). It writes the masculine and the feminine words. The masculine words follow the
 rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents, centes", as in
 "vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of a number,
 only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes" and DNV
-"dos-cents dos-centes (o dos-cents dues-centes)". A number before mil and a number before a scale noun take no other
-rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". So the file changes the numtag words of a
-feminine number by this rule: un and dos become una and dues, also at the end of a compound, as "vint-i-una",
-and a word in -cents becomes -centes, with dues for dos. A number with a feminine form before mil stays as written,
-because no source of the file gives that form. A number with no un, dos or -cents word reads as numtag writes it,
-as "vint" for 20.
+"dos-cents dos-centes (o dos-cents dues-centes)". numtag writes "una" and "dues", also at the end of a compound, as
+"vint-i-una", and "-centes" for a hundred, with "dues" for dos. It also writes the feminine before "mil", as "dues mil",
+but no source of the file gives that form, so a feminine number before "mil" stays as written. `feminine` takes the
+masculine words that numtag writes and gives the words that change in the feminine; the file uses it only to find out
+whether a number changes in the feminine and whether the number stands before "mil". A number before a scale noun
+takes no other rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". A number with no un, dos or
+-cents word reads as numtag writes it, as "vint" for 20.
 
 A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
 before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un una", "2 dos dues", "200 dos-cents
@@ -111,20 +112,20 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from text2spoken.core.currencies import currency_name, currency_table
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, resolve
+from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import written_amount
-from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in, signed as core_signed,
+from text2spoken.core.recognizers import (SHARED, Money, OrdinalStop, numbers_in, check_sign, signed,
                                           speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
                                           speak_decimal as core_speak_decimal, speak_lexicon,
                                           speak_percent as core_speak_percent, written_shapes)
 from text2spoken.core.spans import Features, Span, SpanContext
-from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer, spell_digits
+from text2spoken.core.spellers import NumtagSpeller, bounded_integer, scale_words, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -208,11 +209,11 @@ VARIETIES = (
 
 
 FEMININE_ENDS = {"un": "una", "dos": "dues"}
+"""The words of a number that take the feminine, also at the end of a compound: DNV "un -a", "dos (o dos dues)"."""
 
 OPEN_E = {"è": "é"}
 """The central mark of an ordinal in -è also marks the Valencian -é: AVL, Diccionari normatiu valencià, «cinqué»:
 "cinqué -ena (o cinquè)", so `5è` reads "cinqué" in ca-ES-valencia."""
-"""The words of a number that take the feminine, also at the end of a compound: DNV "un -a", "dos (o dos dues)"."""
 
 ELIDING = "aeiouàèéíòóú"
 SEMIVOWELS = "iu"
@@ -258,7 +259,7 @@ def feminine(masculine: str) -> str | None:
         else:
             changed = word
         following = words[index + 1] if index + 1 < len(words) else ""
-        if changed != word and following in scale_words():
+        if changed != word and following in scale_words(SPELLER, "ca-ES"):
             changed = word
         elif changed != word and following == "mil":
             return None
@@ -269,24 +270,6 @@ def feminine(masculine: str) -> str | None:
 def gendered(words: str) -> bool:
     """Whether the words of a cardinal change in the feminine, or have no feminine that the file gives."""
     return feminine(words) != words
-
-
-@lru_cache(maxsize=1)
-def scale_words() -> frozenset[str]:
-    """The scale nouns that numtag writes after a number: "milió", "milions", "miliard". A thousand of a scale,
-    "dos mil bilions", adds no noun. The list stops where numtag writes no scale noun."""
-    request = resolve("ca-ES", NormalizationParams())
-    words = set()
-    for power in range(6, DIGIT_BOUND, 3):
-        try:
-            readings = [SPELLER.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
-        except DeclinedReading:
-            break
-        if all(len(reading) == 2 for reading in readings):
-            words.update(reading[1] for reading in readings)
-        elif any(reading[-1] not in words for reading in readings):
-            break
-    return frozenset(words)
 
 
 def of(noun: str) -> str:
@@ -309,19 +292,7 @@ def counted(digits: str, gender: str | None, request: Request) -> str:
 
 def before_noun(words: str, noun: str) -> str:
     """The number words and the noun, with de after a scale noun: "tres milions de quilòmetres"."""
-    return f"{words} {of(noun)}" if words.split()[-1] in scale_words() else f"{words} {noun}"
-
-
-def check_sign(sign: str, request: Request) -> None:
-    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
-    if sign and sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign!r}")
-
-
-def signed(words: str, sign: str, request: Request) -> str:
-    """The words of a number after the word of its sign."""
-    check_sign(sign, request)
-    return core_signed(words, sign, request)
+    return f"{words} {of(noun)}" if words.split()[-1] in scale_words(SPELLER, "ca-ES") else f"{words} {noun}"
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
@@ -574,7 +545,7 @@ class ScaleNoun:
                 words = SPELLER.cardinal(number.integer, Features(), request)
             except DeclinedReading:
                 continue
-            if words.split()[-1] in scale_words():
+            if words.split()[-1] in scale_words(SPELLER, "ca-ES"):
                 yield Span(number.start, end, Form.CARDINAL,
                            FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "", "prefix": "",
                                       "suffix": noun, "script": number.script}), recognizer=self.name)
@@ -620,8 +591,6 @@ class KeptDate:
 
 LANGUAGE = LanguageSpec(
     code="ca",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], KeptDate(), Money(scale_before_symbol=True), SHARED["kept_money"],
@@ -638,9 +607,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"default_gender": frozenset({"masculine", "feminine"})},
     not_applicable=frozenset(OPTIONS) - {"default_gender"},

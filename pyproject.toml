@@ -18,20 +18,20 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "linguatag[langcodes]>=0.6.0a1",
-    "numtag>=0.59.0a1",
+    "numtag>=1.16.3a1",
     "unicode-rbnf>=2.4.1",
     "quebra-frases>=0.3.7",
     "ovos-number-parser>=0.30.0a1",
     "ovos-date-parser>=0.39.0a1",
-    "chronologia>=0.45.12a1",
+    "chronologia>=0.58.0a1",
 ]
 
 [project.urls]
 Homepage = "https://github.com/TigreGotico/text2spoken"
 
 [project.optional-dependencies]
-# Every language reads with the base install. These extras hold no package and stay one stable cycle, so that
-# an install that names one, such as `text2spoken[es]`, still resolves.
+# Every language reads with the base install. The extras other than `pt` hold no package and stay one stable cycle,
+# so that an install that names one, such as `text2spoken[es]`, still resolves. `pt` adds the tugalex noun lexicon.
 ar = []
 ca = []
 es = []
@@ -45,8 +45,9 @@ test = [
     "pytest",
     "packaging",
     "ovos-color-parser>=0.12.4a1",
+    "tugalex>=3.0.0a4",
 ]
-pt = []
+pt = ["tugalex>=3.0.0a4"]
 
 [tool.setuptools.dynamic]
 version = {attr = "text2spoken.version.__version__"}

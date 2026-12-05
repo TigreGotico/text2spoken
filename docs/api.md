@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: each public function, param and record, with say_as, hints, distributions, revision and a custom tokenizer.
-source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
+source: text2spoken/__init__.py, text2spoken/params.py, text2spoken/core/pipeline.py, text2spoken/core/say_as.py, text2spoken/core/spans.py, text2spoken/core/revision.py, text2spoken/core/tokens.py
 generated: no
 verify: `python scripts/check_doc_page.py docs/api.md`
 see: errors.md
@@ -13,10 +13,13 @@ This page gives each function, param and record of text2spoken. Every name on th
 | Function | Returns |
 | --- | --- |
 | `normalize(text, lang, params=None, tokenizer=None, *, say_as=None)` | The spoken text |
+| `unread(text, lang, params=None)` | The runs of the text that `normalize` leaves as written, each with its offsets |
 | `analyze(text, lang, params=None, tokenizer=None, *, say_as=None)` | An `Analysis` with the tokens and the spans that the library found |
 | `render(analysis, hints=None)` | The spoken text of an `Analysis` |
 | `supports(lang)` | A `Support` record: the forms, genders and option values of a tag |
 | `effective_params(lang, params=None)` | The params of a call, with the language defaults filled in |
+| `punct2words(text, lang, names=None)` | The text with each mark of punctuation as its words |
+| `words2punct(text, lang, names=None)` | The text with each dictated punctuation word as its mark |
 | `distributions(lang)` | The names of the installed distributions that write the output of `normalize` for the language |
 | `revision(lang)` | The name and the installed version of each of `distributions(lang)` |
 
@@ -31,6 +34,16 @@ This page gives each function, param and record of text2spoken. Every name on th
 ```
 
 `params=None` gives `NormalizationParams()`, the defaults of the language variety. `tokenizer=None` gives the default tokenizer.
+
+## unread
+
+`unread` gives the runs of the text that `normalize` leaves as written: a form that no verbalizer reads, and a digit or a symbol of a form in `forms` that no form claims. Each run is an `UnreadRun` with `start`, `end` and `text`, and `text[run.start:run.end] == run.text` holds for the text that the caller passes. The runs come in text order. The call takes the same arguments as `normalize` with no tokenizer. It does not raise `UnreadFormError` in strict mode, and it logs no warning.
+
+```python
+>>> from text2spoken import unread
+>>> unread("Il formato A4 costa 5 euro.", "it-IT")
+(UnreadRun(start=11, end=13, text='A4'),)
+```
 
 ## say_as
 
@@ -64,8 +77,9 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 | `digits` | | | Digit by digit |
 | `characters`, `spell-out`, `letters`, `verbatim` | `characters` | | Letter by letter, and digit by digit |
 | `fraction`, `unit`, `currency` | | | As a fraction, a measure or an amount of money |
+| `address` | | | A street abbreviation in English and French as its name |
 
-`digits` and `telephone` read in every language that has a word for each digit: the digit words of its language file, else the cardinal of each digit from ovos-number-parser, else from the CLDR rule set `spellout-numbering`. `characters` reads there too. A language with no table of letter names keeps each letter as written, alone, with a `ParameterNotHonouredWarning`. `ordinal` reads in every language with an ordinal speller: its language file, else the ordinal of ovos-number-parser, else the CLDR rule set `spellout-ordinal`. `date` reads in each language whose file offers the `DATE` form, and in four files that offer no `DATE` form: Dutch reads it through ovos-date-parser, Catalan and Japanese by the CLDR `long` date pattern, and Korean by the date reading of its file. A language with no file reads it by the CLDR `long` date pattern (see [How it reads](how-it-reads.md)). A `+` before a country code drops, with one logged `WARNING`, in a language with no word for it:
+`digits` and `telephone` read in every language that has a word for each digit: the digit words of its language file, else the cardinal of each digit from numtag, else from ovos-number-parser, else from the CLDR rule set `spellout-numbering`. `characters` reads there too. A language with no table of letter names keeps each letter as written, alone, with a `ParameterNotHonouredWarning`. `ordinal` reads in every language with an ordinal speller: its language file, else the ordinal of numtag, else the ordinal of ovos-number-parser, else the CLDR rule set `spellout-ordinal`. `date` reads in each language whose file offers the `DATE` form, and in four files that offer no `DATE` form: Dutch reads it through ovos-date-parser, Catalan and Japanese by the CLDR `long` date pattern, and Korean by the date reading of its file. A language with no file reads it by the CLDR `long` date pattern (see [How it reads](how-it-reads.md)). A `+` before a country code drops, with one logged `WARNING`, in a language with no word for it:
 
 ```python
 >>> normalize("912 345 678", "nl-NL", say_as=SayAs(interpret_as="telephone"))
@@ -78,7 +92,25 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 'X K sieben'
 ```
 
-The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `address`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnreadFormError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
+`address` reads the abbreviations of a street address in the languages whose file has the keys `address_position` and `address_suffixes`: English and French. The house number and every other word read as plain text:
+
+```python
+>>> address = SayAs(interpret_as="address")
+>>> normalize("221 Baker St., Springfield, IL 62704", "en-US", say_as=address)
+'two hundred twenty-one Baker Street, Springfield, IL sixty-two thousand seven hundred four'
+>>> normalize("St. James St.", "en-US", say_as=address)
+'Saint James Street'
+>>> normalize("123 N. Main St", "en-US", say_as=address)
+'one hundred twenty-three North Main Street'
+>>> normalize("4 Elm Rd., Apt. 3", "en-US", say_as=address)
+'four Elm Road, Apartment three'
+>>> normalize("12 av. Foch", "fr-FR", say_as=address)
+'douze avenue Foch'
+```
+
+An abbreviation reads in its position only. In English, a street suffix reads as the last word of the street part, which ends at a comma, a line break, a secondary unit, a `#` or a number. A direction that ends the street part reads too, and the suffix is then the word before it, as in `2 Park Ave S`. A word that is not a number comes before the suffix, so `12 St` stays as written. `St` reads as `Saint` when a capitalised word of the name follows it, and as `Street` at the end of the street part. A single letter reads as a direction beside the house number when two more words of the street part follow it, so `12 E St` stays `E Street`. A state code in capitals stays as written after a comma or before a ZIP code. In French, the type of street is the first word, or the word after the house number. Neither language reads an abbreviation that its tables do not list, as `ch.` in French. An address with no abbreviation reads as plain text, with no warning.
+
+The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `name`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnreadFormError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
 
 ## analyze and render
 
@@ -143,7 +175,7 @@ A hint is data. It does not change which forms the library finds. A hint for a s
 | `tag` | The tag with its region, such as `en-GB` for `en` |
 | `code` | The code of the language file, such as `en` |
 | `forms` | The `Form` values that the language reads |
-| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction |
+| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction. `animacies`, `noun_classes` and `numeral_systems` default to empty in `LanguageSpec` |
 | `options` | The values that each option can take in the language |
 | `not_applicable` | The options that change nothing in the language |
 | `context_words` | `False` when no reading of the language looks at the words around a span |
@@ -161,6 +193,62 @@ A hint is data. It does not change which forms the library finds. A hint for a s
 ```
 
 A test can assert the effective params of a call, with no log to read.
+
+## punct2words and words2punct
+
+`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
+
+```python
+>>> from text2spoken import punct2words, words2punct
+>>> punct2words("Ciao, come stai? Bene (credo).", "it")
+'Ciao virgola come stai punto interrogativo Bene aperta parentesi credo chiusa parentesi punto'
+>>> punct2words("Costa 3,5 euro, non di più.", "it")
+'Costa 3,5 euro virgola non di più punto'
+>>> punct2words("Arriva alle 15.30. Poi parte.", "it")
+'Arriva alle 15.30 punto Poi parte punto'
+>>> punct2words("Prima riga\nSeconda riga", "it")
+'Prima riga a capo Seconda riga'
+>>> words2punct("ciao virgola come stai punto interrogativo", "it")
+'ciao, come stai?'
+>>> words2punct("e barra o", "it")
+'e/o'
+>>> words2punct("a trattino b", "it")
+'a - b'
+>>> words2punct("riga a capo riga", "it")
+'riga\nriga'
+```
+
+`punct2words` makes the same decision about each mark as `normalize(text, lang, NormalizationParams(punctuation="spoken"))`. A mark that a number, a date, an abbreviation or an address owns stays.
+
+`names` is a map from a mark to its words, for one language. It replaces the entries of the table for that call, in both functions:
+
+```python
+>>> names = {"(": "apri tonda", ")": "chiudi tonda"}
+>>> punct2words("ok (si)", "it", names)
+'ok apri tonda si chiudi tonda'
+>>> words2punct("ok apri tonda si chiudi tonda", "it", names)
+'ok (si)'
+```
+
+`words2punct` matches whole words, with no regard for case, and the longest name first: "punto e virgola" before "punto". It spaces the marks as written text is spaced:
+
+| Mark | Spacing |
+| --- | --- |
+| `.` `,` `;` `:` `)` `?` `!` `...` `…` | No space before, one space after, none at the end of the text |
+| `(` | One space before, none after |
+| `/` between two words | No space on either side |
+| `-` | One space on each side |
+| line break | No space on either side |
+
+Other words keep their gap and their case. The function does not change the capital letters.
+
+A text that holds only marks of the table, and no word that is a command in another sense, makes a round trip: `words2punct(punct2words(text, "it"), "it") == text`. Two marks have two characters for one name. "..." and "…" both read "puntini di sospensione", and the name comes back as `...`. In the same way `–` and `—` both read "trattino", and the name comes back as `-`.
+
+These limits apply to `words2punct`:
+
+- A `virgola` inside a number stays as words, as in "tre virgola cinque" and "3 virgola 5". The number reader of numtag finds the number. A `virgola` after a number, as in "venti virgola poi", is a comma.
+- The function does not guess the sense of a word. "punto" as a noun, as in "il punto di vista", becomes `.`. The function is for text that is made of dictated commands.
+- A word with a mark attached, such as "punto," stays as written.
 
 ## revision
 
@@ -180,7 +268,7 @@ True
 
 The value is `t2s2:` and one `name==version` for each distribution, with `;` between them.
 
-Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra-frases` (the default tokenizer) and `unicode-rbnf` (the CLDR plural rules). The `writers` field of each language file names its number and date writers, such as `numtag`. The date writer follows the variety tag: `chronologia` for a variety in `text2spoken.core.parsers.CHRONOLOGIA_TAGS`, and `ovos-date-parser` for other varieties. Thus `pt-AO` and `pt-PT-x-lisbon` read dates through `chronologia`, because their variety is `pt-PT`. Tetun (`tdt`) reads dates, times and numbers through the `pt-PT` writers, so it lists `numtag` and `chronologia`. A language with no file reads through `ovos-number-parser` when the parser has a writer for the language, and through `unicode-rbnf` otherwise.
+Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra-frases` (the default tokenizer) and `unicode-rbnf` (the CLDR plural rules). The `writers` field of each language file names its number and date writers, such as `numtag`. The date writer follows the variety tag: `chronologia` for a variety in `text2spoken.core.parsers.CHRONOLOGIA_TAGS`, and `ovos-date-parser` for other varieties. Thus `pt-AO` and `pt-PT-x-lisbon` read dates through `chronologia`, because their variety is `pt-PT`. The set holds `pt-PT`, `pt-BR`, `it-IT`, `it-CH` and `it-SM`. Tetun (`tdt`) reads dates, times and numbers through the `pt-PT` writers, so it lists `numtag` and `chronologia`. A language with no file reads its numbers through one of three writers. It reads through `numtag` when `numtag.writer_languages()` lists the language, and lists `ovos-number-parser` too when the parser has a writer that reads the numbers above the maximum of `numtag`. It reads through `ovos-number-parser` when `numtag` has no writer, the parser has a writer for the language and the language is not in `text2spoken.core.spellers.RBNF_HELD`. It reads through `unicode-rbnf` when neither has a writer for the language, and also when the language is in `RBNF_HELD`, which names the languages whose parser writer reads a class of numbers worse than RBNF.
 
 `revision` reads the package metadata of each distribution. It reads no code file and starts no process.
 
@@ -198,8 +286,14 @@ Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra
 | `scale` | `short`, `long`: `10^9` as a billion or a thousand million |
 | `default_gender` | A `FrozenMap` of language code to `GrammaticalGender` |
 | `register` | `formal`, `colloquial` |
+| `leading_zeros` | `written`, `digits`: a number with leading zeros stays as written, or reads each zero as a digit word and the rest as a number. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `numeric_date` | `date`, `numbers`: a numeric date such as `08/04/2026` reads with the name of the month, or as its three numbers in the order written. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `letter_code` | `written`, `names`, `letters`: a token of single letters and digit runs, as `L4` or `3D`, stays as written, reads the names of the letters and the numbers, or keeps the bare lowercase letters and reads the numbers. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `decimal_fraction` | `digits`, `number`: the digits after the decimal mark read one by one, or a fraction of 2 or 3 digits reads as a number, also after a point. Italian only: [Italian](languages/it.md#reading-text-as-it-was-spoken) |
+| `punctuation` | `written`, `spoken`: a mark of punctuation stays as written, or reads as the words that a speaker dictates for it. A mark that another reading owns, as the decimal comma of `3,5` or the stop of `dott.`, keeps that reading. Italian only: [Italian](languages/it.md#punctuation-read-aloud) |
 | `phone_regions` | ISO 3166 region codes for telephone number plans. [Numbers](numbers.md#telephone-numbers) shows the evidence that reads a phone number |
 | `lexicon` | A `FrozenMap` of language tag to a `FrozenMap` of written form to spoken words. [Usage](usage.md#add-your-own-words) gives the matching rules |
+| `punctuation_names` | A `FrozenMap` of language tag to a `FrozenMap` of mark to spoken words. It replaces the words of a mark, or adds a mark, when `punctuation` is `spoken`. A line break is the key `"\n"`. An entry for `it` applies to every Italian tag, and an entry for the full tag replaces it mark by mark |
 | `noun_gender` | A `FrozenMap` of language tag to a `FrozenMap` of noun to `GrammaticalGender`. The number before the noun agrees with this gender. An entry for `pt` applies to `pt-PT` and `pt-BR`, and an entry for the full tag replaces it noun by noun |
 | `script_languages` | A `FrozenMap` of ISO 15924 script code to language tag. `normalize` reads each run of a mapped script in its language, and the rest in `lang`. A number joins the run of the letter after it. `FrozenMap({"Latn": "en"})` reads the English of Levantine text in English. A number before a word of the other script, as `page 25, مرحبا`, reads in the language of that word. Japanese needs `Hira`, `Kana` and `Hani` mapped; `Hani` is shared by Chinese, Japanese and Korean. A word that mixes two scripts is cut where the script changes |
 | `strict` | `True` raises an error where the default mode logs a warning |

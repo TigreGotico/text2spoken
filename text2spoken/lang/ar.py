@@ -59,7 +59,7 @@ The rules and their sources:
   are reduced to one case, the genitive-accusative" (p. 343, note 11). So the colloquial register reads the tens in
   the oblique form. It also reads every other number, the dual and the ordinals in the oblique form; no source gives
   this choice, and the README lists it. With no diacritics, the genitive and the accusative of a number are one
-  written form, the oblique form of ovos-number-parser, and the oblique dual ends in -ayni (p. 332).
+  written form, the genitive of numtag, and the oblique dual ends in -ayni (p. 332).
 - Hundreds, thousands and millions. A dual before its counted noun drops its nuun (p. 347): "The dual suffix here
   obeys the law of nuun-drop when it goes into an 'iDaafa with a following counted noun" (pp. 346-347, section 1.7).
   With no counted noun after it, 200 is miJat-aani or miJat-ayni (p. 347) and 2,000 is Jalf-aani or Jalf-ayni
@@ -109,8 +109,11 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads through the
-ordinal of ovos-number-parser in the default gender, the masculine: `3` reads "الثالث".
+The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Ryding 2005, pp. 348-350). The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads in the default
+gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
+follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
+accusative reads as the genitive in unvowelled script. The ordinals from 100 and the ordinals of a lect come from
+ovos-number-parser, because numtag writes neither.
 
 Ryding 2005 is Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic*, Cambridge University Press. Wright
 1896 is W. Wright, *A Grammar of the Arabic Language*, 3rd edition, volume 1.
@@ -125,13 +128,13 @@ from text2spoken.core.currencies import has_sign
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, primary_subtag
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
-                                         TimeClock, speak_lexicon)
+                                         TimeClock, signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer, numtag_forms
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, READING_OPTIONS, freeze
 
 MASCULINE, FEMININE = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 NOMINATIVE, OBLIQUE = "nominative", "oblique"
@@ -387,22 +390,20 @@ def _lect_variety(code: str, region: str) -> Variety:
 LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGIONS.items())
 
 
-def _groups(number: str) -> list[str]:
-    """The groups of three digits of a number, from the right; the first may be shorter."""
-    head = len(number) % 3
-    return ([number[:head]] if head else []) + [number[i:i + 3] for i in range(head, len(number), 3)]
+CARDINAL_MAXIMUM = int(numtag_forms("ar")["cardinal"]["maximum"])
+JOINED = frozenset({"joined"})
 
 
 class ArabicSpeller:
-    """ovos-number-parser, with the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and
-    with the tag `ar` for every other request: the formal register reads the literary words. A decimal reads the
+    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`. ovos-number-parser for the rest, with
+    the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and with the tag `ar` for every
+    other request: the formal register reads the literary words. A decimal reads the
     integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction reads its
     denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
     def __init__(self):
-        genders = {MASCULINE: "masculine", FEMININE: "feminine"}
-        self.numtag = NumtagSpeller(genders)
-        self.ovos = OvosNumberSpeller(genders)
+        self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
+        self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -411,19 +412,24 @@ class ArabicSpeller:
         return replace(request, tag=code if lect else "ar")
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """numtag writes the nominative of Modern Standard Arabic. The oblique form and the words of a lect come
-        from ovos-number-parser, which numtag does not read. So do a number from 10**12, which numtag declines, and
-        a hundred from 300 to 900, which numtag writes as two words ("ثلاث مئة") where the rows of this file write
-        one ("ثلاثمئة")."""
+        """numtag writes the cardinal of the tag `ar` up to its maximum, with the hundreds joined to their unit
+        ("خمسمئة"), as the rows of this file and Ryding 2005 write them. ovos-number-parser writes the words of a
+        lect and the numbers above the maximum."""
         writer = self._writer(request)
-        number = str(int(digits))
-        spaced = any(group[0] in "3456789" for group in _groups(number) if len(group) == 3)
-        if writer.tag == "ar" and features.case in (None, NOMINATIVE) and not spaced and len(number) < 13:
-            return self.numtag.cardinal(digits, features, writer)
-        return self.ovos.cardinal(digits, features, writer)
+        if writer.tag != "ar" or int(digits) > CARDINAL_MAXIMUM:
+            return self.ovos.cardinal(digits, features, writer)
+        case = "genitive" if features.case == OBLIQUE else NOMINATIVE
+        features = replace(features, gender=features.gender or MASCULINE, case=case)
+        spellings = self.numtag.spellings(str(int(digits)), features, writer)
+        return next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.ovos.ordinal(digits, features, self._writer(request))
+        writer = self._writer(request)
+        if writer.tag == "ar" and 1 <= int(digits) <= 99:
+            case = "genitive" if features.case == OBLIQUE else NOMINATIVE
+            gender = features.gender or MASCULINE
+            return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), writer)
+        return self.ovos.ordinal(digits, features, writer)
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         return self.cardinal(digits, features, request)
@@ -605,16 +611,6 @@ def _alone(words: str, digits: str) -> str:
     return words
 
 
-def _signed(words: str, sign: str, request: Request) -> str:
-    """The word of the sign before the number. A sign with no word in `sign_words`, such as `+`, declines the
-    reading, so the span stays as written."""
-    if not sign:
-        return words
-    if sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no cited word for the sign {sign}")
-    return f"{request.data['sign_words'][sign]} {words}"
-
-
 def noun_before(context: SpanContext, nouns: Sequence[str]) -> tuple[str, str] | None:
     """The noun of `nouns` right before the number, as in الطابق 3, بالمرتبة 1 and للطابق 3, with its proclitic."""
     if not context.before:
@@ -671,7 +667,7 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
         words = _alone(words, digits)
     elif not (_uncounted(noun, request.data) or _era_mark(context)):
         words = _before_noun(words, features.gender, request.data)
-    words = _signed(words, fields["sign"], request)
+    words = signed(words, fields["sign"], request)
     if fields["lead"]:
         words = f"{request.data['leads'][fields['lead']]} {words}"
     return words
@@ -682,7 +678,7 @@ def _amount(amount: FrozenMap, features: Features, request: Request) -> str:
         words = SPELLER.decimal(amount["integer"], amount["fraction"], features, request)
     else:
         words = SPELLER.cardinal(amount["integer"] or "0", features, request)
-    return _signed(words, amount["sign"], request)
+    return signed(words, amount["sign"], request)
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
@@ -698,7 +694,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], agreement(span, context), context.request)
     if bounded_integer(fields["numerator"]) == 2 and context.after and _is_arabic_word(context.after[0]):
         words = words[:-1]
-    return _signed(words, fields["sign"], context.request)
+    return signed(words, fields["sign"], context.request)
 
 
 def join_range(span: Span, following: Span, range_word: str) -> tuple[Span, Span]:
@@ -844,7 +840,7 @@ class Clock(TimeClock):
             if not (written.endswith(data["short_periods"]) and written[:-1].strip().isdigit()):
                 yield span
                 continue
-            before = clause_window(text, context_words(tokens), span.start, span.end, -1, 2)
+            before = clause_window(text, context_words(tokens, request.memo), span.start, span.end, -1, 2)
             if hour_after(before, written[:-1].strip(), (written[-1],), data):
                 yield span
 
@@ -972,7 +968,6 @@ class DateNamed:
 LANGUAGE = LanguageSpec(
     code="ar",
     serves=SERVES,
-    cldr_aliases=(),
     varieties=VARIETIES + LECT_VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], EraDate(), DateNamed(), SHARED["date_numeric"], Clock(), Money(),
@@ -987,9 +982,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     attach=attach,
     join_range=join_range,
@@ -1000,5 +992,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "register": frozenset({"formal", "colloquial"}),
     },
-    not_applicable=frozenset({"minute_style", "scale", "phone_regions"}),
+    not_applicable=frozenset({"minute_style", "scale", "phone_regions"}) | frozenset(READING_OPTIONS),
 )

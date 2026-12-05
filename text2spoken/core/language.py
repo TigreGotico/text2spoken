@@ -1,6 +1,7 @@
 """LanguageSpec, Variety, Request, the loader and CLDR locale mapping (design sections 5.2, 5.3, 6)."""
 from __future__ import annotations
 
+import json
 import sys
 import warnings
 from collections.abc import Callable, Collection, Mapping
@@ -50,8 +51,8 @@ class Variety:
 @dataclass(frozen=True, eq=False, kw_only=True)
 class LanguageSpec:
     code: str
-    serves: tuple[str, ...]
-    cldr_aliases: tuple[str, ...]
+    serves: tuple[str, ...] = ()
+    cldr_aliases: tuple[str, ...] = ()
     varieties: tuple[Variety, ...]
     data: FrozenMap
     recognizers: tuple[Recognizer, ...]
@@ -62,9 +63,9 @@ class LanguageSpec:
     read through `parsers.spoken_date` and `parsers.spoken_time`."""
     genders: frozenset[GrammaticalGender]
     default_gender: GrammaticalGender | None
-    animacies: frozenset[Animacy]
-    noun_classes: frozenset[str]
-    numeral_systems: frozenset[str]
+    animacies: frozenset[Animacy] = frozenset()
+    noun_classes: frozenset[str] = frozenset()
+    numeral_systems: frozenset[str] = frozenset()
     context_words: bool
     options: Mapping[str, frozenset[str]]
     not_applicable: frozenset[str]
@@ -139,19 +140,39 @@ def primary_subtag(tag: str) -> str:
     return subtags(tag)[0]
 
 
+LANGUAGE_MODULES = {
+    **{code: code for code in ("ar", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fr", "gl", "hi", "it", "ja",
+                               "kab", "ko", "nl", "pt", "ru", "tdt", "zh")},
+    **dict.fromkeys(("aao", "abh", "abv", "acm", "acq", "acw", "acx", "adf", "aeb", "aec", "afb", "apc", "apd", "arb",
+                     "arq", "ars", "ary", "arz", "auz", "avl", "ayh", "ayl", "ayn", "ayp", "shu", "ssh"), "ar"),
+    "cmn": "zh",
+}
+"""The module of `text2spoken.lang` for each code that a language file reads: its own code and each code in `serves`."""
+
+
+class _Registry(Mapping):
+    """The language files by code. A lookup imports one module; iterating the values imports them all."""
+
+    def __getitem__(self, code: str) -> LanguageSpec:
+        return import_module(f"text2spoken.lang.{LANGUAGE_MODULES[code]}").LANGUAGE
+
+    def __contains__(self, code: object) -> bool:
+        return code in LANGUAGE_MODULES
+
+    def get(self, code: str, default=None):
+        # Mapping.get would swallow a KeyError raised inside a language module's import as an unknown code.
+        return self[code] if code in LANGUAGE_MODULES else default
+
+    def __iter__(self):
+        return iter(LANGUAGE_MODULES)
+
+    def __len__(self) -> int:
+        return len(LANGUAGE_MODULES)
+
+
 @cache
-def _registry() -> dict[str, LanguageSpec]:
-    """Every language file in `text2spoken.lang`, by its code and by each code it serves."""
-    index: dict[str, LanguageSpec] = {}
-    names = sorted(entry.name[:-3] for entry in files("text2spoken.lang").iterdir()
-                   if entry.name.endswith(".py") and not entry.name.startswith("_"))
-    for name in names:
-        spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
-        for code in (spec.code, *spec.serves):
-            if code in index:
-                raise RuntimeError(f"two language files read {code!r}: {index[code].code} and {spec.code}")
-            index[code] = spec
-    return index
+def _registry() -> Mapping[str, LanguageSpec]:
+    return _Registry()
 
 
 def language_file(code: str) -> LanguageSpec | None:
@@ -171,8 +192,6 @@ def cldr_number_marks() -> FrozenMap:
     """The CLDR decimal and group marks of each locale, by the script of the digits, from
     `data/cldr/number-marks.json`. A language holds its marks under its subtag, and another locale holds them under
     its CLDR id only where they differ from the marks of its language (`scripts/extract_number_marks.py`)."""
-    import json
-
     table = json.loads((files("text2spoken") / "data" / "cldr" / "number-marks.json").read_text(encoding="utf-8"))
     return freeze(table["marks"])
 
@@ -238,22 +257,13 @@ def cldr_locale(tag: str, available: Collection[str], language: LanguageSpec) ->
 def plural_category(request: Request, written: str) -> str:
     """The CLDR plural category of a written ASCII number, such as `1.0` or `5`, in the variety of the request.
 
-    The operands come from the fixed-point form of the number. `get_plural_category` of unicode_rbnf reads them
-    from `str(Decimal)`, which writes `0.0000001` as `1E-7`: it then finds no fraction digits, and `1.0E-7` raises
-    `ValueError`. So this function evaluates the rules of unicode_rbnf with operands of its own.
+    The plural operands come from the fixed-point form of the number: `get_plural_category` of unicode_rbnf reads
+    `str(Decimal)`, which writes `0.0000001` as `1E-7` and then raises `ValueError`. The rule runs at the precision
+    of the number, because the default context rounds at 28 digits and `i % 10` raises `InvalidOperation` above that.
 
-    The rule runs at the precision of the number. Each operand of a CLDR rule has at most as many digits as the
-    number, and the quotient of `i % m` has at most as many digits as `i`, so that precision keeps the rule exact.
-    The default context rounds at 28 digits: `10**28 + 1` then takes the category of `10**28`, and `i % 10` raises
-    `InvalidOperation` from 10**29. A number can reach this function before a speller checks `DIGIT_BOUND`, so the
-    precision follows the number.
-
-    The plural operands `f` and `t` convert the fraction digits to an `int` from a string, and Python refuses a
-    string of more digits than `sys.get_int_max_str_digits()`. So a number whose fraction has more digits than that
-    limit raises `DeclinedReading`, and its span stays as written. An integer part of more digits than the limit
-    declines too, for another cause: the operand `i` comes from `int(Decimal)`, which has no limit, so the check
-    declines early what a speller declines later at `DIGIT_BOUND`, and saves the time of `int(Decimal)`. A limit of
-    0 is no limit."""
+    Python refuses an `int` from a string of more digits than `sys.get_int_max_str_digits()`, so a number with more
+    fraction digits than that limit raises `DeclinedReading`. So does a number with more integer digits: it saves
+    the time of `int(Decimal)` for what a speller declines later at `DIGIT_BOUND`. A limit of 0 is no limit."""
     from unicode_rbnf.plural_rules import PluralType, _eval_condition, _load
 
     locale = cldr_locale(request.tag, plural_locales(), request.language)
@@ -281,52 +291,72 @@ def plural_category(request: Request, written: str) -> str:
 
 @cache
 def core_language(code: str) -> LanguageSpec:
-    """The language of a code with no file: cardinals through ovos-number-parser where it has a writer of its own
-    for the language, else through RBNF where RBNF has the locale (section 6.1). `RBNF_HELD` names the languages with
-    a writer that read through RBNF instead.
+    """The language of a code with no file: cardinals through numtag where `numtag.writer_languages()` lists the
+    code, else through ovos-number-parser where it has a writer of its own for the language, else through RBNF where
+    RBNF has the locale (section 6.1). `RBNF_HELD` names the parser languages that read through RBNF instead. The
+    numtag speller reads a number above the maximum of `numtag.capabilities` through the parser.
 
-    A minus before a number reads when the speller reads it. The parser reads it when its reading of -1 has a word
-    that its reading of 1 does not have. RBNF reads it when the cardinal rule set has a `-x` rule, in the rule set or
-    in the rule set that its 0 rule names. `sign_words` holds that word, and `speak_rbnf_cardinal` reads the number
-    through the speller. `RBNF_CARDINAL` keeps as written a minus that may be no minus.
+    A minus reads when the speller reads it: for the parser, when its reading of -1 has a word that its reading of 1
+    lacks; for RBNF, when the cardinal rule set has a `-x` rule, in itself or in the rule set that its 0 rule names.
+    `sign_words` holds that word.
 
-    An ordinal reads through the speller of the cardinals when it reads ordinals: the parser when it reads the
-    ordinal of 1 (`writer_ordinals`), RBNF when the locale has an ordinal rule set (`rbnf_ordinals`). A language
-    whose parser reads no ordinal reads them through RBNF, and a language of `RBNF_HELD` with no RBNF ordinal rule
-    set reads them through the parser, because `RBNF_HELD` names a class of cardinals. The ordinal speller
-    is the `ORDINAL` speller of the language, which a say-as ordinal reads through (section 17.5); no recognizer of
-    the language claims an ordinal. Where the ordinal speller reads more than one gender, `genders` holds them, and
-    `default_gender` chooses the gender.
+    An ordinal reads through the `ORDINAL` speller, which a say-as ordinal reads through (section 17.5): the
+    parser's when it reads the ordinal of 1 (`writer_ordinals`), else the RBNF one when the locale has an ordinal
+    rule set (`rbnf_ordinals`). A language of `RBNF_HELD` with no RBNF ordinal rule set reads ordinals through the
+    parser. Where the speller reads more than one gender, `genders` holds them.
 
-    A decimal reads in the marks of CLDR for the locale (`cldr_number_marks`), when the speller reads it. The parser
-    reads it when it reads 1.5, except in `RBNF_HELD_DECIMALS`, which read through RBNF. RBNF reads it when the
-    cardinal rule set has an `x.x` rule, in the rule set or in the rule set that its 0 rule names. Each other CLDR
-    locale of the language whose marks differ is a variety. The marks come from `symbols-numberSystem-<system>` of
-    CLDR 49 cldr-numbers-full/main/<locale>/numbers.json, for `latn`, `defaultNumberingSystem` and the native system.
+    A decimal reads in the CLDR marks of the locale (`cldr_number_marks`) when the speller reads it: the parser when
+    it reads 1.5, except in `RBNF_HELD_DECIMALS`; RBNF when the cardinal rule set has an `x.x` rule, in itself or in
+    the rule set that its 0 rule names. Each other CLDR locale of the language whose marks differ is a variety.
+    The marks come from `symbols-numberSystem-<system>` of CLDR 49 cldr-numbers-full/main/<locale>/numbers.json, for
+    `latn`, `defaultNumberingSystem` and the native system.
 
-    A numeric date stays as written, and a say-as `date` reads through the `DATE` verbalizer (section 17.5): the
-    `spoken_date` of ovos-date-parser when it reads the language, else the CLDR `long` date pattern of the locale
-    (`speak_cldr_date`), when `long_date` gives its parts and the language has an ordinal speller for an ordinal
-    day or year."""
+    A numeric date stays as written. A say-as `date` reads through the `DATE` verbalizer: the `spoken_date` of
+    ovos-date-parser where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when
+    `long_date` gives its parts and the language has an ordinal speller for an ordinal day or year (section 17.5)."""
     from unicode_rbnf import RbnfEngine
     from unicode_rbnf.engine import RbnfSpecialRule, TextRulePart
 
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_HELD, RBNF_HELD_DECIMALS, OvosNumberSpeller,
-                                           RbnfSpeller, rbnf_engine, words)
+    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_HELD, RBNF_HELD_DECIMALS, CoreNumtagSpeller,
+                                           OvosNumberSpeller, RbnfSpeller, numtag_forms, rbnf_engine, words)
     import linguatag
 
     tag = linguatag.with_default_region(code)
-    bare = LanguageSpec(code=code, serves=(), cldr_aliases=(), varieties=(Variety(tag),), data=FrozenMap(),
+    bare = LanguageSpec(code=code, varieties=(Variety(tag),), data=FrozenMap(),
                         recognizers=(recognizers.LEXICON,), verbalizers={Form.LEXICON: recognizers.speak_lexicon},
-                        spellers={}, writers=(), genders=frozenset(), default_gender=None, animacies=frozenset(),
-                        noun_classes=frozenset(), numeral_systems=frozenset(), context_words=True, options={},
-                        not_applicable=frozenset(OPTIONS))
+                        spellers={}, writers=(), genders=frozenset(), default_gender=None, context_words=True,
+                        options={}, not_applicable=frozenset(OPTIONS))
     locale = cldr_locale(tag, rbnf_locales(), bare)
     writers = ["unicode-rbnf"]
-    if code in parsers.NUMBER_PARSER_LANGUAGES and code not in RBNF_HELD:
+    forms = numtag_forms(code)
+    if forms is not None:
+        from numtag import spell
+
+        writers.insert(0, "numtag")
+        written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
+        cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
+        gender_arg = {gender: gender.value for gender in written}
+        parsed = code in parsers.NUMBER_PARSER_LANGUAGES
+        maximum = {name: int(form["maximum"]) for name, form in forms.items()}
+        speller = CoreNumtagSpeller(gender_arg, cases, maximum, OvosNumberSpeller(WRITER_GENDERS) if parsed else None)
+        if parsed:
+            writers.append("ovos-number-parser")
+        if "ordinal" in forms:
+            ordinal_speller = speller
+            named = forms["ordinal"]["genders"]
+            genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
+        else:
+            ordinal_speller, genders = writer_ordinals(tag) if parsed else (None, frozenset())
+        one = spell("1", code)[0].text.split()
+        minus = " ".join(word for word in spell("-1", code)[0].text.split() if word not in one)
+        sign_words = {"-": minus} if minus else {}
+        ordinals = {}
+        decimals = True
+        decimal_speller = speller
+    elif code in parsers.NUMBER_PARSER_LANGUAGES and code not in RBNF_HELD:
         writers.append("ovos-number-parser")
         speller = OvosNumberSpeller({})
         one = words(parsers.pronounce_number(1, tag)).split()
@@ -531,18 +561,10 @@ def lexicon_entries(tag: str, lexicon: FrozenMap) -> FrozenMap:
     return FrozenMap({**by_tag.get(primary_subtag(tag), {}), **by_tag.get(tag, {})})
 
 
-def _check_lexicon(request: Request) -> None:
-    """A lexicon value that a recognizer reads would change on a second pass (section 11). An entry that keeps
-    its key, such as `{"MIX": "MIX"}`, is allowed: its span reads the value as written.
-
-    The check depends on the tag, the language, the variety and the params, so it runs once for each of them. A
-    check that raises is not cached, so each call with that lexicon raises again."""
-    if request.params.lexicon:
-        _check_lexicon_once(request.tag, request.variety, request.language, request.params)
-
-
 @lru_cache(maxsize=128)
-def _check_lexicon_once(tag: str, variety: Variety, language: LanguageSpec, params: NormalizationParams) -> None:
+def _check_lexicon(tag: str, variety: Variety, language: LanguageSpec, params: NormalizationParams) -> None:
+    """Raise when a recognizer reads a lexicon value, because a second pass would change it (section 11). An entry
+    that keeps its key, such as `{"MIX": "MIX"}`, is allowed. A check that raises is not cached."""
     from text2spoken.core.emoji import emoji_view
     from text2spoken.core.spans import classify
     from text2spoken.core.tokens import cut_tokens, default_tokenizer
@@ -560,19 +582,18 @@ def _check_lexicon_once(tag: str, variety: Variety, language: LanguageSpec, para
 def resolve(lang: str, params: NormalizationParams, say_as: SayAs | None = None) -> Request:
     tag, language, variety = select(lang)
     resolved = None
+    read_params = params
     if say_as is not None:
         from text2spoken.core.say_as import read
 
         resolved, read_params = read(say_as, tag, language, merged_data(language.data, variety.data), params)
-        effective = _effective(tag, language, variety, read_params)
-        if resolved is not None and read_params is not params:
-            resolved = replace(resolved, plain=_effective(tag, language, variety, params, warn=False))
-        elif resolved is not None:
-            resolved = replace(resolved, plain=effective)
-    else:
-        effective = _effective(tag, language, variety, params)
+    effective = _effective(tag, language, variety, read_params)
+    if resolved is not None:
+        plain = effective if read_params is params else _effective(tag, language, variety, params, warn=False)
+        resolved = replace(resolved, plain=plain)
     request = Request(tag, variety, language, effective, say_as=resolved)
-    _check_lexicon(request)
+    if effective.lexicon:
+        _check_lexicon(tag, variety, language, effective)
     return request
 
 

@@ -69,7 +69,7 @@ def test_a_wrong_type_raises_type_error(kwargs):
 
 def test_options_name_every_field_but_the_maps_and_strict():
     assert set(OPTIONS) == {f.name for f in fields(NormalizationParams)} - {
-        "forms", "lexicon", "noun_gender", "script_languages", "strict"}
+        "forms", "lexicon", "noun_gender", "punctuation_names", "script_languages", "strict"}
 
 
 def test_enum_values_follow_universal_dependencies_names():

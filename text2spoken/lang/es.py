@@ -59,6 +59,11 @@ The raised letter gives the gender: the feminine is written "sustituyendo la º 
 (DPD «ordinales», 1, note to the table). A determiner agrees with the same noun, as in "la 23.ª edición" (DPD
 «ordinales», 8). So `la 12.º generación` writes a feminine determiner and a masculine mark. No source chooses one of
 them, and the ordinal stays as written (design section 10).
+
+A Roman numeral after `siglo` or `siglos`, or after a masculine name of `roman_names`, reads as an ordinal up to ten and as a
+cardinal above it (DPD «números», 2.3 e, f): `siglo II` reads "siglo segundo", `Juan XXIII` "Juan veintitrés" and
+`siglo XXI` "siglo veintiuno". A numeral that `y` or `o` joins to one after `siglos` belongs to the noun, so `los siglos
+XIX y XX` reads "los siglos diecinueve y veinte". No source gives a feminine name an ordinal, so `Isabel II` stays as written.
 """
 from __future__ import annotations
 
@@ -70,13 +75,14 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affix
 from text2spoken.core.numbers import written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, numbers_in, signed, speak_decimal,
-                                          speak_expression, speak_lexicon, speak_mixed_half, speak_telephone)
+                                          speak_expression, speak_lexicon, speak_mixed_half, speak_roman,
+                                          speak_telephone)
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, spell_digits
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, is_bounded, is_word_char, next_visible
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, READING_OPTIONS, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -126,9 +132,13 @@ DATA = freeze({
     },
     "scales": {"millones": "millones", "millón": "millón", "billones": "billones", "billón": "billón"},
     "percent": {"signs": ["%"], "position": "after", "word": "por ciento", "whole": "cien por cien"},
+    "spaced_unit_symbols": ["s"],
     "units": {
         "kg": {"one": "kilogramo", "other": "kilogramos", "many": "de kilogramos", "gender": "masculine"},
         "g": {"one": "gramo", "other": "gramos", "many": "de gramos", "gender": "masculine"},
+        "mg": {"one": "miligramo", "other": "miligramos", "many": "de miligramos", "gender": "masculine"},
+        "µg": {"one": "microgramo", "other": "microgramos", "many": "de microgramos", "gender": "masculine"},
+        "μg": {"one": "microgramo", "other": "microgramos", "many": "de microgramos", "gender": "masculine"},
         "t": {"one": "tonelada", "other": "toneladas", "many": "de toneladas", "gender": "feminine"},
         "km": {"one": "kilómetro", "other": "kilómetros", "many": "de kilómetros", "gender": "masculine"},
         "m": {"one": "metro", "other": "metros", "many": "de metros", "gender": "masculine"},
@@ -136,10 +146,19 @@ DATA = freeze({
         "mm": {"one": "milímetro", "other": "milímetros", "many": "de milímetros", "gender": "masculine"},
         "l": {"one": "litro", "other": "litros", "many": "de litros", "gender": "masculine"},
         "L": {"one": "litro", "other": "litros", "many": "de litros", "gender": "masculine"},
+        "dl": {"one": "decilitro", "other": "decilitros", "many": "de decilitros", "gender": "masculine"},
+        "cl": {"one": "centilitro", "other": "centilitros", "many": "de centilitros", "gender": "masculine"},
+        "ml": {"one": "mililitro", "other": "mililitros", "many": "de mililitros", "gender": "masculine"},
+        "mL": {"one": "mililitro", "other": "mililitros", "many": "de mililitros", "gender": "masculine"},
+        "mg/ml": {"one": "miligramo por mililitro", "other": "miligramos por mililitro",
+                  "many": "de miligramos por mililitro", "gender": "masculine"},
         "km/h": {"one": "kilómetro por hora", "other": "kilómetros por hora", "many": "de kilómetros por hora",
                  "gender": "masculine"},
         "h": {"one": "hora", "other": "horas", "many": "de horas", "gender": "feminine"},
         "min": {"one": "minuto", "other": "minutos", "many": "de minutos", "gender": "masculine"},
+        "s": {"one": "segundo", "other": "segundos", "many": "de segundos", "gender": "masculine"},
+        "m²": {"one": "metro cuadrado", "other": "metros cuadrados", "many": "de metros cuadrados",
+               "gender": "masculine"},
         "°C": {"one": "grado Celsius", "other": "grados Celsius", "many": "de grados Celsius",
                "gender": "masculine"},
         "ºC": {"one": "grado Celsius", "other": "grados Celsius", "many": "de grados Celsius",
@@ -148,6 +167,14 @@ DATA = freeze({
                "gender": "masculine"},
         "Hz": {"one": "hercio", "other": "hercios", "many": "de hercios", "gender": "masculine"},
     },
+    "roman_nouns_after": ["siglo", "siglos"],
+    "roman_feminine_nouns": [],
+    "roman_article_numerals": [],
+    "roman_nouns_before": [],
+    "roman_names": ["Alejandro", "Alfonso", "Benedicto", "Carlos", "Clemente", "Eduardo", "Enrique", "Felipe",
+                    "Fernando", "Francisco", "Gregorio", "Guillermo", "Inocencio", "Jaime", "Jorge", "Juan", "León",
+                    "Luis", "Pablo", "Pedro", "Pío", "Ramiro", "Ricardo", "Sancho", "Urbano"],
+    "roman_ordinal_limit": 10,
     "dimension_marks": ["x", "×"],
     "dimension_word": "por",
     "operators": {"+": "más", "−": "menos", "×": "por", "÷": "entre", "=": "igual a"},
@@ -788,20 +815,19 @@ class Abbreviation(CoreAbbreviation):
 
 LANGUAGE = LanguageSpec(
     code="es",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["date_numeric"], Clock(), Telephone(),
                  SHARED["money"], NamedEuroAmount(),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
-                 SHARED["range"], Ordinal(), CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
+                 SHARED["range"], Ordinal(), SHARED["roman"], CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
                  SHARED["cardinal"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time,
         Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression, Form.FRACTION: speak_fraction,
-        Form.RANGE: speak_range, Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation,
+        Form.RANGE: speak_range, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
+        Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
     writers=("numtag",),
@@ -809,9 +835,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one suffix, the time symbol `h`, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
@@ -822,5 +845,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "phone_regions": frozenset(PHONE_PLANS),
     },
-    not_applicable=frozenset({"register"}),
+    not_applicable=frozenset({"register"}) | frozenset(READING_OPTIONS),
 )

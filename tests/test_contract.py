@@ -60,12 +60,10 @@ def test_clause_3_bites(en):
         contract.clause_3("en", replace(en, serves=("en-US",)), registry={"en": en})
 
 
-def test_clause_3_loader_refuses_two_files_for_one_code(monkeypatch, en):
-    loader._registry.cache_clear()
-    monkeypatch.setattr(loader, "import_module", lambda name: type("M", (), {"LANGUAGE": replace(en, serves=("en",))}))
-    with pytest.raises(RuntimeError, match="two language files"):
-        loader._registry()
-    loader._registry.cache_clear()
+def test_clause_3_no_code_belongs_to_two_files(en):
+    other = replace(en, code="qaa", serves=("en",))
+    with pytest.raises(AssertionError, match="belongs to en and to qaa"):
+        contract.module_table({"en": en, "qaa": other})
 
 
 def test_clause_4_bites(en):
@@ -246,7 +244,7 @@ def test_the_declared_keys_are_the_keys_the_core_reads():
 
 
 def test_each_reader_is_a_shared_recognizer_or_a_named_core_reader():
-    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params"} == set(SHARED)
+    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params", "say_as_address"} == set(SHARED)
 
 
 class _Recorder(FrozenMap):
@@ -551,10 +549,11 @@ def test_clause_12_checks_the_dependency_of_each_core_speller():
 @pytest.mark.parametrize("name", FILES)
 def test_a_language_file_reads_with_the_base_install(name):
     """Issue #153: every language reads with no extra. The base install holds each distribution that the file imports
-    and each one that its core spellers import."""
+    and each one that its core spellers import, except an optional one of `LAZY_ONLY`, which the file imports inside
+    a function and the extra of its language installs."""
     spec = import_module(f"text2spoken.lang.{name}").LANGUAGE
     top, nested = contract._imports((files("text2spoken.lang") / f"{name}.py").read_text(encoding="utf-8"))
-    wanted = {contract.DISTRIBUTIONS[m] for m in top | nested if m in contract.DISTRIBUTIONS}
+    wanted = {contract.DISTRIBUTIONS[m] for m in top | (nested - contract.LAZY_ONLY) if m in contract.DISTRIBUTIONS}
     wanted |= {contract.SPELLER_DISTRIBUTIONS[type(s)] for s in contract._spellers(spec)
                if type(s) in contract.SPELLER_DISTRIBUTIONS}
     assert wanted <= contract.declared(requires("text2spoken"), "")

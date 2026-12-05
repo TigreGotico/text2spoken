@@ -22,16 +22,17 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from text2spoken.core.dates import is_valid
+from text2spoken.core.electronic import Electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import SIGNS, written_amount
 from text2spoken.core.recognizers import (SHARED, DateNumeric, _sentence_period, digit_run_matches, numbers_in,
-                                          speak_lexicon)
+                                          signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, Word, context_words
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, bounded_integer
 from text2spoken.core.times import clock_fields
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, next_visible, one_digit_set
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import Form, FrozenMap, GrammaticalGender, freeze
+from text2spoken.params import Form, FrozenMap, GrammaticalGender, READING_OPTIONS, freeze
 
 M, F, N = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE, GrammaticalGender.NEUTER
 
@@ -94,6 +95,40 @@ DATA = freeze({
     "plural_endings": {"ами": "instrumental", "ями": "instrumental", "ьми": "instrumental", "ах": "prepositional",
                        "ях": "prepositional", "ам": "dative", "ям": "dative"},
     "ordinal_endings": ["й", "я", "е", "го", "му", "м", "ю", "х", "ми"],
+    "feminine_abbreviations": ["л.с"],
+    "oblique_nouns": ["человеку", "человеком", "человеке", "дому", "домом", "доме", "столу", "столом", "столе",
+                      "городу", "городом", "городе", "другу", "другом", "друге", "дню", "днём", "дне", "месту", "местом",
+                      "месте", "слову", "словом", "слове", "ребёнку", "ребёнком", "ребёнке", "мальчику", "мальчиком",
+                      "мальчике", "платежом", "платеже", "рублю", "рублём", "рубле"],
+    "adjective_endings": ["ый", "ий", "ой", "ая", "яя", "ое", "ее", "ые", "ие", "ного", "ному", "ным", "ном", "ной",
+                          "ную", "ных", "ными"],
+    "before_vtor": ["в", "к", "с"],
+    "before_vowel": ["о"],
+    "ordinal_nouns": {
+        "век": ["nominative", "accusative"], "века": ["genitive"], "веку": ["dative"], "веком": ["instrumental"],
+        "веке": ["prepositional"],
+        "этаж": ["nominative", "accusative"], "этажа": ["genitive"], "этажу": ["dative"], "этажом": ["instrumental"],
+        "этаже": ["prepositional"],
+        "класс": ["nominative", "accusative"], "класса": ["genitive"], "классу": ["dative"],
+        "классом": ["instrumental"], "классе": ["prepositional"],
+        "курс": ["nominative", "accusative"], "курса": ["genitive"], "курсу": ["dative"], "курсом": ["instrumental"],
+        "курсе": ["prepositional"],
+        "том": ["nominative", "accusative"], "тома": ["genitive"], "томом": ["instrumental"],
+        "подъезд": ["nominative", "accusative"], "подъезда": ["genitive"], "подъезду": ["dative"],
+        "подъездом": ["instrumental"], "подъезде": ["prepositional"],
+        "номер": ["nominative", "accusative"], "номера": ["genitive"], "номеру": ["dative"],
+        "номером": ["instrumental"], "номере": ["prepositional"],
+        "году": ["dative", "prepositional"], "года": ["genitive"], "годом": ["instrumental"],
+        "часу": ["prepositional"], "месяце": ["prepositional"],
+    },
+    "label_nouns": ["дом", "квартира", "корпус", "строение", "подъезд", "этаж", "кабинет", "комната", "офис", "палата",
+                    "аудитория", "номер", "кв", "д", "корп", "стр", "каб", "оф"],
+    "feminine_nouns": ["квартире", "комнате", "школе", "книге", "улице", "стране", "семье", "неделе", "минуте",
+                       "секунде", "машине", "кухне", "работе", "области", "деревне", "больнице", "библиотеке"],
+    "feminine_accusatives": ["книгу", "квартиру", "комнату", "школу", "улицу", "страну", "семью", "неделю", "минуту",
+                             "секунду", "машину", "кухню", "работу", "деревню", "страницу", "задачу"],
+    "elision_marks": ["."],
+    "cardinal_endings": ["ти", "ух", "ёх", "ех", "мя"],
     "percent": {"signs": ["%"], "position": "after", "noun": _hard("процент")},
     "currencies": {
         "RUB": {"symbols": ["₽"],
@@ -160,16 +195,8 @@ class RussianSpeller(NumtagSpeller):
 
     def __init__(self):
         super().__init__({M: "masculine", F: "feminine", N: "neuter"}, CASES, plural="plural")
-        self.nominative = OvosNumberSpeller({M: "masculine", F: "feminine", N: "neutral"})
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """numtag names the scales up to "дуодециллион" (10^39). From 10^42 it gives the exponent in the wrong
-        case (numtag#423), so a nominative reads through ovos-number-parser and an oblique case declines."""
-        value = bounded_integer(digits)
-        if value is not None and value >= 10**42:
-            if features.case not in (None, "nominative"):
-                raise DeclinedReading(f"no {features.case} reading of {len(digits)} digits")
-            return self.nominative.cardinal(digits, Features(gender=features.gender), request)
         return super().cardinal(digits, replace(features, gender=features.gender or M), request)
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
@@ -190,7 +217,7 @@ class RussianSpeller(NumtagSpeller):
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """"одна целая шесть десятых" (Грамматика-80 § 1367), "ноль целых" (Розенталь § 45, п. 7). The parts are
-        feminine, as "целая" and "десятая" are. numtag reads no fraction of zeros, so "1,0" reads "одна целая ноль
+        feminine, as "целая" and "десятая" are. numtag drops a fraction of zeros, so "1,0" reads "одна целая ноль
         десятых" from the parts."""
         case = features.case or "nominative"
         if fraction.strip("0"):
@@ -253,10 +280,10 @@ def governed_case(context: SpanContext, word_after: str = "", category: str = "m
     if preposition in data["governed_cases"]:
         return data["governed_cases"][preposition]
     choices = data["case_choices"].get(preposition)
-    if choices is None:
-        return "nominative"
     word = word_after.lower()
     shown = next((case for ending, case in data["plural_endings"].items() if word.endswith(ending)), None)
+    if choices is None:
+        return shown if len(word) > 4 and shown else "nominative"
     if preposition == "по" and (category == "one" or digits.lstrip("0") in _DISTRIBUTIVE_DATIVE):
         shown = "dative"
     elif category == "one" and word.endswith(("е", "и")):
@@ -330,6 +357,45 @@ def noun_gender(word: str, case: str, category: str) -> GrammaticalGender | None
     return None
 
 
+_SINGULAR_ENDINGS = ("е", "у", "ю", "ом", "ем", "ём", "ой", "ью")
+"""The endings that no genitive plural has and that a singular noun has in the dative, the accusative, the
+instrumental and the prepositional (Грамматика-80 §§ 1182-1188)."""
+
+_VOWELS = "аеёиоуыэюя"
+_OBLIQUE = ("dative", "genitive", "instrumental", "prepositional")
+
+
+_SERIES_PREPOSITIONS = ("в", "на", "о", "об")
+
+
+def _ordinal_case(digits: str, context: SpanContext) -> str | None:
+    """The case of an ordinal before a noun of `ordinal_nouns` in an oblique singular form, or None. In the
+    dative, the genitive, the instrumental and the prepositional a cardinal agrees with a plural noun ("двух
+    столов", "двум столам", Грамматика-80 § 1366), so a number before a singular noun in one of those cases names
+    a place in a series: "на 5 этаже", "в 21 веке". A number of the plural category "one" (1, 21, 101) is the
+    ordinary count there ("до 1 года", "к 21 году"), and it is an ordinal only in the prepositional case after
+    в, на, о or об ("в 1 году", "на 1 этаже"). The cases that the preposition allows must hold a case of the noun
+    form. The nominative and the accusative forms give no ordinal: the number may belong to the noun before it
+    ("квартира 5 этаж 3")."""
+    data = context.request.data
+    forms = data["ordinal_nouns"].get(context.after[0].lower(), ()) if context.after else ()
+    preposition = context.before[-1].lower() if context.before else ""
+    allowed = data["case_choices"].get(preposition) or [governed_case(context)]
+    case = next((case for case in forms if case in _OBLIQUE and case in allowed), None)
+    if case is not None and plural_category(context.request, digits.lstrip("0") or "0") == "one" \
+            and not (case == "prepositional" and preposition in _SERIES_PREPOSITIONS):
+        return None
+    return case
+
+
+def _singular_noun(word: str, data) -> bool:
+    """Whether the closed noun tables of `data` name `word` as a singular noun in an oblique case or the feminine
+    accusative."""
+    return word.endswith(_SINGULAR_ENDINGS) and (
+        word in data["oblique_nouns"] or word in data["feminine_nouns"] or word in data["feminine_accusatives"]
+        or any(case in _OBLIQUE for case in data["ordinal_nouns"].get(word, ())))
+
+
 def agreement(digits: str, context: SpanContext) -> Features:
     """The gender and the case of a cardinal, from the preposition before it and the noun after it; an adjective
     in the plural between them is skipped. A hint wins. With no evidence the default gender applies, the masculine
@@ -341,18 +407,22 @@ def agreement(digits: str, context: SpanContext) -> Features:
     after = [word for word in context.after if not word.lower().endswith(_ADJECTIVE_PLURAL)]
     word = after[0] if after else ""
     case = governed_case(context, word, category, digits)
+    if word.lower() in request.data["feminine_accusatives"] and category == "one" and case == "nominative":
+        return Features(gender=F, case="accusative")
+    noun = word.lower()
+    label = context.before[-1].lower().rstrip(".") if context.before else ""
+    if (category != "one" and "nominative" in request.data["ordinal_nouns"].get(noun, ())
+            and label not in request.data["label_nouns"]):
+        raise DeclinedReading(f"{digits} before {word}: the number may name a place in a series, or belong to the "
+                              "noun before it")
+    if _singular_noun(noun, request.data) and (category != "one" or (case == "nominative" and noun.endswith(("у", "ю")))):
+        raise DeclinedReading(f"{digits} before the singular {word}: the number may be an ordinal, or the noun "
+                              "shows no one gender and case")
+    if category == "one" and word.lower() in request.data["pluralia_tantum"]:
+        raise DeclinedReading(f"{digits} before {word}: the noun has no singular")
     default = request.params.default_gender.get(request.language.code) or request.language.default_gender
-    return Features(gender=noun_gender(word, case, category) or default, case=case)
-
-
-def _signed(words: str, sign: str, request: Request) -> str:
-    """The words of the number after the word of its sign. A sign with no word in `sign_words` declines the
-    reading, so the span stays as written."""
-    if not sign:
-        return words
-    if sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign}")
-    return f"{request.data['sign_words'][sign]} {words}"
+    gender = F if word.lower() in request.data["feminine_nouns"] else noun_gender(word, case, category)
+    return Features(gender=gender or default, case=case)
 
 
 def _amount(amount: FrozenMap, gender: GrammaticalGender, case: str, request: Request) -> str:
@@ -360,7 +430,7 @@ def _amount(amount: FrozenMap, gender: GrammaticalGender, case: str, request: Re
         words = SPELLER.decimal(amount["integer"], amount["fraction"], Features(case=case), request)
     else:
         words = SPELLER.cardinal(amount["integer"], Features(gender=gender, case=case), request)
-    return _signed(words, amount["sign"], request)
+    return signed(words, amount["sign"], request)
 
 
 def _counted_amount(span: Span, amount: FrozenMap, noun: FrozenMap, context: SpanContext) -> str:
@@ -402,11 +472,20 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     if len(digits) > 1 and digits[0] == "0":
         words = " ".join(request.data["digit_words"][int(digit)] for digit in digits)
     else:
-        features = agreement(digits, context)
         data = request.data
+        if (ordinal := _ordinal_case(digits, context)) is not None and context.hint is None:
+            words = SPELLER.ordinal(digits, Features(gender=M, case=ordinal), request)
+            preposition = context.before[-1].lower() if context.before else ""
+            if words.startswith("втор") and preposition in data["before_vtor"] \
+                    or words[0] in _VOWELS and preposition in data["before_vowel"]:
+                raise DeclinedReading(f"the preposition {preposition} is written in a longer form before {words}")
+            return f"{data['leads'][fields['lead']]} {words}" if fields["lead"] else words
+        features = agreement(digits, context)
         # The counted noun, past any adjective in the genitive plural in -ых or -их.
         noun = next((word for word in map(str.lower, context.after)
                      if len(word) <= 2 or not word.endswith(("ых", "их"))), "")
+        if noun in data["feminine_abbreviations"] and plural_category(request, digits.lstrip("0") or "0") != "many":
+            raise DeclinedReading(f"{digits} {noun}: the abbreviation shows no gender or form of the noun")
         collective = data["collective_numerals"].get(digits)
         nominative = features.case in (None, "nominative")
         persons = collective and noun in data["collective_persons"]
@@ -417,14 +496,14 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
             words = collective
         else:
             words = SPELLER.cardinal(digits, features, request)
-    words = _signed(words, fields["sign"], request)
+    words = signed(words, fields["sign"], request)
     return f"{request.data['leads'][fields['lead']]} {words}" if fields["lead"] else words
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
     fields, request = span.fields, context.request
     words = SPELLER.decimal(fields["integer"], fields["fraction"], Features(case=governed_case(context)), request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_fraction(span: Span, context: SpanContext) -> str:
@@ -433,7 +512,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
         raise DeclinedReading("no cited reading for a mixed number")
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], Features(case=governed_case(context)),
                              request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_percent(span: Span, context: SpanContext) -> str:
@@ -476,7 +555,7 @@ def speak_money(span: Span, context: SpanContext) -> str:
         words = " ".join(_number_and_noun(digits, noun, case, request) for digits, noun in parts)
     else:
         words = _counted_amount(span, amount, major, context)
-    return _signed(words, fields["amount"]["sign"], request)
+    return signed(words, fields["amount"]["sign"], request)
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
@@ -571,6 +650,28 @@ def speak_year(span: Span, context: SpanContext) -> str:
     return SPELLER.year(span.fields["digits"], Features(case=case), request)
 
 
+def _cardinal_suffix(digits: str, ending: str) -> Features | None:
+    """The cardinal that the letters after a hyphen write, or None when they end an ordinal. Only an ordinal takes a
+    case ending after digits (Правила-2006 § 111, п. 4), but a text writes the ending of a cardinal too: "3-х",
+    "5-ти", "3-мя". The forms are those of Грамматика-80 § 1374 and § 1366: the genitive "двух, трёх, четырёх" ends
+    in -х, the instrumental "двумя, тремя, четырьмя" in -мя, and the numbers 5 to 20, 30 and 50 to 80, with the
+    tens before the units 5 to 9, take -и in the genitive, the dative and the prepositional. Letters that the number
+    cannot take, and the endings that an ordinal and a cardinal share ("7-ми": "семи" or "седьмыми"; "5-ю":
+    "пятью" or "пятую"), decline."""
+    last = int(digits) % 100
+    unit = last % 10
+    few = unit in (2, 3, 4) and last // 10 != 1
+    in_i = 5 <= last <= 20 or last in (30, 50, 60, 70, 80) or (last > 20 and unit >= 5)
+    if ending in ("ух", "ёх", "ех", "мя") and not few or ending == "ти" and not in_i \
+            or ending == "ми" and unit in (7, 8) and last // 10 != 1 or ending == "ю" and in_i:
+        raise DeclinedReading(f"{digits}-{ending} may be a cardinal or an ordinal, or no form of either")
+    if ending == "мя":
+        return Features(case="instrumental")
+    if ending in ("ух", "ёх", "ех", "ти") or ending == "х" and few:
+        return Features(case="genitive")
+    return None
+
+
 def speak_ordinal(span: Span, context: SpanContext) -> str:
     """`5-го`, `20-й`, `135-м` (Правила-2006 § 111, п. 4): the letters after the hyphen end the ordinal and give
     its gender, number and case. `-й` is the masculine nominative, or the feminine in another case after a
@@ -579,6 +680,11 @@ def speak_ordinal(span: Span, context: SpanContext) -> str:
     request = context.request
     digits, ending = span.fields["digits"], span.fields["marker"][1:]
     following = context.after[0].lower() if context.after else ""
+    if (cardinal := _cardinal_suffix(digits, ending)) is not None:
+        if following.endswith(tuple(request.data["adjective_endings"])):
+            raise DeclinedReading(f"{digits}-{ending} before {following} may start a compound adjective, as in "
+                                  "«двухкомнатная»")
+        return SPELLER.cardinal(digits, cardinal, request)
     case = governed_case(context, following, "one")
     if ending == "й":
         features = Features(gender=M) if case in ("nominative", "accusative") else Features(gender=F, case=case)
@@ -731,7 +837,7 @@ class DateNamed:
     form: Form = Form.DATE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        months, words = request.data["months"], context_words(tokens)
+        months, words = request.data["months"], context_words(tokens, request.memo)
         folded = fold_digits(text)
         ranges = f"([0-9][0-9]?)[  ](?:по|до)[  ]([0-9][0-9]?)[  ]({'|'.join(months)})(?:[  ]([0-9]{{4}}))?"
         for match in re.finditer(ranges, folded):
@@ -765,7 +871,7 @@ class LabelledDateNumeric(DateNumeric):
     """The shared numeric date, `Дата: 09.05.1945`, with the punctuation around it that `_framed` adds."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         for span in super().find(text, tokens, request):
             yield _framed(text, span, words, request)
 
@@ -790,7 +896,7 @@ class HyphenOrdinal:
             yield Span(start, end, Form.ORDINAL,
                        FrozenMap({"digits": re.sub("[ \u00a0]", "", match.group(1)), "marker": text[stop - 1:end],
                                   "prefix": "", "suffix": "", "script": "Latn"}),
-                       recognizer=self.name, keep=text[stop:end] not in request.data["ordinal_endings"])
+                       recognizer=self.name, keep=text[stop:end] not in (*request.data["ordinal_endings"], *request.data["cardinal_endings"]))
 
 
 @dataclass(frozen=True)
@@ -897,6 +1003,20 @@ class OtherDecimalMark:
 
 
 @dataclass(frozen=True)
+class AddressGuard:
+    """An e-mail address or web address stays as written: this file has no reading for its symbols, and a digit in
+    it names no number. The span has the fields of a cardinal, which the file never reads."""
+    name: str = "address_guard"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for address in Electronic().find(text, tokens, request):
+            yield Span(address.start, address.end, Form.CARDINAL,
+                       FrozenMap({"digits": "0", "sign": "", "lead": "", "prefix": "", "suffix": "", "script": "Latn"}),
+                       recognizer=self.name, keep=True)
+
+
+@dataclass(frozen=True)
 class ExpressionGuard:
     """`5+3`, `2×2=4`: numbers that an operator joins. The file reads no operator, so the run stays as written."""
     name: str = "expression_guard"
@@ -914,11 +1034,9 @@ class ExpressionGuard:
 
 LANGUAGE = LanguageSpec(
     code="ru",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], DateNamed(), LabelledDateNumeric(), Clock(), Year(), HyphenOrdinal(),
+    recognizers=(SHARED["lexicon"], AddressGuard(), DateNamed(), LabelledDateNumeric(), Clock(), Year(), HyphenOrdinal(),
                  SpacedNumber(), ScaledMoney(), SHARED["money"], SHARED["kept_money"], SHARED["percent"],
                  SHARED["measure"], ExpressionGuard(), SHARED["fraction"], Abbreviation(), OtherDecimalMark(),
                  SHARED["decimal"], SHARED["cardinal"]),
@@ -928,15 +1046,12 @@ LANGUAGE = LanguageSpec(
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("numtag", "ovos-number-parser"),
+    writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,
               Form.YEAR: SPELLER},
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
@@ -946,5 +1061,5 @@ LANGUAGE = LanguageSpec(
         "scale": frozenset({"short"}),
         "default_gender": frozenset({"masculine", "feminine", "neuter"}),
     },
-    not_applicable=frozenset({"register", "phone_regions"}),
+    not_applicable=frozenset({"register", "phone_regions"}) | frozenset(READING_OPTIONS),
 )

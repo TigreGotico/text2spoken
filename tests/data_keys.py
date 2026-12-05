@@ -46,6 +46,10 @@ def digits(value, where: str) -> None:
     assert type(value) is str and value.isascii() and value.isdigit(), f"{where}: {value!r} is not ASCII digits"
 
 
+def count(value, where: str) -> None:
+    assert type(value) is int and value > 0, f"{where}: {value!r} is not a positive integer"
+
+
 def rgb(value, where: str) -> None:
     assert type(value) is str and len(value) == 6 and all(c in "0123456789abcdef" for c in value), \
         f"{where}: {value!r} is not six lowercase hex digits"
@@ -111,7 +115,19 @@ WORDS = list_of(word)
 
 SHAPES: dict[str, Shape] = {
     "abbreviations": map_of(word, reading),
+    "address_directions": map_of(lower, word),
+    "address_position": one_of("first", "last"),
+    "address_saints": map_of(lower, word),
+    "address_states": WORDS,
+    "address_suffixes": map_of(lower, word),
+    "address_units": map_of(lower, word),
     "case_suffixes": WORDS,
+    "roman_nouns_after": WORDS,
+    "roman_feminine_nouns": WORDS,
+    "roman_article_numerals": WORDS,
+    "roman_nouns_before": WORDS,
+    "roman_names": WORDS,
+    "roman_ordinal_limit": count,
     "clock_marks": list_of(record(mark=word, seconds=boolean, needs=one_of("evidence", "day_period", "none"),
                                   optional={"closes_hour": boolean})),
     "color_words": WORDS,
@@ -156,6 +172,7 @@ SHAPES: dict[str, Shape] = {
     "phone_unit_shapes": WORDS,
     "phone_words": WORDS,
     "proclitics": WORDS,
+    "punctuation_names": map_of(word, word),
     "range_marks": WORDS,
     "range_word": text,
     "scales": map_of(word, text),
@@ -173,8 +190,14 @@ SHAPES: dict[str, Shape] = {
     "unit_symbols": WORDS,
     "unit_aliases": map_of(word, word),
     "unjoined_symbols": list_of(capitals),
+    "spaced_unit_symbols": WORDS,
+    "number_word_units": WORDS,
+    "unit_first_symbols": WORDS,
+    "label_determiners": WORDS,
     "decimal_unit_symbols": WORDS,
     "units": map_of(word, anything),
+    "year_words": WORDS,
+    "year_links": WORDS,
 }
 """Each key that the core reads, with its shape. A shape names only what the core reads: the value of a unit is
 for the verbalizers of the file, so the core reads the unit names only."""
@@ -204,21 +227,32 @@ READERS: dict[str, frozenset[str]] = {
     "kept_money": frozenset({"number_marks", "number_gaps", "proclitics", "case_suffixes", "symbols", "symbol_names",
                            "currencies", "currency_symbols"}),
     "measure": frozenset({"number_marks", "number_gaps", "elision_marks", "symbols", "units", "unit_symbols",
-                        "unit_aliases", "unjoined_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
+                        "unit_aliases", "unjoined_symbols", "spaced_unit_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
     "telephone": frozenset({"phone_words", "clock_marks", "day_periods", "phone_shapes", "phone_unit_shapes",
                           "phone_kept_shapes", "no_phone_shapes", "short_codes", "list_links", "operators", "symbols",
                           "proclitics", "case_suffixes", "function_words", "time_suffixes", "time_symbols",
                           "patterns", "digit_words"}) | SYMBOL_KEYS,
     "expression": frozenset({"number_marks", "operators", "patterns", "symbols"}),
+    "word_measure": frozenset({"number_word_units", "unit_symbols", "unit_aliases",
+                              "unjoined_symbols", "decimal_unit_symbols", "units", "number_marks", "elision_marks",
+                              "symbols"}),
+    "unit_first_measure": frozenset({"unit_first_symbols", "label_determiners", "number_marks", "symbols"}),
+    "year": frozenset({"year_words", "year_links", "function_words", "range_marks", "range_word", "number_marks",
+                       "units", "unit_symbols", "unit_aliases", "operators", "dimension_marks"}),
     "color": frozenset({"color_words"}),
     "electronic": frozenset({"electronic_schemes", "electronic_tlds"}),
     "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds",
                               "electronic_schemes"}),
     "space_groups": frozenset(),
+    "roman": frozenset({"roman_nouns_after", "roman_feminine_nouns", "roman_article_numerals",
+                         "roman_nouns_before", "roman_names",
+                         "roman_ordinal_limit", "list_links"}),
     "letters": frozenset({"letter_names", "letter_vowels", "letter_onsets", "letter_codas", "letter_free_consonants",
                           "letter_runs", "letter_words", "letter_label_nouns"}),
     "symbol": SYMBOL_KEYS,
     "emoji": SYMBOL_KEYS,
+    "say_as_address": frozenset({"address_directions", "address_position", "address_saints", "address_states",
+                                 "address_suffixes", "address_units"}),
     "speak_cardinal": frozenset({"digit_words", "sign_words", "leads"}),
     "speak_lexicon": frozenset(),
     "speak_electronic": frozenset({"electronic_symbols", "letter_names", "electronic_vowels", "electronic_labels",
@@ -228,6 +262,7 @@ READERS: dict[str, frozenset[str]] = {
     "speak_decimal": frozenset({"sign_words"}),
     "speak_fraction": frozenset({"sign_words", "mixed_half", "mixed_word"}),
     "speak_ordinal": frozenset(),
+    "speak_roman": frozenset(),
     "speak_range": frozenset({"range_word"}),
     "speak_percent": frozenset({"percent", "sign_words"}),
     "speak_expression": frozenset({"operators", "sign_words"}),
@@ -235,7 +270,7 @@ READERS: dict[str, frozenset[str]] = {
     "speak_abbreviation": frozenset({"titles", "abbreviations", "number_abbreviations"}),
     "speak_idiom": frozenset({"idioms"}),
     "speak_color": frozenset({"colors", "digit_words"}),
-    "render": frozenset({"symbols"}),
+    "render": frozenset({"symbols", "punctuation_names"}),
     "effective_params": frozenset({"defaults"}),
 }
 """The keys that each shared recognizer reads, by its name in `SHARED`. Then the keys that each shared verbalizer
@@ -259,7 +294,7 @@ OPTIONAL = frozenset({
     "proclitics", "case_suffixes", "time_suffixes", "time_vetoes", "time_leads", "time_symbols", "range_marks", "range_word", "day_periods",
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
-    "decimal_unit_symbols", "unit_aliases",
+    "decimal_unit_symbols", "unit_aliases", "spaced_unit_symbols",
     "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
     "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
 })

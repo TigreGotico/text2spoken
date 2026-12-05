@@ -120,10 +120,18 @@ _CHOICES = {
     "minute_style": frozenset({"number", "phrase"}),
     "scale": frozenset({"short", "long"}),
     "register": frozenset({"formal", "colloquial"}),
+    "leading_zeros": frozenset({"written", "digits"}),
+    "numeric_date": frozenset({"date", "numbers"}),
+    "letter_code": frozenset({"written", "names", "letters"}),
+    "decimal_fraction": frozenset({"digits", "number"}),
+    "punctuation": frozenset({"written", "spoken"}),
 }
 
+READING_OPTIONS = ("leading_zeros", "numeric_date", "letter_code", "decimal_fraction", "punctuation")
+"""The options that turn on a reading of text as it was spoken, each off by default."""
+
 OPTIONS = ("date_order", "clock", "minute_style", "decimal_mark", "scale", "default_gender", "register",
-           "phone_regions")
+           "phone_regions", *READING_OPTIONS)
 """The options that a language file declares in `options` or `not_applicable`."""
 
 
@@ -138,7 +146,13 @@ class NormalizationParams:
     default_gender: FrozenMap = field(default_factory=FrozenMap)
     register: Literal["formal", "colloquial"] | None = None
     phone_regions: frozenset[str] | None = None
+    leading_zeros: Literal["written", "digits"] | None = None
+    numeric_date: Literal["date", "numbers"] | None = None
+    letter_code: Literal["written", "names", "letters"] | None = None
+    decimal_fraction: Literal["digits", "number"] | None = None
+    punctuation: Literal["written", "spoken"] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
+    punctuation_names: FrozenMap = field(default_factory=FrozenMap)
     noun_gender: FrozenMap = field(default_factory=FrozenMap)
     script_languages: FrozenMap = field(default_factory=FrozenMap)
     strict: bool = False
@@ -173,6 +187,12 @@ class NormalizationParams:
                 for tag, entries in self.lexicon.items()):
             raise ArgumentTypeError(
                 "lexicon must be a FrozenMap of language tag to a FrozenMap of written form to spoken words")
+        if not isinstance(self.punctuation_names, FrozenMap) or not all(
+                isinstance(tag, str) and isinstance(entries, FrozenMap)
+                and all(isinstance(k, str) and k and isinstance(v, str) and v for k, v in entries.items())
+                for tag, entries in self.punctuation_names.items()):
+            raise ArgumentTypeError(
+                "punctuation_names must be a FrozenMap of language tag to a FrozenMap of mark to spoken words")
         if not isinstance(self.noun_gender, FrozenMap) or not all(
                 isinstance(tag, str) and isinstance(entries, FrozenMap)
                 and all(isinstance(k, str) and k and isinstance(v, GrammaticalGender) for k, v in entries.items())

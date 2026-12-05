@@ -16,21 +16,27 @@ EN = import_module("text2spoken.lang.en").LANGUAGE
 DELETE = object()
 ROW_SILENT = {"symbols"}
 """Tables that only the unread check of strict mode reads, so no row shows a dropped entry."""
-NO_ROW = {"bn": {"leads", "sign_words", "digit_words"},
+NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "address_units", "address_saints",
+                 "address_states"},
+          "bn": {"leads", "sign_words", "digit_words"},
           "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
           "ko": {"leads"}, "tdt": {"defaults"},
-          "fr": {"day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
+          "fr": {"address_position", "address_suffixes", "day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
-          "it": {"phone_kept_shapes"},
+          "es": {"roman_nouns_before", "roman_feminine_nouns", "roman_article_numerals"},
+          "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "no_date_words", "no_date_after", "date_cues_dash",
+                 "punctuation_names"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
-words), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
+words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and French, which only the say-as `address` reads and tests/test_say_as_address.py checks, and the Italian `letter_code_letters`, `date_cues`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only the
+params `letter_code` and `numeric_date` reach and tests/test_lang_it_transcript.py checks, and the Italian `punctuation_names`, which only the
+param `punctuation` reaches and tests/test_punctuation_spoken.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
 which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
 reaches and tests/test_lang_pt.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
 `DMY` date order of Tetun Dili)."""
@@ -74,6 +80,7 @@ DE_ENTRIES = {
 }
 FR_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zéro",
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
@@ -94,6 +101,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",
@@ -123,6 +131,7 @@ PT_ENTRIES = {
     "hour_periods": "tarde", "number_links": "vírgula", "letter_label_nouns": "vitamina", "year_words": "desde",
     "honorific_refusing_next": "o", "honorific_agreeing_titles": "sra.",
     "roman_ordinal_limit": DELETE,
+    "half_noun": DELETE, "half_of_words": "dos",
     "mixed_word": DELETE, "mixed_half": "other",
 }
 AR_ENTRIES = {
@@ -137,6 +146,7 @@ AR_ENTRIES = {
 }
 ES_ENTRIES = {
     "fraction_denominators": "1000",
+    "spaced_unit_symbols": "s",
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_words": ",", "digit_words": "cero",
     "leads": "-", "range_word": DELETE, "range_marks": "-", "time_words": "las",
     "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}), "time_symbols": " h",
@@ -150,6 +160,7 @@ ES_ENTRIES = {
     "year_words": "en", "noun_gender": "día", "gender_suffixes": "a", "tonic_a": "arma", "patterns": "expression",
     "abbreviation_plurals": "vol.", "degree_marks": "º", "ordinal_leads": "el", "ordinal_follows": "de",
     "ordinal_determiners": "el", "feminine_determiners": "la",
+    "roman_nouns_after": "siglo", "roman_names": "Felipe", "roman_ordinal_limit": DELETE,
     "mixed_word": DELETE, "mixed_half": "other",
 }
 ENTRIES = {
@@ -188,19 +199,24 @@ ENTRIES = {
     },
     "it": {
         "fraction_denominators": "1000",
+        "spaced_unit_symbols": "s",
+        "number_word_units": "mm", "unit_first_symbols": "mm",
         "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
-        "scales": "milioni", "unit_symbols": "kg", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
+        "scales": "milioni", "unit_symbols": "kg", "unit_aliases": "mcg", "range_words": "settimane", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",
+        "roman_nouns_before": "secolo", "roman_nouns_after": "capitolo", "roman_feminine_nouns": "scena",
+        "roman_article_numerals": "I",
+        "roman_names": "Paolo", "roman_ordinal_limit": DELETE,
         "score_words": "a", "label_counted_nouns": "punto", "title_adjectives": "egregia",
         "adverb_verbs": "fa parte", "preposition_units": "secondo", "masculine_determiners": "lo",
         "kept_day_months": "24/7", "kept_links": "e", "partitive_words": "di", "time_words": "alle",
         "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}),
         "time_articles": "alle", "date_words": "il", "of_words": "del", "titles": "Dr.", "feminine_titles": "prof.",
-        "feminine_determiners": "la", "possessives": "loro", "abbreviations": "ecc.", "sentence_final": "ecc.",
-        "number_abbreviations": "art.", "patterns": "expression", "phone_words": "fax", "short_codes": "112",
+        "feminine_determiners": "la", "possessives": "loro", "abbreviations": "ecc.", "abbreviation_guards": "fig.",
+        "sentence_final": "ecc.", "number_abbreviations": "n.", "patterns": "expression", "phone_words": "fax", "short_codes": "112",
         "list_links": "e", "function_words": "il", "phone_shapes": "0[1-9][0-9]{0,2}[ .-][0-9]{3,4} [0-9]{3,4}",
         "phone_unit_shapes": "[(]0[0-9]*[)](?: [0-9]+)+",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
@@ -242,7 +258,9 @@ ENTRIES = {
         "collective_persons": "детей", "months": "марта", "year_noun": "года",
         "whole": DELETE, "fraction_endings": "one", "decimal_denominators": "десят", "governed_cases": "до",
         "case_choices": "в", "plural_endings": "ах",
-        "ordinal_endings": "м", "percent": "noun", "currencies": "USD", "scales": "млн", "scale_nouns": "миллион",
+        "ordinal_endings": "м", "cardinal_endings": "ти", "elision_marks": ".", "feminine_accusatives": "книгу", "feminine_nouns": "квартире",
+        "ordinal_nouns": "веке", "label_nouns": "дом", "oblique_nouns": "человеку", "adjective_endings": "ый", "before_vtor": "в", "before_vowel": "о",
+        "feminine_abbreviations": "л.с", "percent": "noun", "currencies": "USD", "scales": "млн", "scale_nouns": "миллион",
         "units": "кг", "titles": "проф.", "abbreviations": "р-н",
     },
     "zh": {
@@ -283,6 +301,16 @@ def _fails(row) -> bool:
 def _failures(monkeypatch, spec) -> list[str]:
     monkeypatch.setattr(loader, "_registry", lambda: dict.fromkeys((spec.code, *spec.serves), spec))
     return [r["id"] for r in rows(spec.code) if r["id"] not in KNOWN_ISSUES and _fails(r)]
+
+
+@pytest.fixture(autouse=True)
+def no_pt_lexicon(monkeypatch):
+    """The `pt` extra answers noun gender before `gender_suffixes`, which then decides no row. An install without
+    the extra reads the table, so the mutation runs without the lexicon."""
+    monkeypatch.setattr(import_module("text2spoken.lang.pt"), "_tugalex_noun_gender", lambda: None)
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
+    yield
+    import_module("text2spoken.lang.pt")._lexicon_gender.cache_clear()
 
 
 @pytest.mark.parametrize(("code", "table"), TABLES, ids=[f"{code}-{table}" for code, table in TABLES])

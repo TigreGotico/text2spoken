@@ -139,8 +139,8 @@ noun after the second number gives the first number another reading. No source g
 of such a pair, so the pair declines (design section 10).
 
 The gender of a number comes from the determiner right before it first, as in `as 2 melhores`. Else it comes from the
-noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the endings
-of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
+noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the
+`tugalex` noun lexicon when the `pt` extra is installed, then the endings of `gender_suffixes`. Priberam, "caixa", sense 1: "Qualquer recipiente rígido usado para guardar ou
 transportar alguma coisa.", "nome feminino"; sense 16, the employee: "Empregado que tem a caixa a seu cargo", "nome
 de dois géneros". The ending gives the common sense, so `Comprei 2 caixas.` reads "Comprei duas caixas."
 Priberam gives the nouns in -ã as a "nome feminino" ("maçã", "lã", "irmã", "romã", "manhã"), so `gender_suffixes`
@@ -202,7 +202,8 @@ the prefix alone tells the two apart. A unit of `line_power_symbols` right after
 writes the exponent on the line, as a text with no superscript does, so `80 m2` reads as `80 m²`: "oitenta metros
 quadrados" (Priberam, "metro": "metro quadrado [...] Unidade de medida de superfície do Sistema Internacional (símbolo:
 m²)"). `unjoined_symbols` holds `ML`, the CLDR symbol of the megalitre, because CLDR also names `mL` the millilitre, so
-`ML` in capitals may be either unit, and `2ML` stays as written.
+`ML` in capitals may be either unit, and `2ML` stays as written. `spaced_unit_symbols` holds `s`, which reads as seconds only after a space, so `30 s`
+reads "trinta segundos" and a decade as `anos 80s` stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of pt-PT and pt), and
 a symbol with a currency sign reads with no list: `20 CHF` reads "vinte francos suíços" and `₹50` "cinquenta rupias
@@ -361,7 +362,8 @@ article 3267). So the time claims the written word: `Fecha às 16:00 horas` read
 `Fecha às 24:00 horas` reads "Fecha à meia-noite", because "meia-noite" and "meio-dia" name the hour with no unit
 (Priberam, "meia-noite" and "meio-dia"). A singular `hora` is claimed only after "uma hora", the reading of `1:00`.
 After any other reading it stays, as in `às 16:00 hora local`. A time with minutes and no `h`, as `10:30`, reads
-"dez e trinta" with no unit, so a written `horas` after it stays: "dez e trinta horas". A line break between the time
+"dez e trinta" with no unit. A written `horas` after it is the unit, so the time reads its units, as `10:30 h` does:
+"dez horas e trinta minutos" (Ciberdúvidas 30030: "23:30 («vinte e três horas e trinta minutos»)"). A line break between the time
 and the word keeps both. No source rules on the doubled word itself; the rule follows from the readings cited above.
 
 An hour and its minutes may also take a full stop. Ciberdúvidas 14648, "A grafia das horas": "Há quem prefira a
@@ -377,7 +379,7 @@ poderá entrar após as 16h.", "O ônibus chegará entre as 15h e as 16h." and "
 hoje.", and Ciberdúvidas 22241 writes "desde as cinco até às seis horas". The `as` after `e` reads when a time of
 this form ends right before `e`, as the second hour of `entre as 15h e as 16h` does. A bare `as`, `a`, `até` or
 `entre` also comes before an amount, so the number after it stays. A time reads as the colon form does: `Chego às
-10.30 horas.` reads "Chego às dez e trinta horas.", `às 9.30h` "às nove horas e trinta minutos", `às 10.30 da manhã`
+10.30 horas.` reads "Chego às dez horas e trinta minutos.", `às 9.30h` "às nove horas e trinta minutos", `às 10.30 da manhã`
 "às dez e trinta da manhã", `até à 1.30` "até à uma e trinta" and `às 24.00` "à meia-noite". With no such word, the
 number may write a decimal and stays as written (design section 10), as `Durou 1.30 h.` and `O índice fechou em
 10.30.` do. A word or a sign after the number that shows an amount keeps the reading of the number without the rule:
@@ -458,9 +460,10 @@ because the digits wait on it.
 `roman_words` holds the numerals that are also an acronym or a word. After a noun of `roman_nouns`, a numeral of
 `roman_words` reads only after a noun of `roman_letter_nouns`, and only when no word in lowercase follows it, because
 the word that follows a size or an acronym names the thing it qualifies: `capítulo XL,` reads "capítulo quarenta", and
-`capítulo XL e XLI` and `categoria XL masculina` stay as written. A class, a group, a category, a level and a phase are
-labelled with letters too, as above, so after such a noun a numeral of `roman_words` is a label as often as a number,
-and it stays as written, as in `A Classe CL.` and `O grupo MC.`. A member of `roman_words` ends a list, as `MDC` in
+`categoria XL masculina` stays as written. A numeral of `roman_words` up to 100 reads when a list of numerals that are
+no word of `roman_words` follows it, so `capítulo XL e XLI` reads "capítulo quarenta e quarenta e um", and `capítulo MDC
+e MMC` stays as written. A class, a group, a category, a level and a phase are labelled with letters too, as above,
+so after such a noun a numeral of `roman_words` is a label as often as a number, and it stays as written, as in `A Classe CL.` and `O grupo MC.`. A member of `roman_words` ends a list, as `MDC` in
 `capítulo IV, MDC e MMC`. Any other numeral after a noun of `roman_nouns` reads with no cap. Each entry names a sentence
 of the measurement, or a source: CC (Wiktionary, "CC", Portuguese: "init of cartão de cidadão"), CD (mmf-135478 "Qual CD
 você quer escutar?"), CDI (mmf-493941 "O CDI varia"), CDL (mmf-065245 "O CDL alega"), CI (mmf-358222 "A
@@ -583,7 +586,7 @@ import string
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
-from functools import cache
+from functools import cache, lru_cache
 from importlib.resources import files
 
 from text2spoken.core import parsers
@@ -600,8 +603,9 @@ from text2spoken.core.recognizers import Decimal as CoreDecimal
 from text2spoken.core.recognizers import Measure as CoreMeasure
 from text2spoken.core.recognizers import Money as CoreMoney
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words, digit_run_matches,
-                                          numbers_in, signed, speak_decimal, speak_expression, speak_fraction,
+                                          numbers_in, signed, speak_decimal, speak_expression,
                                           speak_lexicon, speak_percent, speak_telephone)
+from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.spans import (Features, Span, SpanContext, Word, clause_breaks, clause_window,
                                     context_words)
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer, spell_digits
@@ -611,7 +615,7 @@ from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
 from text2spoken.core.units import cldr_data, joined_table, unit_reading, unit_table
 from text2spoken.errors import DeclinedReading
 from text2spoken.lang import _pt_electronic
-from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, READING_OPTIONS, freeze
 
 MASCULINE, FEMININE = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
@@ -696,9 +700,12 @@ DATA = freeze({
     "honorific_refusing_next": ["a", "as", "o", "os"],
     "mixed_word": "e",
     "mixed_half": {"feminine": "meia", "other": "meio"},
+    "half_noun": "metade",
+    "half_of_words": ["de", "do", "da", "dos", "das"],
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
+    "spaced_unit_symbols": ["s"],
     "decimal_unit_symbols": ["L"],
     "phone_words": ["telefone", "tel", "telemóvel", "telemóveis", "ligue", "ligar", "liga", "telefona", "fax",
                     "contacto", "contato", "celular"],
@@ -1039,9 +1046,35 @@ def _caller_gender(word: str, request: Request) -> GrammaticalGender | None:
     return (caller.get(word) or caller.get(word.lower())) if caller else None
 
 
-def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
+_LEXICON_GENDERS = {"m": MASCULINE, "f": FEMININE}
+
+
+@cache
+def _tugalex_noun_gender() -> Callable[[str], str | None] | None:
+    """`TugaLexicon.get_noun_gender` of the `pt` extra, or None when `tugalex` is not installed. The first call
+    imports it, and the answer stays for the process. A missing dependency of `tugalex` raises."""
+    try:
+        from tugalex import TugaLexicon
+    except ModuleNotFoundError as error:
+        if error.name != "tugalex":
+            raise
+        return None
+    return TugaLexicon.get_noun_gender
+
+
+@lru_cache(maxsize=4096)
+def _lexicon_gender(word: str) -> GrammaticalGender | None:
+    """The gender that `tugalex` gives the noun: masculine or feminine. A noun of both genders (`mf`) and an unknown
+    word give None, so that the tables of this file decide."""
+    lookup = _tugalex_noun_gender()
+    return _LEXICON_GENDERS.get(lookup(word)) if lookup else None
+
+
+def _gender_of(word: str, request: Request, lexicon: bool = True) -> GrammaticalGender | None:
     """The gender of a noun or a given name: `currency_noun_gender` for the word as written, then the `noun_gender`
-    parameter for the word or its lower case, then the `noun_gender` table, then the endings of `gender_suffixes`."""
+    parameter for the word or its lower case, then the `noun_gender` table, then `tugalex` when installed and
+    `lexicon` is true, then the endings of `gender_suffixes`. The lexicon lists a verb form that is also a noun, as
+    `são` is "saint", so a probe for a noun after a number passes `lexicon=False`."""
     data = request.data
     if word.lower() in data["function_words"]:
         return None
@@ -1054,6 +1087,9 @@ def _gender_of(word: str, request: Request) -> GrammaticalGender | None:
     entry = _listed_gender(word, data)
     if entry is not None:
         return GrammaticalGender(entry)
+    listed = _lexicon_gender(word) if lexicon else None
+    if listed is not None:
+        return listed
     for suffix, gender in data["gender_suffixes"]:
         if word.lower().endswith(suffix):
             return GrammaticalGender(gender)
@@ -1104,7 +1140,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
         return FEMININE
     if len(following) == 2 and following[0] in data["number_links"] and following[1].isdigit():
         third = context.after[2].lower() if len(context.after) > 2 else ""
-        if not third or _gender_of(third, request) is None:
+        if not third or _gender_of(third, request, lexicon=False) is None:
             return MASCULINE
         # A noun that the number counts follows the second number, so `vezes` is the noun, not a factor.
     after = list(context.after)
@@ -1223,6 +1259,30 @@ def _range_word(before: Sequence[str], high: str, request: Request) -> str:
     horas`. With no article before the range, `a` stays (Ciberdúvidas 22241: "de cinco a seis horas")."""
     articles = request.data["range_articles"].get(before[-1].lower()) if before else None
     return _counted(articles, request, high) if articles is not None else request.data["range_word"]
+
+
+_PARTICIPLE_ENDINGS = ("ado", "ada", "ido", "ida")
+
+
+def speak_fraction(span: Span, context: SpanContext) -> str:
+    """`1/2` before a noun is the adjective `meio` or `meia`, which agrees with the noun (Priberam, "meio": "Que
+    indica a metade de um todo"; Ciberdúvidas 1102: "meio-dia e meia hora"), so `1/2 xícara` reads "meia xícara" and
+    `1/2 dia` "meio dia". The noun is a singular word of known gender (`_gender_of`). A plural, a participle in
+    -ado, -ada, -ido or -ida, a function word and a word of unknown gender leave the reading of the core, as does any
+    other fraction. Before "de", "do", "da", "dos" or "das" it is the noun "metade" (Priberam, "metade": "cerca de
+    metade da população foi afectada pelas cheias"; "caminhou até metade do percurso"), so `1/2 do total` reads
+    "metade do total"."""
+    fields, request = span.fields, context.request
+    noun = context.after[0] if context.after else ""
+    if (not fields["whole"] and not fields["sign"] and (fields["numerator"], fields["denominator"]) == ("1", "2")
+            and noun.lower() in request.data["half_of_words"]):
+        return request.data["half_noun"]
+    singular = noun[:1].isalpha() and not noun.lower().endswith(("s", *_PARTICIPLE_ENDINGS))
+    gender = _gender_of(noun, request) if singular else None
+    if fields["whole"] or gender is None or (fields["numerator"], fields["denominator"]) != ("1", "2"):
+        return core_speak_fraction(span, context)
+    halves = request.data["mixed_half"]
+    return signed(halves.get(gender.value, halves["other"]), fields["sign"], request)
 
 
 def speak_range(span: Span, context: SpanContext) -> str:
@@ -1470,7 +1530,7 @@ class Clock(TimeClock):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         own = [*self._ranges(text, tokens, request), *self._marked(text, request)]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         day_ends = []
         for match in re.finditer("24:00", text):
             start, end = match.span()
@@ -1490,7 +1550,7 @@ class Clock(TimeClock):
     @staticmethod
     def _contracted(text: str, tokens: Sequence[Token], spans: list[Span], request: Request) -> list[Span]:
         contractions = request.data["time_contractions"]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         out: list[Span] = []
         books = request.data["bible_books"]
         for span in spans:
@@ -1516,6 +1576,8 @@ class Clock(TimeClock):
                 one_hour = fields["minute"] == 0 and day_hour(fields["hour"], fields["period"]) == 1
                 if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or one_hour):
                     span = replace(span, end=words[after].end)
+                elif words[after].text.lower() == "horas":
+                    span = replace(span, end=words[after].end, fields=FrozenMap({**fields, "suffix": "horas"}))
             spaced = word is not None and text[word.end:span.start].isspace() \
                 and not (span.fields["suffix"] or span.fields["period"])
             verb = word.text.lower() if spaced else ""
@@ -1641,7 +1703,7 @@ class Clock(TimeClock):
         data = request.data
         time = "([0-9][0-9]?)(?:h([0-9][0-9])?|:([0-9][0-9]))"
         marks = "|".join(map(re.escape, data["range_marks"]))
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         time_words = frozenset(word.lower() for word in data["time_words"])
         pair = re.compile(f"{time}(?:{marks}){time}")
         for chain in re.finditer(f"{time}(?:(?:{marks}){time})+", text):
@@ -1939,7 +2001,7 @@ class PointDecimal(CoreDecimal):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         points = _point_starts(text, request)
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         names = _unit_names(request.variety.tag, unit_table(request), joined_table(request))
         for span in super().find(text, tokens, request):
             if span.start + len(span.fields["prefix"]) not in points:
@@ -2261,16 +2323,22 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         links = frozenset(link.lower() for link in data["list_links"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         clauses = capital_clauses(text, request)
         members: dict[int, str] = {}
 
-        def in_series(numeral: str, value: int, key: str, end: int) -> bool:
+        def listed(end: int) -> bool:
+            """Whether a list of numerals that are no word of `roman_words` follows the numeral that ends at `end`."""
+            following = _list_members(text, end, links)
+            return bool(following) and all(member not in numeral_words for _, _, member in following)
+
+        def in_series(numeral: str, value: int, key: str, end: int, first: bool = False) -> bool:
             if key in centuries:
                 return value <= 30
             return (len(numeral) >= 2 or (numeral in "IVX" and key in letter_nouns)) \
-                and (numeral not in numeral_words or key in letter_nouns and not word_follows(text, end))
+                and (numeral not in numeral_words
+                     or key in letter_nouns and (not word_follows(text, end) or first and value <= 100 and listed(end)))
 
         for match in re.finditer("[IVXLCDM]+", text):
             start, end = match.span()
@@ -2307,7 +2375,7 @@ class Roman:
                         and (title or len(numeral) >= 2 and value >= 11)
                 elif before[-1].lower() in centuries or noun is not None:
                     key = before[-1].lower() if before[-1].lower() in centuries else noun
-                    reads = in_series(numeral, value, key, end)
+                    reads = in_series(numeral, value, key, end, first=True)
                 elif previous.text in not_names or not before[-1][0].isupper():
                     reads = False
                 elif function_word and len(numeral) >= 2 and value <= 100 \
@@ -2387,8 +2455,6 @@ class Abbreviation(CoreAbbreviation):
 
 LANGUAGE = LanguageSpec(
     code="pt",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], DateNamed(),
@@ -2412,9 +2478,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one suffix, the `h` of `14:30h`, is a word of the time reading
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
@@ -2425,5 +2488,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "phone_regions": frozenset(PHONE_PLANS),
     },
-    not_applicable=frozenset({"register"}),
+    not_applicable=frozenset({"register"}) | frozenset(READING_OPTIONS),
 )

@@ -32,10 +32,10 @@ from text2spoken.core.letters import speak_letters
 from text2spoken.core.spans import FIELDS, Span
 from text2spoken.core.recognizers import (SHARED, speak_abbreviation, speak_cardinal, speak_decimal, speak_expression,
                                           speak_fraction, speak_idiom, speak_lexicon, speak_ordinal, speak_percent,
-                                          speak_range, speak_telephone)
+                                          speak_range, speak_roman, speak_telephone)
 from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, RbnfSpeller, rbnf_engine
 from text2spoken.core.tokens import default_tokenizer
-from text2spoken.params import OPTIONS, Form, FrozenMap, GrammaticalGender
+from text2spoken.params import OPTIONS, READING_OPTIONS, Form, FrozenMap, GrammaticalGender
 
 FORM_METHOD = {Form.CARDINAL: "cardinal", Form.ORDINAL: "ordinal", Form.YEAR: "year", Form.DECIMAL: "decimal",
                Form.FRACTION: "fraction"}
@@ -68,11 +68,19 @@ def language_modules() -> list[str]:
                   if e.name.endswith(".py") and e.name != "__init__.py")
 
 
-def request_for(spec: LanguageSpec, variety_index: int = 0) -> Request:
-    """The request that `analyze` builds for the variety with no params, so the effective params of section 2.3, as
-    the `phone_regions` of the tag, which the telephone recognizers read."""
+def request_for(spec: LanguageSpec, variety_index: int = 0, params: NormalizationParams | None = None) -> Request:
+    """The request that `analyze` builds for the variety with the params (none by default), so the effective params
+    of section 2.3, as the `phone_regions` of the tag, which the telephone recognizers read."""
     variety = spec.varieties[variety_index]
-    return Request(variety.tag, variety, spec, loader._effective(variety.tag, spec, variety, NormalizationParams()))
+    return Request(variety.tag, variety, spec,
+                   loader._effective(variety.tag, spec, variety, params or NormalizationParams()))
+
+
+def reading_params(spec: LanguageSpec) -> NormalizationParams:
+    """The params with each reading option of the language at a value that is not its default."""
+    defaults = request_for(spec).data.get("defaults", {})
+    return NormalizationParams(**{option: min(spec.options[option] - {defaults[option]})
+                                  for option in READING_OPTIONS if option in spec.options})
 
 
 def clause_1(name: str, spec: LanguageSpec) -> None:
@@ -83,6 +91,16 @@ def clause_1(name: str, spec: LanguageSpec) -> None:
 def clause_2(name: str, spec: LanguageSpec) -> None:
     for tag in (spec.code, *(v.tag for v in spec.varieties)):
         assert check_tag(tag) == tag and linguatag.standardize_lang(tag) == tag, f"{tag!r} is not a standard tag"
+
+
+def module_table(modules: dict[str, LanguageSpec]) -> dict[str, str]:
+    """The file name that reads each code of the files; a code in two files fails."""
+    table = {}
+    for name, spec in modules.items():
+        for code in (spec.code, *spec.serves):
+            assert code not in table, f"{code} belongs to {table[code]} and to {name}"
+            table[code] = name
+    return table
 
 
 def clause_3(name: str, spec: LanguageSpec, registry: dict | None = None) -> None:
@@ -131,14 +149,15 @@ def clause_5(name: str, spec: LanguageSpec, texts: list[str] | None = None) -> N
     texts = samples(name) if texts is None else texts
     seen = set()
     for index in range(len(spec.varieties)):
-        request = request_for(spec, index)
-        for text in texts:
-            tokens = default_tokenizer(text, request.tag)
-            for recognizer in spec.recognizers:
-                for span in recognizer.find(text, tokens, request):
-                    assert span.form is recognizer.form, f"{recognizer.name} emits {span.form}"
-                    check_span_fields(span)
-                    seen.add(recognizer.name)
+        for params in (None, reading_params(spec)):
+            request = request_for(spec, index, params)
+            for text in texts:
+                tokens = default_tokenizer(text, request.tag)
+                for recognizer in spec.recognizers:
+                    for span in recognizer.find(text, tokens, request):
+                        assert span.form is recognizer.form, f"{recognizer.name} emits {span.form}"
+                        check_span_fields(span)
+                        seen.add(recognizer.name)
     silent = {r.name for r in spec.recognizers} - seen - {"lexicon"}
     assert not silent, f"no sample sentence reaches the recognizers {sorted(silent)}"
 
@@ -164,7 +183,8 @@ def check_data_keys(data: FrozenMap, where: str) -> None:
 
 SHARED_VERBALIZERS = {verbalizer.__name__: verbalizer for verbalizer in (
     speak_cardinal, speak_lexicon, speak_electronic, speak_letters, speak_decimal, speak_fraction, speak_ordinal,
-    speak_range, speak_percent, speak_expression, speak_telephone, speak_abbreviation, speak_idiom, speak_color)}
+    speak_range, speak_percent, speak_expression, speak_telephone, speak_abbreviation, speak_idiom, speak_color,
+    speak_roman)}
 """The verbalizers of the core that a file can name, by their name in `READERS`."""
 
 
@@ -326,6 +346,8 @@ def clause_8(name: str, spec: LanguageSpec) -> None:
     for option in OPTIONS:
         assert (option in spec.options) != (option in spec.not_applicable), f"{option} is in both or in neither"
     assert set(spec.options) | spec.not_applicable == set(OPTIONS), "an option that NormalizationParams lacks"
+    assert ("punctuation" in spec.options) == ("punctuation_names" in spec.data), \
+        "the option punctuation needs the data punctuation_names, and the data needs the option"
     if not spec.genders:
         assert "default_gender" in spec.not_applicable and spec.default_gender is None
     else:

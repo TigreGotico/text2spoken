@@ -12,7 +12,7 @@ This page shows how to make text2spoken read numbers and dates in your language.
 
 ## Before you start
 
-A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader finds each file in `text2spoken/lang/` whose name does not start with `_`, so a language that you add needs no change to the core.
+A language is one file, `text2spoken/lang/<code>.py`, where `<code>` is a primary language subtag such as `id`. The file holds all the logic and all the tables of the language and its varieties. The loader reads each code from the table `LANGUAGE_MODULES` in `text2spoken/core/language.py`, which names the file of the code and of each code in `serves`. A language that you add needs one entry in that table for each of its codes, and no other change to the core.
 
 Every rule cites its source where the rule lives, in the docstring of the language file. A source is a reference grammar, an academy norm, a dictionary entry or CLDR. Another normaliser's output is not a source. This is how the Spanish file cites the rule that reads a date:
 
@@ -28,7 +28,7 @@ Set up a checkout with the test extra, as [Development](development.md#set-up-an
 
 ## Step 1: see what your language reads before the file
 
-A language with no file reads cardinal numbers and decimals, from `ovos-number-parser` where it has a module for the language and from the CLDR spell-out rules elsewhere. It also reads the lexicon entries of the caller, and no other form. It reads the decimal mark `,` and the group mark `.` that CLDR gives `id`, so `1.250` reads. The date stays as written:
+A language with no file reads cardinal numbers and decimals, from `numtag` where it has a writer for the language, else from `ovos-number-parser` where it has a module for the language, and from the CLDR spell-out rules elsewhere. It also reads the lexicon entries of the caller, and no other form. It reads the decimal mark `,` and the group mark `.` that CLDR gives `id`, so `1.250` reads. The date stays as written:
 
 ```python
 >>> from text2spoken import normalize, supports
@@ -69,13 +69,12 @@ DATA = freeze({
 })
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -88,6 +87,8 @@ Each part has one job:
 - `verbalizers` gives one verbalizer for each form that a recognizer claims, and `spellers` one speller for each form that speaks a number.
 - `writers` names the distributions that write the words, as `unicode-rbnf` for an `RbnfSpeller`. Add `parsers.DATES` when dates read through `parsers.spoken_date`. `revision` gives the version of each.
 - Indonesian has no grammatical gender, so `genders` is empty and `default_gender` is `None`. The file offers no option yet, so every option is in `not_applicable`.
+
+Add the code of the file, and each code in `serves`, to `LANGUAGE_MODULES` in `text2spoken/core/language.py`, as `"id": "id"`. The loader reads a code only through that table.
 
 Run it. The file reads the same numbers, with the group mark of its own table:
 
@@ -129,13 +130,12 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["date_numeric"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -338,13 +338,12 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["date_numeric"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -364,8 +363,8 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | Field | Value |
 | --- | --- |
 | `code` | The primary language subtag, equal to the file name |
-| `serves` | Other primary subtags that the file reads, such as the Arabic varieties of ISO 639-3 in `ar.py` |
-| `cldr_aliases` | CLDR locale ids to try after the locale of the tag |
+| `serves` | Other primary subtags that the file reads, such as the Arabic varieties of ISO 639-3 in `ar.py`. The default is none |
+| `cldr_aliases` | CLDR locale ids to try after the locale of the tag. The default is none |
 | `varieties` | The `Variety` values, each a tag and the data that differs from the language data. The first is the default |
 | `data` | The tables and patterns of the language, as JSON values only |
 | `recognizers` | The full claim order: the shared recognizers of the core, by name, and the recognizers of the file |
@@ -373,7 +372,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `spellers` | One number speller for each form that speaks a number |
 | `writers` | The distributions that write the words, and `parsers.DATES` for the date writer |
 | `genders`, `default_gender` | The genders of the language, empty when it has none, and the gender that applies when nothing else decides |
-| `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension, empty when the language has no such distinction |
+| `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension. The default is empty, for a language with no such distinction |
 | `context_words` | `False` when no verbalizer reads the words around a span, as for a script with no word boundaries |
 | `options` | The values that each option of `NormalizationParams` can take in the language |
 | `not_applicable` | The options that change nothing in the language |
@@ -396,11 +395,15 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `percent` | `PERCENT` | `number_marks`, `percent` | `case_suffixes`, `number_gaps`, `proclitics`, `range_marks`, `range_word` |
 | `money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `scales` | `case_suffixes`, `number_gaps`, `proclitics`, `range_marks`, `range_word` |
 | `kept_money` | `MONEY` | `currencies`, `currency_symbols`, `number_marks`, `symbols` | `case_suffixes`, `number_gaps`, `proclitics`, `symbol_names` |
-| `measure` | `MEASURE` | `dimension_marks`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `decimal_unit_symbols`, `elision_marks`, `number_gaps`, `proclitics`, `range_marks`, `unit_aliases`, `unjoined_symbols` |
+| `measure` | `MEASURE` | `dimension_marks`, `number_marks`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `decimal_unit_symbols`, `elision_marks`, `number_gaps`, `proclitics`, `range_marks`, `spaced_unit_symbols`, `unit_aliases`, `unjoined_symbols` |
+| `word_measure` | `MEASURE` | `number_marks`, `number_word_units`, `symbols`, `unit_symbols`, `units` | `decimal_unit_symbols`, `elision_marks`, `unit_aliases`, `unjoined_symbols` |
+| `unit_first_measure` | `MEASURE` | `label_determiners`, `number_marks`, `symbols`, `unit_first_symbols` | none |
 | `telephone` | `TELEPHONE` | `clock_marks`, `currencies`, `currency_symbols`, `digit_words`, `leads`, `list_links`, `no_phone_shapes`, `operators`, `patterns`, `phone_kept_shapes`, `phone_shapes`, `phone_unit_shapes`, `phone_words`, `short_codes`, `symbols`, `unit_symbols`, `units` | `case_suffixes`, `day_periods`, `function_words`, `proclitics`, `symbol_names`, `time_suffixes`, `time_symbols`, `unit_aliases` |
 | `expression` | `EXPRESSION` | `number_marks`, `operators`, `patterns`, `symbols` | none |
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |
 | `space_groups` | `CARDINAL` | none | none |
+| `roman` | `ROMAN` | `roman_names`, `roman_nouns_after`, `roman_feminine_nouns`, `roman_article_numerals`, `roman_nouns_before`, `roman_ordinal_limit`, `list_links` | none |
+| `year` | `YEAR` | `dimension_marks`, `number_marks`, `operators`, `unit_symbols`, `units`, `year_links`, `year_words` | `function_words`, `range_marks`, `range_word`, `unit_aliases` |
 | `color` | `COLOR` | `color_words` | none |
 | `electronic` | `ELECTRONIC` | none | `electronic_schemes`, `electronic_tlds` |
 | `letters` | `LETTERS` | `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_label_nouns`, `letter_runs`, `letter_words` |
@@ -408,6 +411,8 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `emoji` | `EMOJI` | `currencies`, `currency_symbols`, `leads`, `operators`, `symbols`, `unit_symbols`, `units` | `symbol_names`, `unit_aliases` |
 
 The `fraction` recognizer reads a fraction with a denominator from 2 to 100. `fraction_denominators` lists more denominators that read as a fraction, as digit strings. Portuguese lists `"1000"`, so `7/1000` reads as a fraction, and `3/250` stays as written.
+
+`UnitFirstMeasure(stop=True)` also reads a symbol that a full stop, a space and a digit follow, as `mm. 5`, unless a number comes before the symbol. A file that holds the recognizer in its tuple instead of `SHARED["unit_first_measure"]` sets this flag.
 
 Of `units` and `unit_symbols`, and of `currencies` and `currency_symbols`, a file gives at least one. `proclitics` and `case_suffixes` give the words that a language joins to a number, such as an article or a case ending.
 
@@ -431,10 +436,23 @@ The shared verbalizers read these keys:
 | `speak_abbreviation` | `abbreviations`, `number_abbreviations`, `titles` | none |
 | `speak_idiom` | `idioms` | none |
 | `speak_color` | `digit_words` | `colors` |
+| `speak_roman` | none | none |
 
 `speak_fraction` reads a mixed number of a half, such as `2 1/2`, when the file gives `mixed_word` and `mixed_half`. `mixed_word` is the word between the two parts. `mixed_half` gives the half by gender, with the key `other` for any other gender or none. Portuguese gives `"mixed_word": "e"` and `"mixed_half": {"feminine": "meia", "other": "meio"}`. A file without these keys keeps every mixed number as written.
 
+The say-as `address` reads `address_position`, `address_suffixes`, `address_directions`, `address_units`, `address_saints` and `address_states`, through `say_as_address` in `READERS`. A file that gives `address_suffixes` and `address_position` offers the value. `address_position` is `last` when the type of street ends the street name, as in English, and `first` when it comes before the name, as in French. `address_suffixes` maps each lowercase abbreviation, with no full stop, to its reading. A file with `last` also gives the other four tables: a direction, a secondary unit and a saint name each map an abbreviation to a word, and `address_states` lists the state codes in capitals that stay as written. A row of the file cannot show these keys, so `tests/test_say_as_address.py` checks them.
+
 `READERS` and `OPTIONAL` in `tests/data_keys.py` list the same keys, and `SHAPES` gives the shape of each key.
+
+### Punctuation read aloud
+
+A language opts in to `punctuation="spoken"` with data alone. Give `DATA` the key `punctuation_names`, a table of mark to spoken words, and put `punctuation` in `options` with the values `written` and `spoken`, with `written` in the `defaults` of each variety. A language with no `punctuation_names` lists `punctuation` in `not_applicable`: `frozenset(READING_OPTIONS)` does this.
+
+```python
+"punctuation_names": {".": "punto", ",": "virgola", "(": "aperta parentesi", "\n": "a capo", "...": "puntini di sospensione"},
+```
+
+A key is a mark of one character or more, and a line break is `"\n"`. The core reads a mark in the text between the spans of the other recognizers. It keeps a decimal mark, a stop of an abbreviation, a slash between units, a hyphen with no space around it and the marks of an address as they are. A caller replaces any words for one call with the param `punctuation_names`. The core needs no rule of the language file for this.
 
 ### The contract
 
@@ -449,11 +467,11 @@ The shared verbalizers read these keys:
 | 5 | Each recognizer emits exactly the fields of its form. A sentence of the test rows reaches each recognizer. | The verbalizers and the callers of `analyze` read the fields by name. |
 | 6 | `data` and the data of each variety hold only JSON values: strings, numbers, booleans, lists and objects. Each key that the core reads has the shape that `tests/data_keys.py` declares. The data holds each key that the shared recognizers and verbalizers of the file read, as `READERS` in that file names them. | The core reads most keys with `data.get`, so a key with a wrong name or shape turns a rule off with no error. |
 | 7 | Each regex in the data uses the portable subset of the regex syntax. | A pattern then means the same in every regex engine. In Python, `\d` matches every Unicode digit, and in other engines it matches only `0` to `9`. |
-| 8 | Each option is in `options` or in `not_applicable`, never in both and never in neither. A language with no genders lists `default_gender` in `not_applicable`. A language with genders has its `default_gender` in `genders`. The `defaults` of each variety give a valid value for each option in `options`, except `default_gender` and `phone_regions`. | `supports` and `effective_params` can then tell a caller what each option does in the language. |
+| 8 | Each option is in `options` or in `not_applicable`, never in both and never in neither. A language with no genders lists `default_gender` in `not_applicable`. A language with genders has its `default_gender` in `genders`. The `defaults` of each variety give a valid value for each option in `options`, except `default_gender` and `phone_regions`. The option `punctuation` is in `options` when `DATA` has `punctuation_names`, and in `not_applicable` when it has not. | `supports` and `effective_params` can then tell a caller what each option does in the language. |
 | 9 | For each two values of a declared gender, animacy, noun class or numeral system, the cardinal speller gives a different word for 1 or 2, in at least one case. A test row holds a word that only that value gives. | A declared distinction is then real, and a row shows each value. |
 | 10 | With `context_words=False`, each test row gives the same output when the context words are empty. | The file then reads no context words, as it declares. |
 | 11 | For each variety, the core finds CLDR plural rules, and it finds an RBNF locale for each RBNF speller that the file names. | The data that the file needs then exists for each variety, and a call does not fail on a missing locale. |
-| 12 | Importing the file reads no file, opens no network connection and changes no state outside the module. It imports only the core, its own private modules such as `_pt_electronic`, the standard library and the declared dependencies. It never imports another language file. An optional dependency is imported inside a function, behind the extra of the language. | The loader imports every language file, so one file that needs a missing package or the network would break every language. |
+| 12 | Importing the file reads no file, opens no network connection and changes no state outside the module. It imports only the core, its own private modules such as `_pt_electronic`, the standard library and the declared dependencies. It never imports another language file. An optional dependency is imported inside a function, behind the extra of the language. | A call imports the file of its code, so a file that needs a missing package or the network breaks that language. |
 
 ---
 [← Chinese](languages/zh.md) · [Home](index.md) · [Development →](development.md)

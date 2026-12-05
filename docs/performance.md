@@ -58,7 +58,7 @@ The numbers come from 11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz, Python 3.1
 Three costs follow from the tables:
 
 1. The import is cheap. `import text2spoken` loads no language file and no number library.
-2. The first call is the dearest. It imports every language file in `text2spoken.lang` once, whatever its tag, and the number and date libraries that its language uses.
+2. The first call is the dearest. It imports the language file of its tag and the number and date libraries that its language uses.
 3. The first call of another tag costs a fraction of the first call of the process. A later call of a short text costs a few milliseconds.
 
 ## Steps

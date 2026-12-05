@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from types import MappingProxyType
 
-from text2spoken.core import parsers
+from text2spoken.core import parsers, roman
 from text2spoken.core.color import COLOR
 from text2spoken.core.currencies import cldr_part, currency_signs, currency_symbols, words_only
 from text2spoken.core.dates import date_locales, long_date
@@ -26,7 +26,7 @@ from text2spoken.core.language import (LanguageSpec, Request, Variety, cldr_loca
 from text2spoken.core.letters import LETTERS
 from text2spoken.core.numbers import (GROUP_SPACES, SIGNS, SPACE_GROUPS, Number, declared_marks, find_numbers,
                                       group_spaces, number_marks)
-from text2spoken.core.spans import (Features, Recognizer, SpanContext, Span, Word, clause_breaks,
+from text2spoken.core.spans import (FIELDS, Features, Recognizer, SpanContext, Span, Word, clause_breaks,
                                     clause_window, context_words)
 from text2spoken.core.spellers import bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
@@ -36,7 +36,7 @@ from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_scr
                                      is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
 
 _DATE_SEPARATORS = re.compile("[/.-]")
 _PLUS_CODE = re.compile("[(]?[+] ?[(]?([0-9]+)")
@@ -708,7 +708,7 @@ class TimeClock:
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         time_words = frozenset(w.lower() for w in data.get("time_words", ()))
         time_leads = tuple(tuple(lead.split()) for lead in data.get("time_leads", ()))
@@ -906,6 +906,31 @@ def _scale(text: str, end: int, scales: Sequence[str], gaps: Sequence[str] = GAP
     return "", end
 
 
+def unit_after_number(text: str, end: int, fractional: bool, request: Request,
+                      gaps: Sequence[str] | None = None) -> tuple[str, int, str] | None:
+    """The unit that follows a number that ends at `end`, after one of the `gaps` (by default `number_gaps`), as its
+    symbol, the end of the span with a declared case ending, and that ending."""
+    data = request.data
+    for gap in number_gaps(data) if gaps is None else gaps:
+        if not text.startswith(gap, end):
+            continue
+        candidates = units_at(text, end + len(gap), request)
+        if not gap:
+            candidates = (*candidates, *(u for u in joined_table(request) if text.startswith(u, end)))
+        if fractional:
+            at = end + len(gap)
+            candidates = (*candidates, *(u for u in decimal_table(request) if text.startswith(u, at)
+                                         and not is_word_char(text[at + len(u):at + len(u) + 1] or " ")))
+        found = next(((unit, ending) for unit in candidates
+                      if (ending := _suffix(text, end + len(gap) + len(unit), data)) is not None
+                      and not (not gap and unit in data.get("spaced_unit_symbols", ()))
+                      and not _per_unit(text, end + len(gap) + len(unit))
+                      and not _elided(text, end + len(gap) + len(unit), data)), None)
+        if found is not None:
+            return found[0], found[1][0], found[1][1]
+    return None
+
+
 @dataclass(frozen=True)
 class Measure:
     """`10kg`, `25°C`, `5 km/h`, `15x8 cm` and `10 × 20 cm`, where a dimension mark reads as the language's
@@ -929,27 +954,83 @@ class Measure:
                     relation = kind
                     amounts.append(following)
                     end = following.end
-            for gap in number_gaps(data):
-                if not text.startswith(gap, end):
-                    continue
-                candidates = units_at(text, end + len(gap), request)
-                if not gap:
-                    candidates = (*candidates, *(u for u in joined_table(request) if text.startswith(u, end)))
-                if amounts[-1].fraction:
-                    at = end + len(gap)
-                    candidates = (*candidates, *(u for u in decimal_table(request) if text.startswith(u, at)
-                                                 and not is_word_char(text[at + len(u):at + len(u) + 1] or " ")))
-                found = next(((unit, ending) for unit in candidates
-                              if (ending := _suffix(text, end + len(gap) + len(unit), data)) is not None
-                              and not _per_unit(text, end + len(gap) + len(unit))
-                              and not _elided(text, end + len(gap) + len(unit), data)), None)
-                if found is not None:
-                    unit, (stop, suffix) = found
-                    amount = amounts[0].amount() if len(amounts) == 1 else tuple(a.amount() for a in amounts)
-                    yield Span(before[0], stop, Form.MEASURE,
-                               FrozenMap({"amount": amount, "relation": relation, "unit": unit,
-                                          "prefix": before[1], "suffix": suffix}), recognizer=self.name)
-                    break
+            found = unit_after_number(text, end, bool(amounts[-1].fraction), request)
+            if found is not None:
+                unit, stop, suffix = found
+                amount = amounts[0].amount() if len(amounts) == 1 else tuple(a.amount() for a in amounts)
+                yield Span(before[0], stop, Form.MEASURE,
+                           FrozenMap({"amount": amount, "relation": relation, "unit": unit,
+                                      "prefix": before[1], "suffix": suffix}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class WordMeasure:
+    """`cinque mm`, `un mm` and `tre virgola cinque cm`: a unit of `number_word_units` after a number written in
+    words, which numtag reads. A unit after any other word stays as written."""
+    name: str = "word_measure"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        listed = data["number_word_units"]
+        gap = text.find(" ")
+        while gap != -1:
+            unit = next(units_at(text, gap + 1, request), None)
+            if unit in listed and not text[gap - 1:gap].isdigit() and is_bounded(text, gap + 1, gap + 1 + len(unit)):
+                mention = _number_words(text, request).get(gap)
+                if mention is not None:
+                    integer, _, fraction = mention.value.partition(".")
+                    amount = FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "prefix": "",
+                                        "suffix": "", "script": "Latn"})
+                    yield Span(mention.char_span[0], gap + 1 + len(unit), Form.MEASURE,
+                               FrozenMap({"amount": amount, "relation": "", "unit": unit, "prefix": "",
+                                          "suffix": ""}), recognizer=self.name)
+            gap = text.find(" ", gap + 1)
+
+
+def _number_words(text: str, request: Request) -> dict[int, object]:
+    """The cardinals and decimals that numtag reads in words, by the end of their words."""
+    key = ("number words", text)
+    if key not in request.memo:
+        from numtag import Form as WordForm, Kind, tag_numbers
+        request.memo[key] = {m.char_span[1]: m for m in tag_numbers(text, request.variety.tag)
+                             if m.form is WordForm.WORDS and m.kind in (Kind.CARDINAL, Kind.DECIMAL)
+                             and is_bounded(text, *m.char_span)}
+    return request.memo[key]
+
+
+@dataclass(frozen=True)
+class UnitFirstMeasure:
+    """`mm 5`, `cm 3,5` and `kg 70`: a symbol of `unit_first_symbols`, written in lowercase, and then a number.
+    The span keeps the order, and the verbalizer reads the unit in the plural form whatever the number. After a word
+    of `label_determiners`, as in `al cm 5`, the plural name would not agree, so the symbol stays as written. With
+    `stop`, the symbol may carry a full stop, as in `mm. 5`, unless a number comes before it: in `5 mm. 3 volte` the
+    stop ends the sentence."""
+    name: str = "unit_first_measure"
+    form: Form = Form.MEASURE
+    stop: bool = False
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        by_start = {n.start: n for n in numbers_in(text, request)}
+        determiners = request.data["label_determiners"]
+        for symbol in request.data["unit_first_symbols"]:
+            at = text.find(symbol)
+            while at != -1:
+                end = at + len(symbol)
+                stop = self.stop and text.startswith(". ", end) and not text[:at].rstrip(" ")[-1:].isdigit()
+                number = by_start.get(end + 1 + stop)
+                if (number is not None and (stop or text[end] == " ") and not number.sign and is_bounded(text, at, end)
+                        and _edge(text, number.start, number.end) and not _zero_padded(text, number)
+                        and text[:at].rstrip(" ").rsplit(" ", 1)[-1].lower() not in determiners):
+                    yield Span(at, number.end, Form.MEASURE,
+                               FrozenMap({"amount": number.amount(), "relation": "unit_first", "unit": symbol,
+                                          "prefix": "", "suffix": ""}), recognizer=self.name)
+                at = text.find(symbol, end)
+
+
+def _zero_padded(text: str, number: Number) -> bool:
+    """Whether the number is written with a leading zero before another digit, as `070`: a code, not an amount."""
+    return text[number.start] == "0" and text[number.start + 1:number.start + 2].isdigit()
 
 
 def _per_unit(text: str, end: int) -> bool:
@@ -973,12 +1054,13 @@ def _linked(text: str, end: int, marks: Sequence[str], by_start: dict[int, Numbe
     return None
 
 
-def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]]) -> tuple[Word, ...]:
+def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]],
+                  memo: dict) -> tuple[Word, ...]:
     """The context words of the text, where each piece of `marks`, as the characters that `SYMBOL` reads, stands for
     its name. A sequence of such pieces that only spaces part is one word, whose text is the names, so it fills one
     slot of a window however many words the names hold."""
     if not marks:
-        return context_words(tokens)
+        return context_words(tokens, memo)
     runs: list[list[tuple[int, int, str]]] = []
     for mark in marks:
         if runs and not text[runs[-1][-1][1]:mark[0]].strip():
@@ -1196,7 +1278,7 @@ class Telephone:
         abbreviations = [(span.start, span.end, readings[span.fields["key"]])
                          for span in (Abbreviation().find(text, tokens, request) if readings else ())
                          if span.fields["key"] in readings and span.start not in symbols]
-        words = _spoken_words(text, tokens, sorted(pieces + abbreviations))
+        words = _spoken_words(text, tokens, sorted(pieces + abbreviations), request.memo)
         covered = frozenset(index for start, end, _ in pieces for index in range(start, end))
         shapes = [re.compile(shape) for shape in data.get("phone_shapes", ())]
         unit_shapes = [re.compile(shape) for shape in data.get("phone_unit_shapes", ())]
@@ -1322,8 +1404,15 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return words
 
 
+def check_sign(sign: str, request: Request) -> None:
+    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
+    if sign and sign not in request.data["sign_words"]:
+        raise DeclinedReading(f"no word for the sign {sign!r}")
+
+
 def signed(words: str, sign: str, request: Request) -> str:
     """The words of a number after the word of its sign in `sign_words`."""
+    check_sign(sign, request)
     return f"{request.data['sign_words'][sign]} {words}" if sign else words
 
 
@@ -1544,6 +1633,18 @@ class Written:
         return (replace(span, keep=True) for span in self.shape.find(text, tokens, request))
 
 
+KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
+
+
+class KeptCardinal(Written):
+    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
+    form of its recognizer."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in self.shape.find(text, tokens, request):
+            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
+
+
 _KEPT_MONEY_KEYS = ("number_marks", "number_gaps", "proclitics", "case_suffixes")
 
 
@@ -1738,11 +1839,157 @@ class SpaceGroups:
                                   "script": script}), recognizer=self.name, keep=True)
 
 
+@dataclass(frozen=True)
+class Year:
+    """A year from 1000 to 2099 (section 4.2): after a year word, as in `In 1984`; two years that a range mark
+    joins, the lower one first, as in `1939-1945`, or a year and a higher two-digit end after a year word, as in
+    `during 1939-45`; and a number that a link joins to a year, as in `In 1066 and 1215`. A comma alone links
+    only inside a list that a link word ends, as in `In 1066, 1215 and 1415`.
+
+    A count read as a year is wrong, so the follower of a linked list decides for all its years, and a range is
+    one link of a list. A lowercase word that is not in `function_words` blocks them, as in `in 1234 steps`, and
+    so do a symbol of the unit table in any case, another unit symbol in its own case, an operator and a dimension
+    mark, as in `in 2048 MB`, `in 2020 mA` and `in 1920 × 1080`. The symbols that match in any case are
+    `unit_symbols`, or the keys of `units` when a file has no `unit_symbols`. An acronym that only matches a unit
+    symbol in another case, such as `EV` or `MA`, is a capitalised name, so `In 2023 EV sales rose.` keeps its year."""
+    name: str = "year"
+    form: Form = Form.YEAR
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return join_ranges(self._years(text, tokens, request), text, request)
+
+    def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        year_words = frozenset(data["year_words"])
+        function_words = frozenset(data["function_words"])
+        marks = frozenset(data["range_marks"])
+        units = unit_table(request)
+        listed = frozenset(symbol.lower() for symbol in data["unit_symbols" if "unit_symbols" in data else "units"])
+        signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
+        word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
+                   and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
+
+        def year(number: Number) -> bool:
+            return number.end - number.start == 4 and 1000 <= int(number.integer) <= 2099
+
+        def after_year_word(number: Number) -> bool:
+            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
+            return bool(before) and before[0].lower() in year_words
+
+        def free(end: int) -> bool:
+            start = end
+            while start < len(text) and text[start].isspace():
+                start += 1
+            if start in (end, len(text)):
+                return True
+            stop = start
+            while stop < len(text) and not text[stop].isspace():
+                stop += 1
+            follower = text[start:stop].rstrip(".,;:!?)")
+            if (text[start] in signs and not text[start].isalpha()) or follower in units or follower.lower() in listed:
+                return False
+            stop = start
+            while stop < len(text) and text[stop].isalpha():
+                stop += 1
+            word = text[start:stop]
+            return not word.islower() or word in function_words
+
+        claimed = {}
+        partners = {}
+        for first, second in zip(numbers, numbers[1:]):
+            if not (year(first) and text[first.end:second.start] in marks):
+                continue
+            if year(second) and int(first.integer) < int(second.integer):
+                claimed |= {first: first.integer, second: second.integer}
+                partners |= {first: second, second: first}
+            elif (second.end - second.start == 2 and int(first.integer) % 100 < int(second.integer)
+                  and after_year_word(first)):
+                claimed |= {first: first.integer, second: first.integer[:2] + second.integer}
+                partners |= {first: second, second: first}
+        chains: list[list[Number]] = []
+        for number in numbers:
+            if not (year(number) or number in claimed):
+                continue
+            gap = text[chains[-1][-1].end:number.start] if chains else ""
+            if chains and (gap == ", " or word_link.fullmatch(gap) or partners.get(number) is chains[-1][-1]):
+                chains[-1].append(number)
+            elif number in claimed or after_year_word(number):
+                chains.append([number])
+        for chain in chains:
+            while len(chain) > 1 and text[chain[-2].end:chain[-1].start] == ", ":
+                chain.pop()
+            if free(chain[-1].end):
+                claimed |= {number: number.integer for number in chain if number not in claimed}
+            else:
+                for number in chain:
+                    claimed.pop(number, None)
+        for number, digits in claimed.items():
+            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
+                       recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class SeriesRoman:
+    """A Roman numeral I, V or X runs, up to 39, that numbers a century or a sovereign: after a noun of
+    `roman_nouns_after`, before a noun of `roman_nouns_before`, or after a masculine name of `roman_names`, one space
+    apart. A numeral that a word of `list_links` or a comma joins to a numeral after such a noun belongs to the same
+    noun, except a lone numeral of `roman_article_numerals`, which is as often an article: `classi I, II e III`. A noun of the
+    list may end in a full stop, as an abbreviation does. Any other numeral stays as written.
+    The numeral reads as an ordinal up to `roman_ordinal_limit` and as a cardinal above it, in the feminine after a
+    noun of `roman_feminine_nouns` (the role "ordinal feminine"). A lone numeral that a full stop and a capital letter
+    follow is the initial of a name, and a lone numeral of `roman_article_numerals` before a word is an article, so each stays."""
+    name: str = "roman"
+    form: Form = Form.ROMAN
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        after, before = frozenset(data["roman_nouns_after"]), frozenset(data["roman_nouns_before"])
+        names, feminine = frozenset(data["roman_names"]), frozenset(data["roman_feminine_nouns"])
+        articles = frozenset(data["roman_article_numerals"])
+        links = "|".join(map(re.escape, data["list_links"]))
+        joint = re.compile(rf" (?:{links}) |, ")
+        member_noun, member_end = None, -1
+        for run in re.finditer("[IVX]+", text):
+            start, end = run.span()
+            value = roman.value(run.group())
+            if value is None or value > 39 or not is_bounded(text, start, end):
+                continue
+            word = re.search(r"(\w+\.?) $", text[:start])
+            following = re.match(r" (\w+)", text[end:])
+            initial = re.match(r"\. [A-Z]", text[end:])
+            noun = word.group(1).lower() if word and word.group(1).lower() in after else None
+            if noun is None and member_noun and run.group() not in articles and joint.fullmatch(text[member_end:start]):
+                noun = member_noun
+            article = run.group() in articles and re.match(rf" (?!(?:{links}) [IVX])\w", text[end:])
+            if noun and len(run.group()) == 1 and (initial or article):
+                continue
+            if noun or (word and word.group(1) in names and not initial) \
+                    or (following and following.group(1).lower() in before):
+                member_noun, member_end = noun, end
+                role = "cardinal" if value > data["roman_ordinal_limit"] \
+                    else "ordinal feminine" if noun in feminine else "ordinal"
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+                           recognizer=self.name)
+
+
+def speak_roman(span: Span, context: SpanContext) -> str:
+    """The ordinal of the value, masculine unless the numeral follows a feminine noun, or the cardinal."""
+    request, fields = context.request, span.fields
+    digits = str(fields["value"])
+    if fields["role"].startswith("ordinal"):
+        gender = GrammaticalGender.FEMININE if fields["role"].endswith("feminine") else GrammaticalGender.MASCULINE
+        return request.language.spellers[Form.ORDINAL].ordinal(digits, Features(gender=gender), request)
+    return request.language.spellers[Form.CARDINAL].cardinal(digits, Features(), request)
+
+
 LEXICON = Lexicon()
 CARDINAL = Cardinal()
 RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
-                              Percent(), Money(), KeptMoney(), Measure(), Telephone(), Expression(), Abbreviation(),
-                              SpaceGroups(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
+                              Percent(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
+                              SpaceGroups(), SeriesRoman(), Year(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""

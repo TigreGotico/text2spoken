@@ -143,9 +143,41 @@ The pair stays as written, and the operator and the number read: "3/6 più due r
 
 Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km`
 reads "cinque chilometri". CLDR gives `duration-hour` the feminine gender, and the article form una elides as before a
-noun, so `1 h` reads "un'ora". A unit with no CLDR gender takes the gender of its first word in the noun list. A symbol
-that cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
-letters that read as units.
+noun, so `1 h` reads "un'ora". A unit name of the noun list takes the gender of the list, so `1 mi/h` reads "un miglio
+all'ora" ("miglio" is masculine, as above). A unit with no CLDR gender takes the gender of its first word in the noun
+list. A symbol that
+cannot be a plain word, such as `km/h` or `°C`, reads with no list. `unit_symbols` names the symbols made only of
+letters that read as units. `spaced_unit_symbols` names the symbols that read only after a space, so `30 s` reads
+"trenta secondi" and a decade as `anni 80s` stays as written.
+`number_word_units` names the symbols that read after a number written in words, which numtag reads: `cinque mm` reads
+"cinque millimetri" and `tre virgola cinque cm` "tre virgola cinque centimetri". A symbol after any other word stays as
+written. It holds no single letter, as in `Le prime due s.`, because a letter may end a word.
+`unit_first_symbols` names the symbols that read before a number, in lowercase: `mm 5` and `mm. 5` read "millimetri cinque". It
+holds no `min` ("minimo", as in `età min 18`), no `km` (a road position, as in `dal km 12`), and no `dl` or `cl`
+(`dl 34` may cite a decreto-legge, `cl 5` a class). A number with a leading zero, as in `kg 070`, is a code. After a word of
+`label_determiners`, as in `al cm 5`, the symbol stays as written. The unit takes the plural name whatever the number,
+as `mm 1` shows.
+
+`unit_aliases` reads two written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute,
+Raccomandazione n. 18, names "μg [...] come anche mcg" and asks for "microgrammi" in full. `mL` reads as `ml`, because
+the same text writes "ml o mL". `cc` stays as written: after a number it is also the Codice civile, as in
+`art. 2043 cc`.
+
+A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca,
+consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone:
+*Enrico VIII*"). So `XXI secolo` reads "ventunesimo secolo" and `Giovanni XXIII` "Giovanni ventitreesimo". No source
+gives a feminine name an ordinal, so `Elisabetta II` stays as written.
+
+A Roman numeral after a noun of `roman_nouns_after` reads as an ordinal that agrees with the noun: `capitolo IV` reads
+"capitolo quarto" and `sezione III` "sezione terza". `roman_feminine_nouns` names the feminine nouns. Crusca 1077 says that
+in figures the ordinals "sono spesso rappresentati con i numeri romani" and that the ordinal follows "quando si vuole
+sottolineare una certa sequenza numerica"; Treccani, "numerali", gives "atto secondo, scena quarta". Only atto and scena
+are printed with their ordinals in the sources. The other nouns of a part of a work (capitolo, volume, tomo, libro,
+canto, articolo, paragrafo, titolo, sezione) extend that rule (design choice). `parte` is not listed: it also heads
+idioms such as `a parte X e Y`. A numeral that `e` or `o` or a comma joins to a numeral after such a
+noun belongs to the same noun, so `capitoli IV e V` reads "capitoli quarto e quinto" and `sezioni I, II e III` "sezioni
+prima, seconda e terza"; a lone `I` stays, because it is as often an article (`roman_article_numerals`), as in `capitolo I dati`. Above 39 and before a full
+stop and a capital letter (`capitolo V. Rossi`) a lone numeral stays as written.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety): `15 €`
 reads "quindici euro", because CLDR `it` gives the euro one name for every plural category, and the Vocabolario
@@ -217,7 +249,7 @@ stands with a plural unit name in the Vocabolario Treccani, "uno": "nel registra
 uno". The reading "meno un grado" needs the singular noun, and text outside a span stays as written. An acute or a grave accent next to a letter, as in `l´Italia`, stands for an
 apostrophe or a quotation mark and stays as written.
 
-The words of a date, a clock time and a year come from `ovos_date_parser.spoken` (design section 5.4),
+The words of a date, a clock time and a year come from `chronologia.spoken` (design section 5.4),
 and so do the month names. A numeric date reads in the order day, month, year. In `25 dicembre 2024` the day and the
 month read as a date, and the year as a cardinal. The first day of a month is an ordinal: the Accademia della Crusca,
 consulenza 1077, "per il giorno iniziale di un mese si usa l'ordinale: il primo ottobre (o il 1° ottobre)", and
@@ -267,6 +299,34 @@ code, as in `chiama il 112` and `telefona al 113` (Wikizionario, "il": "articolo
 "al": "contrazione di a ed il"). Two years that a dash or a space joins, a number of three digits before or after a
 year, a number with full-stop groups, and a group that starts with `00` before a dash and thousands groups have no
 phone evidence: `00` is the international call prefix, not the start of an area code.
+
+`letter_names` gives the name of each letter, for the say-as `characters` reading of a run. Vocabolario Treccani gives
+17 of the names, each in the entry of the letter: c ci, d di, f effe, g gi, h acca, k cappa, m emme, p pi, q cu,
+r erre, s esse, t ti, v vu, w vu doppia, x ics, y ipsilon and z zeta (for example "Nome della consonante C, e del segno che
+la rappresenta"). Wikipedia, "Alfabeto italiano", is the only source of b bi, e e, i i, j i lunga, l elle, n enne, o o
+and u u: a silver source. The Treccani entry for "a" gives no Italian name for the letter, only "il suo nome greco
+alfa", so "a" reads "a" from the same Wikipedia table. Treccani lists "kappa", "vi", "doppia vu" and "i greca" as other
+names; the table holds the first one given. A digit of a run reads as a digit word. The file offers no `LETTERS`
+form, because it holds no syllable sets that tell an acronym from a spelled sigla.
+
+`letter_code_letters` names the letters that the option `letter_code` reads before 1 or 2 digits, as in `L4`. A
+transcript of speech writes the letter names as separate words and the digits as words. The KIParla transcription
+conventions say so: "the Italian letter-names as separate words, digits as words: `elle due`, not `l due`,
+`l 2`, or `LD`."
+
+`date_cues` names the words after which `DateNumbers` reads a day and a month with no year as numbers, as in `del 20-7`.
+`no_date_words` names the words after which three numbers that spaces part are no date, as in `tel 02 6 2026`.
+`no_date_after` names the words that make a pair of numbers a count, as in `del 5-6 volte`. `date_cues_dash` names the cues
+for a pair that a hyphen parts, which is more often a range than a date. The keys only reach the option `numeric_date`.
+
+`punctuation_names` gives the words of each mark for the option `punctuation`. The names come from the Enciclopedia
+dell'Italiano Treccani: "Il punto (o punto fermo)", "Il punto e virgola", "due punti", "parentesi tonde ‹(› ‹)›",
+"Il punto interrogativo", "Il punto esclamativo (detto talvolta anche punto ammirativo)", "La virgola" and "la lineetta
+(o trattino lungo: ‹–›) e il trattino"; from the Vocabolario Treccani, "puntino": "puntini di sospensione"; and from
+the Nuovo De Mauro, "barra": "segno grafico costituito da una lineetta verticale o obliqua". A hyphen with a space on
+each side reads "trattino" and so do the two dashes, which the Enciclopedia calls "lineetta"; this is a design choice,
+as are "aperta parentesi" and "chiusa parentesi", which are dictation commands, and "a capo" for a line break. The
+Enciclopedia uses "a capo" in "l’“a capo” alla fine di ogni turno" for the break, not as a command.
 """
 from __future__ import annotations
 
@@ -283,8 +343,9 @@ from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, numbers_in, signed, speak_decimal,
-                                          speak_expression, speak_telephone)
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, UnitFirstMeasure, number_gaps, numbers_in,
+                                          signed, speak_decimal, speak_expression, speak_roman, speak_telephone,
+                                          unit_after_number)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import DateNumeric as CoreDateNumeric
 from text2spoken.core.recognizers import speak_cardinal as core_speak_cardinal
@@ -297,14 +358,27 @@ from text2spoken.core.times import day_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char
 from text2spoken.core.units import cldr_data, unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, READING_OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
+
+
+def cased(rows: dict, upper: bool = True) -> dict:
+    """The rows with the key of each row also written with a capital first letter, and with all capitals when `upper`."""
+    return {variant: value for key, value in rows.items()
+            for variant in dict.fromkeys((key, key[0].upper() + key[1:], *([key.upper()] if upper else [])))}
+
 
 DATA = freeze({
     "fraction_denominators": ("1000",),
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "meno", "+": "più"},
+    "letter_names": {
+        "a": "a", "b": "bi", "c": "ci", "d": "di", "e": "e", "f": "effe", "g": "gi", "h": "acca", "i": "i",
+        "j": "i lunga", "k": "cappa", "l": "elle", "m": "emme", "n": "enne", "o": "o", "p": "pi", "q": "cu", "r": "erre",
+        "s": "esse", "t": "ti", "u": "u", "v": "vu", "w": "vu doppia", "x": "ics", "y": "ipsilon", "z": "zeta",
+    },
+    "letter_code_letters": ["l", "s", "c", "t", "d"],
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
     "leads": {"pag. ": "pagina"},
@@ -316,7 +390,24 @@ DATA = freeze({
                            "minor": {"one": "cent", "other": "cent"}},
                    "GBP": {"minor": {"one": "penny", "other": "pence", "gender": "masculine"}}},
     "scales": {"milione": "milione", "milioni": "milioni", "miliardo": "miliardo", "miliardi": "miliardi"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "h", "min"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "hl", "dl", "cl", "cL", "dL", "ml", "h", "min", "s"],
+    "unit_aliases": {"mL": "ml", "mcg": "µg"},
+    "range_words": ["giorni", "settimane", "mesi", "anni", "gradi"],
+    "spaced_unit_symbols": ["s"],
+    "number_word_units": ["kg", "mg", "km", "cm", "mm", "hl", "dl", "cl", "ml", "min"],
+    "unit_first_symbols": ["kg", "mg", "cm", "mm", "hl", "ml"],
+    "roman_nouns_after": [
+        "capitolo", "capitoli", "volume", "volumi", "tomo", "tomi", "libro", "libri", "atto", "atti", "scena", "scene",
+        "canto", "canti", "articolo", "articoli", "paragrafo", "paragrafi", "titolo", "titoli",
+        "sezione", "sezioni", "cap.", "capp.", "vol.", "voll.", "art.", "artt."],
+    "roman_article_numerals": ["I"],
+    "roman_feminine_nouns": ["scena", "scene", "sezione", "sezioni"],
+    "roman_nouns_before": ["secolo"],
+    "roman_names": ["Alessandro", "Alfonso", "Benedetto", "Carlo", "Clemente", "Edoardo", "Emanuele", "Enrico",
+                    "Federico", "Ferdinando", "Filippo", "Francesco", "Giovanni", "Giulio", "Gregorio", "Guglielmo",
+                    "Innocenzo", "Leone", "Luigi", "Napoleone", "Paolo", "Pietro", "Pio", "Riccardo", "Sisto",
+                    "Umberto", "Urbano"],
+    "roman_ordinal_limit": 39,
     "dimension_marks": ["x", "×"],
     "dimension_word": "per",
     "operators": {"+": "più", "−": "meno", "×": "per", "=": "è uguale a"},
@@ -351,11 +442,18 @@ DATA = freeze({
                       "ore": {}},
     "date_words": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'"],
     "kept_day_months": ["24/7"],
+    "date_cues": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'", "data",
+                  "giorno", "entro"],
+    "no_date_words": ["tel", "tel.", "telefono", "cell", "cell.", "cellulare", "fax", "pagina", "pag."],
+    "date_cues_dash": ["del", "dal", "al", "dell'", "dall'", "all'", "data", "giorno"],
+    "no_date_after": ["volte", "litro", "litri", "metri", "chilometri", "anni", "ore", "giorni", "euro", "persone", "%",
+                      "per cento"],
     "of_words": ["di", "del", "dello", "della", "dei", "degli", "delle"],
     "titles": {"Sig.": "signor", "sig.": "signor", "Sig.ra": "signora", "sig.ra": "signora", "Sig.na": "signorina",
                "sig.na": "signorina", "Dott.": "dottor", "dott.": "dottor", "Dr.": "dottor", "dr.": "dottor",
                "Dott.ssa": "dottoressa", "dott.ssa": "dottoressa", "Prof.": "professor", "prof.": "professor",
-               "Prof.ssa": "professoressa", "prof.ssa": "professoressa"},
+               "Prof.ssa": "professoressa", "prof.ssa": "professoressa", "Sigg.": "signori",
+               "sigg.": "signori"},
     "feminine_titles": {"Sig.": "signora", "sig.": "signora", "Dott.": "dottoressa", "dott.": "dottoressa",
                         "Dr.": "dottoressa", "dr.": "dottoressa", "Prof.": "professoressa", "prof.": "professoressa"},
     "feminine_determiners": ["la", "una", "alla", "della", "dalla", "nella", "sulla", "colla", "quella", "questa"],
@@ -370,9 +468,30 @@ DATA = freeze({
                          "gentilissima": "feminine", "gentilissimo": "masculine", "illustrissima": "feminine",
                          "illustrissimo": "masculine", "chiarissima": "feminine", "chiarissimo": "masculine",
                          "giovane": "both", "gentile": "both", "grande": "both", "celebre": "both", "illustre": "both"},
-    "abbreviations": {"ecc.": "eccetera"},
-    "sentence_final": ["ecc."],
-    "number_abbreviations": {"art.": "articolo"},
+    "abbreviations": {
+        "ecc.": "eccetera",
+        **cased({"vol.": "volume", "tab.": "tabella", "fig.": "figura", "cap.": "capitolo", "art.": "articolo",
+                 "pag.": "pagina", "p. es.": "per esempio", "p.es.": "per esempio", "cfr.": "confronta",
+                 "n.b.": "nota bene", "es.": "esempio", "ed.": "edizione"}),
+        **cased({"u.s.": "ultimo scorso", "p.v.": "prossimo venturo", "c.m.": "corrente mese", "s.d.": "senza data"},
+                upper=False)},
+    "abbreviation_guards": {
+        **cased({"vol.": ["digit", "roman"], "tab.": ["digit", "roman"], "fig.": ["digit", "roman"],
+                 "cap.": ["digit", "roman"], "art.": ["digit", "roman"],
+                 "es.": ["after:ad", "after:per", "after_bracket", "colon"],
+                 "ed.": ["year", "after_ordinal"]}),
+        **cased({"pag.": ["digit", "roman"]}), "pag.": ["roman"],
+        **cased({"u.s.": ["after_digit", "after_month"], "p.v.": ["after_digit", "after_month"],
+                 "c.m.": ["after_digit", "after_month"]}, upper=False)},
+    "punctuation_names": {".": "punto", ",": "virgola", ";": "punto e virgola", ":": "due punti",
+                          "(": "aperta parentesi", ")": "chiusa parentesi", "?": "punto interrogativo",
+                          "!": "punto esclamativo", "/": "barra", "-": "trattino", "–": "trattino",
+                          "—": "trattino", "\n": "a capo", "...": "puntini di sospensione",
+                          "…": "puntini di sospensione"},
+    "sentence_final": ["ecc.", "s.d.", "u.s.", "p.v.", "c.m.", "ed."],
+    "number_abbreviations": cased({"n.": "numero", "nn.": "numeri", "voll.": "volumi", "artt.": "articoli",
+                                   "tabb.": "tabelle", "pagg.": "pagine", "figg.": "figure", "capp.": "capitoli",
+                                   "ca.": "circa", "par.": "paragrafo", "parr.": "paragrafi", "all.": "allegato"}),
     "symbols": {"%": "percent", "€": "money", "£": "money", "$": "money", "¥": "money", "°": "measure", "×": "measure"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+"},
     "phone_words": ["telefono", "telefonino", "cellulare", "fax", "telefona", "telefonare", "chiama", "chiamare"],
@@ -393,7 +512,8 @@ PLANS = FrozenMap({**PHONE_PLANS, "IT": FrozenMap({"country_code": "39", "trunk"
 """The numbering plans of the core and that of Italy: the country calling code of ITU-T E.164, no trunk prefix, because
 the `0` of a landline number belongs to the number, and the lengths of a national number."""
 
-DEFAULTS = {"date_order": "DMY", "clock": "24h"}
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "leading_zeros": "written", "numeric_date": "date", "letter_code": "written", "decimal_fraction": "digits",
+            "punctuation": "written"}
 
 VARIETIES = (
     Variety("it-IT", freeze({"defaults": DEFAULTS})),
@@ -442,8 +562,12 @@ class ItalianSpeller:
         return self.numtag.ordinal(digits, Features(gender=features.gender), request)
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        """With `decimal_fraction="number"`, a fraction of 2 or 3 digits reads as a number, with each leading zero
+        read as a digit word: `12,11` reads "dodici virgola undici", and `0,05` "zero virgola zero cinque"."""
         whole = self.cardinal(integer or "0", Features(), request)
-        return f"{whole} {request.data['decimal_word']} {spell_digits(fraction, request)}"
+        number = request.params.decimal_fraction == "number" and 2 <= len(fraction) <= 3
+        words = zero_padded(fraction, request) if number else spell_digits(fraction, request)
+        return f"{whole} {request.data['decimal_word']} {words}"
 
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         """`un mezzo`, `due terzi`, `sette millesimi`: the numerator as a cardinal and the denominator as an ordinal
@@ -499,10 +623,27 @@ def scale_words() -> frozenset[str]:
     return frozenset(words)
 
 
+def ends_in_scale_word(digits: str, request: Request) -> bool:
+    """Whether numtag writes `digits` with a scale noun last. A number that numtag declines has none."""
+    try:
+        return SPELLER.cardinal(digits, Features(), request).split()[-1] in scale_words()
+    except DeclinedReading:
+        return False
+
+
 @lru_cache(maxsize=None)
 def month_names(tag: str) -> tuple[str, ...]:
-    """The month names of ovos-date-parser, January first."""
+    """The month names of chronologia, January first."""
     return tuple(parsers.spoken_date(tag, month=month) for month in range(1, 13))
+
+
+@lru_cache(maxsize=4)
+def after_date_words(tag: str, words: tuple[str, ...], symbols: tuple[str, ...]) -> tuple[str, ...]:
+    """The lower-case words after which a pair of numbers is no date: `words`, the month names, the unit `symbols` and the unit
+    names of CLDR, as in `del 2-3 giugno` and `del 5-10 mg`."""
+    names = {unit["names"][count].removeprefix("{0} ").split(" ")[0] for unit in cldr_data(tag)["units"].values()
+             for count in ("one", "other") if unit["names"].get(count, "").startswith("{0} ")}
+    return tuple({entry.lower() for entry in (*words, *month_names(tag), *symbols, *names)})
 
 
 def elides(word: str) -> bool:
@@ -614,6 +755,15 @@ def word_before(text: str, start: int) -> str:
     return text[begin:start - 1]
 
 
+def cue_before(text: str, start: int) -> str:
+    """The word before text[start:], or an elided article that touches it, as `dall'` in `dall'8/4`."""
+    if text[start - 1:start] in ("'", "’"):
+        letters = "".join(takewhile(str.isalpha, reversed(text[:start - 1])))[::-1]
+        begin = start - 1 - len(letters)
+        return "" if begin and is_word_char(text[begin - 1]) else letters + "'"
+    return word_before(text, start)
+
+
 def is_label(text: str, start: int, request: Request) -> bool:
     """Whether a noun right before the number at text[start:] makes it a label: a noun of the noun list that a
     determiner of `label_determiners` comes before, as in `il binario 1` and `l'articolo 1`. A noun with no
@@ -644,11 +794,24 @@ def after_score(text: str, start: int, request: Request) -> bool:
     return word in request.data["score_words"] and rest.endswith(" ") and rest[-2:-1].isdigit()
 
 
+def zero_padded(digits: str, request: Request) -> str:
+    """The zeros that start `digits` one by one, then the rest as a cardinal: `007` reads "zero zero sette", and `26`
+    reads "ventisei"."""
+    rest = digits.lstrip("0")
+    zeros = spell_digits(digits[:len(digits) - len(rest)], request)
+    if not rest:
+        return zeros
+    words = SPELLER.cardinal(rest, Features(), request)
+    return f"{zeros} {words}" if zeros else words
+
+
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
+    """A number of `ZeroPadded` reads its zeros one by one. A number that `BeforeWord` finds reads by the role that its recognizer name ends in, and a number of
     `PairOperand` after the word of the operator that its recognizer name ends in. 1 in other places reads by `default_gender`, and other numbers read
     through the core verbalizer."""
     fields, request = span.fields, context.request
+    if span.recognizer == ZeroPadded.name:
+        return zero_padded(fields["digits"], request)
     if span.recognizer.startswith(f"{PairOperand.name}:"):
         words = SPELLER.cardinal(fields["digits"], Features(), request)
         return f"{request.data['operators'][span.recognizer[-1]]} {words}"
@@ -726,16 +889,21 @@ def fill(pattern: str, words: str) -> str:
 
 
 def speak_measure(span: Span, context: SpanContext) -> str:
-    """The last amount agrees with the unit, by the CLDR gender of the unit or else by the noun list: "un chilometro",
-    "un'ora". A scale word takes "di": "un milione di chilometri"."""
+    """The last amount agrees with the unit, by the noun list or else by the CLDR gender of the unit: "un chilometro",
+    "un'ora", "un miglio all'ora". A scale word takes "di": "un milione di chilometri"."""
     request = context.request
+    if span.fields["relation"] == "unit_first":
+        name = unit_reading(request, span.fields["unit"], "other")[0].replace("{0}", "").strip()
+        return f"{name} {plain_amount(span.fields['amount'], request)}"
     amounts = span.fields["amount"]
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
+    if not span.fields["unit"]:
+        return " ".join(plain_amount(a, request) for a in amounts)
     pattern, gender = unit_reading(request, span.fields["unit"], plural_category(request, written_amount(amounts[-1])))
     noun = pattern.replace("{0}", "").split()[0]
-    gender = gender or noun_genders().get(noun)
+    gender = noun_genders().get(noun) or gender
     read = [plain_amount(a, request) for a in amounts[:-1]] + [amount_before(amounts[-1], noun, gender, request)]
-    words = f" {request.data['dimension_word']} ".join(read)
+    words = (" " if span.fields["relation"] == "range" else f" {request.data['dimension_word']} ").join(read)
     if pattern.startswith("{0} ") and words.split()[-1] in scale_words():
         words += " di"
     return fill(pattern, words)
@@ -813,14 +981,48 @@ def title_gender(text: str, position: int, data: FrozenMap) -> str:
     return "kept" if len(gendered) > 1 else next(iter(gendered), "")
 
 
+ROMAN = re.compile("M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})")
+
+
+def guard_holds(condition: str, text: str, span: Span, request: Request) -> bool:
+    """Whether one condition of `abbreviation_guards` holds at the abbreviation: `digit`, `roman` and `year` for the
+    word after it, `colon` for a colon right after it, `after_digit`, `after_ordinal`, `after_bracket`,
+    `after_month` and `after:<word>` for what comes before it."""
+    before = text[:span.start]
+    rest = text[span.end:].lstrip(" ")
+    word = "".join(takewhile(str.isalnum, rest))
+    spaced = before.endswith(" ")
+    if condition == "digit":
+        return rest[:1].isdigit()
+    if condition == "roman":
+        return bool(word) and ROMAN.fullmatch(word) is not None and rest[len(word):len(word) + 1] not in (".", "'", "’")
+    if condition == "year":
+        return len(word) == 4 and word.isdigit()
+    if condition == "colon":
+        return text[span.end:span.end + 1] == ":"
+    if condition == "after_digit":
+        return spaced and before[-2:-1].isdigit()
+    if condition == "after_ordinal":
+        return spaced and before[-2:-1] in (*request.data["ordinal_marks"], *request.data["noun_ordinal_marks"])
+    if condition == "after_bracket":
+        return before[-1:] in ("(", "[")
+    if condition == "after_month":
+        return word_before(text, span.start).lower() in month_names(request.variety.tag)
+    return word_before(text, span.start).lower() == condition.removeprefix("after:")
+
+
 @dataclass(frozen=True)
 class Abbreviation(CoreAbbreviation):
     """The abbreviations of the core. The recognizer name of a title of `feminine_titles` ends in the gender of
-    `title_gender`, and a title whose gender is "kept" stays as written."""
+    `title_gender`, and a title whose gender is "kept" stays as written. A key of `abbreviation_guards` reads only
+    where one of its conditions holds."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         for span in super().find(text, tokens, request):
+            conditions = data["abbreviation_guards"].get(span.fields["key"])
+            if conditions and not any(guard_holds(condition, text, span, request) for condition in conditions):
+                continue
             if span.fields["key"] in data["feminine_titles"]:
                 gender = title_gender(text, span.start, data)
                 span = replace(span, recognizer=f"{self.name}:{gender}", keep=gender == "kept")
@@ -828,11 +1030,21 @@ class Abbreviation(CoreAbbreviation):
 
 
 def speak_abbreviation(span: Span, context: SpanContext) -> str:
-    """The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
+    """A mark of `DimensionMark` reads the `dimension_word`. A run of codes of `LetterCode` reads the name of each letter and the number. The full word of the abbreviation, with a capital where a clause starts. A title of `feminine_titles` whose
     recognizer name ends in the feminine gender reads its feminine word: "la prof. Gallo" reads "la professoressa
     Gallo"."""
-    data = context.request.data
+    request = context.request
+    data = request.data
     key = span.fields["key"]
+    if span.recognizer == DimensionMark.name:
+        return data["dimension_word"]
+    if span.recognizer == GluedDimension.name:
+        return f" {data['dimension_word']} ".join(SPELLER.cardinal(part, Features(), request)
+                                                  for part in re.split("[^0-9]+", key))
+    if span.recognizer == LetterCode.name:
+        bare = request.params.letter_code == "letters"
+        return " ".join((letter.lower() if bare else data["letter_names"][letter.lower()]) if letter
+                        else zero_padded(digits, request) for letter, digits in CODE_PART.findall(key))
     if span.recognizer == f"{Abbreviation.name}:{F.value}":
         return data["feminine_titles"][key]
     word = next(data[table][key] for table in ("titles", "abbreviations", "number_abbreviations")
@@ -841,21 +1053,27 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The date words of ovos-date-parser: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
+    """A date of `DateNumbers` reads as its three numbers, in the order written. Other dates read the words of
+    chronologia: "primo maggio duemilaventiquattro". A span whose recognizer name ends in
     `:elided` reads day 1 as "uno": "uno maggio"."""
     fields = span.fields
+    if span.recognizer == DateNumbers.name:
+        request = context.request
+        parts = {"D": lambda: SPELLER.cardinal(str(int(fields["day"])), Features(), request),
+                 "M": lambda: zero_padded(fields["month"], request), "Y": lambda: zero_padded(fields["year"], request)}
+        return " ".join(parts[letter]() for letter in fields["written_order"])
     try:
         reading = parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                       year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
     if span.recognizer.endswith(":elided"):
         return f"{SPELLER.cardinal('1', Features(), context.request)} {reading.split(' ', 1)[1]}"
     return reading
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
-    """The time words of ovos-date-parser: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
+    """The time words of chronologia: "tredici e quarantacinque". A whole hour 0 or 12 reads "mezzanotte" or
     "mezzogiorno", unless the word before it is a word of `time_articles` with no form for that hour, as "le". The
     word of `time_articles` that `Clock` puts in the `prefix` field takes the form of its entry: "alle 12:00" reads "a
     mezzogiorno" and "alle 1:30" "all'una e trenta"."""
@@ -871,7 +1089,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         else:
             reading = parsers.spoken_time(request.variety.tag, hour, minute)
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no time {hour}:{minute:02}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no time {hour}:{minute:02}: {error}") from error
     if not word:
         return reading
     if word[-1] in ELISION_MARKS:
@@ -918,7 +1136,7 @@ class BeforeWord:
             if number.integer != "1" or number.end - number.start != 1:
                 if (not word.islower() or word in data["scales"] or word in data["label_determiners"]
                         or word in data["partitive_words"] or rest[:1] in ("'", "’") or (link := scale_link(word)) == ""
-                        or SPELLER.cardinal(number.integer, Features(), request).split()[-1] not in scale_words()):
+                        or not ends_in_scale_word(number.integer, request)):
                     continue
                 role, keep = "scale", link is None
             elif (word in data["score_words"] or after_score(text, number.start, request)
@@ -1055,7 +1273,7 @@ class KeptPair:
 
 @dataclass(frozen=True)
 class DateNamed:
-    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of ovos-date-parser. Only 1 takes
+    """`25 dicembre`, `1 maggio`, `1° maggio`: a day, one space and a month name of chronologia. Only 1 takes
     the degree sign. A year after the month reads as a cardinal, which is the form of `spoken_year`. Day 1 after an
     elided article, as in `dall'1 maggio`, takes the recognizer name `date_named:elided`, and with the degree sign
     it stays as written."""
@@ -1094,6 +1312,286 @@ class DateNumeric(CoreDateNumeric):
             yield span
 
 
+DATE_NUMBERS = re.compile(r"([0-9]{1,4})([/.\- ])([0-9]{1,4})(?:([/.\- ])([0-9]{1,4}))?")
+DATE_FIELDS = {"month_written": "digits", "era": "", "prefix": "", "suffix": ""}
+
+
+def stands_alone(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] has no word character on either side, no digit and separator before it and no
+    separator and digit after it."""
+    before, after = text[max(start - 2, 0):start], text[end:end + 2]
+    return (is_bounded(text, start, end)
+            and not (len(before) == 2 and before[0].isdigit() and before[1] in "/.,- ")
+            and not (len(after) == 2 and after[0] in "/.,-" and after[1].isdigit()))
+
+
+@dataclass(frozen=True)
+class DateNumbers:
+    """With `numeric_date="numbers"`, a date that reads as its numbers in the order written. The span keeps the
+    numbers as written, in the fields `day`, `month` and `year`.
+
+    - Three numbers that a full stop, a hyphen or a slash parts, in the order of `date_order`, with a 2-digit or a
+      4-digit year: `08/04/2026`, `21.04.2026`, `8-4-26`.
+    - Three numbers that a space parts, with a year of 1000 to 2999, as `09 6 2026`, unless a word of `no_date_words`
+      comes before them or a space and a digit follow them, as in a telephone number.
+    - A month of 2 digits and a year of 1000 to 2999, as `03/2026`.
+    - A day and a month with no year, as `20-7`, after a word of `date_cues` or with a month that starts with
+      `0`. A pair that a full stop parts needs the cue, because `alle 08.04` is a clock time. A pair of `kept_day_months`, a pair before a form of di of `of_words` and a pair before a word of
+      `no_date_after`, a month name or a unit stay as written, as in `il 3/4 di litro`, `del 5-6 volte` and `del
+      2-3 giugno`. A pair that a hyphen parts needs a cue of `date_cues_dash`."""
+    name: str = "date_numbers"
+    form: Form = Form.DATE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.numeric_date != "numbers":
+            return
+        data, order = request.data, request.params.date_order
+        for match in DATE_NUMBERS.finditer(text):
+            first, sep, second, sep_after, third = match.groups()
+            start, end = match.span()
+            if sep_after != sep:
+                third, end = None, match.end(3)
+            if not stands_alone(text, start, end):
+                continue
+            if third is not None:
+                parts = dict(zip(order, (first, second, third)))
+                day, month, year = parts["D"], parts["M"], parts["Y"]
+                if sep == " ":
+                    year_fits = len(year) == 4 and 1000 <= int(year) <= 2999 and not text[end:end + 2].strip().isdigit()
+                    year_fits = year_fits and word_before(text, start).lower() not in data["no_date_words"]
+                else:
+                    year_fits = len(year) in (2, 4)
+                valid = year_fits and len(day) <= 2 and len(month) <= 2 and is_valid(None, int(month), int(day))
+                written = order
+            elif sep == " ":
+                continue
+            elif len(first) == 2 and len(second) == 4:
+                day, month, year, written = "", first, second, "MY"
+                valid = 1 <= int(month) <= 12 and 1000 <= int(year) <= 2999
+            elif len(first) <= 2 and len(second) <= 2:
+                written = order.replace("Y", "")
+                parts = dict(zip(written, (first, second)))
+                day, month, year = parts["D"], parts["M"], ""
+                after = text[end:].split(" ", 2)
+                of_phrase = len(after) == 3 and not after[0] and after[1] in data["of_words"] and after[2][:1].isalpha()
+                symbols = (*data["unit_symbols"], *data["unit_aliases"])
+                rest = text[end + text.startswith(" ", end):].lower()
+                counted = any(rest.startswith(word) and not rest[len(word):len(word) + 1].isalpha()
+                              for word in after_date_words(request.variety.tag, tuple(data["no_date_after"]), symbols))
+                cues = data["date_cues_dash"] if sep == "-" else data["date_cues"]
+                cued = sep != "." and month[0] == "0" and len(month) == 2 or cue_before(text, start).lower() in cues
+                valid = (is_valid(None, int(month), int(day)) and cued and not of_phrase and not counted
+                         and match[0] not in data["kept_day_months"])
+            else:
+                continue
+            if valid:
+                yield Span(start, end, Form.DATE,
+                           FrozenMap({"year": year, "month": month, "day": day, "written_order": written,
+                                      **DATE_FIELDS}), recognizer=self.name)
+
+
+ALNUM_RUN = re.compile("[A-Za-z0-9]+")
+CODE_PART = re.compile("([A-Za-z])|([0-9]+)")
+CODE_TAIL = re.compile(",[0-9]{1,2}")
+CODE_GAPS = (" - ", "- ", " -", "-", " ")
+
+
+def is_letter_code(run: str) -> bool:
+    """Whether the run is single letters and digit runs, with at least one of each: `A4`, `3D`, `B2B`, `H1N1`."""
+    digits = [char.isdigit() for char in run]
+    return any(digits) and not all(digits) and all(a or b for a, b in zip(digits, digits[1:]))
+
+
+def joins_numbers(code: str, marks: frozenset[str]) -> bool:
+    """Whether the code is a digit run, one letter of `marks` and a digit run, as `15h30` and `3x2`."""
+    head = code.rstrip("0123456789")
+    return len(head) < len(code) and len(head) > 1 and head.lstrip("0123456789") in marks
+
+
+ADDRESS_MARKS = frozenset("#@_/\\")
+ADDRESS_STOPS = frozenset(".:")
+
+
+def in_address(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] is part of an e-mail address, a link, a hex colour, a hashtag or a name with `_`."""
+    before, after = text[start - 1:start], text[end:end + 1]
+    return (before in ADDRESS_MARKS or after in ADDRESS_MARKS
+            or before in ADDRESS_STOPS and text[start - 2:start - 1].isalnum()
+            or after in ADDRESS_STOPS and text[end + 1:end + 2].isalnum())
+
+
+@dataclass(frozen=True)
+class LetterCode:
+    """With `letter_code="names"` or `"letters"`, a token of single letters and digit runs, as `L4`, `3D`, `B2B` and
+    `b800`, as words of its own, and a run of such tokens that a hyphen or a space parts, as `L4-L5` and `l5 s1`. A
+    token of a letter of `letter_code_letters` and 1 or 2 digits may take a comma and 1 or 2 digits more, as `L4,5`;
+    any other token before a comma and a digit stays as written, and so does a token that belongs to an e-mail
+    address, a link, a hex colour, a hashtag or a name with `_`. A digit run, a letter of `unit_symbols` or
+    `dimension_marks`, and a digit run stay as written, as `15h30` and `3x2`. The span keeps the run as written in
+    the field `key`."""
+    name: str = "letter_code"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.letter_code == "written":
+            return
+        marked = frozenset(request.data["letter_code_letters"])
+        joiners = frozenset((*request.data["unit_symbols"], *request.data["dimension_marks"]))
+        run = None
+        for match in ALNUM_RUN.finditer(text):
+            start, end = match.span()
+            code = match[0]
+            if not is_letter_code(code) or joins_numbers(code, joiners):
+                continue
+            tail = CODE_TAIL.match(text, end)
+            if tail and len(code) <= 3 and code[0].lower() in marked and code[1:].isdigit():
+                end = tail.end()
+            if (not is_bounded(text, start, end) or in_address(text, start, end)
+                    or text[end:end + 1] == "," and text[end + 1:end + 2].isdigit()):
+                continue
+            if run and text[run[1]:start] in CODE_GAPS:
+                run = run[0], end
+                continue
+            if run:
+                yield self.span(text, *run)
+            run = start, end
+        if run:
+            yield self.span(text, *run)
+
+    def span(self, text: str, start: int, end: int) -> Span:
+        return Span(start, end, Form.ABBREVIATION, FrozenMap({"key": text[start:end]}), recognizer=self.name)
+
+
+UNIT_RANGE = re.compile("[0-9]+(?:[.,][0-9]+)*[-–][0-9]+(?:[.,][0-9]+)*")
+DOT_DECIMAL = re.compile("[0-9]+[.][0-9]+")
+
+
+@dataclass(frozen=True)
+class UnitRange:
+    """Two numbers that a hyphen or an en dash joins with no space, and a unit after one space, as `2-3 mm`: a
+    measure whose numbers read one after the other and whose unit agrees with the second. A word of `range_words` or
+    the plural name of a unit symbol after the pair, as `2-3 giorni`, stays as written and the numbers read one after
+    the other. A pair with no unit or word, a third number, a sign before the pair and a letter or a digit that
+    touches the pair stay as written."""
+    name: str = "unit_range"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        gaps = tuple(gap for gap in number_gaps(request.data) if gap)
+        for match in UNIT_RANGE.finditer(text):
+            start, end = match.span()
+            if not stands_alone(text, start, end) or start and text[start - 1] in "-–+−":
+                continue
+            ends = [numbers_in(part, request) for part in re.split("[-–]", match[0])]
+            if any(len(found) != 1 or found[0].sign for found in ends):
+                continue
+            low, high = ends[0][0], ends[1][0]
+            unit = unit_after_number(text, end, high.fraction is not None, request, gaps)
+            if unit is not None:
+                symbol, stop, suffix = unit
+                yield Span(start, stop, Form.MEASURE,
+                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": symbol,
+                                      "prefix": "", "suffix": suffix}), recognizer=self.name)
+            elif self.reads_word(text, end, request):
+                yield Span(start, end, Form.MEASURE,
+                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": "",
+                                      "prefix": "", "suffix": ""}), recognizer=self.name)
+
+    @staticmethod
+    def reads_word(text: str, end: int, request: Request) -> bool:
+        """Whether one space and a word of `range_words` or the plural name of a unit symbol follow text[:end]."""
+        word = "".join(takewhile(str.isalpha, text[end + 1:])) if text.startswith(" ", end) else ""
+        if not word or not is_bounded(text, end + 1, end + 1 + len(word)):
+            return False
+        symbols = (*request.data["unit_symbols"], *request.data["unit_aliases"])
+        return word in request.data["range_words"] or any(
+            unit_reading(request, symbol, "other")[0] == f"{{0}} {word}" for symbol in symbols)
+
+
+@dataclass(frozen=True)
+class DotDecimal:
+    """With `decimal_fraction="number"`, `3.4` reads as `3,4` does, where the point is no decimal mark of the
+    variety. With `measure`, the recognizer reads such a number and the unit after it, as `3.4 mm`. Three digits
+    after the point may be a thousands group, and a first group with a leading zero or a digit after a space may be
+    part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair after a word of `date_cues`, a section number at
+    the start of a line before a capital letter, and a number that a letter, a digit or another group of digits
+    touches."""
+    name: str = "dot_decimal"
+    form: Form = Form.DECIMAL
+    measure: bool = False
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.decimal_fraction != "number":
+            return
+        parsed = {number.start for number in numbers_in(text, request) if number.fraction is not None}
+        for match in DOT_DECIMAL.finditer(text):
+            start, end = match.span()
+            integer, fraction = match[0].split(".")
+            number = Number(start, end, "", integer, fraction, "Latn")
+            if (start in parsed or len(fraction) == 3 or len(integer) > 1 and integer[0] == "0"
+                    or text[end:end + 1] == " " and text[end + 1:end + 2].isdigit() or not stands_alone(text, start, end)):
+                continue
+            unit = unit_after_number(text, end, True, request)
+            if self.measure:
+                if unit is not None:
+                    symbol, stop, suffix = unit
+                    yield Span(start, stop, Form.MEASURE,
+                               FrozenMap({"amount": number.amount(), "relation": "", "unit": symbol, "prefix": "",
+                                          "suffix": suffix}), recognizer=self.name)
+                continue
+            heading = not text[:start].rsplit("\n", 1)[-1].strip(" \t") and text.startswith(" ", end) \
+                and text[end + 1:end + 2].isupper()
+            if (unit is None and text[end:].lstrip(" \u00a0")[:1] not in request.data["symbols"] and not heading
+                    and cue_before(text, start).lower() not in request.data["date_cues"]):
+                yield Span(start, end, Form.DECIMAL, number.amount(), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class DimensionMark:
+    """A mark of `dimension_marks` with one space on each side, between two numbers or two measures, as in
+    `3 cm x 2 cm` and `3 x 2`: it reads as the `dimension_word`. A mark with no number or measure on one side, as in
+    `raggi x`, stays as written."""
+    name: str = "dimension_mark"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        numbers = numbers_in(text, request)
+        ends = {number.end for number in numbers}
+        ends.update(span.end for measure in (SHARED["measure"], SHARED["word_measure"])
+                    for span in measure.find(text, tokens, request))
+        starts = {number.start for number in numbers}
+        for mark in request.data["dimension_marks"]:
+            for match in re.finditer(f" {re.escape(mark)} ", text):
+                if match.start() in ends and match.end() in starts:
+                    yield Span(match.start() + 1, match.end() - 1, Form.ABBREVIATION, FrozenMap({"key": mark}),
+                               recognizer=self.name)
+
+
+@lru_cache(maxsize=4)
+def glued_dimension_pattern(marks: tuple[str, ...]) -> re.Pattern:
+    """Two or more digit runs that a mark of `dimension_marks` joins with no space."""
+    mark = "|".join(re.escape(mark) for mark in marks)
+    return re.compile(f"[0-9]+(?:(?:{mark})[0-9]+)+")
+
+
+@dataclass(frozen=True)
+class GluedDimension:
+    """`10x15`, `10×15x20`: digit runs that a mark of `dimension_marks` joins, with no unit, read with the
+    `dimension_word`. A run with a leading zero, as in `0x10` and `007x3`, a letter or a sign that touches the
+    pair, as in `a3x2`, `1920x1080p` and `10-15x20`, and a decimal next to it stay as written."""
+    name: str = "glued_dimension"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for match in glued_dimension_pattern(tuple(request.data["dimension_marks"])).finditer(text):
+            start, end = match.span()
+            parts = re.split("[^0-9]+", match[0])
+            if (stands_alone(text, start, end) and not any(part[0] == "0" and len(part) > 1 for part in parts)
+                    and parts[0] != "0" and all(bounded_integer(part) is not None for part in parts)):
+                yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": match[0]}),
+                           recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class DateDayMonth:
     """`il 13/11`, `dal 22/02`, `al 25/12`: a day above 12, a slash and a month 1 to 12 right after a word of
@@ -1108,12 +1606,7 @@ class DateDayMonth:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for match in re.finditer(r"(?<![0-9/])([0-9]{1,2})/([0-9]{1,2})(?![0-9/])", text):
             start, end = match.span()
-            if text[start - 1:start] in ("'", "’"):
-                letters = "".join(takewhile(str.isalpha, reversed(text[:start - 1])))[::-1]
-                begin = start - 1 - len(letters)
-                word = "" if begin and is_word_char(text[begin - 1]) else letters + "'"
-            else:
-                word = word_before(text, start)
+            word = cue_before(text, start)
             day, month = int(match[1]), int(match[2])
             after = text[end:].split(" ", 2)
             kept = (day <= 12 or match[0] in request.data["kept_day_months"]
@@ -1163,6 +1656,25 @@ class Clock(TimeClock):
 
 
 @dataclass(frozen=True)
+class ZeroPadded:
+    """With `leading_zeros="digits"`, a run of 2 to 4 digits that starts with `0` and that no mark joins to another
+    digit, as `06` in `il 06 del mese`. By default such a run stays as written."""
+    name: str = "zero_padded"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.leading_zeros != "digits":
+            return
+        for number in numbers_in(text, request):
+            written = text[number.start:number.end]
+            if written.isdecimal() and 2 <= len(written) <= 4 and written[0] == "0" \
+                    and is_bounded(text, number.start, number.end):
+                yield Span(number.start, number.end, Form.CARDINAL,
+                           FrozenMap({"digits": written, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                                      "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
 class Ordinal:
     """`1º`, `2ª`: a whole number and a marker of the `ordinal_marks` table, with no full stop between them. A mark
     of `noun_ordinal_marks` makes an ordinal only before one space and a noun of `ordinal_nouns`, as in `3° piano`
@@ -1189,21 +1701,23 @@ class Ordinal:
 
 LANGUAGE = LanguageSpec(
     code="it",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
+    recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
                  DateNumeric(), Clock(), Telephone(plans=PLANS), KeptDecimal(), SHARED["money"],
-                 SHARED["kept_money"], SHARED["percent"], SHARED["measure"],
-                 KeptPair(), PairOperand(), SHARED["expression"], SHARED["fraction"],
-                 Ordinal(), Abbreviation(), KeptDecimal(name="kept_clock", clock=True), KeptCommaTime(),
-                 SHARED["decimal"], BeforeWord(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
+                 SHARED["kept_money"], SHARED["percent"], UnitRange(), DotDecimal(name="dot_measure", form=Form.MEASURE, measure=True),
+                 SHARED["measure"],
+                 SHARED["word_measure"], UnitFirstMeasure(stop=True),
+                 KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
+                 Ordinal(), SHARED["roman"], Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
+                 KeptCommaTime(),
+                 DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time, Form.MONEY: speak_money,
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression,
-        Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation,
+        Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
+        Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
         Form.TELEPHONE: speak_telephone,
     },
@@ -1212,11 +1726,11 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one prefix, a word of `time_articles` before a time, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
-             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS)},
-    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions"},
+             "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),
+             "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
+             "letter_code": frozenset({"written", "names", "letters"}),
+             "decimal_fraction": frozenset({"digits", "number"}), "punctuation": frozenset({"written", "spoken"})},
+    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
 )

@@ -22,6 +22,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Na parroquia somos 117 veciños.` | `gl-ES` | Na parroquia somos cento dezasete veciños. |
 | `No ano 2024.` | `gl-ES` | No ano dous mil vinte e catro. |
 | `Custa 1.234 €.` | `gl-ES` | Custa mil douscentos trinta e catro euros. |
+| `A cantidade é de 316,72 €.` | `gl-ES` | A cantidade é de trescentos dezaseis euros con setenta e dous céntimos. |
 | `Deixoume 1.000 euros.` | `gl-ES` | Deixoume mil euros. |
 | `Tocoulle 1.000.000 de euros.` | `gl-ES` | Tocoulle un millón de euros. |
 | `Hai 1 000 000 de persoas.` | `gl-ES` | Hai un millón de persoas. |
@@ -48,7 +49,7 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 
 The conjunction "e" joins the tens and the units, as the Normas ortográficas e morfolóxicas do idioma galego (NOMIG) write them: "vinte e dous", "trinta e unha". No "e" follows a hundred or "mil": the NOMIG write "cento un, cento unha", the Dicionario da Real Academia Galega writes "douscentos doce", and the style guide of the Escola Galega de Administración Pública writes the year "dous mil dez".
 
-A decimal reads the whole part, "coma" and the decimal part. A fraction reads with the names of the NOMIG, from "medio", "terzo" and "cuarto" to "décimo", and "centésimo" and "milésimo", before `de`, `do`, `da`, `dos` or `das`, or at the end of a clause. From 11 to 99, the name of the part is the cardinal and "-avo", as in "dezaseisavo".
+A decimal with one digit after the comma reads the whole part, "coma" and the digit: DRAG "coma", "Dous coma cinco puntos (2,5)". A bare decimal with two or more digits reads the Xunta way: Xunta de Galicia, Números racionais, unidade 8, sec. 1.1, "16,725 → dezaseis unidades e setecentas vinte e cinco milésimas". The source covers a bare number only: before a unit or another word, in a percentage and in an amount of money, a decimal reads "coma", as in "1,25 kg". A fraction reads with the names of the NOMIG, from "medio", "terzo" and "cuarto" to "décimo", and "centésimo" and "milésimo", before `de`, `do`, `da`, `dos` or `das`, or at the end of a clause. From 11 to 99, the name of the part is the cardinal and "-avo", as in "dezaseisavo".
 
 An ordinal in figures, a number and `ª`, `.º` or `.ª`, reads the NOMIG ordinal. A number and a bare `º` stays as written, because `º` is also the degree sign. `º` gives the masculine and `ª` the feminine. A compound ordinal takes the gender only on its last element, as NOMIG section 16.2 states.
 
@@ -103,7 +104,8 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `Comeu 1/2 bolo.` | `gl-ES` | stays as written | "medio" agrees with its noun ("media novela"), so 1/2 before a word stays as written. |
 | `Chega o 3/4.` | `gl-ES` | stays as written | After `o`, `do` and the other date words, a fraction may be a date, so it stays as written. |
 | `Mide 2 1/2 m.` | `gl-ES` | stays as written | A mixed number stays as written. |
-| `Custa 2,50 €.` | `gl-ES` | stays as written | An amount with cents stays as written. |
+| `Custa 0,50 €.` | `gl-ES` | stays as written | No source gives the reading of cents with a whole part of zero, of one decimal digit or of `00`, so such an amount stays as written. |
+| `Custa 2,50 $.` | `gl-ES` | stays as written | Cents read only for a currency that has a name for its minor unit, as the euro. |
 | `Custa 21 £.` | `gl-ES` | stays as written | CLDR gives the pound no gender, so an amount whose words change in the feminine stays as written. |
 | `Custa 20 M€.` | `gl-ES` | Custa vinte M€. | `M€` does not read as "millóns de euros". |
 | `Fai -5 €.` | `gl-ES` | Fai menos cinco €. | A negative amount reads the number and keeps the sign. |

@@ -501,7 +501,7 @@ class ListedFraction:
         if not spans:
             return
         data, nouns = request.data, noun_readings()
-        words, breaks = context_words(tokens), clause_breaks(text)
+        words, breaks = context_words(tokens, request.memo), clause_breaks(text)
         for span in spans:
             fields = span.fields
             numerator, denominator = fields["numerator"], fields["denominator"]
@@ -563,8 +563,6 @@ SHAPES = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_nu
 
 LANGUAGE = LanguageSpec(
     code="el",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("el-GR"),),
     data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["date_numeric"], ReadPercent(), ListedFraction(), *map(Kept, SHAPES),
@@ -575,9 +573,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({M, F, N}),
     default_gender=N,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"default_gender": frozenset({"masculine", "feminine", "neuter"})},
     not_applicable=frozenset(OPTIONS) - {"default_gender"},

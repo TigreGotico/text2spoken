@@ -11,6 +11,7 @@ import re
 import warnings
 from pathlib import Path
 
+import numtag
 import ovos_number_parser
 import pytest
 from ovos_number_parser import pronounce_number, pronounce_ordinal
@@ -19,7 +20,7 @@ from unicode_rbnf import RbnfEngine
 
 from unicode_rbnf.engine import NoRuleForNumberError
 
-from text2spoken import (FrozenMap, GrammaticalGender, NormalizationParams, ParameterNotHonouredWarning, SayAs,
+from text2spoken import (Form, FrozenMap, GrammaticalGender, NormalizationParams, ParameterNotHonouredWarning, SayAs,
                          UndefinedGrammaticalGender, UnreadFormError, UnsupportedParameterError, normalize, supports)
 
 TAGS = ["en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", "eu-ES", "el-GR", "ar", "ca-ES",
@@ -36,7 +37,7 @@ NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN"}
 """Tags whose say-as `ordinal` declines. RBNF `cy` and `is` have no ordinal rule set, and no writer reads them. The
 `bn` file reads no ordinal."""
 
-LETTER_NAMES = frozenset({"en-US", "pt-PT"})
+LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
 """Tags whose language file has a `letter_names` table."""
 
 WRITERS = frozenset(module.name.removeprefix("numbers_") for module in pkgutil.iter_modules(ovos_number_parser.__path__)
@@ -97,10 +98,24 @@ def native_ordinal(number: int) -> str:
     return rbnf("ko-KR", number, "spellout-ordinal-native")
 
 
+def writer_ordinal(number: int, tag: str, gender: ParserGender | None = None) -> str:
+    """The ordinal of a language with no file: by numtag when the installed numtag writes ordinals for the language,
+    else by ovos-number-parser."""
+    language = tag.split("-")[0]
+    if "ordinal" in numtag.capabilities(language)["forms"]:
+        named = {"gender": NUMTAG_GENDER[gender]} if gender else {}
+        return numtag.spell(str(number), language, form="ordinal", **named)[0].text
+    spoken = pronounce_ordinal(number, tag, gender=gender) if gender else pronounce_ordinal(number, tag)
+    return " ".join(spoken.replace(",", " ").split())
+
+
+NUMTAG_GENDER = {ParserGender.FEMININE: "feminine", ParserGender.NEUTRAL: "neuter"}
+
 ORDINALS = {
     **{tag: lambda number, tag=tag: pronounce_ordinal(number, tag)
-       for tag in ("gl-ES", "pl-PL", "tr-TR", "uk-UA", "sv-SE", "fi-FI", "hu-HU", "cs-CZ", "ro-RO", "fa-IR",
-                   "he-IL", "oc-FR", "id-ID", "sk-SK")},
+       for tag in ("gl-ES", "uk-UA", "fi-FI", "hu-HU", "fa-IR", "he-IL", "sk-SK")},
+    **{tag: lambda number, tag=tag: writer_ordinal(number, tag)
+       for tag in ("pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "oc-FR", "id-ID")},
     "ar": lambda number: pronounce_ordinal(number, "ar", gender=ParserGender.MASCULINE),
     "el-GR": lambda number: rbnf("el-GR", number, "spellout-ordinal-neuter"),
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
@@ -256,9 +271,10 @@ def test_the_default_gender_chooses_the_gender_of_the_writer_ordinal(tag, number
     params". The expected value is the writer called with that gender."""
     gender = WRITER_GENDERED[tag]
     params = NormalizationParams(default_gender=FrozenMap({code(tag): TEXT2SPOKEN_GENDER[gender]}))
-    expected = " ".join(pronounce_ordinal(number, tag, gender=gender).replace(",", " ").split())
+    writer = pronounce_ordinal if tag == "uk-UA" else writer_ordinal
+    expected = " ".join(writer(number, tag, gender=gender).replace(",", " ").split())
     assert say(str(number), tag, "ordinal", params) == expected
-    assert say(str(number), tag, "ordinal") == " ".join(pronounce_ordinal(number, tag).replace(",", " ").split())
+    assert say(str(number), tag, "ordinal") == " ".join(writer(number, tag).replace(",", " ").split())
 
 
 @pytest.mark.parametrize("number, gender, expected", [
@@ -317,3 +333,28 @@ def test_the_declining_languages_are_exactly_the_listed_ones():
             if any(value in str(w.message) and "reads no say-as" in str(w.message) for w in caught):
                 declining.add((tag, value))
     assert declining == set(DECLINES)
+
+
+IT_LETTER_NAMES = ("a bi ci di e effe gi acca i i-lunga cappa elle emme enne o pi cu erre esse ti u vu vu-doppia ics "
+                   "ipsilon zeta").replace("-", " ")
+"""The 26 names of Vocabolario Treccani (16 letters) and it.wikipedia "Alfabeto italiano" (the rest), in the order of
+the alphabet."""
+
+
+def test_italian_characters_read_the_26_letter_names():
+    assert say("abcdefghijklmnopqrstuvwxyz", "it-IT", "characters") == IT_LETTER_NAMES
+    assert say("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "it-IT", "characters") == IT_LETTER_NAMES
+
+
+@pytest.mark.parametrize("text,spoken", [
+    ("TC", "ti ci"), ("RM", "erre emme"), ("SMS", "esse emme esse"), ("CGIL", "ci gi i elle"), ("B12", "bi uno due"),
+])
+def test_italian_characters_read_a_sigla_and_a_code(text, spoken):
+    assert say(text, "it-IT", "characters") == spoken
+    assert say(text, "it-IT", "spell-out", NormalizationParams(strict=True)) == spoken
+
+
+@pytest.mark.parametrize("text", ["La ROMA e l'IVA.", "La TV, il DNA, gli USA e l'ONU."])
+def test_italian_default_reading_spells_no_run_of_capitals(text):
+    assert normalize(text, "it-IT") == text
+    assert normalize(text, "it-IT", NormalizationParams().plus(Form.LETTERS)) == text

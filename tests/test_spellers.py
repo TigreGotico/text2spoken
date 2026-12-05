@@ -12,7 +12,7 @@ import pytest
 
 from text2spoken import (DeclinedReading, Features, GrammaticalGender, NormalizationParams, SayAs, UnreadFormError,
                          normalize)
-from text2spoken.core.language import Request, Variety, plural_category, rbnf_locales
+from text2spoken.core.language import LANGUAGE_MODULES, Request, Variety, plural_category, rbnf_locales
 from text2spoken.core.spellers import (DigitSpeller, OvosNumberSpeller, RbnfSpeller, _integer, corrected, rbnf_bound,
                                        rbnf_corrections, rbnf_engine, words)
 
@@ -635,3 +635,39 @@ def test_a_correction_replaces_whole_words_only():
     assert corrected("τρεις χίλιάδες", "el_GR") == "τρεις χιλιάδες"
     assert corrected("ร้อย", "th") == "ร้อย"
 
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("16,725", "dezaseis unidades e setecentas vinte e cinco milésimas"),
+    ("2,5", "dous coma cinco"),
+    ("1,25 kg", "un coma vinte e cinco quilogramos"),
+    ("3,75 %", "tres coma setenta e cinco por cento"),
+    ("-2,50 graos", "menos dous coma cincuenta graos"),
+    ("1,25 euros", "un coma vinte e cinco euros"),
+])
+def test_galician_xunta_reading_is_for_a_bare_decimal_only(written, spoken):
+    assert normalize(written, "gl-ES") == spoken
+
+
+@pytest.mark.parametrize("tag", ["en-GB", "pt-PT", "de-DE", "ru-RU", "it-IT"])
+def test_a_number_above_the_largest_scale_of_the_language_stays_as_written(tag, caplog):
+    """numtag raises a ValueError above its maximum, and the speller declines the span with one WARNING. """
+    huge = "7" + "0" * 129
+    with caplog.at_level(logging.WARNING, logger="text2spoken"):
+        assert normalize(f"n {huge} x", tag) == f"n {huge} x"
+    assert [record.getMessage().split(" at ")[0] for record in caplog.records] == [f"unread cardinal span '{huge}'"]
+    assert normalize("n 999999999999999999999 x", tag) != "n 999999999999999999999 x"
+
+
+@pytest.mark.parametrize("tag", [code for code, module in LANGUAGE_MODULES.items() if code == module])
+@pytest.mark.parametrize("template", ["{}", "n {} x", "{} euro"])
+def test_no_language_raises_on_a_130_digit_integer(tag, template):
+    text = template.format("7" + "0" * 129)
+    assert isinstance(normalize(text, tag), str)
+
+
+def test_russian_declines_a_number_above_10_to_the_42_in_every_case_and_reads_the_one_below():
+    assert normalize("число " + "9" * 42, "ru") .startswith("число девятьсот девяносто девять дуодециллионов")
+    for digits in ("1" + "0" * 42, "1" + "0" * 49):
+        assert normalize(f"число {digits}", "ru") == f"число {digits}"
+        assert normalize(f"без {digits} рублей", "ru") == f"без {digits} рублей"

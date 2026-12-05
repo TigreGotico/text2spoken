@@ -126,7 +126,7 @@ def table_examples(page: Path) -> list[tuple[str, str, str, NormalizationParams,
 TABLE_EXAMPLES = [example for page in PAGES for example in table_examples(page)]
 LOST = {"en.md: €2 07946001800", "en.md: USD20 07946001800"}
 """Examples that the telephone recognizer keeps as written with the amount before them, which the page reads."""
-LOST_MARK = pytest.mark.xfail(strict=True, raises=AssertionError, reason="an amount before a run with a part of evidence stays as written")
+LOST_MARK = pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #592: an amount before a run with a part of evidence stays as written")
 
 
 @pytest.mark.parametrize(("where", "written", "tag", "params", "passes", "expected"),
@@ -348,6 +348,10 @@ def test_walkthrough(tmp_path):
         (copy / name).unlink(missing_ok=True)
     entries = copy / ENTRIES_FILE
     entries.write_text(re.sub(r'(?m)^    "id": \{.*\},\n', "", entries.read_text(encoding="utf-8")), encoding="utf-8")
+    step = re.search(r"to `LANGUAGE_MODULES` in `([^`]+)`, as `([^`]+)`", WALKTHROUGH.read_text(encoding="utf-8"))
+    table = copy / step[1]
+    table.write_text(re.sub(r"(?m)^LANGUAGE_MODULES = \{\n", lambda m: f"{m.group()}    {step[2]},\n",
+                            table.read_text(encoding="utf-8"), count=1), encoding="utf-8")
     source, output, commands, outputs = "", "", 0, 0
     for lang, info, body in fences(WALKTHROUGH):
         target = info.lstrip("+")

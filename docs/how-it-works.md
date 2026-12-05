@@ -47,7 +47,7 @@ The stages in order:
 4. **Claim.** The proposals compete for characters. A character belongs to one span at most.
 5. **Read.** The verbalizer of each span writes its words. It sees the words around the span, up to the end of the clause. Text outside the spans stays as written.
 
-The first call for any tag imports every language file in `text2spoken.lang` once. `import text2spoken` imports none.
+The first call for a tag imports the language file of that tag only. `import text2spoken` imports none.
 
 ## One text, step by step
 
@@ -144,7 +144,7 @@ The time of a call grows in proportion to the length of the text. The figure sho
 
 Other shapes of text, such as plain words, groups of digits, phone numbers, dates, capital words and web addresses, give the same straight line, with a different cost for each character. The cost per character depends on the form that the text holds.
 
-The first call for a language is slower than the later calls, and [Performance](performance.md) gives the numbers. It is slower because the library imports the language files and keeps what it reads. It makes no network request and loads no model. Its number and date words come from Python packages that the install brings, and from data files in the wheel.
+The first call for a language is slower than the later calls, and [Performance](performance.md) gives the numbers. It is slower because the library imports the language file of the tag and keeps what it reads. It makes no network request and loads no model. Its number and date words come from Python packages that the install brings, and from data files in the wheel.
 
 [Adding a language](adding-a-language.md) shows how a language file declares its recognizers, in the order that the claim step uses.
 

@@ -28,7 +28,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 14, French 18, Italian 15, German 17, Dutch 15, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Russian 12, Tetun Dili 7, Chinese 11." src="img/forms-per-language.svg">
+  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 15, French 18, Italian 16, German 17, Dutch 15, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Russian 12, Tetun Dili 7, Chinese 11." src="img/forms-per-language.svg">
 </picture>
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
@@ -37,16 +37,16 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 English reads all 22 forms that any file reads. Danish reads cardinals, decimals, ordinals, clock times, years and the lexicon. Japanese reads cardinals, dates, decimals and the lexicon. Hindi and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
-A tag with no language file reads only the forms that its number words give. When `ovos-number-parser` has a module for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+A tag with no language file reads only the forms that its number words give. When `numtag` has a writer for the language, `ovos-number-parser` has a module for it, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with none of them reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
 The form `lexicon` reads an entry of the `lexicon` param, so a tag reads its lexicon even with no number words. `scripts/docs_figures.py` writes the sentence and the table below from `supports(tag).forms`:
 
 <!-- no-file-table -->
-One leader language has no language file. `mwr` reads `lexicon`.
+One leader language has no language file. `mwr` reads `cardinal`, `decimal`, `lexicon`.
 
 | Tag | Forms |
 | --- | --- |
-| `mwr` | `lexicon` |
+| `mwr` | `cardinal`, `decimal`, `lexicon` |
 <!-- /no-file-table -->
 
 ## Support table
@@ -54,28 +54,28 @@ One leader language has no language file. `mwr` reads `lexicon`.
 One row for each leader tag, then one row for each other language file. The Forms column lists the forms that `supports(tag).forms` gives, with their number. The row columns come from `tests/data/<code>.tsv` and count the whole file of the tag: a row is silver when its `source` column holds the word `silver`, a row is checked when its `checked_by` column says anything but `unchecked`, and every other row is cited. The column "Rows of the tag" counts the rows that carry the regional tag. Tags with no region, such as `kab`, have no count of their own. A regional tag reads with the data of the file in the File column, so `pt-PT` and `pt-BR` share one file.
 
 <!-- support-table -->
-The 21 files hold 5,012 test rows. 145 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 8 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `zh`. 22 of 5,012 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
+The 21 files hold 5,092 test rows. 113 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 8 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `zh`. 22 of 5,092 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
 
 | Language | Tag | File | Forms | Rows | Rows of the tag | Cited | Silver | Checked |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [Portuguese](languages/pt.md) | `pt-PT` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1092 | 829 | 1065 | 27 | 14 (1.3 %) |
-| [Portuguese](languages/pt.md) | `pt-BR` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1092 | 263 | 1065 | 27 | 14 (1.3 %) |
-| [Spanish](languages/es.md) | `es-CO` | `es.tsv` | 14: `abbreviation`, `cardinal`, `date`, `decimal`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `telephone`, `time` | 215 | 9 | 201 | 14 | 0 (0.0 %) |
+| [Portuguese](languages/pt.md) | `pt-PT` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1140 | 868 | 1113 | 27 | 14 (1.2 %) |
+| [Portuguese](languages/pt.md) | `pt-BR` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1140 | 272 | 1113 | 27 | 14 (1.2 %) |
+| [Spanish](languages/es.md) | `es-CO` | `es.tsv` | 15: `abbreviation`, `cardinal`, `date`, `decimal`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `telephone`, `time` | 227 | 9 | 225 | 2 | 0 (0.0 %) |
 | [French](languages/fr.md) | `fr-FR` | `fr.tsv` | 18: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `expression`, `fraction`, `idiom`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `telephone`, `time`, `year` | 781 | 707 | 776 | 5 | 0 (0.0 %) |
-| [Italian](languages/it.md) | `it-IT` | `it.tsv` | 15: `abbreviation`, `cardinal`, `date`, `decimal`, `emoji`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol`, `telephone`, `time` | 319 | 300 | 298 | 21 | 0 (0.0 %) |
-| [German](languages/de.md) | `de-DE` | `de.tsv` | 17: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `expression`, `fraction`, `idiom`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `telephone`, `time`, `year` | 187 | 160 | 151 | 36 | 0 (0.0 %) |
+| [Italian](languages/it.md) | `it-IT` | `it.tsv` | 16: `abbreviation`, `cardinal`, `date`, `decimal`, `emoji`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `roman`, `symbol`, `telephone`, `time` | 329 | 310 | 328 | 1 | 0 (0.0 %) |
+| [German](languages/de.md) | `de-DE` | `de.tsv` | 17: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `expression`, `fraction`, `idiom`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `telephone`, `time`, `year` | 190 | 163 | 154 | 36 | 0 (0.0 %) |
 | [Dutch](languages/nl.md) | `nl-NL` | `nl.tsv` | 15: `abbreviation`, `cardinal`, `decimal`, `emoji`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol`, `telephone`, `time`, `year` | 231 | 207 | 206 | 25 | 0 (0.0 %) |
 | [Danish](languages/da.md) | `da-DK` | `da.tsv` | 6: `cardinal`, `decimal`, `lexicon`, `ordinal`, `time`, `year` | 60 | 60 | 58 | 2 | 8 (13.3 %) |
 | [Kabyle](languages/kab.md) | `kab` | `kab.tsv` | 2: `cardinal`, `lexicon` | 28 | - | 26 | 2 | 0 (0.0 %) |
 | [Hindi](languages/hi.md) | `hi-IN` | `hi.tsv` | 3: `cardinal`, `decimal`, `lexicon` | 21 | 21 | 19 | 2 | 0 (0.0 %) |
 | [Bengali](languages/bn.md) | `bn-IN` | `bn.tsv` | 3: `cardinal`, `lexicon`, `year` | 37 | 2 | 36 | 1 | 0 (0.0 %) |
-| Marwari | `mwr` | none | 1: `lexicon` | 0 | - | 0 | 0 | 0 |
+| Marwari | `mwr` | none | 3: `cardinal`, `decimal`, `lexicon` | 0 | - | 0 | 0 | 0 |
 | [Arabic](languages/ar.md) | `ar` | `ar.tsv` | 10: `cardinal`, `date`, `decimal`, `fraction`, `lexicon`, `measure`, `money`, `percent`, `range`, `time` | 329 | - | 329 | 0 | 0 (0.0 %) |
 | [Catalan](languages/ca.md) | `ca` | `ca.tsv` | 12: `abbreviation`, `cardinal`, `decimal`, `emoji`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol`, `time` | 142 | - | 142 | 0 | 0 (0.0 %) |
 | [Greek](languages/el.md) | `el` | `el.tsv` | 5: `cardinal`, `date`, `fraction`, `lexicon`, `percent` | 157 | - | 157 | 0 | 0 (0.0 %) |
 | [English](languages/en.md) | `en` | `en.tsv` | 22: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `idiom`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time`, `year` | 706 | - | 706 | 0 | 0 (0.0 %) |
 | [Basque](languages/eu.md) | `eu` | `eu.tsv` | 14: `abbreviation`, `cardinal`, `date`, `decimal`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `time` | 171 | - | 170 | 1 | 0 (0.0 %) |
-| [Galician](languages/gl.md) | `gl` | `gl.tsv` | 11: `abbreviation`, `cardinal`, `decimal`, `emoji`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol` | 110 | - | 110 | 0 | 0 (0.0 %) |
+| [Galician](languages/gl.md) | `gl` | `gl.tsv` | 11: `abbreviation`, `cardinal`, `decimal`, `emoji`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol` | 117 | - | 117 | 0 | 0 (0.0 %) |
 | [Japanese](languages/ja.md) | `ja` | `ja.tsv` | 4: `cardinal`, `date`, `decimal`, `lexicon` | 39 | - | 39 | 0 | 0 (0.0 %) |
 | [Korean](languages/ko.md) | `ko` | `ko.tsv` | 3: `cardinal`, `decimal`, `lexicon` | 60 | - | 60 | 0 | 0 (0.0 %) |
 | [Russian](languages/ru.md) | `ru` | `ru.tsv` | 12: `abbreviation`, `cardinal`, `date`, `decimal`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `time`, `year` | 183 | - | 180 | 3 | 0 (0.0 %) |

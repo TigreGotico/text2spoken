@@ -6,6 +6,8 @@ from importlib.metadata import requires
 import pytest
 from packaging.requirements import Requirement
 
+from tests.contract import language_files, module_table
+
 from text2spoken import (Form, InvalidLanguageTagError, NormalizationParams, UnreadFormError, normalize,
                          supports)
 from text2spoken.core.language import (check_tag, cldr_locale, language_file, plural_locales, rbnf_locales, select,
@@ -391,17 +393,13 @@ def test_a_number_reads_in_the_secondary_grouping_of_its_locale(tag, text, expec
     assert normalize(expected, tag) == expected
 
 
-# ovos-number-parser says the decimal mark of cs, uk, az and ast with the word for a full stop, where CLDR 49 gives
-# each the decimal comma: English Wiktionary, tečka "period, full stop", крапка "full stop, period", nöqtə "period",
-# "dot", "full stop". `RBNF_HELD_DECIMALS` reads their decimals through the x.x rule of RBNF: cs.xml `←← čárka →→`,
-# uk.xml `←← кома →→`, az.xml `←← tam →→`. RBNF has no ast rules, so `1,5` stays as written there.
+# ovos-number-parser says the decimal mark of uk and az with the word for a full stop, where CLDR 49 gives
+# each the decimal comma: English Wiktionary, крапка "full stop, period", nöqtə "period", "dot", "full stop".
+# `RBNF_HELD_DECIMALS` reads their decimals through the x.x rule of RBNF: uk.xml `←← кома →→`,
+# az.xml `←← tam →→`.
 HELD_DECIMALS = [
-    ("cs-CZ", "1,5", _rbnf_words("cs", "spellout-cardinal-masculine", "1.5")),
-    ("cs-CZ", "-1,5", _rbnf_words("cs", "spellout-cardinal-masculine", "-1.5")),
     ("uk-UA", "1,5", _rbnf_words("uk", "spellout-cardinal-masculine", "1.5")),
     ("az-AZ", "1,5", _rbnf_words("az", "spellout-cardinal", "1.5")),
-    ("ast-ES", "1,5", "1,5"),
-    ("ast-ES", "-1,5", "-1,5"),
 ]
 
 
@@ -414,10 +412,10 @@ def test_a_decimal_that_the_parser_reads_with_the_full_stop_word_reads_through_r
 def test_a_held_decimal_language_reads_its_cardinals_through_the_parser():
     from text2spoken.core.spellers import RBNF_HELD_DECIMALS, OvosNumberSpeller
 
-    assert RBNF_HELD_DECIMALS == {"ast", "az", "cs", "uk"}
+    assert RBNF_HELD_DECIMALS == {"az", "uk"}
     for code in RBNF_HELD_DECIMALS:
         assert isinstance(select(code)[1].spellers[Form.CARDINAL], OvosNumberSpeller)
-    assert normalize("15", "cs") == _parser_words("cs-CZ", "15")
+    assert normalize("15", "uk") == _parser_words("uk-UA", "15")
 
 
 NO_MINUS_RULE = ("ko", "zu")
@@ -541,3 +539,36 @@ def test_no_icelandic_number_reads_the_word_for_sea(tag):
 def test_a_language_with_no_file_and_no_rbnf_reads_only_the_lexicon():
     assert supports("tlh").forms == {"lexicon"}
     assert normalize("jIH 3", "tlh") == "jIH 3"
+
+
+def test_the_module_table_lists_every_code_of_every_language_file():
+    from importlib import import_module
+
+    from text2spoken.core.language import LANGUAGE_MODULES
+
+    modules = {name: import_module(f"text2spoken.lang.{name}").LANGUAGE for name in language_files()}
+    assert LANGUAGE_MODULES == module_table(modules)
+
+
+def test_a_module_that_raises_a_key_error_at_import_is_not_an_unknown_code(monkeypatch):
+    from text2spoken.core import language
+
+    def broken(name):
+        raise KeyError("inside the module")
+
+    monkeypatch.setitem(language.LANGUAGE_MODULES, "qaz", "qaz")
+    monkeypatch.setattr(language, "import_module", broken)
+    with pytest.raises(KeyError, match="inside the module"):
+        language_file("qaz")
+    assert language_file("qay") is None
+    assert "qaz" in language._Registry() and "qay" not in language._Registry()
+
+
+def test_a_call_imports_only_the_language_file_that_it_reads():
+    import subprocess
+    import sys
+
+    probe = ("import sys; from text2spoken import normalize; normalize('12 euros', 'pt-PT'); normalize('3', 'xx'); "
+             "print(sorted(m for m in sys.modules if m.startswith('text2spoken.lang.')))")
+    out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "['text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"

@@ -46,8 +46,11 @@ digit groups after a country code, `+34` or `0034`, stay as written. A fraction 
 `0,264 7`, stays as written, because the file reads no group in a fraction, and so does a run such as `3.141 592 6`,
 whose last group is short. Three digits before groups of two digits, as `981 12 34 56` or `400 00`, stay as written:
 CLDR 49 `gl` groups the digits of a number in threes (the pattern `#,##0.###`), so the run is no one number, and its
-first group read alone would give a wrong amount. A decimal reads as numtag writes it: the whole part, "coma" and
-the decimal part. A minus sign reads "menos": DRAG "menos", "Signo matemático que indica que un elemento
+first group read alone would give a wrong amount. A decimal with one digit after the comma reads "coma": DRAG
+"coma", "Dous coma cinco puntos (2,5)". A bare decimal with two or more digits reads the Xunta way, Xunta de
+Galicia, Números racionais, unidade 8, sec. 1.1: "16,725 → dezaseis unidades e setecentas vinte e cinco milésimas".
+The source covers a bare number only: before a word, as a unit or a currency name, in a percentage and in an
+amount of money, a decimal reads "coma". A minus sign reads "menos": DRAG "menos", "Signo matemático que indica que un elemento
 se lle resta a outro. O signo menos represéntase cun trazo (-)".
 
 A fraction is a cardinal and the name of the part, from numtag, by NOMIG section 16.4 (Partitivos): "medio, -a",
@@ -107,22 +110,21 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
-from functools import lru_cache
 
 from text2spoken.core.currencies import currency_name, currency_table
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, resolve
+from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import written_amount
-from text2spoken.core.recognizers import (SHARED, Money, SpaceGroups, numbers_in, signed as core_signed,
+from text2spoken.core.recognizers import (SHARED, Money, SpaceGroups, numbers_in, check_sign, signed,
                                           speak_abbreviation, speak_cardinal as core_speak_cardinal, speak_cldr_date,
                                           speak_decimal as core_speak_decimal, speak_lexicon,
                                           speak_percent as core_speak_percent, written_shapes)
 from text2spoken.core.spans import Features, Span, SpanContext
-from text2spoken.core.spellers import DIGIT_BOUND, NumtagSpeller, bounded_integer
+from text2spoken.core.spellers import NumtagSpeller, bounded_integer, scale_words
 from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.tokens import Token, digit_script, fold_digits
 from text2spoken.core.units import unit_reading
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import OPTIONS, FrozenMap, Form, GrammaticalGender, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
 
@@ -136,7 +138,8 @@ DATA = freeze({
     "date_words": ["o", "do", "ao", "no", "polo", "día"],
     "percent": {"signs": ["%"], "position": "after", "word": "por cento"},
     "currency_symbols": ["EUR", "USD"],
-    "currencies": {"USD": {"symbols": ["$"], "one": "dólar", "other": "dólares"}},
+    "currencies": {"EUR": {"minor": {"one": "céntimo", "other": "céntimos"}},
+                   "USD": {"symbols": ["$"], "one": "dólar", "other": "dólares"}},
     "currency_genders": {"EUR": "masculine", "USD": "masculine"},
     "scales": {"millón": "millón", "millóns": "millóns"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml", "h", "min"],
@@ -233,7 +236,7 @@ def feminine(masculine: str) -> str | None:
         else:
             changed = word
         following = words[index + 1] if index + 1 < len(words) else ""
-        if changed != word and following in scale_words():
+        if changed != word and following in scale_words(SPELLER, "gl-ES"):
             changed = word
         elif changed != word and following == "mil":
             return None
@@ -244,24 +247,6 @@ def feminine(masculine: str) -> str | None:
 def gendered(words: str) -> bool:
     """Whether the words of a cardinal change in the feminine, or have no feminine that the file gives."""
     return feminine(words) != words
-
-
-@lru_cache(maxsize=1)
-def scale_words() -> frozenset[str]:
-    """The scale nouns that numtag writes after a number: "millón", "millóns". The list stops where numtag writes no
-    scale noun."""
-    request = resolve("gl-ES", NormalizationParams())
-    words = set()
-    for power in range(6, DIGIT_BOUND, 3):
-        try:
-            readings = [SPELLER.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
-        except DeclinedReading:
-            break
-        if all(len(reading) == 2 for reading in readings):
-            words.update(reading[1] for reading in readings)
-        elif any(reading[-1] not in words for reading in readings):
-            break
-    return frozenset(words)
 
 
 def counted(digits: str, gender: str | None, request: Request) -> str:
@@ -277,7 +262,7 @@ def counted(digits: str, gender: str | None, request: Request) -> str:
 
 def before_noun(words: str, noun: str) -> str:
     """The number words and the noun, with de after a scale noun: "tres millóns de quilómetros"."""
-    return f"{words} de {noun}" if words.split()[-1] in scale_words() else f"{words} {noun}"
+    return f"{words} de {noun}" if words.split()[-1] in scale_words(SPELLER, "gl-ES") else f"{words} {noun}"
 
 
 def gender_of(word: str, request: Request) -> GrammaticalGender | None:
@@ -302,21 +287,14 @@ def counted_gender(context: SpanContext) -> GrammaticalGender | None:
     return found or context.request.params.default_gender.get(LANGUAGE.code)
 
 
-def check_sign(sign: str, request: Request) -> None:
-    """A sign with no word in `sign_words`, as `+`, keeps the form as written: no source of the file gives the word."""
-    if sign and sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign!r}")
-
-
-def signed(words: str, sign: str, request: Request) -> str:
-    """The words of a number after the word of its sign."""
-    check_sign(sign, request)
-    return core_signed(words, sign, request)
-
-
 def speak_decimal(span: Span, context: SpanContext) -> str:
-    check_sign(span.fields["sign"], context.request)
-    return core_speak_decimal(span, context)
+    """A bare decimal of two or more digits reads the Xunta way. One digit, or a word after the number, reads "coma"."""
+    fields, request = span.fields, context.request
+    check_sign(fields["sign"], request)
+    if len(fields["fraction"]) < 2 or (context.after and context.after[0][:1].isalpha()):
+        return core_speak_decimal(span, context)
+    words = SPELLER.numtag.decimal_in_parts(fields["integer"], fields["fraction"], Features(), request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_percent(span: Span, context: SpanContext) -> str:
@@ -373,13 +351,23 @@ def speak_measure(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """The amount and the currency name in the plural category of the amount: "quince euros", "un euro". A scale
-    word comes between them, with de: "dous millóns de euros". An amount with decimals stays as written."""
+    word comes between them, with de: "dous millóns de euros". Two non-zero decimals after a whole part of one or
+    more are the minor unit, after `con`, when the currency names one: "trescentos dezaseis euros con setenta e
+    dous céntimos" (Xunta SXPL note 42 attests «e» and «con»; in CORGA, amounts in number words have «con» in 4 sources and «e» in 1; with digits, 5 and 2). Any other decimals stay as written."""
     request, fields = context.request, span.fields
     amount = fields["amount"]
-    if amount["fraction"]:
-        raise DeclinedReading("no source gives the reading of the cents")
     currency = currency_table(request)[fields["currency"]]
-    integer = amount["integer"] or "0"
+    integer, fraction = amount["integer"] or "0", amount["fraction"]
+    if fraction:
+        if len(fraction) != 2 or fraction == "00" or fields["scale"] or int(integer) == 0 or "minor" not in currency:
+            raise DeclinedReading("no source gives the reading of these decimals")
+        gender = request.data["currency_genders"].get(fields["currency"])
+        major = before_noun(counted(integer, gender, request),
+                            currency_name(currency, plural_category(request, integer)))
+        cents = str(int(fraction))
+        minor = before_noun(counted(cents, M.value, request),
+                            currency_name(currency["minor"], plural_category(request, cents)))
+        return signed(f"{major} con {minor}", amount["sign"], request)
     if fields["scale"]:
         scale = request.data["scales"][fields["scale"]]
         words = f"{SPELLER.cardinal(integer, Features(), request)} {scale} de {currency_name(currency, 'other')}"
@@ -512,8 +500,6 @@ class KeptDate:
 
 LANGUAGE = LanguageSpec(
     code="gl",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], KEPT_SPACE_GROUPS, KeptDate(), Ordinal(), KeptOrdinal(), Money(scale_before_symbol=True),
@@ -530,9 +516,6 @@ LANGUAGE = LanguageSpec(
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"default_gender": frozenset({"masculine", "feminine"})},
     not_applicable=frozenset(OPTIONS) - {"default_gender"},

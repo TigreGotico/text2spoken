@@ -22,6 +22,11 @@ word gives no gender (`_noun_after`), and a number that names a numeral or a num
 
 The rules cite these sources, by rule family:
 
+- The type of street under the say-as `address`: DGFiP, "Description du fichier FANTOIR des voies et lieux-dits",
+  section 2.5 "Nature de la voie", and formalitesvalides.fr, Fiche 24 "Table des abréviations admises", which cites
+  the norm AFNOR Z 10-011. The two tables write the promenade `PROM` and `PRO`, and the file reads both. Neither table
+  lists `ch.`, `r.` or `bd.`, so only `bd` of `titles` reads.
+
 - The gender of "un": Office québécois de la langue française, Vitrine linguistique, "Déterminant numéral se
   terminant par un": "Lorsqu'il fait partie d'un déterminant numéral composé, un est variable seulement en genre",
   "Trente et une espèces de parulines", "Vingt et un mille personnes [...] Vingt et un détermine le nom mille, et non
@@ -143,10 +148,10 @@ from text2spoken.core.recognizers import (
     Range,
     Telephone,
     TimeClock,
+    Year,
     _affixes,
     _scale,
     amount_words,
-    join_ranges,
     number_gaps,
     numbers_in,
     signed,
@@ -157,7 +162,7 @@ from text2spoken.core.recognizers import (
     speak_lexicon,
     speak_mixed_half,
 )
-from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller, spell_digits
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import (
@@ -168,7 +173,7 @@ from text2spoken.core.tokens import (
     next_visible,
     one_digit_set,
 )
-from text2spoken.params import Form, FrozenMap, GrammaticalGender, freeze
+from text2spoken.params import Form, FrozenMap, GrammaticalGender, READING_OPTIONS, freeze
 
 FEMININE, MASCULINE = GrammaticalGender.FEMININE, GrammaticalGender.MASCULINE
 GROUP = GROUP_SPACES + "'\u2019"
@@ -358,6 +363,8 @@ UNITS = {
     "cm": _unit("centimètre"),
     "mm": _unit("millimètre"),
     "km/h": _unit("kilomètre par heure", other="kilomètres par heure", many="de kilomètres par heure"),
+    "mg/ml": _unit("milligramme par millilitre", other="milligrammes par millilitre",
+                   many="de milligrammes par millilitre"),
     "m/s": _unit("mètre par seconde", other="mètres par seconde", many="de mètres par seconde"),
     "tr/min": _unit("tour par minute", other="tours par minute", many="de tours par minute"),
     "l": _unit("litre"),
@@ -466,6 +473,40 @@ COLORS = {
 . The rest of that palette is machine-translated and is left out. Any other colour reads as
 its digits."""
 
+# DGFiP, "Description du fichier FANTOIR des voies et lieux-dits", section 2.5 "Nature de la voie", and
+# formalitesvalides.fr, Fiche 24 "Table des abréviations admises" (norm AFNOR Z 10-011): the abbreviation of each
+# type of street. The Fiche 24 reading wins where the two tables spell a type alike, and where FANTOIR gives it with
+# no accent. A form with two names (DARS, SEN, VALL, CALL), a form that FANTOIR writes with no accent that French
+# has (CHT, FOR, ILE), a form equal to its name, `bd`, which `titles` reads, `env`, which `abbreviations` reads,
+# and the forms that are also a word before a name or after a house number (`voir`, `ter`, `mais`, `pas`, `pot`)
+# carry no entry.
+STREET_TYPES = {
+    "ach": "ancien chemin", "all": "allée", "angl": "angle", "arc": "arcade", "art": "ancienne route",
+    "aut": "autoroute", "av": "avenue", "ber": "berge", "brg": "bourg", "brtl": "bretelle", "bsn": "bassin",
+    "can": "canal", "car": "carrefour", "casr": "caserne", "cc": "chemin communal", "cf": "chemin forestier",
+    "cha": "chasse", "che": "chemin", "chem": "cheminement", "chl": "chalet", "chp": "champ", "chv": "chemin vicinal",
+    "cite": "cité", "cive": "coursive", "clr": "couloir", "cor": "corniche", "coro": "coron", "cpg": "camping",
+    "cr": "chemin rural", "crs": "cours", "crx": "croix", "ctr": "contour", "ctre": "centre", "dig": "digue",
+    "dom": "domaine", "dra": "draille", "dsc": "descente", "embr": "embranchement", "emp": "emplacement",
+    "enc": "enclos", "esc": "escalier", "esp": "esplanade", "espa": "espace", "fg": "faubourg",
+    "fon": "fontaine", "fos": "fosse", "frm": "ferme", "gal": "galerie", "gbd": "grand boulevard",
+    "gpl": "grande place", "gr": "grand rue", "hab": "habitation", "ham": "hameau", "hip": "hippodrome",
+    "hle": "halle", "hlg": "halage", "htr": "hauteur", "imp": "impasse", "jard": "jardin", "jte": "jetée",
+    "lice": "lices", "lign": "ligne", "lot": "lotissement", "mne": "morne", "mrn": "marina",
+    "mte": "montée", "nte": "nouvelle route", "pae": "petite avenue", "pass": "passe",
+    "pch": "petit chemin", "pche": "porche", "phar": "phare", "pist": "piste", "pkg": "parking", "pl": "place",
+    "plag": "plage", "plci": "placis", "ple": "passerelle", "pln": "plaine", "plt": "plateau", "pnt": "pointe",
+    "porq": "portique", "post": "poste", "pro": "promenade", "prom": "promenade",
+    "prt": "petite route", "prv": "parvis", "pte": "porte", "ptr": "petite rue", "ptte": "placette",
+    "qua": "quartier", "rac": "raccourci", "rem": "rempart", "rle": "ruelle", "roc": "rocade", "rpe": "rampe",
+    "rpt": "rond-point", "rtd": "rotonde", "rte": "route", "ruet": "ruette", "ruis": "ruisseau", "rult": "ruellette",
+    "rve": "ravine", "sq": "square", "stde": "stade", "tpl": "terre-plein", "tra": "traverse",
+    "trab": "traboule", "trn": "terrain", "trt": "tertre", "tsse": "terrasse", "tun": "tunnel",
+    "vc": "voie communale", "vche": "vieux chemin", "ven": "venelle", "vge": "village", "viad": "viaduc",
+    "vil": "ville", "vla": "villa", "voy": "voyeul", "vte": "vieille route",
+}
+
+
 DATA = freeze(
     {
         "fraction_denominators": ("1000",),
@@ -537,6 +578,7 @@ DATA = freeze(
         "currencies": {"EUR": EURO, "USD": DOLLAR, "GBP": POUND, "CHF": FRANC, "CAD": CANADIAN},
         "percent": {"signs": ["%", "‰", "%o"], "position": "after", "word": "pour cent", "permille_word": "pour mille"},
         "units": UNITS,
+        "spaced_unit_symbols": ["s"],
         "symbols": {"%": "percent", "‰": "percent", "$": "money", "£": "money", "€": "money"},
         "operators": {"+": "plus", "−": "moins", "×": "fois", "÷": "divisé par", "=": "égale"},
         "color_words": ["couleur", "couleurs", "teinte", "teintes", "coloris", "rgb", "hexadécimal"],
@@ -786,6 +828,8 @@ DATA = freeze(
         "sentence_final": ["etc.", "env.", "av. J.-C.", "apr. J.-C.", "ap. J.-C."],
         "pronoun_titles": ["Me"],
         "street_titles": ["bd"],
+        "address_position": "first",
+        "address_suffixes": STREET_TYPES,
         "title_exceptions": ["Me Too"],
         "number_abbreviations": {
             "n°": "numéro",
@@ -1629,95 +1673,6 @@ class FrenchPercent(Percent):
 
 
 @dataclass(frozen=True)
-class Year:
-    """A year from 1000 to 2099 (design section 4.2): after a year word, as in `en 1984`; two years that a range
-    mark joins, the lower one first, as in `1939-1945`, or a year and a higher two-digit end after a year word, as
-    in `en 1939-45`; and a number that a link joins to a year, as in `en 1066 et 1215`. A comma alone links only
-    inside a list that a link word ends, as in `en 1066, 1215 et 1415`.
-
-    A count read as a year is wrong, so the follower of a linked list decides for all its years, and a range is
-    one link of a list. A lowercase word that is not in `function_words` blocks them, as in `en 1234 étapes`, and
-    so do a unit of the units table in any case, an operator and a dimension mark, as in `en 2048 Mo` and
-    `en 1920 × 1080`. The rule is the year rule of `en.py`, read with the French tables."""
-    name: str = "year"
-    form: Form = Form.YEAR
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        return join_ranges(self._years(text, tokens, request), text, request)
-
-    def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        data = request.data
-        year_words = frozenset(data["year_words"])
-        function_words = frozenset(data["function_words"])
-        marks = frozenset(data["range_marks"])
-        units = frozenset(unit.lower() for unit in data["units"])
-        signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
-        word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens)
-        breaks = clause_breaks(text)
-        numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
-                   and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
-
-        def year(number: Number) -> bool:
-            return number.end - number.start == 4 and 1000 <= int(number.integer) <= 2099
-
-        def after_year_word(number: Number) -> bool:
-            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            return bool(before) and before[0].lower() in year_words
-
-        def free(end: int) -> bool:
-            start = end
-            while start < len(text) and text[start].isspace():
-                start += 1
-            if start in (end, len(text)):
-                return True
-            stop = start
-            while stop < len(text) and not text[stop].isspace():
-                stop += 1
-            follower = text[start:stop].rstrip(".,;:!?)")
-            if (text[start] in signs and not text[start].isalpha()) or follower.lower() in units:
-                return False
-            stop = start
-            while stop < len(text) and text[stop].isalpha():
-                stop += 1
-            word = text[start:stop]
-            return not word.islower() or word in function_words
-
-        claimed = {}
-        partners = {}
-        for first, second in zip(numbers, numbers[1:]):
-            if not (year(first) and text[first.end:second.start] in marks):
-                continue
-            if year(second) and int(first.integer) < int(second.integer):
-                claimed |= {first: first.integer, second: second.integer}
-                partners |= {first: second, second: first}
-            elif (second.end - second.start == 2 and int(first.integer) % 100 < int(second.integer)
-                  and after_year_word(first)):
-                claimed |= {first: first.integer, second: first.integer[:2] + second.integer}
-                partners |= {first: second, second: first}
-        chains: list[list[Number]] = []
-        for number in numbers:
-            if not (year(number) or number in claimed):
-                continue
-            gap = text[chains[-1][-1].end:number.start] if chains else ""
-            if chains and (gap == ", " or word_link.fullmatch(gap) or partners.get(number) is chains[-1][-1]):
-                chains[-1].append(number)
-            elif number in claimed or after_year_word(number):
-                chains.append([number])
-        for chain in chains:
-            while len(chain) > 1 and text[chain[-2].end:chain[-1].start] == ", ":
-                chain.pop()
-            if free(chain[-1].end):
-                claimed |= {number: number.integer for number in chain if number not in claimed}
-            else:
-                for number in chain:
-                    claimed.pop(number, None)
-        for number, digits in claimed.items():
-            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
-                       recognizer=self.name)
-
-
-@dataclass(frozen=True)
 class Roman:
     """A Roman numeral, `I`, `V` and `X` only, that is a sign of an ordinal or of a number in a name.
 
@@ -2031,8 +1986,6 @@ class DateNamed:
 
 LANGUAGE = LanguageSpec(
     code="fr",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(
@@ -2088,9 +2041,6 @@ LANGUAGE = LanguageSpec(
     },
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY"}),
@@ -2102,5 +2052,5 @@ LANGUAGE = LanguageSpec(
         "default_gender": frozenset({"masculine", "feminine"}),
         "phone_regions": frozenset(PLANS),
     },
-    not_applicable=frozenset(),
+    not_applicable=frozenset(READING_OPTIONS),
 )
