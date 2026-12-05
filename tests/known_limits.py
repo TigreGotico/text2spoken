@@ -1,4 +1,4 @@
-"""The known limits of idempotency that the README lists. In each, a word of a reading becomes the key or the context
+"""The known limits of idempotency that docs/second-pass.md lists. In each, a word of a reading becomes the key or the context
 of another form on a second pass, so the second pass changes the first. Five come from the address claim of design
 section 4.5, and one from the `LETTERS` form of section 4.6. The idempotency tests exclude exactly these cases and
 nothing broader."""
