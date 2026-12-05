@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/es.md`
 see: fr.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/es.py` reads Spanish. Its number words come from `numtag`, which the base install holds.
+The file `text2spoken/lang/es.py` reads Spanish. Its number words come from `numtag`, and the words of its numeric dates from `chronologia`. The base install holds both.
 
 ## What it reads
 

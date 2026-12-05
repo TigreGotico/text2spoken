@@ -32,3 +32,15 @@ def test_an_italian_date_and_time_read_through_chronologia(tag):
     assert "chronologia.spoken" in sys.modules
 
 
+@pytest.mark.parametrize("tag, expected", [
+    ("es-ES", "Llegó el uno de mayo de dos mil veinticuatro."),
+    ("es-MX", "Llegó el primero de mayo de dos mil veinticuatro."),
+    ("es-AR", "Llegó el primero de mayo de dos mil veinticuatro."),
+    ("es-419", "Llegó el primero de mayo de dos mil veinticuatro."),
+    ("es-CL", "Llegó el primero de mayo de dos mil veinticuatro."),
+])
+def test_a_spanish_date_reads_through_chronologia(tag, expected):
+    """DPD «fecha» 2.b and «primero» 3: `uno` in Spain, `primero` in America."""
+    assert tag in parsers.CHRONOLOGIA_TAGS
+    assert normalize("Llegó el 1/5/2024.", tag) == expected
+    assert "chronologia.spoken" in sys.modules
