@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a280](https://github.com/TigreGotico/text2spoken/tree/0.0.2a280) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a279...0.0.2a280)
+
+**Merged pull requests:**
+
+- test: a guard on unfetched row sources, and strict xfails that name their issue [\#1070](https://github.com/TigreGotico/text2spoken/pull/1070) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a279](https://github.com/TigreGotico/text2spoken/tree/0.0.2a279) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a278...0.0.2a279)
@@ -306,7 +314,6 @@
 
 - test: pin the Hub regression set at af608afc [\#930](https://github.com/TigreGotico/text2spoken/pull/930) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(pt\): read D. as Dom or Dona by the name, not by noun endings [\#926](https://github.com/TigreGotico/text2spoken/pull/926) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: support table, performance, threads and troubleshooting pages [\#922](https://github.com/TigreGotico/text2spoken/pull/922) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a241](https://github.com/TigreGotico/text2spoken/tree/0.0.2a241) (2026-12-02)
 
@@ -315,10 +322,6 @@
 ## [0.0.2a240](https://github.com/TigreGotico/text2spoken/tree/0.0.2a240) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a239...0.0.2a240)
-
-**Merged pull requests:**
-
-- refactor: remove forwarders and hoist regexes in core [\#923](https://github.com/TigreGotico/text2spoken/pull/923) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a239](https://github.com/TigreGotico/text2spoken/tree/0.0.2a239) (2026-12-02)
 
