@@ -51,8 +51,8 @@ class Variety:
 @dataclass(frozen=True, eq=False, kw_only=True)
 class LanguageSpec:
     code: str
-    serves: tuple[str, ...]
-    cldr_aliases: tuple[str, ...]
+    serves: tuple[str, ...] = ()
+    cldr_aliases: tuple[str, ...] = ()
     varieties: tuple[Variety, ...]
     data: FrozenMap
     recognizers: tuple[Recognizer, ...]
@@ -63,9 +63,9 @@ class LanguageSpec:
     read through `parsers.spoken_date` and `parsers.spoken_time`."""
     genders: frozenset[GrammaticalGender]
     default_gender: GrammaticalGender | None
-    animacies: frozenset[Animacy]
-    noun_classes: frozenset[str]
-    numeral_systems: frozenset[str]
+    animacies: frozenset[Animacy] = frozenset()
+    noun_classes: frozenset[str] = frozenset()
+    numeral_systems: frozenset[str] = frozenset()
     context_words: bool
     options: Mapping[str, frozenset[str]]
     not_applicable: frozenset[str]
@@ -325,11 +325,10 @@ def core_language(code: str) -> LanguageSpec:
     import linguatag
 
     tag = linguatag.with_default_region(code)
-    bare = LanguageSpec(code=code, serves=(), cldr_aliases=(), varieties=(Variety(tag),), data=FrozenMap(),
+    bare = LanguageSpec(code=code, varieties=(Variety(tag),), data=FrozenMap(),
                         recognizers=(recognizers.LEXICON,), verbalizers={Form.LEXICON: recognizers.speak_lexicon},
-                        spellers={}, writers=(), genders=frozenset(), default_gender=None, animacies=frozenset(),
-                        noun_classes=frozenset(), numeral_systems=frozenset(), context_words=True, options={},
-                        not_applicable=frozenset(OPTIONS))
+                        spellers={}, writers=(), genders=frozenset(), default_gender=None, context_words=True,
+                        options={}, not_applicable=frozenset(OPTIONS))
     locale = cldr_locale(tag, rbnf_locales(), bare)
     writers = ["unicode-rbnf"]
     forms = numtag_forms(code)

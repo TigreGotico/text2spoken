@@ -26,7 +26,7 @@ from text2spoken.core.language import (LanguageSpec, Request, Variety, cldr_loca
 from text2spoken.core.letters import LETTERS
 from text2spoken.core.numbers import (GROUP_SPACES, SIGNS, SPACE_GROUPS, Number, declared_marks, find_numbers,
                                       group_spaces, number_marks)
-from text2spoken.core.spans import (Features, Recognizer, SpanContext, Span, Word, clause_breaks,
+from text2spoken.core.spans import (FIELDS, Features, Recognizer, SpanContext, Span, Word, clause_breaks,
                                     clause_window, context_words)
 from text2spoken.core.spellers import bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
@@ -36,7 +36,7 @@ from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_scr
                                      is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form, GrammaticalGender
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
 
 _DATE_SEPARATORS = re.compile("[/.-]")
 _PLUS_CODE = re.compile("[(]?[+] ?[(]?([0-9]+)")
@@ -708,7 +708,7 @@ class TimeClock:
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         time_words = frozenset(w.lower() for w in data.get("time_words", ()))
         time_leads = tuple(tuple(lead.split()) for lead in data.get("time_leads", ()))
@@ -976,7 +976,7 @@ class WordMeasure:
         gap = text.find(" ")
         while gap != -1:
             unit = next(units_at(text, gap + 1, request), None)
-            if unit in listed and is_bounded(text, gap + 1, gap + 1 + len(unit)):
+            if unit in listed and not text[gap - 1:gap].isdigit() and is_bounded(text, gap + 1, gap + 1 + len(unit)):
                 mention = _number_words(text, request).get(gap)
                 if mention is not None:
                     integer, _, fraction = mention.value.partition(".")
@@ -1054,12 +1054,13 @@ def _linked(text: str, end: int, marks: Sequence[str], by_start: dict[int, Numbe
     return None
 
 
-def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]]) -> tuple[Word, ...]:
+def _spoken_words(text: str, tokens: Sequence[Token], marks: Sequence[tuple[int, int, str]],
+                  memo: dict) -> tuple[Word, ...]:
     """The context words of the text, where each piece of `marks`, as the characters that `SYMBOL` reads, stands for
     its name. A sequence of such pieces that only spaces part is one word, whose text is the names, so it fills one
     slot of a window however many words the names hold."""
     if not marks:
-        return context_words(tokens)
+        return context_words(tokens, memo)
     runs: list[list[tuple[int, int, str]]] = []
     for mark in marks:
         if runs and not text[runs[-1][-1][1]:mark[0]].strip():
@@ -1277,7 +1278,7 @@ class Telephone:
         abbreviations = [(span.start, span.end, readings[span.fields["key"]])
                          for span in (Abbreviation().find(text, tokens, request) if readings else ())
                          if span.fields["key"] in readings and span.start not in symbols]
-        words = _spoken_words(text, tokens, sorted(pieces + abbreviations))
+        words = _spoken_words(text, tokens, sorted(pieces + abbreviations), request.memo)
         covered = frozenset(index for start, end, _ in pieces for index in range(start, end))
         shapes = [re.compile(shape) for shape in data.get("phone_shapes", ())]
         unit_shapes = [re.compile(shape) for shape in data.get("phone_unit_shapes", ())]
@@ -1632,6 +1633,18 @@ class Written:
         return (replace(span, keep=True) for span in self.shape.find(text, tokens, request))
 
 
+KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
+
+
+class KeptCardinal(Written):
+    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
+    form of its recognizer."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in self.shape.find(text, tokens, request):
+            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
+
+
 _KEPT_MONEY_KEYS = ("number_marks", "number_gaps", "proclitics", "case_suffixes")
 
 
@@ -1854,7 +1867,7 @@ class Year:
         listed = frozenset(symbol.lower() for symbol in data["unit_symbols" if "unit_symbols" in data else "units"])
         signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
         word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
                    and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]

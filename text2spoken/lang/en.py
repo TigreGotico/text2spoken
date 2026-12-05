@@ -833,7 +833,7 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         letter_words = frozenset(data["letter_words"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         for match in re.finditer("[IVXLCDM]+", text):
             start, end = match.span()
@@ -949,8 +949,6 @@ class DateNamed:
 
 LANGUAGE = LanguageSpec(
     code="en",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], SHARED["idiom"],
@@ -974,9 +972,6 @@ LANGUAGE = LanguageSpec(
               Form.YEAR: SPELLER},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

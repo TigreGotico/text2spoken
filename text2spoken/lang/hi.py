@@ -21,16 +21,13 @@ plain text stay as written, as for a language with no file (design section 6.1).
 """
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from dataclasses import replace
 
-from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, OrdinalStop, Written,
+from text2spoken.core.language import LanguageSpec, Variety
+from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, OrdinalStop, KeptCardinal,
                                           speak_cardinal, speak_cldr_date, speak_lexicon, speak_rbnf_decimal,
                                           written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Span
+from text2spoken.core.spans import Features
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller
-from text2spoken.core.tokens import Token
 from text2spoken.params import OPTIONS, Form, GrammaticalGender, freeze
 
 M, F = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
@@ -45,18 +42,6 @@ DATA = freeze({
     "leads": {},
 })
 
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
-
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
-
 RBNF = RbnfSpeller(cardinal={Features(): "spellout-cardinal"},
                    ordinal={Features(): "spellout-ordinal-masculine", Features(gender=M): "spellout-ordinal-masculine",
                             Features(gender=F): "spellout-ordinal-feminine"},
@@ -64,11 +49,9 @@ RBNF = RbnfSpeller(cardinal={Features(): "spellout-cardinal"},
 
 LANGUAGE = LanguageSpec(
     code="hi",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("hi-IN"),),
     data=DATA,
-    recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  RBNF_CARDINAL, RBNF_DECIMAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_cardinal, Form.DECIMAL: speak_rbnf_decimal,
@@ -77,9 +60,6 @@ LANGUAGE = LanguageSpec(
     writers=("numtag", "unicode-rbnf"),
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={"default_gender": frozenset({"masculine", "feminine"})},
     not_applicable=frozenset(OPTIONS) - {"default_gender"},

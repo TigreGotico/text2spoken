@@ -159,12 +159,12 @@ def respell(text: str, request: Request) -> str:
 
 
 def _label_letters(text: str, tokens: Sequence[Token], label_nouns: frozenset[str],
-                   names: FrozenMap) -> Iterator[tuple[int, int]]:
+                   names: FrozenMap, memo: dict) -> Iterator[tuple[int, int]]:
     """The start and end of each single capital letter right after a word of `label_nouns`, as `C` in `vitamina C`,
     which reads by its letter name (design section 4.6). A run of one letter otherwise needs a digit."""
     if not label_nouns:
         return
-    for word in context_words(tokens):
+    for word in context_words(tokens, memo):
         if word.text.lower() not in label_nouns:
             continue
         position = word.end
@@ -306,7 +306,7 @@ class Letters:
                 yield Span(start, end, Form.LETTERS, FrozenMap({"letters": written, "reading": read, "clause": clause}),
                            recognizer=self.name, keep=read == "word" and written == _parts(written)[1])
         label_nouns = frozenset(data.get("letter_label_nouns", ()))
-        for start, end in _label_letters(text, tokens, label_nouns, data.get("letter_names", FrozenMap())):
+        for start, end in _label_letters(text, tokens, label_nouns, data.get("letter_names", FrozenMap()), request.memo):
             yield Span(start, end, Form.LETTERS,
                        FrozenMap({"letters": text[start:end], "reading": "letters", "clause": ()}),
                        recognizer=self.name)
