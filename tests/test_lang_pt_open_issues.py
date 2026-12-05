@@ -10,6 +10,8 @@ def known(issue: str, why: str):
 
 
 CASES = [
+    pytest.param('CEP 01310-100.', 'pt-BR', 'CEP zero um, três um zero, cem.',
+                 id="1082-1", marks=known("1082", "a CEP reads in the groups 2-3-3")),
     pytest.param('Estamos abertos das 9.30 às 17.30 horas.', 'pt-PT', 'Estamos abertos das nove horas e trinta minutos às dezassete horas e trinta minutos.',
                  id="978-1", marks=known("978", "a time range with a written horas reads one end without its unit")),
     pytest.param('nota 9,5 L. Silva', 'pt-PT', 'nota nove vírgula cinco L. Silva',
