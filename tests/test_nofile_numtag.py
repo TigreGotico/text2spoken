@@ -65,3 +65,27 @@ def test_a_number_above_the_maximum_without_a_parser_stays_as_written():
 def test_a_say_as_ordinal_reads_through_numtag():
     """The ordinal of numtag, where the parser reads 101 as "al sutălea primul"."""
     assert normalize("101", "ro", say_as=SayAs(interpret_as="ordinal")) == "al o sută unulea"
+
+
+DECIMALS_WITH_ZEROS = [
+    ("sv", "1,50", "ett komma fem noll"),
+    ("sv", "0,05", "noll komma noll fem"),
+    ("sv", "-1,50", "minus ett komma fem noll"),
+    ("pl", "2,10", "dwa przecinek jeden zero"),
+    ("tr", "3,10", "üç virgül bir sıfır"),
+    ("tr", "1,05", "bir virgül sıfır beş"),
+    ("it", "1,80", "uno virgola otto zero"),
+    ("it", "2,00", "due virgola zero zero"),
+]
+
+
+@pytest.mark.parametrize(("lang", "text", "spoken"), DECIMALS_WITH_ZEROS)
+def test_a_decimal_reads_the_zeros_that_are_written(lang, text, spoken):
+    assert normalize(text, lang) == spoken
+
+
+@pytest.mark.parametrize(("lang", "text"), [("sv", "2,00"), ("pl", "2,00"), ("tr", "3,00"), ("sv", "-2,00"),
+                                            ("tr", "-3,00")])
+def test_a_decimal_of_a_fraction_of_zeros_stays_as_written_in_a_language_with_no_file(lang, text):
+    assert language_file(lang) is None
+    assert normalize(text, lang) == text
