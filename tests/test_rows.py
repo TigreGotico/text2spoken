@@ -69,3 +69,26 @@ def test_unfetched_sources_only_shrink():
     assert not unfetched - listed, f"rows with an unfetched source that the list lacks: {sorted(unfetched - listed)}"
     assert not listed - unfetched, f"listed ids that no longer have an unfetched source: {sorted(listed - unfetched)}"
     assert len(listed) <= LIMIT
+
+
+POLICY_ROWS = {"de": 2, "es": 10, "fr": 4, "it": 91, "pt": 11, "ru": 24}
+"""The rows that pin a decision of the library, by file. A file that is not listed has none."""
+
+
+def is_policy(source: str) -> bool:
+    return source == "policy" or source.startswith("policy:")
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_policy_rows_are_counted(code):
+    assert sum(is_policy(r["source"]) for r in rows(code)) == POLICY_ROWS.get(code, 0)
+
+
+@pytest.mark.parametrize("row", ROWS, ids=[r["id"] for r in ROWS])
+def test_source_is_policy_unfetched_or_cited(row):
+    """A policy row is no citation and no unfetched source; every other source is one or the other."""
+    source = row["source"]
+    if is_policy(source):
+        assert not UNFETCHED.search(source) and row["id"] not in UNFETCHED_IDS
+    else:
+        assert "design choice" not in source[:20].lower()
