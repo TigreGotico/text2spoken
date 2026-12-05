@@ -24,6 +24,13 @@ def test_core_recognizer_reads_the_mark(tag, written, spoken):
     assert normalize(written, tag) == spoken
 
 
+@pytest.mark.parametrize(("tag", "text"), [
+    ("es-ES", "1.º5"), ("es-ES", "0.º7"), ("gl-ES", "1.º5"), ("gl-ES", "0.º7"), ("en-US", "1st5"),
+])
+def test_a_mark_with_a_word_character_after_it_stays_as_written(tag, text):
+    assert normalize(text, tag) == text
+
+
 OWN_CLASS = {
     "da": ("Ordinal", "a full stop and a lowercase word that is no month name, with no mark"),
     "de": ("Ordinal", "a full stop after a determiner, with no mark"),
