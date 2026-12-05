@@ -20,15 +20,11 @@ language with no file (design section 6.1).
 """
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from dataclasses import replace
 
-from text2spoken.core.language import LanguageSpec, Request, Variety
-from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, Written, speak_cardinal,
+from text2spoken.core.language import LanguageSpec, Variety
+from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, KeptCardinal, speak_cardinal,
                                           speak_lexicon, written_shapes)
-from text2spoken.core.spans import FIELDS, Span
 from text2spoken.core.spellers import NumtagSpeller
-from text2spoken.core.tokens import Token
 from text2spoken.params import OPTIONS, Form, freeze
 
 DATA = freeze({
@@ -39,23 +35,11 @@ DATA = freeze({
     "leads": {},
 })
 
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
-
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
-
 LANGUAGE = LanguageSpec(
     code="kab",
     varieties=(Variety("kab-DZ"),),
     data=DATA,
-    recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  CARDINAL),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_cardinal},

@@ -49,9 +49,9 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes
-from text2spoken.core.recognizers import (LEXICON, SHARED, Cardinal, OrdinalStop, Written, numbers_in,
+from text2spoken.core.recognizers import (LEXICON, SHARED, Cardinal, OrdinalStop, KeptCardinal, numbers_in,
                                           speak_cardinal, speak_lexicon, written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller
 from text2spoken.core.tokens import Token, is_bounded
 from text2spoken.params import OPTIONS, Form, FrozenMap, freeze
@@ -69,18 +69,6 @@ DATA = freeze({
     "year_words": ["সাল", "সালে"],
     "case_suffixes": ["টি", "টা", "জন", "খানা", "খানি", "টো", "টে"],
 })
-
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
-
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
 
 @dataclass(frozen=True)
 class Year:
@@ -157,7 +145,7 @@ LANGUAGE = LanguageSpec(
     code="bn",
     varieties=(Variety("bn-BD"), Variety("bn-IN")),
     data=DATA,
-    recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  Year(), BnCardinal()),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_classified, Form.YEAR: speak_year},

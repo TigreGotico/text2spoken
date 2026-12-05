@@ -34,9 +34,9 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety
 from text2spoken.core.recognizers import (LEXICON, RBNF_CARDINAL, RBNF_DECIMAL, SHARED, DateNumeric, OrdinalStop,
-                                          Written, speak_cldr_date, speak_lexicon, speak_rbnf_cardinal,
+                                          KeptCardinal, speak_cldr_date, speak_lexicon, speak_rbnf_cardinal,
                                           speak_rbnf_decimal, written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Recognizer, Span
+from text2spoken.core.spans import Features, Recognizer, Span
 from text2spoken.core.spellers import RbnfSpeller
 from text2spoken.core.tokens import Token
 from text2spoken.params import OPTIONS, Form, freeze
@@ -58,9 +58,6 @@ class JaSpeller(RbnfSpeller):
 
 SPELLER = JaSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"},
                     decimal="spellout-cardinal")
-
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
 
 KANA_KANJI = ("CJK UNIFIED IDEOGRAPH", "CJK COMPATIBILITY IDEOGRAPH", "IDEOGRAPHIC ITERATION MARK", "HIRAGANA",
               "KATAKANA", "HALFWIDTH KATAKANA")
@@ -101,15 +98,6 @@ class JaView:
             yield span
 
 
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
-
 KEPT = (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["fraction"], OrdinalStop(bare_stop=False))
 
 
@@ -134,7 +122,7 @@ LANGUAGE = LanguageSpec(
     code="ja",
     varieties=(Variety("ja-JP"),),
     data=DATA,
-    recognizers=(LEXICON, *(JaView(Kept(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
+    recognizers=(LEXICON, *(JaView(KeptCardinal(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
                  JaView(RBNF_DECIMAL)),
     # chronologia.spoken takes over the ja-JP date when it writes ja (CHRONOLOGIA_TAGS in core/parsers.py).
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_rbnf_cardinal, Form.DECIMAL: speak_rbnf_decimal,

@@ -26,7 +26,7 @@ from text2spoken.core.language import (LanguageSpec, Request, Variety, cldr_loca
 from text2spoken.core.letters import LETTERS
 from text2spoken.core.numbers import (GROUP_SPACES, SIGNS, SPACE_GROUPS, Number, declared_marks, find_numbers,
                                       group_spaces, number_marks)
-from text2spoken.core.spans import (Features, Recognizer, SpanContext, Span, Word, clause_breaks,
+from text2spoken.core.spans import (FIELDS, Features, Recognizer, SpanContext, Span, Word, clause_breaks,
                                     clause_window, context_words)
 from text2spoken.core.spellers import bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
@@ -36,7 +36,7 @@ from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, digit_scr
                                      is_mark, is_word_char, next_visible, one_digit_set)
 from text2spoken.core.units import decimal_table, elided, joined_table, unit_table, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import FrozenMap, Form, GrammaticalGender
+from text2spoken.params import FrozenMap, Form, GrammaticalGender, freeze
 
 _DATE_SEPARATORS = re.compile("[/.-]")
 _PLUS_CODE = re.compile("[(]?[+] ?[(]?([0-9]+)")
@@ -1623,6 +1623,18 @@ class Written:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         return (replace(span, keep=True) for span in self.shape.find(text, tokens, request))
+
+
+KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
+
+
+class KeptCardinal(Written):
+    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
+    form of its recognizer."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in self.shape.find(text, tokens, request):
+            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
 
 
 _KEPT_MONEY_KEYS = ("number_marks", "number_gaps", "proclitics", "case_suffixes")
