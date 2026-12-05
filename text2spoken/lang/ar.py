@@ -424,13 +424,14 @@ class ArabicSpeller:
             return self.ovos.cardinal(digits, features, writer)
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)
-        if key not in self.cardinals:
+        text = self.cardinals.get(key)
+        if text is None:
             if len(self.cardinals) >= 4096:
                 self.cardinals.clear()
             features = replace(features, gender=key[1], case=case)
             spellings = self.numtag.spellings(str(key[0]), features, writer)
-            self.cardinals[key] = next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
-        return self.cardinals[key]
+            text = self.cardinals[key] = next((s.text for s in spellings if s.names == JOINED), spellings[0].text)
+        return text
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         writer = self._writer(request)
