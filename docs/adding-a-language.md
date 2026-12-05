@@ -244,7 +244,7 @@ pytest tests/test_rows.py -k "[id] or id-0"
 ```text output
 E           AssertionError: 16:9
 FAILED tests/test_rows.py::test_rows_cover_every_form_and_variety[id]
-1 failed, 15 passed
+1 failed, 21 passed
 ```
 
 The rows of each file must cover each form that the file declares, except `LEXICON`, and each variety. They must also hold four texts that stay as written: `16:9`, `3:16`, `#decade` and `13/13/2024`. These guard rows prove that the file does not read a ratio, a verse, a hashtag or a date that does not exist. Add to `tests/data/id.tsv`, with the form `none`:
@@ -260,7 +260,7 @@ pytest tests/test_rows.py -k "[id] or id-0"
 ```
 
 ```text output
-25 passed
+34 passed
 ```
 
 Then run the mutation test. It drops one entry of each table and checks that a row fails, which proves that each table reaches a row:
