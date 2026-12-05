@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a277](https://github.com/TigreGotico/text2spoken/tree/0.0.2a277) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a276...0.0.2a277)
+
+**Merged pull requests:**
+
+- perf: compute the context words once per call and skip three hot scans [\#1063](https://github.com/TigreGotico/text2spoken/pull/1063) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: remove the false warning-filter section of the threads page [\#1059](https://github.com/TigreGotico/text2spoken/pull/1059) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a276](https://github.com/TigreGotico/text2spoken/tree/0.0.2a276) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a275...0.0.2a276)
@@ -318,17 +327,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a236...0.0.2a237)
 
-**Merged pull requests:**
-
-- fix\(pt\): read nouns in -ã as feminine \(duas maçãs\) [\#910](https://github.com/TigreGotico/text2spoken/pull/910) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a236](https://github.com/TigreGotico/text2spoken/tree/0.0.2a236) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a235...0.0.2a236)
-
-**Merged pull requests:**
-
-- test: cite saved sources for the French gold rows [\#912](https://github.com/TigreGotico/text2spoken/pull/912) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a235](https://github.com/TigreGotico/text2spoken/tree/0.0.2a235) (2026-12-02)
 
