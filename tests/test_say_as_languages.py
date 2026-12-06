@@ -1,21 +1,16 @@
 """Say-as `digits`, `telephone`, `characters` and `ordinal` in every language that reads numbers (design section
 17.5), over forty language tags from the major language families.
 
-Each expected value comes from the writer of ovos-number-parser or from a CLDR RBNF rule set of unicode_rbnf, which
-the test calls directly, with the cited words of data/rbnf_corrections.json. No expected value comes from text2spoken
-code."""
+Each expected value comes from numtag or from a CLDR RBNF rule set of unicode_rbnf, which the test calls directly,
+with the cited words of data/rbnf_corrections.json. No expected value comes from text2spoken code."""
 import json
 import logging
-import pkgutil
 import re
 import warnings
 from pathlib import Path
 
 import numtag
-import ovos_number_parser
 import pytest
-from ovos_number_parser import pronounce_number, pronounce_ordinal
-from ovos_number_parser.util import GrammaticalGender as ParserGender
 from unicode_rbnf import RbnfEngine
 
 from unicode_rbnf.engine import NoRuleForNumberError
@@ -30,23 +25,22 @@ TAGS = ["en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", 
 """Forty-one language tags: the languages with a file, and others with and without a CLDR RBNF locale."""
 
 NO_NUMBERS = frozenset({"yo-NG", "ha-NG", "tw"})
-"""Tags with no writer of ovos-number-parser and no RBNF locale: no word for a digit, so `digits`, `telephone` and
+"""Tags with no writer of numtag and no RBNF locale: no word for a digit, so `digits`, `telephone` and
 `characters` decline to the plain reading."""
 
-NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN"}
-"""Tags whose say-as `ordinal` declines. RBNF `cy` and `is` have no ordinal rule set, and no writer reads them. The
-`bn` file reads no ordinal."""
+NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN", "uk-UA", "fa-IR", "sk-SK"}
+"""Tags whose say-as `ordinal` declines. RBNF `cy`, `is`, `uk`, `fa` and `sk` have no ordinal rule set, and no writer
+reads them. The `bn` file reads no ordinal."""
 
 LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
 """Tags whose language file has a `letter_names` table."""
 
-WRITERS = frozenset(module.name.removeprefix("numbers_") for module in pkgutil.iter_modules(ovos_number_parser.__path__)
-                    if module.name.startswith("numbers_"))
-"""The languages with a writer module of their own in ovos-number-parser."""
+WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages())
+"""The languages with a numtag writer."""
 
 AR_LECTS = frozenset({"apc"})
-"""Arabic lect codes with no writer module of their own that the `ar` writer reads. linguatag standardizes `ajp` to
-`apc` (ISO 639-3 change request 2022-006), so both read the same."""
+"""Arabic lect codes that read the number words of `ar`. linguatag standardizes `ajp` to `apc` (ISO 639-3 change
+request 2022-006), so both read the same."""
 
 
 RBNF_DIGITS = frozenset({"ca"})
@@ -78,7 +72,7 @@ def digit_word(tag: str, digit: str) -> str:
     if code(tag) == "bn":
         return BN_DIGITS[int(digit)]
     if (code(tag) in WRITERS or code(tag) in AR_LECTS) and code(tag) not in RBNF_DIGITS:
-        return pronounce_number(int(digit), tag)
+        return numtag.spell(digit, "ar" if code(tag) in AR_LECTS else code(tag))[0].text
     if digit == "0":
         names = RbnfEngine.for_language(code(tag)).rulesets
         return rbnf(tag, 0, next(name for name in ("spellout-cardinal", "spellout-cardinal-masculine",
@@ -98,25 +92,26 @@ def native_ordinal(number: int) -> str:
     return rbnf("ko-KR", number, "spellout-ordinal-native")
 
 
-def writer_ordinal(number: int, tag: str, gender: ParserGender | None = None) -> str:
-    """The ordinal of a language with no file: by numtag when the installed numtag writes ordinals for the language,
-    else by ovos-number-parser."""
-    language = tag.split("-")[0]
-    if "ordinal" in numtag.capabilities(language)["forms"]:
-        named = {"gender": NUMTAG_GENDER[gender]} if gender else {}
-        return numtag.spell(str(number), language, form="ordinal", **named)[0].text
-    spoken = pronounce_ordinal(number, tag, gender=gender) if gender else pronounce_ordinal(number, tag)
-    return " ".join(spoken.replace(",", " ").split())
+def writer_ordinal(number: int, tag: str, gender: str | None = None) -> str:
+    """The ordinal of a language with no file, by numtag."""
+    named = {"gender": gender} if gender else {}
+    return numtag.spell(str(number), tag.split("-")[0], form="ordinal", **named)[0].text
 
 
-NUMTAG_GENDER = {ParserGender.FEMININE: "feminine", ParserGender.NEUTRAL: "neuter"}
+def arabic_ordinal(number: int) -> str:
+    """The masculine ordinal of numtag, which writes none from 100."""
+    if number > 99:
+        raise NoRuleForNumberError(f"no Arabic ordinal of {number}")
+    return writer_ordinal(number, "ar", "masculine")
+
 
 ORDINALS = {
-    **{tag: lambda number, tag=tag: pronounce_ordinal(number, tag)
-       for tag in ("gl-ES", "uk-UA", "fi-FI", "hu-HU", "fa-IR", "he-IL", "sk-SK")},
     **{tag: lambda number, tag=tag: writer_ordinal(number, tag)
-       for tag in ("pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "oc-FR", "id-ID")},
-    "ar": lambda number: pronounce_ordinal(number, "ar", gender=ParserGender.MASCULINE),
+       for tag in ("gl-ES", "pl-PL", "tr-TR", "sv-SE", "cs-CZ", "ro-RO", "oc-FR", "id-ID")},
+    "fi-FI": lambda number: rbnf("fi-FI", number, "spellout-ordinal"),
+    "hu-HU": lambda number: rbnf("hu-HU", number, "spellout-ordinal"),
+    "he-IL": lambda number: rbnf("he-IL", number, "spellout-ordinal-masculine"),
+    "ar": arabic_ordinal,
     "el-GR": lambda number: rbnf("el-GR", number, "spellout-ordinal-neuter"),
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
     "hi-IN": lambda number: rbnf("hi-IN", number, "spellout-ordinal-masculine"),
@@ -124,10 +119,11 @@ ORDINALS = {
     **{tag: lambda number, tag=tag: rbnf(tag, number, "spellout-ordinal")
        for tag in ("zh-CN", "ja-JP", "sw-KE", "vi-VN", "ta-IN")},
 }
-"""The source of the ordinal of each tag that no language file reads with an ordinal verbalizer. A language with a
-writer reads through it, as it reads its cardinals; the Danish file reads its ordinals through RBNF (`da.py`). The
-Korean file reads the native ordinal (`ko.py`). The Greek file reads a number with no noun in the
-neuter (`el.py`), and the Arabic file reads its default gender, the masculine (`ar.py`). With no gender, RBNF `hi`
+"""The source of the ordinal of each tag that no language file reads with an ordinal verbalizer. A language that numtag
+writes reads through it, as it reads its cardinals; a language with no numtag ordinal reads through RBNF; the Danish
+file reads its ordinals through RBNF (`da.py`). The Korean file reads the native ordinal (`ko.py`). The Greek file
+reads a number with no noun in the neuter (`el.py`), and the Arabic file reads its default gender, the masculine
+(`ar.py`). With no gender, RBNF `hi`
 reads the masculine and RBNF `da` the common gender: neither has an ordinal rule set with no gender."""
 
 
@@ -236,18 +232,18 @@ def test_a_letter_keeps_its_combining_marks():
 @pytest.mark.parametrize("number", [1, 3, 21, 101])
 def test_a_bare_ordinal_reads_through_the_ordinal_of_the_language(tag, number):
     """W3C Note, section 3.6: "the processor will produce the best representation of the ordinal that it can". A
-    number that the rule set has no rule for, as 21 in RBNF `ta`, declines to the plain reading."""
+    number that the rule set has no rule for, as 21 in RBNF `ta`, stays as written."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         spoken = say(str(number), tag, "ordinal")
     try:
         expected = " ".join(ORDINALS[tag](number).replace(",", " ").split())
     except NoRuleForNumberError:
-        expected = normalize(str(number), tag)
+        expected = str(number)
     if any(char.isdigit() for char in expected):  # unicode-rbnf 2.5.1 writes digits for a number with no rule
-        expected = normalize(str(number), tag)
+        expected = str(number)
     assert spoken == expected
-    assert reads_again_the_same(spoken, tag)
+    assert spoken == str(number) or reads_again_the_same(spoken, tag)
 
 
 @pytest.mark.parametrize("gender,rule_set", [(GrammaticalGender.FEMININE, "spellout-ordinal-feminine"),
@@ -257,11 +253,8 @@ def test_the_default_gender_chooses_the_rbnf_ordinal_rule_set(gender, rule_set):
     assert say("3", "hi-IN", "ordinal", params) == rbnf("hi-IN", 3, rule_set)
 
 
-WRITER_GENDERED = {"pl-PL": ParserGender.FEMININE, "uk-UA": ParserGender.FEMININE, "cs-CZ": ParserGender.NEUTRAL,
-                   "ro-RO": ParserGender.FEMININE, "oc-FR": ParserGender.FEMININE}
+WRITER_GENDERED = {"pl-PL": "feminine", "cs-CZ": "neuter", "ro-RO": "feminine", "oc-FR": "feminine"}
 """Tags whose writer reads the ordinal in another gender than the masculine, and that gender."""
-
-TEXT2SPOKEN_GENDER = {ParserGender.FEMININE: GrammaticalGender.FEMININE, ParserGender.NEUTRAL: GrammaticalGender.NEUTER}
 
 
 @pytest.mark.parametrize("tag", sorted(WRITER_GENDERED))
@@ -270,11 +263,10 @@ def test_the_default_gender_chooses_the_gender_of_the_writer_ordinal(tag, number
     """Design section 17.5: a bare digit run reads through the `ORDINAL` speller "with the `default_gender` of the
     params". The expected value is the writer called with that gender."""
     gender = WRITER_GENDERED[tag]
-    params = NormalizationParams(default_gender=FrozenMap({code(tag): TEXT2SPOKEN_GENDER[gender]}))
-    writer = pronounce_ordinal if tag == "uk-UA" else writer_ordinal
-    expected = " ".join(writer(number, tag, gender=gender).replace(",", " ").split())
+    params = NormalizationParams(default_gender=FrozenMap({code(tag): GrammaticalGender(gender)}))
+    expected = " ".join(writer_ordinal(number, tag, gender).replace(",", " ").split())
     assert say(str(number), tag, "ordinal", params) == expected
-    assert say(str(number), tag, "ordinal") == " ".join(writer(number, tag).replace(",", " ").split())
+    assert say(str(number), tag, "ordinal") == " ".join(writer_ordinal(number, tag).replace(",", " ").split())
 
 
 @pytest.mark.parametrize("number, gender, expected", [
@@ -306,7 +298,7 @@ def test_a_say_as_ordinal_never_raises(tag, digits):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         spoken = say(digits, tag, "ordinal")
-    assert not any(char.isdigit() for char in spoken) or spoken == normalize(digits, tag)
+    assert not any(char.isdigit() for char in spoken) or spoken == digits
 
 
 DECLINES = [(tag, value) for value, tags in (("digits", NO_NUMBERS), ("telephone", NO_NUMBERS),
@@ -315,10 +307,10 @@ DECLINES = [(tag, value) for value, tags in (("digits", NO_NUMBERS), ("telephone
 
 
 @pytest.mark.parametrize("tag,value", DECLINES, ids=[f"{tag}-{value}" for tag, value in DECLINES])
-def test_a_language_with_no_reading_of_the_value_gives_the_plain_reading(tag, value):
+def test_a_language_with_no_reading_of_the_value_gives_the_plain_reading_and_an_ordinal_stays_as_written(tag, value):
     text = {"digits": "2024", "telephone": "912 345 678", "characters": "XK7", "ordinal": "3"}[value]
     with pytest.warns(ParameterNotHonouredWarning, match=value):
-        assert say(text, tag, value) == normalize(text, tag)
+        assert say(text, tag, value) == (text if value == "ordinal" else normalize(text, tag))
 
 
 def test_the_declining_languages_are_exactly_the_listed_ones():

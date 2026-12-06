@@ -73,11 +73,11 @@ Each written form has a `Form` value. `NormalizationParams().forms` holds every 
 
 ## A language with no file
 
-A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language that `numtag` writes with no ordinal form reads no ordinal. A language that `ovos-number-parser` writes with a module of its own and `numtag` does not write reads the words of that module. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude: the Serbian ordinal rules end at 400, so a say-as ordinal of 1000 or more gives the plain reading. A few languages with a module stay on the CLDR rules while the module reads a class of numbers worse. `RBNF_HELD` in `text2spoken/core/spellers.py` names them and the class. A language with neither reads only the lexicon.
+A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language that `numtag` writes with no ordinal form reads no ordinal. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude: the Serbian ordinal rules end at 400, so a say-as ordinal of 1000 or more gives the plain reading. A language with neither reads only the lexicon: Frisian reads no number. A CLDR rule set with no ordinal rule set gives no ordinal, so a say-as ordinal in Estonian, Persian, Slovak, Slovenian or Ukrainian stays as written, with a warning.
 
 A number reads in the decimal mark and the group mark that CLDR gives the locale, for the digits of each script. Each mark has one role in a locale, so `1.234` is one thousand two hundred and thirty-four in Turkish and `3,500` is three and a half in Norwegian Bokmål. Where the CLDR number pattern of the locale has a second group size, as `#,##,##0.###` in Hindi, Tamil and Indian English, `1,00,000` is one number. Groups of three read there too.
 
-The owner of the number words reads a decimal: `numtag`, `ovos-number-parser`, or the `x.x` rule of the CLDR spell-out rules. `ovos-number-parser` says the decimal mark of Ukrainian and Azerbaijani with the word for a full stop, where these locales write a comma, so `RBNF_HELD_DECIMALS` reads their decimals through the CLDR rules. A fraction of zeros, as in `3.0`, stays as written too, because each owner reads it as the integer, without the zeros.
+The owner of the number words reads a decimal: `numtag` or the `x.x` rule of the CLDR spell-out rules. A fraction of zeros, as in `3.0`, stays as written too, because each owner reads it as the integer, without the zeros.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -94,25 +94,25 @@ A minus before a number reads when its owner has a word for it. A hyphen between
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `-5` | `uk` | мінус п'ять |
+| `-5` | `uk` | мінус пʼять |
 | `-3.5` | `hi` | ऋण तीन दशमलव पाँच |
-| `сьогодні -5 градусів` | `uk` | сьогодні мінус п'ять градусів |
-| `код A-5` | `uk` | код A-п'ять |
+| `сьогодні -5 градусів` | `uk` | сьогодні мінус пʼять градусів |
+| `код A-5` | `uk` | код A-пʼять |
 | `знижка -5%` | `uk` | stays as written |
 | `від 5 -10 градусів` | `uk` | stays as written |
 | `Баланс: -50 €` | `uk` | stays as written |
 | `температура -1 000 градусів` | `uk` | stays as written |
 
-A language with no file reads no noun genders. A number before a noun takes the default form of `numtag` or `ovos-number-parser`, or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
+A language with no file reads no noun genders. A number before a noun takes the default form of `numtag`, or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
 
-SSML `say-as` markup reads more forms in a language with no file, because the markup gives the evidence (see [API, say_as](api.md#say_as)). `digits` and `telephone` read each digit by its cardinal from the same owner, and `characters` keeps each letter alone, as written. `ordinal` reads the ordinal of `numtag` where it has an ordinal form, else the ordinal of the module, or the CLDR rule set `spellout-ordinal`, else `spellout-ordinal-masculine`, else `spellout-ordinal-common`. Where `numtag` or the module reads the ordinal in more than one gender, as for Polish, or CLDR has an ordinal rule set for more than one gender, as for Hindi, `default_gender` chooses the gender:
+SSML `say-as` markup reads more forms in a language with no file, because the markup gives the evidence (see [API, say_as](api.md#say_as)). `digits` and `telephone` read each digit by its cardinal from the same owner, and `characters` keeps each letter alone, as written. `ordinal` reads the ordinal of `numtag` where it has an ordinal form, else the CLDR rule set `spellout-ordinal`, else `spellout-ordinal-masculine`, else `spellout-ordinal-common`. Where `numtag` reads the ordinal in more than one gender, as for Polish, or CLDR has an ordinal rule set for more than one gender, as for Hindi, `default_gender` chooses the gender:
 
 ```python
 >>> from text2spoken import SayAs, normalize
 >>> normalize("912 345 678", "uk", say_as=SayAs(interpret_as="telephone"))
-"дев'ять один два три чотири п'ять шість сім вісім"
->>> normalize("3", "uk", say_as=SayAs(interpret_as="ordinal"))
-'третій'
+'девʼять один два три чотири пʼять шість сім вісім'
+>>> normalize("3", "fi", say_as=SayAs(interpret_as="ordinal"))
+'kolmas'
 >>> normalize("3", "hi", say_as=SayAs(interpret_as="ordinal"))
 'तीसरा'
 >>> from text2spoken import FrozenMap, GrammaticalGender, NormalizationParams
@@ -128,8 +128,6 @@ A `date` reads through `chronologia.spoken` when chronologia writes the tag, as 
 'dziewiątego listopada dwa tysiące dwudziestego szóstego roku'
 >>> normalize("2026-11-09", "cs", say_as=SayAs(interpret_as="date"))
 'devátého listopadu dva tisíce dvacet šest'
->>> normalize("2026-11-09", "uk", say_as=SayAs(interpret_as="date"))
-"дев'яте листопада дві тисячі двадцять шостого року"
 >>> normalize("09/11/2026", "da", say_as=SayAs(interpret_as="date", format="dmy"))
 'niende november to tusind og seksogtyve'
 ```

@@ -7,14 +7,13 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache, lru_cache
 from importlib.resources import files
 from typing import TYPE_CHECKING, Protocol
 
-from text2spoken.core import parsers
 from text2spoken.core.language import cldr_locale, language_file, rbnf_locales, resolve
 from text2spoken.core.spans import Features
 from text2spoken.errors import DeclinedReading
@@ -59,7 +58,7 @@ class NumberSpeller(Protocol):
 
 DIGIT_BOUND = 308
 """The longest run of digits that a speller reads. A float holds an integer part of 308 digits, so the decimal path
-reads no more. RBNF reads at most 17 digits in `en`, and ovos-number-parser names numbers up to 312 digits in `en`.
+reads no more. RBNF reads at most 17 digits in `en`.
 The bound is below 640, the lowest integer string limit that Python lets a process set, so `int()` reads every run
 under the bound in every environment, and the output does not depend on `sys.int_max_str_digits`. Leading zeros do
 not count: they are stripped before the check and before `int()`."""
@@ -85,119 +84,6 @@ def _integer(digits: str) -> int:
         raise DeclinedReading(f"{len(_significant(digits))} digits pass the bound of {DIGIT_BOUND} digits that a "
                               "speller reads")
     return value
-
-
-class OvosNumberSpeller:
-    """ovos-number-parser, for a language and form where its output is right.
-
-    The refusals of ovos-number-parser decline the span (design section 5.4): a language or a form that it does
-    not read (`NotImplementedError`), a number too large for it (`OverflowError`) and an empty reading. A run past
-    DIGIT_BOUND also declines, and so does a decimal that a float does not hold exactly, because ovos-number-parser
-    reads a decimal from a float. Any other error raises."""
-
-    def __init__(self, gender_arg: Mapping[GrammaticalGender, str]):
-        self.gender_arg = dict(gender_arg)
-
-    def _kwargs(self, features: Features, request: Request) -> dict:
-        kwargs = {}
-        if features.gender is not None:
-            kwargs["gender"] = parsers.GrammaticalGender(self.gender_arg[features.gender])
-        if request.params.scale is not None:
-            kwargs["scale"] = parsers.Scale(request.params.scale)
-        if features.case is not None:
-            kwargs["case"] = features.case
-        return kwargs
-
-    @staticmethod
-    def _read(form: str, size: str, request: Request, pronounce: Callable[[], str]) -> str:
-        try:
-            text = pronounce()
-        except NotImplementedError as error:
-            raise DeclinedReading(f"ovos-number-parser reads no {form} of {size} in {request.tag}: {error}") from error
-        except OverflowError as error:
-            raise DeclinedReading(f"ovos-number-parser reads no {form} of {size}: {error}") from error
-        spoken = words(text) if text else ""
-        if not spoken:
-            raise DeclinedReading(f"ovos-number-parser gives an empty {form} of {size} in {request.tag}")
-        return spoken
-
-    def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        number, kwargs = _integer(digits), self._kwargs(features, request)
-        return self._read("cardinal", f"{len(digits)} digits", request,
-                          lambda: parsers.pronounce_number(number, request.tag, **kwargs))
-
-    def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """The cardinal of minus the number. Zero declines, and so does a reading that has no word more than the
-        reading of the number, because then the sign is not read."""
-        number = _integer(digits)
-        if number == 0:
-            raise DeclinedReading("minus zero has no sign word")
-        kwargs = self._kwargs(features, request)
-        spoken = self._read("cardinal", f"-{len(digits)} digits", request,
-                            lambda: parsers.pronounce_number(-number, request.tag, **kwargs))
-        if len(spoken.split()) <= len(self.cardinal(digits, features, request).split()):
-            raise DeclinedReading(f"ovos-number-parser reads no minus in {request.tag}")
-        return spoken
-
-    def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        """The ordinal of the number. Three more refusals of the writer decline: a `ValueError`, which several writers
-        raise for the ordinal of zero, as "Greek ordinals start at 1", a reading that holds a digit, which some
-        writers return past a number of digits, and the cardinal of the number, as Turkish "iki yüz" for 200."""
-        number, kwargs = _integer(digits), self._kwargs(features, request)
-        try:
-            spoken = self._read("ordinal", f"{len(digits)} digits", request,
-                                lambda: parsers.pronounce_ordinal(number, request.tag, **kwargs))
-        except DeclinedReading:
-            raise
-        except ValueError as error:
-            raise DeclinedReading(f"ovos-number-parser reads no ordinal of {len(digits)} digits in {request.tag}: "
-                                  f"{error}") from error
-        if any(char.isdigit() for char in spoken):
-            raise DeclinedReading(f"ovos-number-parser gives digits for the ordinal of {len(digits)} digits in "
-                                  f"{request.tag}")
-        if spoken == self.cardinal(digits, features, request):
-            raise DeclinedReading(f"ovos-number-parser gives the cardinal for the ordinal of {len(digits)} digits in "
-                                  f"{request.tag}")
-        return spoken
-
-    def year(self, digits: str, features: Features, request: Request) -> str:
-        return self.cardinal(digits, features, request)
-
-    def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
-        value, kwargs = self._float(integer, fraction), self._kwargs(features, request)
-        return self._read("decimal", f"{len(integer)}.{len(fraction)} digits", request,
-                          lambda: parsers.pronounce_number(value, request.tag, places=len(fraction), **kwargs))
-
-    def negative_decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
-        """The decimal of minus the number. A reading that has no word more than the reading of the number
-        declines, because then the sign is not read."""
-        value, kwargs = self._float(integer, fraction), self._kwargs(features, request)
-        spoken = self._read("decimal", f"-{len(integer)}.{len(fraction)} digits", request,
-                            lambda: parsers.pronounce_number(-value, request.tag, places=len(fraction), **kwargs))
-        if len(spoken.split()) <= len(self.decimal(integer, fraction, features, request).split()):
-            raise DeclinedReading(f"ovos-number-parser reads no minus in {request.tag}")
-        return spoken
-
-    @staticmethod
-    def _float(integer: str, fraction: str) -> float:
-        significant = len(_significant(integer))
-        if significant > DIGIT_BOUND:
-            raise DeclinedReading(f"{significant} integer digits pass the bound of {DIGIT_BOUND} digits that a "
-                                  "speller reads")
-        written = f"{integer or '0'}.{fraction}"
-        value = float(written)
-        # ovos-number-parser rounds a float through str(value), and its shared engine reads int(value) as the
-        # integer part, so both must give the written number.
-        if Decimal(str(value)) != Decimal(written) or int(value) != _integer(integer or "0"):
-            raise DeclinedReading("ovos-number-parser reads a float, and no float holds the decimal of "
-                                  f"{len(integer)}.{len(fraction)} digits exactly")
-        return value
-
-    def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
-        scale = parsers.Scale(request.params.scale) if request.params.scale is not None else None
-        written = f"{_integer(numerator)}/{_integer(denominator)}"
-        return self._read("fraction", f"{len(numerator)}/{len(denominator)} digits", request,
-                          lambda: parsers.pronounce_fraction(written, request.tag, scale=scale))
 
 
 class NumtagSpeller:
@@ -285,23 +171,6 @@ def numtag_forms(code: str) -> Mapping[str, Mapping] | None:
     if code not in numtag.writer_languages():
         return None
     return numtag.capabilities(code)["forms"]
-
-
-RBNF_HELD = frozenset({
-    "sk",  # thousands 2000 to 2999: "dva tisíce", where Wiktionary writes "dvetisíc" and RBNF keeps "dve"
-})
-"""Languages with a writer of their own in ovos-number-parser that a language with no file still reads through
-RBNF, because the writer reads a class of numbers worse than RBNF. The comment of each names the class. A language
-leaves the set when text2spoken takes the floor of the parser release that fixes the class. Where RBNF reads a class
-wrong too, the side with the narrower class wins: sl reads through the writer, which misreads 2000 to 2999, because
-RBNF misreads every number from 21 to 99."""
-
-RBNF_HELD_DECIMALS = frozenset({
-    "az",  # "bir nöqtə beş"; Wiktionary, nöqtə: "period", "dot", "full stop"; az.xml x.x: ←← tam →→
-    "uk",  # "один крапка п'ять"; Wiktionary, крапка: "full stop, period"; uk.xml x.x: ←← кома →→
-})
-"""Writer languages whose writer says the decimal comma of CLDR 49 with the word for a full stop. Their decimals read
-through the RBNF `x.x` rule, or stay as written with no RBNF locale, until the parser writes the comma word."""
 
 
 @lru_cache(maxsize=None)
@@ -461,24 +330,18 @@ CARDINAL_RULE_SETS = ("spellout-cardinal", "spellout-cardinal-masculine", "spell
 
 @lru_cache(maxsize=128)
 def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | None:
-    """The cardinal of each digit from 0 to 9 by numtag for a language with no file that it writes, else by the
-    writer of ovos-number-parser for the language, else by the CLDR RBNF rule set `spellout-numbering`. UTS #35,
-    Part 3, "Rule-Based Number Formatting", names that rule set
+    """The cardinal of each digit from 0 to 9 by numtag for a language that it writes, else by the CLDR RBNF rule set
+    `spellout-numbering`. UTS #35, Part 3, "Rule-Based Number Formatting", names that rule set
     "the default used when there is no context for the number. Usually this is used for counting without reference
     to a noun". Zero reads as the plain cardinal of the locale reads 0: the `zh` rule set `spellout-numbering` writes
-    the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
-    digit."""
-    if language_file(language.code) is None and numtag_forms(language.code) is not None:
+    the digit sign 〇, and its cardinal writes the word 零. A tag that numtag does not write, as a spoken lect of
+    Arabic, reads the words of its language code. None when neither reads all ten, or a reading holds a digit."""
+    if numtag_forms(language.code) is not None:
         from numtag import UnsupportedLanguageError, spell
         try:
             spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
         except UnsupportedLanguageError:
-            return None
-    elif language.code in parsers.NUMBER_PARSER_LANGUAGES:
-        try:
-            spoken = tuple(words(str(parsers.pronounce_number(digit, tag))) for digit in range(10))
-        except (NotImplementedError, ValueError):
-            return None
+            spoken = tuple(words(spell(str(digit), language.code)[0].text) for digit in range(10))
     else:
         locale = cldr_locale(tag, rbnf_locales(), language)
         engine = None if locale is None else rbnf_engine(locale)

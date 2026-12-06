@@ -131,8 +131,8 @@ def test_the_whole_part_of_a_kept_mixed_number_is_no_amount_in_a_second_pass():
 
 
 DECLINING = ["ar", "ru-RU", "eu-ES", "sv-SE", "pl-PL", "fi-FI", "tr-TR", "ja-JP", "da-DK"]
-"""Language files that give no reading of a mixed number, and languages with no file, which read through RBNF or
-ovos-number-parser."""
+"""Language files that give no reading of a mixed number, and languages with no file, which read through numtag
+or RBNF."""
 
 
 @pytest.mark.parametrize("lang", DECLINING)

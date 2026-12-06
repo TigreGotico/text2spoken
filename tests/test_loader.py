@@ -133,11 +133,10 @@ def test_a_language_with_no_file_reads_the_cardinals_next_to_a_kept_form():
 
 
 # A language with no file reads a minus through the owner of its number words (design section 6.1). Expected
-# words: ovos-number-parser writes uk and bg, with the words of the English Wiktionary, Module:number list/data/uk
-# (5 п'ять, 21 двадцять один) and /bg (3 три, 5 пет, 10 десет, 12 дванадесет); "мінус" and "минус" are the minus
-# words of the uk.xml and bg.xml rules of CLDR too.
+# words: the uk.xml and bg.xml rules of CLDR 49 (uk 5 пʼять with U+02BC, 21 двадцять один, "мінус"; bg 3 три, 5 пет,
+# 10 десет, 12 дванайсет, "минус").
 NO_FILE_MINUS = [
-    ("uk-UA", "сьогодні -5 дуже", "сьогодні мінус п'ять дуже"),
+    ("uk-UA", "сьогодні -5 дуже", "сьогодні мінус пʼять дуже"),
     ("uk", "Було \u221221.", "Було мінус двадцять один."),
     ("bg", "Днес -5 градуса", "Днес минус пет градуса"),
     ("bg-BG", "Температура (\u22123)", "Температура (минус три)"),
@@ -148,15 +147,15 @@ NO_FILE_MINUS = [
 # dash can mark a range or a code: the number before it stays as written too, so that a second pass reads the
 # same. A number grouped with a space that is no group mark of the locale, as in `-1 000`, stays as written whole.
 # A minus next to a currency symbol leaves the money form, which a language with no file keeps as written. RBNF has
-# no word for minus zero, and zu.xml has no -x rule. Each number that reads takes its word from ovos-number-parser:
-# 5 п'ять, as the English Wiktionary writes.
+# no word for minus zero, and zu.xml has no -x rule. Each number that reads takes its word from RBNF:
+# 5 пʼять.
 NO_FILE_KEPT_MINUS = [
     ("uk-UA", "з 5-10 градусів", "з 5-10 градусів"),
-    ("uk-UA", "код A-5", "код A-п'ять"),
+    ("uk-UA", "код A-5", "код A-пʼять"),
     ("uk-UA", "знижка -5%", "знижка -5%"),
     ("uk-UA", "температура -0 градусів", "температура -0 градусів"),
     ("uk-UA", "від 5 -10 градусів", "від 5 -10 градусів"),
-    ("uk-UA", "розділи 5--10", "розділи п'ять--10"),
+    ("uk-UA", "розділи 5--10", "розділи пʼять--10"),
     ("uk-UA", "тел. 333 -1234567", "тел. 333 -1234567"),
     ("uk-UA", "температура -1 000 градусів", "температура -1 000 градусів"),
     ("bg-BG", "Температура -1 000 градуса", "Температура -1 000 градуса"),
@@ -167,16 +166,16 @@ NO_FILE_KEPT_MINUS = [
 # A line break or a tab groups no digits: the minus at the end of a line reads, and so does the number of the next
 # line. A minus at the start of a line reads, as in a language file. The no-break space is the group mark of uk in
 # CLDR 49 (numbers.json, symbols-numberSystem-latn), so `-10\u00a0000` is one number. Words of the English
-# Wiktionary, Module:number list/data/bg (5 пет, 3 три, 10 десет, 12 дванадесет), /uk (5 п'ять, 3 три, 10 десять,
+# Wiktionary, Module:number list/data/bg (5 пет, 3 три, 10 десет, 12 дванайсет), /uk (5 пʼять, 3 три, 10 десять,
 # 10000 десять тисяч) and /pl (5 pięć, 3 trzy).
 NO_FILE_LINE_BREAKS = [
-    ("uk-UA", "Оцінка: -5\n10 студентів прийшли", "Оцінка: мінус п'ять\nдесять студентів прийшли"),
-    ("uk-UA", "сьогодні -5\n3 яблука", "сьогодні мінус п'ять\nтри яблука"),
-    ("uk-UA", "сьогодні -5\t10", "сьогодні мінус п'ять\tдесять"),
+    ("uk-UA", "Оцінка: -5\n10 студентів прийшли", "Оцінка: мінус пʼять\nдесять студентів прийшли"),
+    ("uk-UA", "сьогодні -5\n3 яблука", "сьогодні мінус пʼять\nтри яблука"),
+    ("uk-UA", "сьогодні -5\t10", "сьогодні мінус пʼять\tдесять"),
     ("pl-PL", "dziś -5\n3 jabłka", "dziś minus pięć\ntrzy jabłka"),
     ("bg-BG", "Оценка: -5\n10 души", "Оценка: минус пет\nдесет души"),
     ("bg-BG", "днес -5\n\n3 ябълки", "днес минус пет\n\nтри ябълки"),
-    ("bg-BG", "-5\n\n12 души", "минус пет\n\nдванадесет души"),
+    ("bg-BG", "-5\n\n12 души", "минус пет\n\nдванайсет души"),
     ("uk-UA", "-3 яблука", "мінус три яблука"),
     ("uk-UA", "Список:\n  -3 яблука", "Список:\n  мінус три яблука"),
     ("uk-UA", "борг -10\u00a0000 гривень", "борг мінус десять тисяч гривень"),
@@ -200,7 +199,7 @@ def test_a_language_with_no_file_reads_the_minus_of_rbnf(tag, text, expected):
 # In ast the full stop groups (CLDR 49 numbers.json, `symbols-numberSystem-latn` group `.`), so `3.5` is no number.
 # A minus and digits after a number and a space may mark a range or a code, as in `5 -10`, so the number before them
 # stays as written too, whether or not a number of the locale covers the digits. A minus at the start of the next
-# line is no range, and neither is a minus before a letter, so `5` reads there; ovos-number-parser owns the word.
+# line is no range, and neither is a minus before a letter, so `5` reads there.
 NO_FILE_NUMBER_BEFORE_MINUS = [
     ("ast-ES", "5 -3.5", "5 -3.5"),
     ("ast-ES", "de 5 \u22123.5 graos", "de 5 \u22123.5 graos"),
@@ -214,9 +213,7 @@ NO_FILE_NUMBER_BEFORE_MINUS = [
 
 @pytest.mark.parametrize(("tag", "text", "expected"), NO_FILE_NUMBER_BEFORE_MINUS)
 def test_a_number_before_a_minus_and_digits_stays_as_written(tag, text, expected):
-    from ovos_number_parser import pronounce_number
-
-    expected = expected.replace("{5}", pronounce_number(5, tag))
+    expected = expected.replace("{5}", _numtag_words("ast", "5"))
     assert normalize(text, tag) == expected
     assert normalize(expected, tag) == expected
 
@@ -246,6 +243,11 @@ NO_FILE_RBNF_DECIMALS = [
     ("lt-LT", "lt", "spellout-cardinal-masculine", ","),
     ("am-ET", "am", "spellout-cardinal", "."),
     ("af-ZA", "af", "spellout-cardinal", ","),
+    ("fa-IR", "fa", "spellout-cardinal", "."),
+    ("he-IL", "he", "spellout-cardinal-masculine", "."),
+    ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
+    ("hu-HU", "hu", "spellout-cardinal", ","),
+    ("sl-SI", "sl", "spellout-cardinal-masculine", ","),
 ]
 
 
@@ -283,36 +285,17 @@ def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag
     assert normalize(text, tag) == expected
 
 
-# Languages with no file that ovos-number-parser writes, with the decimal mark of CLDR 49: (tag, mark).
-NO_FILE_PARSER_DECIMALS = [("nb-NO", ","), ("fa-IR", "."), ("tr-TR", ","), ("pl-PL", ","), ("he-IL", "."),
-                           ("sv-SE", ","), ("fy-NL", ",")]
-
-
-@pytest.mark.parametrize(("tag", "mark"), NO_FILE_PARSER_DECIMALS)
-def test_a_language_with_no_file_reads_a_minus_and_a_decimal_through_the_parser(tag, mark):
-    """The parser owns the number words of these languages (design section 6.1), so the expected words are its own
-    reading of the number, called directly."""
-    from ovos_number_parser import pronounce_number
-
-    assert normalize("-5", tag) == " ".join(pronounce_number(-5, tag).split())
-    assert normalize(f"3{mark}5", tag) == " ".join(pronounce_number(3.5, tag, places=1).split())
-    assert normalize(f"-3{mark}5", tag) == " ".join(pronounce_number(-3.5, tag, places=1).split())
-
-
-def test_a_held_language_reads_decimals_through_rbnf():
+def test_slovak_reads_decimals_through_rbnf():
     from text2spoken.core.language import select
-    from text2spoken.core.spellers import RBNF_HELD, RbnfSpeller
+    from text2spoken.core.spellers import RbnfSpeller
 
-    assert RBNF_HELD == {"sk"}
-    for code in RBNF_HELD:
-        spellers = select(code)[1].spellers
-        assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
+    spellers = select("sk")[1].spellers
+    assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
 
 
 # A say-as `cardinal` reads a decimal in the CLDR mark of the locale, as a text with no say-as does. The mark of sw
 # is the full stop, so `3,5` stays as written in sw-TZ.
-SAY_AS_DECIMALS = [("sv-SE", "3,5"), ("nb-NO", "3,5"), ("af-ZA", "3,5"),
-                   ("sw-TZ", "3.5"), ("fy-NL", "3,5")]
+SAY_AS_DECIMALS = [("sv-SE", "3,5"), ("nb-NO", "3,5"), ("af-ZA", "3,5"), ("sw-TZ", "3.5")]
 
 
 @pytest.mark.parametrize(("tag", "text"), SAY_AS_DECIMALS)
@@ -324,13 +307,13 @@ def test_a_say_as_cardinal_reads_a_decimal_of_a_language_with_no_file(tag, text)
     assert normalize(text, tag, say_as=SayAs(interpret_as="cardinal")) == expected
 
 
-def _parser_words(tag: str, number: str) -> str:
-    """ovos-number-parser called directly, with as many places as the written fraction has digits."""
-    from ovos_number_parser import pronounce_number
+def _numtag_words(code: str, number: str) -> str:
+    """numtag called directly, with as many places as the written fraction has digits."""
+    from numtag import spell
 
     places = len(number.partition(".")[2])
-    value = float(number) if places else int(number)
-    return " ".join(pronounce_number(value, tag, places=places).split())
+    kwargs = {"decimals": "digits", "places": places} if places else {}
+    return " ".join(spell(number, code, **kwargs)[0].text.replace(",", " ").split())
 
 
 # The marks of each locale come from CLDR 49 numbers.json, `symbols-numberSystem-latn`. hi writes 3,500 (group `,`),
@@ -347,11 +330,11 @@ NO_FILE_MARKS = [
     ("vi-VN", "1.234.567", _rbnf_words("vi", "spellout-cardinal", "1234567")),
     ("vi-VN", "1.234", _rbnf_words("vi", "spellout-cardinal", "1234")),
     ("vi-VN", "10.000", _rbnf_words("vi", "spellout-cardinal", "10000")),
-    ("nb-NO", "3,500", _parser_words("nb-NO", "3.500")),
-    ("nb-NO", "2,500", _parser_words("nb-NO", "2.500")),
+    ("nb-NO", "3,500", _numtag_words("nb", "3.500")),
+    ("nb-NO", "2,500", _numtag_words("nb", "2.500")),
     ("nb-NO", "3.5", "3.5"),
-    ("tr-TR", "1.234", _parser_words("tr-TR", "1234")),
-    ("tr-TR", "10.000", _parser_words("tr-TR", "10000")),
+    ("tr-TR", "1.234", _numtag_words("tr", "1234")),
+    ("tr-TR", "10.000", _numtag_words("tr", "10000")),
     ("hi-IN", "3.0", "3.0"),
     ("nb-NO", "3,0", "3,0"),
     ("hi-IN", "03.5", "03.5"),
@@ -393,10 +376,8 @@ def test_a_number_reads_in_the_secondary_grouping_of_its_locale(tag, text, expec
     assert normalize(expected, tag) == expected
 
 
-# ovos-number-parser says the decimal mark of uk and az with the word for a full stop, where CLDR 49 gives
-# each the decimal comma: English Wiktionary, крапка "full stop, period", nöqtə "period", "dot", "full stop".
-# `RBNF_HELD_DECIMALS` reads their decimals through the x.x rule of RBNF: uk.xml `←← кома →→`,
-# az.xml `←← tam →→`.
+# CLDR 49 gives uk and az the decimal comma, and RBNF reads their decimals through the x.x rule: uk.xml
+# `←← кома →→`, az.xml `←← tam →→`.
 HELD_DECIMALS = [
     ("uk-UA", "1,5", _rbnf_words("uk", "spellout-cardinal-masculine", "1.5")),
     ("az-AZ", "1,5", _rbnf_words("az", "spellout-cardinal", "1.5")),
@@ -404,40 +385,20 @@ HELD_DECIMALS = [
 
 
 @pytest.mark.parametrize(("tag", "text", "expected"), HELD_DECIMALS)
-def test_a_decimal_that_the_parser_reads_with_the_full_stop_word_reads_through_rbnf(tag, text, expected):
+def test_a_decimal_of_uk_and_az_reads_through_the_x_x_rule_of_rbnf(tag, text, expected):
     assert normalize(text, tag) == expected
     assert normalize(expected, tag) == expected
-
-
-def test_a_held_decimal_language_reads_its_cardinals_through_the_parser():
-    from text2spoken.core.spellers import RBNF_HELD_DECIMALS, OvosNumberSpeller
-
-    assert RBNF_HELD_DECIMALS == {"az", "uk"}
-    for code in RBNF_HELD_DECIMALS:
-        assert isinstance(select(code)[1].spellers[Form.CARDINAL], OvosNumberSpeller)
-    assert normalize("15", "uk") == _parser_words("uk-UA", "15")
 
 
 NO_MINUS_RULE = ("ko", "zu")
 """The RBNF locales whose cardinal rule set has no `-x` rule, in itself or in the rule set that its 0 rule names."""
 NO_DECIMAL_RULE = ("zu",)
 """The RBNF locales whose cardinal rule set has no `x.x` rule, in itself or in the rule set that its 0 rule names."""
-NO_CLDR_MARKS = ("an", "mwl")
-"""The languages with no file that ovos-number-parser writes and CLDR 49 numbers.json has no locale for."""
-NO_PARSER_MINUS = ()
-"""The languages with no file whose ovos-number-parser module writes no minus word for -1."""
-NO_PARSER_DECIMAL = ()
-"""The languages with no file whose ovos-number-parser module raises for 1.5."""
 
 
 def test_the_languages_without_the_rules_are_listed():
-    from ovos_number_parser import pronounce_number
     from unicode_rbnf import RbnfEngine
     from unicode_rbnf.engine import RbnfSpecialRule, ReplaceRulePart
-
-    from text2spoken.core.language import cldr_number_marks
-    from text2spoken.core.parsers import NUMBER_PARSER_LANGUAGES
-    from text2spoken.core.spellers import RBNF_HELD
 
     def holds(names, name, rule):
         while name is not None:
@@ -445,13 +406,6 @@ def test_the_languages_without_the_rules_are_listed():
                 return True
             zero = names[name].numeric_rules.get(0)
             name = zero.parts[0].ruleset_name if zero and isinstance(zero.parts[0], ReplaceRulePart) else None
-        return False
-
-    def raises(number, code):
-        try:
-            pronounce_number(number, code, places=1)
-        except (ValueError, NotImplementedError):
-            return True
         return False
 
     missing = {RbnfSpecialRule.NEGATIVE_NUMBER: set(), RbnfSpecialRule.IMPROPER_FRACTION: set()}
@@ -462,36 +416,31 @@ def test_the_languages_without_the_rules_are_listed():
         for rule, locales in missing.items():
             if not holds(names, cardinal, rule):
                 locales.add(locale)
-    parser = sorted(code for code in NUMBER_PARSER_LANGUAGES if code not in RBNF_HELD and not language_file(code))
     assert sorted(missing[RbnfSpecialRule.NEGATIVE_NUMBER]) == list(NO_MINUS_RULE)
     assert sorted(missing[RbnfSpecialRule.IMPROPER_FRACTION]) == list(NO_DECIMAL_RULE)
-    assert [code for code in parser if code not in cldr_number_marks()] == list(NO_CLDR_MARKS)
-    assert [code for code in parser if raises(-1, code)] == list(NO_PARSER_MINUS)
-    assert [code for code in parser if raises(1.5, code)] == list(NO_PARSER_DECIMAL)
+    assert "fy" not in {locale.split("_")[0] for locale in rbnf_locales()}
 
 
-@pytest.mark.parametrize("code", [code for code in NO_MINUS_RULE + NO_PARSER_MINUS if language_file(code) is None]
-                         + ["kab"])
+@pytest.mark.parametrize("code", [code for code in NO_MINUS_RULE if language_file(code) is None]
+                         + ["fy", "kab"])
 def test_a_language_with_no_minus_word_keeps_the_minus(code):
     for text in ("-5", "x -5 y", "-3.5", "-3,5"):
         assert normalize(text, code) == text
 
 
-@pytest.mark.parametrize("code", NO_DECIMAL_RULE + NO_CLDR_MARKS + NO_PARSER_DECIMAL + ("kab",))
+@pytest.mark.parametrize("code", NO_DECIMAL_RULE + ("fy", "kab"))
 def test_a_language_with_no_decimal_rule_or_marks_keeps_the_decimal(code):
     for text in ("3.5", "3,5", "-3.5", "-3,5"):
         assert normalize(text, code) == text
 
 
-# A language with no file whose number words ovos-number-parser writes with a module of its own reads them through
-# the parser, and RBNF reads every other language (design section 6.1). Expected words: English Wiktionary,
-# Module:number list/data/nb (3 tre) and /az (7 yeddi, 60 altmış, 100 yüz).
-# Slovene reads through the parser, though the parser writes 2000 as "dve tisoč" where /sl writes "dva tisoč": RBNF
-# writes each number from 21 to 99 unit last, "štirideset dva", where /sl writes 7 sedem and 42 dvainštirideset.
-NO_FILE_PARSER = [
+# A language with no file reads its number words from numtag where numtag writes the language, and from RBNF
+# otherwise (design section 6.1). Expected words: English Wiktionary, Module:number list/data/nb (3 tre), /az (5 beş,
+# 7 yeddi, 40 qırx) and /sl (7 sedem, 40 štirideset).
+NO_FILE_OWNER = [
     ("nb-NO", "Jeg har 3 katter", "Jeg har tre katter"),
-    ("az-AZ", "bu gün 7 gün 60 il 100", "bu gün yeddi gün altmış il yüz"),
-    ("sl-SI", "danes 7 je 42 zelo", "danes sedem je dvainštirideset zelo"),
+    ("az-AZ", "bu gün 7 gün 40 il 5", "bu gün yeddi gün qırx il beş"),
+    ("sl-SI", "danes 7 je 40 zelo", "danes sedem je štirideset zelo"),
 ]
 
 # Lao reads through RBNF, and the core table rbnf_corrections.json gives the Lao words where the CLDR rules of lo
@@ -515,7 +464,7 @@ NO_FILE_ICELANDIC = [
 ]
 
 
-@pytest.mark.parametrize(("tag", "text", "expected"), NO_FILE_PARSER + NO_FILE_LAO + NO_FILE_ICELANDIC)
+@pytest.mark.parametrize(("tag", "text", "expected"), NO_FILE_OWNER + NO_FILE_LAO + NO_FILE_ICELANDIC)
 def test_a_language_with_no_file_reads_each_number_word_from_its_one_owner(tag, text, expected):
     assert normalize(text, tag) == expected
     assert normalize(expected, tag) == expected
