@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.0.2a287](https://github.com/TigreGotico/text2spoken/tree/0.0.2a287) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a286...0.0.2a287)
+
+**Merged pull requests:**
+
+- fix\(gl\): an ordinal mark reads only when no word character touches the number [\#1099](https://github.com/TigreGotico/text2spoken/pull/1099) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a286](https://github.com/TigreGotico/text2spoken/tree/0.0.2a286) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a285...0.0.2a286)
+
+**Merged pull requests:**
+
+- test\(gl\): strict xfails for an ordinal mark that a letter touches [\#1097](https://github.com/TigreGotico/text2spoken/pull/1097) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a285](https://github.com/TigreGotico/text2spoken/tree/0.0.2a285) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a284...0.0.2a285)
+
+**Merged pull requests:**
+
+- test: mark the rows that pin a decision of the library as policy [\#1084](https://github.com/TigreGotico/text2spoken/pull/1084) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
@@ -20,7 +44,6 @@
 - test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: span defaults and one ordinal-mark recognizer in the core [\#1080](https://github.com/TigreGotico/text2spoken/pull/1080) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(ar\): spell numbers with numtag [\#947](https://github.com/TigreGotico/text2spoken/pull/947) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a282](https://github.com/TigreGotico/text2spoken/tree/0.0.2a282) (2026-12-05)
 
@@ -303,9 +326,6 @@
 - test: cite what the sources print for the Basque numtag floor and pt time rows [\#957](https://github.com/TigreGotico/text2spoken/pull/957) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(eu\): read cardinals through numtag [\#956](https://github.com/TigreGotico/text2spoken/pull/956) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: label the rows that rest on a design choice [\#954](https://github.com/TigreGotico/text2spoken/pull/954) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(gl\): join euros and cents with con [\#951](https://github.com/TigreGotico/text2spoken/pull/951) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- perf: import only the language that a call needs [\#949](https://github.com/TigreGotico/text2spoken/pull/949) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(pt\): cite the sources of the D. rows [\#948](https://github.com/TigreGotico/text2spoken/pull/948) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
 
