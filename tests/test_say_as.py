@@ -4,16 +4,14 @@ import csv
 import logging
 import warnings
 
+import numtag
 import pytest
-from ovos_number_parser import pronounce_number
 
 from tests.conftest import DATA, row_params, rows
 from text2spoken import (ArgumentTypeError, Form, FrozenMap, GrammaticalGender, NormalizationParams,
                          ParameterNotHonouredWarning, SayAs, UnreadFormError, UnsupportedParameterError, analyze,
                          normalize)
 from text2spoken.core import say_as as module
-from text2spoken.core.parsers import NUMBER_PARSER_LANGUAGES
-from text2spoken.core.spellers import RBNF_HELD
 
 with open(DATA / "say_as" / "rows.tsv", encoding="utf-8") as f:
     ROWS = list(csv.DictReader(f, delimiter="\t"))
@@ -274,24 +272,26 @@ def test_the_rows_fail_when_the_say_as_table_or_the_evidence_step_is_removed(mon
 
 
 ROUND_NUMBERS = [100, 200, 300, 1000, 2000, 10000, 1000000, 1000000000]
-"""Round numbers, for which some writers of ovos-number-parser return the cardinal as the ordinal."""
+"""Round numbers, for which a writer may return the cardinal as the ordinal."""
 
 
-WRITER_LANGUAGES = sorted(NUMBER_PARSER_LANGUAGES - RBNF_HELD)
-"""The languages whose numbers the writer reads. RBNF `da` reads 2000 "to tusinde" as an ordinal, a Danish cardinal too."""
+WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()}
+                          | {"az", "bg", "et", "fa", "fi", "hr", "hu", "sk", "sl", "uk"})
+"""The languages that numtag writes, and the languages with no numtag writer that read through RBNF. RBNF `he` writes
+the ordinals of 100 and 1000 as the cardinals."""
 
 
 @pytest.mark.parametrize("lang", WRITER_LANGUAGES)
-def test_a_say_as_ordinal_never_reads_the_cardinal_of_the_parser(lang):
+def test_a_say_as_ordinal_never_reads_the_cardinal(lang):
     """W3C Note, section 3.6: "should be spoken as an ordinal number". Turkish adds -inci, as "yüzüncü",
-    "hundredth" (Wiktionary), and the writer returns the cardinal "iki yüz" for 200, so the span declines."""
+    "hundredth" (Wiktionary), and a writer that returns the cardinal "iki yüz" for 200 makes the span decline."""
     strict = NormalizationParams(strict=True)
     for number in ROUND_NUMBERS:
         try:
             spoken = normalize(str(number), lang, strict, say_as=SayAs(interpret_as="ordinal"))
         except (UnreadFormError, UnsupportedParameterError):
             continue
-        assert spoken != " ".join(pronounce_number(number, lang).replace(",", " ").split()), (lang, number)
+        assert spoken != normalize(str(number), lang), (lang, number)
 
 
 @pytest.mark.parametrize("lang", ["it-IT"])

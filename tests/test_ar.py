@@ -2,15 +2,15 @@
 the cited source, never from a run of the code."""
 import random
 import re
-from importlib.metadata import requires
+import tomllib
+from pathlib import Path
 
 import pytest
-from ovos_number_parser import pronounce_number
 from packaging.requirements import Requirement
-from packaging.version import Version
 
 from text2spoken import Features, NormalizationParams, analyze, effective_params, normalize, render
 from text2spoken.core.language import resolve
+from text2spoken.errors import DeclinedReading
 from text2spoken.lang.ar import LECT_REGIONS, SERVES, SPELLER
 from text2spoken.params import FrozenMap, GrammaticalGender
 
@@ -34,8 +34,8 @@ def test_a_hint_gives_the_gender_of_the_counted_noun():
     assert render(analyze("العدد 3", "ar"), {6: Features(gender=GrammaticalGender.FEMININE)}) == "العدد ثلاث"
 
 
-# The words are those that ovos-number-parser wrote before numtag took the ordinals from 1 to 99. Wright 1896,
-# sections 328-330: the ordinal of 21 is "al-haadii wa-l-'ishruuna" in the nominative, "-iina" in the genitive.
+# Wright 1896, sections 328-330: the ordinal of 21 is "al-haadii wa-l-'ishruuna" in the nominative, "-iina" in the
+# genitive.
 ORDINALS = [
     (MASCULINE, "nominative", 3, "الثالث"), (MASCULINE, "nominative", 21, "الحادي والعشرون"),
     (MASCULINE, "nominative", 99, "التاسع والتسعون"), (MASCULINE, "oblique", 3, "الثالث"),
@@ -52,25 +52,16 @@ def test_an_ordinal_to_99_reads_in_both_genders_and_cases(gender, case, number, 
     assert SPELLER.ordinal(str(number), Features(gender=gender, case=case), request) == words
 
 
-def test_an_ordinal_to_99_reads_through_numtag_and_100_and_a_lect_through_ovos_number_parser(monkeypatch):
-    calls = []
-    real = SPELLER.ovos.ordinal
-
-    def ovos_ordinal(digits, features, request):
-        calls.append((digits, request.tag))
-        return real(digits, features, request)
-
-    monkeypatch.setattr(SPELLER.ovos, "ordinal", ovos_ordinal)
+def test_an_ordinal_from_100_stays_as_written_and_a_lect_reads_the_ordinal_of_ar():
     colloquial = NormalizationParams(register="colloquial")
     assert normalize("القرن 21", "ar") == "القرن الحادي والعشرون"
     assert normalize("القرن 21", "ar", colloquial) == "القرن الحادي والعشرين"
-    assert calls == []
-    assert SPELLER.ordinal("100", Features(gender=MASCULINE), resolve("ar", NormalizationParams())) == "المئة"
-    assert calls == [("100", "ar")]
-    calls.clear()
+    for tag in ("ar", "arz", "apc"):
+        with pytest.raises(DeclinedReading):
+            SPELLER.ordinal("100", Features(gender=MASCULINE), resolve(tag, colloquial))
     for tag in ("arz", "apc"):
-        SPELLER.ordinal("21", Features(gender=MASCULINE), resolve(tag, colloquial))
-    assert calls == [("21", "arz"), ("21", "apc")]
+        features = Features(gender=MASCULINE, case="oblique")
+        assert SPELLER.ordinal("21", features, resolve(tag, colloquial)) == "الحادي والعشرين"
 
 
 def test_the_colloquial_register_reads_a_rank_ordinal_and_a_construct_oblique():
@@ -99,45 +90,38 @@ def test_each_lect_but_standard_arabic_has_a_region():
 
 @pytest.mark.parametrize("code", SERVES)
 def test_the_writer_reads_each_lect(code):
-    """ovos-number-parser reads each member of the macrolanguage `ara` from 0.25.1a1, so no digit stays as written."""
+    """numtag reads the number words of Modern Standard Arabic for each member of the macrolanguage `ara`."""
     spoken = normalize("الطقس 13 جميل 250 جدا", code)
     assert not any(char.isdigit() for char in spoken), spoken
 
 
-# The rows of issue #166. A lect reads each number as ovos-number-parser writes it for the code of the lect in the
-# oblique case, called here directly, and so with no case ending: colloquial Arabic has no case marking (Ryding 2005,
-# p. 166), and the nominative endings -aan and -uun of اثنان, مئتان and ثلاثون never appear.
-ISSUE_166 = [
-    ("acm", "mama 7 ana 42 sule 1234"),
-    ("acw", "mama 7 ana 42 sule 1234"),
-    ("aeb", "الكتاب 7 الجديد 42 على 1234"),
-    ("afb", "mama 7 ana 42 sule 1234"),
-    ("apc", "الكتاب 7 الجديد 42 على 1234"),
-    ("arq", "الكتاب 7 الجديد 42 على 1234"),
-    ("ars", "الكتاب 7 الجديد 42 على 1234"),
-    ("ary", "الكتاب 7 الجديد 42 على 1234"),
-    ("arz", "الكتاب 7 الجديد 42 على 1234"),
-    ("ayl", "mama 7 ana 42 sule 1234"),
+# The rows of issue #166. A lect reads each number in the oblique case of Modern Standard Arabic: colloquial Arabic
+# has no case marking (Ryding 2005, p. 166), and the nominative endings -aan and -uun of اثنان, مئتان and ثلاثون
+# never appear. Ryding 2005, p. 343, note 11, gives the spoken tens in -iina; p. 350 gives the oblique mi'atayn.
+LECTS_166 = ["acm", "acw", "aeb", "afb", "apc", "arq", "ars", "ary", "arz", "ayl"]
+READINGS_166 = [
+    ("الكتاب 7 الجديد 42 على 1234", "الكتاب سبعة الجديد اثنين وأربعين على ألف ومئتين وأربعة وثلاثين"),
+    ("mama 7 ana 42 sule 1234", "mama سبعة ana اثنين وأربعين sule ألف ومئتين وأربعة وثلاثين"),
 ]
 NOMINATIVE_ENDING = re.compile(r"(?:ان|ون)(?=\s|$)")
 
 
-@pytest.mark.parametrize(("tag", "text"), ISSUE_166)
-def test_a_lect_reads_its_numbers_without_case_endings(tag, text):
-    expected = re.sub(r"[0-9]+", lambda number: pronounce_number(int(number[0]), lang=tag, case="oblique"), text)
+@pytest.mark.parametrize("tag", LECTS_166)
+@pytest.mark.parametrize(("text", "expected"), READINGS_166)
+def test_a_lect_reads_its_numbers_without_case_endings(tag, text, expected):
     spoken = normalize(text, tag)
     assert spoken == expected
     assert NOMINATIVE_ENDING.search(spoken) is None, spoken
     assert normalize(expected, tag) == expected
 
 
-# English Wikipedia, "Levantine Arabic grammar", Numerals, revision 1368977674: the cells of the table that the apc
-# table of ovos-number-parser cites, written with no vowel marks.
-LEVANTINE_CELLS = [("30", "تلاتين"), ("102", "مية وتنين"), ("200", "ميتين"), ("300", "تلتمية")]
+# The words of the table of English Wikipedia, "Levantine Arabic grammar", Numerals (revision 1368977674) are
+# dialect words. A lect reads the Modern Standard Arabic words, in the oblique case, with no vowel marks.
+LEVANTINE_CELLS = [("30", "ثلاثين"), ("102", "مئة واثنين"), ("200", "مئتي"), ("300", "ثلاثمئة")]
 
 
 @pytest.mark.parametrize(("digits", "words"), LEVANTINE_CELLS)
-def test_levantine_reads_its_own_number_words(digits, words):
+def test_levantine_reads_the_number_words_of_modern_standard_arabic(digits, words):
     assert normalize(f"الطقس {digits} جدا", "apc") == f"الطقس {words} جدا"
 
 
@@ -227,18 +211,17 @@ def test_an_hour_with_no_clock_reading_stays_as_written_whatever_follows(text, s
     assert normalize(spoken, "ar") == spoken
 
 
-def test_the_base_install_holds_the_speller_that_writes_the_construct_dual():
-    """ar.py reads numbers with ovos-number-parser, which the base install holds (design section 12). Row ar-040
-    needs مئتا ألف for 200,000 (Ryding 2005, p. 350), which ovos-number-parser writes from 0.24.3a1."""
-    lines = [Requirement(line) for line in requires("text2spoken")]
-    base = [line for line in lines if line.marker is None and line.name == "ovos-number-parser"]
-    assert len(base) == 1
-    assert not base[0].specifier.contains(Version("0.24.2a1"), prereleases=True)
+def test_the_base_install_holds_no_number_parser():
+    """ar.py reads numbers with numtag, which the base install holds (design section 12)."""
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    names = {Requirement(line).name for line in project["dependencies"]}
+    assert "numtag" in names
+    assert "ovos-number-parser" not in names
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/672: ovos-number-parser gives apc "
-                          "the Standard feminine اثنتي عشرة")
+                   reason="https://github.com/TigreGotico/text2spoken/issues/672: apc reads the Standard "
+                          "feminine اثنتي عشرة")
 @pytest.mark.parametrize("number", ["12", "13"])
 def test_a_levantine_number_above_three_has_no_gender(number):
     """Wikipedia, "Levantine Arabic grammar" (oldid 1368977674), silver: "Numbers larger than 3 do not have gender"."""
@@ -260,9 +243,5 @@ def test_a_trillion_stays_as_written_when_numtag_declines(text, expected):
     (300, Features(gender=FEMININE), "ثلاثمئة"),  # Wright 1896, vol. I, section 325, Rem. b: often one word
     (1305, Features(gender=MASCULINE), "ألف وثلاثمئة وخمسة"),
 ])
-def test_a_cardinal_of_the_standard_register_reads_through_numtag(monkeypatch, number, features, words):
-    def refuse(*args):
-        raise AssertionError("ovos-number-parser read a cardinal that numtag writes")
-
-    monkeypatch.setattr(SPELLER.ovos, "cardinal", refuse)
+def test_a_cardinal_of_the_standard_register_reads_through_numtag(number, features, words):
     assert SPELLER.cardinal(str(number), features, resolve("ar", NormalizationParams())) == words

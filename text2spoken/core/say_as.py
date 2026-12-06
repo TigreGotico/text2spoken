@@ -334,7 +334,7 @@ def speak_bare_ordinal(span: Span, context: SpanContext) -> str:
     """The ordinal through the ordinal speller of the language, with the `default_gender` of the params, else of
     the language (Note 3.6: "the best representation of the ordinal that it can").
 
-    The markup sends any digit run to the speller, and some writers of ovos-number-parser raise `LookupError` or
+    The markup sends any digit run to the speller, and a speller may raise `LookupError` or
     `TypeError` past a number of digits. Such a span declines, so that no say-as case raises (section 17.6)."""
     request = context.request
     language = request.language

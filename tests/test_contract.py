@@ -19,7 +19,7 @@ from text2spoken.core import recognizers
 from text2spoken.core.language import Request, Variety, select
 from text2spoken.core.recognizers import _DATE, _FRACTION, SHARED, SPACE_GROUPS, digit_run_matches
 from text2spoken.core.spans import Features
-from text2spoken.core.spellers import OvosNumberSpeller, RbnfSpeller
+from text2spoken.core.spellers import RbnfSpeller
 from text2spoken.core.tokens import default_tokenizer
 from text2spoken.params import Form, FrozenMap, GrammaticalGender, NormalizationParams, freeze, thaw
 
@@ -475,7 +475,7 @@ def test_clause_12_bites(en, source):
         contract.clause_12("en", en, source=source)
 
 
-@pytest.mark.parametrize("source", ["def f():\n    import ovos_number_parser\n", "def f():\n    import tugalex\n",
+@pytest.mark.parametrize("source", ["def f():\n    import ovos_date_parser\n", "def f():\n    import tugalex\n",
                                     "import ovos_color_parser\n", "def f():\n    from ovos_date_parser import x\n"])
 def test_clause_12_bites_on_an_undeclared_dependency(source):
     with pytest.raises(AssertionError, match="does not hold"):
@@ -533,17 +533,18 @@ def test_clause_12_admits_no_other_extra():
         contract.clause_12("qac", STUB, source="import linguatag\n", requirements=['linguatag; extra == "qac"'])
 
 
-OVOS_SOURCE = "from text2spoken.core.spellers import OvosNumberSpeller\nSPELLER = OvosNumberSpeller({})\n"
+RBNF = RbnfSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"})
+RBNF_SOURCE = "from text2spoken.core.spellers import RbnfSpeller\nSPELLER = RbnfSpeller({}, {})\n"
 
 
 def test_clause_12_checks_the_dependency_of_each_core_speller():
-    """The stub names OvosNumberSpeller, so the import of ovos_number_parser lives in the core, not in the file."""
-    spec = replace(STUB, spellers={Form.CARDINAL: OvosNumberSpeller({})})
-    with pytest.raises(AssertionError, match="ovos-number-parser"):
-        contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=[])
-    with pytest.raises(AssertionError, match="ovos-number-parser"):
-        contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=['ovos-number-parser; extra == "pt"'])
-    contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=['ovos-number-parser; extra == "qac"'])
+    """The stub names RbnfSpeller, so the import of unicode_rbnf lives in the core, not in the file."""
+    spec = replace(STUB, spellers={Form.CARDINAL: RBNF})
+    with pytest.raises(AssertionError, match="unicode-rbnf"):
+        contract.clause_12("qac", spec, source=RBNF_SOURCE, requirements=[])
+    with pytest.raises(AssertionError, match="unicode-rbnf"):
+        contract.clause_12("qac", spec, source=RBNF_SOURCE, requirements=['unicode-rbnf; extra == "pt"'])
+    contract.clause_12("qac", spec, source=RBNF_SOURCE, requirements=['unicode-rbnf; extra == "qac"'])
 
 
 @pytest.mark.parametrize("name", FILES)
@@ -564,24 +565,19 @@ class _ByVariety:
         self.spellers = {"qac": speller}
 
 
-RBNF = RbnfSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"})
-
-
-@pytest.mark.parametrize(("speller", "distribution"), [(OvosNumberSpeller({}), "ovos-number-parser"),
-                                                       (RBNF, "unicode-rbnf")])
-def test_clause_12_finds_a_core_speller_inside_a_speller(speller, distribution):
-    spec = replace(STUB, spellers={Form.CARDINAL: _ByVariety(speller)})
-    with pytest.raises(AssertionError, match=distribution):
-        contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=[])
-    contract.clause_12("qac", spec, source=OVOS_SOURCE, requirements=[distribution])
+def test_clause_12_finds_a_core_speller_inside_a_speller():
+    spec = replace(STUB, spellers={Form.CARDINAL: _ByVariety(RBNF)})
+    with pytest.raises(AssertionError, match="unicode-rbnf"):
+        contract.clause_12("qac", spec, source=RBNF_SOURCE, requirements=[])
+    contract.clause_12("qac", spec, source=RBNF_SOURCE, requirements=["unicode-rbnf"])
 
 
 def test_clause_12_admits_a_lazy_extra(en):
     extra = [*requires("text2spoken"), 'tugalex; extra == "en"']
     contract.clause_12("en", en, source="import re\nfrom text2spoken.core import spans\ndef f():\n    import tugalex\n",
                        requirements=extra)
-    contract.clause_12("qac", STUB, source="import linguatag\ndef f():\n    import ovos_number_parser\n",
-                       requirements=["linguatag", 'ovos-number-parser>=0.24; extra == "qac"'])
+    contract.clause_12("qac", STUB, source="import linguatag\ndef f():\n    import ovos_date_parser\n",
+                       requirements=["linguatag", 'ovos-date-parser>=0.24; extra == "qac"'])
 
 
 def test_clause_12_sandbox_sees_a_file_read_and_a_new_module(tmp_path):
