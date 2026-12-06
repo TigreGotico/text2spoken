@@ -1,4 +1,5 @@
-"""Spans, features, the field schemas, and the classify and render loops (design sections 4.4, 5.1, 5.5)."""
+"""Spans, features, the field schemas, and the classify and render loops
+(design.md#design-4-4, #design-5-1, #design-5-5)."""
 from __future__ import annotations
 
 import heapq
@@ -258,7 +259,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
            groups: bool = True) -> tuple[tuple[Span, ...], tuple[Span, ...], tuple[Span, ...]]:
     """The claimed spans, every span that holds characters (claimed, kept as written, or waiting), and the spans
     that hold characters as written, by the rules of sections 2.1 and 4.2. With `groups` false, no space joins
-    groups of digits: say-as `telephone`, `digits` and `characters` ask for every digit (design section 17.4 step 3).
+    groups of digits: say-as `telephone`, `digits` and `characters` ask for every digit (design.md#design-17-4 step 3).
 
     A span that one character joins to a digit run waits while no span reads that run, and no other span claims a
     character of a waiting span. A claimed span wakes the waiting spans next to it, which are checked again in claim
@@ -289,7 +290,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
     spans, so with `digits`, `Flight 12 at 10:30` still reads the time.
 
     An emoji sequence is one character to every other form, with `EMOJI` on or off, so a text reads as it reads with
-    `😀` in place of the sequence (design section 4.7). The recognizers read the view of `emoji_view`, in which the
+    `😀` in place of the sequence (design.md#design-4-7). The recognizers read the view of `emoji_view`, in which the
     digit of `1️⃣` is no digit. `EMOJI` and `ELECTRONIC` read the name of a sequence from the text as written
     (`written_text`). A sequence joins as one character when it holds U+FE0E, U+FE0F or U+20E3, and with `EMOJI` on,
     any sequence does.
@@ -331,7 +332,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
             # every digit of the span and no `+` reads: a kept span can hold more text than its groups, as the `+44`
             # of `Dial+44 164` or the `,30 118` of `130 509,30 118`, and its reading would drop that text. A run that
             # a letter or a digit touches is kept for the word it is glued to, not for want of evidence, so the
-            # markup does not read it (design section 17.4 step 3), as `76 50` in `76 50h 087`.
+            # markup does not read it (design.md#design-17-4 step 4), as `76 50` in `76 50h 087`.
             extents = {(span.start, span.end) for span in first}
             for kept_span in held:
                 run = fold_digits(text[kept_span.start:kept_span.end])
@@ -639,15 +640,15 @@ def _unread_runs(text: str, seen: str, symbols: frozenset[str], read_digits: boo
 
 
 DECLINED = (DeclinedReading, NotImplementedError)
-"""The errors with which a speller declines a span (design sections 5.4 and 10): it cannot read the number, or it
+"""The errors with which a speller declines a span (design.md#design-5-4, #design-10): it cannot read the number, or it
 does not offer the method of the form. Any other error of a verbalizer is a defect, and it raises."""
 
 
 def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> str:
     """The spoken text of an analysis. With `LETTERS` on, a run of capitals in the reading of another form reads
-    as the `LETTERS` form reads it, so a second pass leaves the reading unchanged (design section 11). When the
+    as the `LETTERS` form reads it, so a second pass leaves the reading unchanged (design.md#design-11). When the
     verbalizer declines a say-as span, the text reads as if no say-as were given, with one log warning, or
-    `UnreadFormError` in strict mode (design section 17.4)."""
+    `UnreadFormError` in strict mode (design.md#design-17-4)."""
     require_type(analysis, "analysis", Analysis)
     return _render(analysis, hints, None)
 
@@ -729,7 +730,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
 
 
 def _without_say_as(analysis: Analysis) -> Analysis:
-    """The analysis of the same text with no say-as (design section 17.4)."""
+    """The analysis of the same text with no say-as (design.md#design-17-4)."""
     request = replace(analysis.request, params=analysis.request.say_as.plain, memo={}, say_as=None)
     return replace(analysis, spans=classify(analysis.text, analysis.tokens, analysis.blocks, request), request=request)
 

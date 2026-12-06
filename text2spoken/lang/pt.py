@@ -597,7 +597,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
 
 
 def agreement(context: SpanContext, role: str | None = None, one: bool = False, run: int = 0) -> GrammaticalGender:
-    """The gender of a number (design section 5.6): the hint, then the masculine of a number that counts no noun,
+    """The gender of a number (design.md#design-5-6): the hint, then the masculine of a number that counts no noun,
     then the noun that it counts. The `role` is `year` or `list` when `Cardinal.find` found one (the module docstring
     gives the sources), and a number after a label noun has the role `label`."""
     if context.hint is not None and context.hint.gender is not None:
@@ -955,7 +955,7 @@ class Clock(TimeClock):
     None. It reads when a lexicon entry claims the word first, and then the word stays as written and the time reads
     its 24-hour form: `às zero horas`. A word with two characters right before it that are no white space, as in
     `5(às 0:00`, gives only that span, because the span at the word would wait on the digit that the word touches
-    (design section 4.2). So does a character between the word and the time, such as the `§` of `às § 0:00`, so that
+    (design.md#design-4-2). So does a character between the word and the time, such as the `§` of `às § 0:00`, so that
     the span claims no character that another form reads. So does a word of `time_article_prepositions` with no
     preposition of its list right before it, as in `Almoçamos as 12:00`. In a range, the range word of the first
     time takes the article: `das 9:00-12:00` reads `das nove horas ao meio-dia`. A time that reads its own hour
@@ -1693,7 +1693,7 @@ def _given_name_gender(name: str, request: Request) -> GrammaticalGender | None:
 
 
 def _name_gender(before: Sequence[str], request: Request) -> GrammaticalGender:
-    """The gender of a numeral after a capitalised word, with no guess from an ending (design section 4.2): the gender
+    """The gender of a numeral after a capitalised word, with no guess from an ending (design.md#design-4-2): the gender
     of a regnal title before the name, as `rainha` in `Rainha Elizabeth II`, then a name of `roman_masculine_names`,
     which reads masculine, then the `noun_gender` parameter, then the common noun, as `Região` in `Região III`, then
     the given name, as `Isabel` in `Isabel II`, else masculine. `D.`, which reads `Dom` or `Dona`, gives no gender."""

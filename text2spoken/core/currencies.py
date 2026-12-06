@@ -1,4 +1,4 @@
-"""Currency names and currency symbols from the CLDR data of a variety (design section 4.7).
+"""Currency names and currency symbols from the CLDR data of a variety (design.md#design-4-7).
 
 `scripts/extract_cldr.py` writes `text2spoken/data/cldr/<tag>.currencies.json`, with the parent chain already
 resolved. A language file that gives `currency_symbols` reads its currencies from that file: each currency reads with
@@ -11,7 +11,7 @@ currency or two currencies hold so. Many symbols are also words or letters of ru
 `Ft`, `TOP`, `ALL`), so a symbol reads only in one of two cases: it holds a currency sign, a character of the Unicode
 general category `Sc` such as `$`, `€` or `₹`, or the language file lists it in `currency_symbols`. A currency with a
 CLDR name that holds a character other than a letter, a space, `-` or `'` does not read, because a reading holds words
-only (design section 11). The sign `¤` of XXX, "(unknown currency)", so stays as written, and it still belongs to
+only (design.md#design-11). The sign `¤` of XXX, "(unknown currency)", so stays as written, and it still belongs to
 `MONEY`, so the `SYMBOL` form does not read it either.
 
 An entry of the `currencies` table of the language file wins over CLDR for that currency only. A name by plural

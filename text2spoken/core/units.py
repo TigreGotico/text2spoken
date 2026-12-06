@@ -1,4 +1,4 @@
-"""Unit symbols and unit words from the CLDR data of a variety (design section 4.7).
+"""Unit symbols and unit words from the CLDR data of a variety (design.md#design-4-7).
 
 `scripts/extract_cldr.py` writes one file per variety tag under `text2spoken/data/cldr/`, with the parent chain
 already resolved. A language file that gives `unit_symbols` reads its units from that file: each written symbol
@@ -43,7 +43,7 @@ def _words_only(pattern: str) -> bool:
 @lru_cache(maxsize=64)
 def _cldr_table(tag: str, listed: tuple[str, ...]) -> FrozenMap:
     """A unit whose CLDR name holds a digit or a symbol, as `{0} litres per 100 kilometres` does, reads no symbol,
-    because a reading holds words only (design section 11).
+    because a reading holds words only (design.md#design-11).
 
     A listed symbol that is no CLDR symbol of the locale, but differs from one only in case, reads as that unit, so
     en-US `ml` reads as `mL`. When it differs in case from two symbols, as `ml` does from `mL` and `ML`, the symbol

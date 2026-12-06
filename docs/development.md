@@ -128,4 +128,4 @@ python scripts/extract_cldr.py --source ~/cldr-json  # read a checkout of that r
 The release workflows set the version from the conventional commit titles, so a pull request does not change `text2spoken/version.py`. [CHANGELOG.md](../CHANGELOG.md) lists the changes of each release.
 
 ---
-[← Adding a language](adding-a-language.md) · [Home](index.md)
+[← Adding a language](adding-a-language.md) · [Home](index.md) · [Design →](design.md)

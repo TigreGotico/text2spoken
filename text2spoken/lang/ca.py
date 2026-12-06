@@ -4,17 +4,17 @@ The sources are the Ortografia catalana of the Institut d'Estudis Catalans (OIEC
 valencià of the Acadèmia Valenciana de la Llengua (DNV), the guide "Abreviacions" of the Generalitat de Catalunya
 (Criteris lingüístics 28, third edition, 2021), which the Optimot service publishes, and CLDR 49.
 
-Cardinals come from numtag (design section 5.4). It writes the masculine and the feminine words. The masculine words follow the
-rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents, centes", as in
-"vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of a number,
-only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes" and DNV
-"dos-cents dos-centes (o dos-cents dues-centes)". numtag writes "una" and "dues", also at the end of a compound, as
-"vint-i-una", and "-centes" for a hundred, with "dues" for dos. It also writes the feminine before "mil", as "dues mil",
-but no source of the file gives that form, so a feminine number before "mil" stays as written. `feminine` takes the
-masculine words that numtag writes and gives the words that change in the feminine; the file uses it only to find out
-whether a number changes in the feminine and whether the number stands before "mil". A number before a scale noun
-takes no other rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". A number with no un, dos or
--cents word reads as numtag writes it, as "vint" for 20.
+Cardinals come from numtag (design.md#design-5-4). It writes the masculine and the feminine words. The masculine words
+follow the rule of OIEC section 4.3.2.2a: a hyphen joins "entre desena i unitat, i entre unitat i els mots cents,
+centes", as in "vint-i-dos, quaranta-tres, noranta-u, dues-centes, tres-cents, nou-cents setanta-set". Of the words of
+a number, only un, dos and the hundreds take the feminine: DNV "un -a", DNV "dos (o dos dues)", and OIEC "dues-centes"
+and DNV "dos-cents dos-centes (o dos-cents dues-centes)". numtag writes "una" and "dues", also at the end of a
+compound, as "vint-i-una", and "-centes" for a hundred, with "dues" for dos. It also writes the feminine before "mil",
+as "dues mil", but no source of the file gives that form, so a feminine number before "mil" stays as written.
+`feminine` takes the masculine words that numtag writes and gives the words that change in the feminine; the file uses
+it only to find out whether a number changes in the feminine and whether the number stands before "mil". A number
+before a scale noun takes no other rule: DNV "milió", "m. Mil milers, 1.000.000. Un milió de persones". A number with
+no un, dos or -cents word reads as numtag writes it, as "vint" for 20.
 
 A number alone reads in the masculine, or in the feminine when the caller gives `default_gender` feminine. A number
 before a noun agrees with the noun: GIEC section 17.2.1.1, quadre 17.1, "1 un una", "2 dos dues", "200 dos-cents
@@ -97,8 +97,8 @@ so it stays as written: the file does not know the gender.
 A clock time with `:` or `.` reads after "les" in the quarter system of the IEC, "Les notacions horàries", which
 counts a quarter toward the next hour: "són les vuit i cinc" (20.05), "són dos quarts de nou" (20.30), "un quart de
 sis del matí" (5.15). A numeric date stays as written: chronologia has no Catalan `spoken_*` reading. A
-say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
-17.5).
+say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file
+(design.md#design-17-5).
 
 The DNV gives the Valencian forms first and the forms of the OIEC as variants: "cinqué -ena (o cinquè)", "vuit",
 "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag writes the Valencian forms for ca-ES-valencia ("huit",
@@ -493,7 +493,7 @@ def _kept_measure_language(language: LanguageSpec, data: FrozenMap) -> LanguageS
 @dataclass(frozen=True)
 class KeptMeasure:
     """A number and a unit symbol that every language writes the same way, which the CLDR units of the variety do not
-    read, as `35 mm`, stays as written, as on a tag with no file (design section 6.1). CLDR 49 `ca` names the
+    read, as `35 mm`, stays as written, as on a tag with no file (design.md#design-6-1). CLDR 49 `ca` names the
     millimetre "mil·límetre", and the core reads no unit name with the middle dot."""
     name: str = "kept_measure"
     form: Form = Form.MEASURE
@@ -564,7 +564,7 @@ class KeptGrouped:
 @dataclass(frozen=True)
 class KeptDate:
     """A numeric date such as `12/03/2024`, kept as written: the file reads no date, so the span keeps its digits
-    from the cardinal recognizer, as the core language does (design section 6.1)."""
+    from the cardinal recognizer, as the core language does (design.md#design-6-1)."""
     name: str = "kept_date"
     form: Form = Form.CARDINAL
 

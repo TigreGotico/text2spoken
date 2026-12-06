@@ -1,5 +1,5 @@
-"""Date field resolution, and the CLDR date data of a language with no file, with no speller (design sections 5.3
-and 17.5)."""
+"""Date field resolution, and the CLDR date data of a language with no file, with no speller
+(design.md#design-5-3, #design-17-5)."""
 from __future__ import annotations
 
 import calendar

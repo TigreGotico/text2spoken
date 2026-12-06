@@ -108,7 +108,7 @@ wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
 The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Wright 1896, vol. I,
-section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5)
+section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (design.md#design-17-5)
 reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
@@ -569,7 +569,7 @@ def _case(span: Span, context: SpanContext) -> str:
 
 
 def agreement(span: Span, context: SpanContext, gender: GrammaticalGender | None = None) -> Features:
-    """The agreement order of design section 5.6: the hint, the noun that the form names, the year noun before the
+    """The agreement order of design.md#design-5-6: the hint, the noun that the form names, the year noun before the
     number, the counted noun after it, the params, the file."""
     request = context.request
     if context.hint is not None and context.hint.gender is not None:

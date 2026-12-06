@@ -37,7 +37,7 @@ abreviativo que ha de preceder a las letras voladas dentro de la abreviatura" (R
 española, 2010, chapter V, 3.2.2 «Formación»; the same section gives "1.º por primero, 2.ª por segunda"). The form
 without the full stop, `1º` and `1ª`, is common in running text, and a reader says the same word for both forms, so
 `1º` reads "primero" as `1.º` does. A `º` after a number also writes a degree in running text, as in "Precalentar el
-horno a 180º." (design section 10: a form with two readings and no deciding context stays as written). So `\\d+º`
+horno a 180º." (design.md#design-10: a form with two readings and no deciding context stays as written). So `\\d+º`
 reads as the ordinal only in a context that a degree does not take: a singular masculine determiner before it
 (`el 2º piso`), `de` and a month name after it (`el 1º de mayo`), or a legal division word before it
 (`artículo 6º`). In every other context it stays as written, as `Quedó 1º en la carrera.` and `Hace 25º hoy.` do.
@@ -58,7 +58,7 @@ reads "primero". The word after a comma is not the noun that the ordinal precede
 The raised letter gives the gender: the feminine is written "sustituyendo la º volada por una ª de la misma clase"
 (DPD «ordinales», 1, note to the table). A determiner agrees with the same noun, as in "la 23.ª edición" (DPD
 «ordinales», 8). So `la 12.º generación` writes a feminine determiner and a masculine mark. No source chooses one of
-them, and the ordinal stays as written (design section 10).
+them, and the ordinal stays as written (design.md#design-10).
 
 A Roman numeral after `siglo` or `siglos`, or after a masculine name of `roman_names`, reads as an ordinal up to ten and as a
 cardinal above it (DPD «números», 2.3 e, f): `siglo II` reads "siglo segundo", `Juan XXIII` "Juan veintitrés" and
@@ -282,7 +282,7 @@ also stays as written in the other comma varieties, because appendix 4 does not 
 
 CLDR gives `es_419` the decimal point, and `es_CO`, `es_CL`, `es_UY`, `es_VE`, `es_EC`, `es_BO`, `es_PY` and
 `es_CR` the decimal comma of `es`, so each of these has a variety. They read the point as the group mark, as `es`
-does; CLDR gives `es_CR` a space, and a run grouped with spaces stays as written (design section 4.3)."""
+does; CLDR gives `es_CR` a space, and a run grouped with spaces stays as written (design.md#design-4-3)."""
 
 
 def apocope(words: str) -> str:
@@ -386,7 +386,7 @@ def _expansions(data) -> dict[str, str]:
 
 
 def agreement(span: Span, context: SpanContext) -> Agreement:
-    """The hint, else the noun after the number, else the default gender of the params (design section 5.6). A
+    """The hint, else the noun after the number, else the default gender of the params (design.md#design-5-6). A
     capitalised word is a name and no counted noun, and a year after a year word counts nothing. A number other
     than 1 counts a plural noun, so a word with no final `s` after it, such as the verb in `200 pesa`, is no
     counted noun. An abbreviation of the `abbreviations` table counts as its full word, which may write no plural:
