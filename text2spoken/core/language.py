@@ -12,9 +12,8 @@ from importlib import import_module
 from importlib.resources import files
 from typing import TYPE_CHECKING
 
-from text2spoken.errors import (DeclinedReading, InvalidLanguageTagError, InvalidLexiconError,
-                                ParameterNotHonouredWarning, UndefinedGrammaticalGender, UnsupportedParameterError,
-                                require_type)
+from text2spoken.errors import (DeclinedReading, InvalidLexiconError, InvalidParameterError,
+                                ParameterNotHonouredWarning, UnsupportedParameterError, require_type)
 from text2spoken.params import OPTIONS, Animacy, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 if TYPE_CHECKING:
@@ -119,7 +118,7 @@ class Support:
 
 
 def check_tag(tag: str) -> str:
-    """The standardized tag, or InvalidLanguageTagError when the tag does not parse as BCP 47 or names no language
+    """The standardized tag, or InvalidParameterError when the tag does not parse as BCP 47 or names no language
     (a private-use tag such as `x-foo`)."""
     import linguatag
     from linguatag import LanguageTagError, parse_tag as parse
@@ -131,7 +130,7 @@ def check_tag(tag: str) -> str:
                 return standard
         except LanguageTagError:
             pass
-    raise InvalidLanguageTagError(f"not a BCP 47 language tag: {tag!r}")
+    raise InvalidParameterError(f"not a BCP 47 language tag: {tag!r}")
 
 
 @lru_cache(maxsize=1024)
@@ -476,7 +475,8 @@ def _effective(tag: str, language: LanguageSpec, variety: Variety, params: Norma
             changes[option] = default
     entry = params.default_gender.get(language.code)
     if entry is not None and language.genders and entry not in language.genders:
-        raise UndefinedGrammaticalGender(tag, str(entry), frozenset(str(g) for g in language.genders))
+        raise UnsupportedParameterError(
+            f"{tag!r} does not define {str(entry)!r}; it defines {sorted(str(g) for g in language.genders)}")
     return replace(params, **changes)
 
 

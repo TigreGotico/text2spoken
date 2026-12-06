@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from text2spoken import (Features, Form, FrozenMap, HintWarning, InvalidHintError, InvalidLanguageTagError,
-                         InvalidLexiconError, NormalizationParams, UnreadFormError, analyze, default_tokenizer,
-                         effective_params, normalize, render, supports)
+from text2spoken import (Features, Form, FrozenMap, HintWarning, UnsupportedParameterError, InvalidParameterError,
+                         InvalidLexiconError, NormalizationParams, analyze, default_tokenizer, effective_params,
+                         normalize, render, supports)
 from text2spoken.core import language as loader
 from text2spoken.core.recognizers import SHARED, _keys_by_first_character
 from text2spoken.core.spellers import RbnfSpeller
@@ -154,7 +154,7 @@ def test_the_longest_lexicon_key_that_starts_at_a_position_wins(text, expected):
 
 
 def test_a_lexicon_key_that_is_not_a_tag_raises():
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         normalize("hello", "en", lexicon(**{"not a tag": {"a": "b"}}))
 
 
@@ -163,7 +163,7 @@ def test_a_hint_key_with_no_span_warns_and_strict_raises():
     with pytest.warns(HintWarning):
         assert render(analysis, {0: Features()}) == "I have three cats."
     strict = analyze("I have 3 cats.", "en", NormalizationParams(strict=True))
-    with pytest.raises(InvalidHintError):
+    with pytest.raises(UnsupportedParameterError):
         render(strict, {0: Features()})
 
 
@@ -197,7 +197,7 @@ def test_an_rbnf_speller_that_declines_keeps_the_written_form_and_logs_the_reaso
 
 
 def test_a_speller_that_raises_in_strict_mode_raises_chained():
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("It is 1000000000000000000000 now.", "ko", NormalizationParams(strict=True))
     assert raised.value.__cause__ is not None
 
@@ -267,7 +267,7 @@ def test_a_verbalizer_defect_raises_with_the_language_and_the_form(monkeypatch, 
     _qac_with(monkeypatch, verbalizers={Form.CARDINAL: _raises(error)})
     with pytest.raises(type(error)) as raised:
         normalize("ko 3 la.", "qac", NormalizationParams(strict=strict))
-    assert raised.value is error and not isinstance(raised.value, UnreadFormError)
+    assert raised.value is error and not isinstance(raised.value, UnsupportedParameterError)
     assert any("qac" in note and "cardinal" in note and "'3'" in note for note in raised.value.__notes__)
 
 
@@ -296,14 +296,14 @@ def test_a_speller_that_declines_keeps_the_written_form_and_logs(monkeypatch, ca
 
 def test_a_speller_that_declines_in_strict_mode_raises_chained(monkeypatch):
     _qac_with(monkeypatch, spellers={Form.CARDINAL: _Declines()})
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("ko 3 la.", "qac", NormalizationParams(strict=True))
     assert isinstance(raised.value.__cause__, NotImplementedError)
 
 
 class _OutOfRange:
     def cardinal(self, digits, features, request):
-        from text2spoken import DeclinedReading
+        from text2spoken.errors import DeclinedReading
 
         raise DeclinedReading(f"no word for {digits}")
 
@@ -313,15 +313,15 @@ def test_a_speller_that_raises_declined_reading_keeps_the_written_form_and_logs(
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         assert normalize("ko 3 la.", "qac") == "ko 3 la."
     assert any("unread cardinal span '3'" in r.message and "no word for 3" in r.message for r in caplog.records)
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("ko 3 la.", "qac", NormalizationParams(strict=True))
     assert type(raised.value.__cause__).__name__ == "DeclinedReading"
 
 
 def test_rbnf_declines_a_number_outside_its_range_through_declined_reading():
-    from text2spoken import DeclinedReading
+    from text2spoken.errors import DeclinedReading
 
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("It is 1000000000000000000000 now.", "ko", NormalizationParams(strict=True))
     assert isinstance(raised.value.__cause__, DeclinedReading)
 
@@ -334,15 +334,15 @@ LONG_RUNS = ["9" * 309, "9" * 4301, "$" + "9" * 400, "9" * 400 + ".5"]
 def test_a_number_that_rbnf_cannot_read_stays_as_written(tag, run):
     text = f"It is {run} now."
     assert normalize(text, tag) == text
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, tag, NormalizationParams(strict=True))
 
 
 @pytest.mark.parametrize("run", ["9" * 308, "9" * 309, "9" * 4301])
 def test_rbnf_declines_a_number_with_no_rule_and_a_run_past_the_digit_bound(run):
-    from text2spoken import DeclinedReading
+    from text2spoken.errors import DeclinedReading
 
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize(f"It is {run} now.", "ko", NormalizationParams(strict=True))
     assert isinstance(raised.value.__cause__, DeclinedReading)
 

@@ -6,7 +6,7 @@ import warnings
 
 import pytest
 
-from text2spoken import (FrozenMap, GrammaticalGender, NormalizationParams, SayAs, UnreadFormError, analyze,
+from text2spoken import (FrozenMap, GrammaticalGender, NormalizationParams, SayAs, UnsupportedParameterError, analyze,
                          normalize, supports)
 from text2spoken.core import language
 
@@ -142,7 +142,7 @@ def test_a_language_with_no_reading_keeps_the_mixed_number_as_written(caplog, la
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         assert normalize("2 1/2", lang) == "2 1/2"
     assert any("2" in record.getMessage() for record in caplog.records if record.levelno == logging.WARNING)
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize("2 1/2", lang, NormalizationParams(strict=True))
 
 

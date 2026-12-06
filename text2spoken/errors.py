@@ -11,11 +11,7 @@ class ArgumentTypeError(Text2SpokenError, TypeError):
 
 
 class InvalidParameterError(Text2SpokenError):
-    """A param value that no language takes, such as `date_order="mdy"`."""
-
-
-class InvalidLanguageTagError(Text2SpokenError):
-    """The tag does not parse as BCP 47."""
+    """A param value that no language takes, such as `date_order="mdy"`, or a tag that is not BCP 47."""
 
 
 class TokenizerError(Text2SpokenError):
@@ -23,38 +19,27 @@ class TokenizerError(Text2SpokenError):
     another."""
 
 
-class InvalidHintError(Text2SpokenError):
-    """Strict mode: a hint key with no span that starts at that offset."""
-
-
 class UnsupportedParameterError(Text2SpokenError):
-    """Strict mode: an option value that the language cannot produce."""
+    """A refusal: an option value, a hint, a gender or a form that the language cannot produce or read.
+
+    `unread` holds the forms that stay as written, and is empty for any other refusal.
+    """
+
+    def __init__(self, message: str, unread: tuple[str, ...] = ()):
+        self.unread = unread
+        super().__init__(message)
 
 
 class InvalidLexiconError(Text2SpokenError):
     """A lexicon value in which a recognizer claims a span."""
 
 
-class UndefinedGrammaticalGender(UnsupportedParameterError):
-    """A gender, animacy, noun class or numeral system that the language does not define."""
-
-    def __init__(self, lang: str, value: str, defined: frozenset[str]):
-        self.lang = lang
-        self.value = value
-        self.defined = defined
-        super().__init__(f"{lang!r} does not define {value!r}; it defines {sorted(defined)}")
-
-
 class DeclinedReading(Text2SpokenError):
     """A speller cannot read this number, so the span stays as written (design section 10)."""
 
 
-class UnreadFormError(Text2SpokenError):
-    """Strict mode: a written form stays in the output."""
-
-    def __init__(self, unread: tuple[str, ...], reason: str = ""):
-        self.unread = unread
-        super().__init__(f"unread: {list(unread)}" + (f" ({reason})" if reason else ""))
+def unread_form(unread: tuple[str, ...], reason: str = "") -> UnsupportedParameterError:
+    return UnsupportedParameterError(f"unread: {list(unread)}" + (f" ({reason})" if reason else ""), unread)
 
 
 def require_type(value, name: str, kind: type) -> None:

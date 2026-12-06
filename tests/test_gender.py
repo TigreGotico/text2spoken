@@ -4,7 +4,7 @@ import warnings
 
 import pytest
 
-from text2spoken import (Features, FrozenMap, GrammaticalGender, NormalizationParams, UndefinedGrammaticalGender,
+from text2spoken import (Features, FrozenMap, GrammaticalGender, NormalizationParams, UnsupportedParameterError,
                          analyze, effective_params, normalize, render)
 
 F, M, N, C = (GrammaticalGender.FEMININE, GrammaticalGender.MASCULINE, GrammaticalGender.NEUTER,
@@ -26,7 +26,7 @@ def test_an_entry_sets_the_gender_of_its_language(gendered):
 @pytest.mark.parametrize("strict", [False, True])
 def test_an_entry_with_a_gender_the_language_lacks_raises_in_both_modes(gendered, strict):
     p = NormalizationParams(default_gender=FrozenMap({"qaa": N}), strict=strict)
-    with pytest.raises(UndefinedGrammaticalGender) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("Tenho 1 livro.", "qaa", p)
     assert raised.value.value == "neuter" and raised.value.defined == {"masculine", "feminine"}
 
@@ -58,7 +58,7 @@ def test_a_hint_gives_the_gender_of_one_span(gendered):
 @pytest.mark.parametrize("strict", [False, True])
 def test_a_hint_with_a_gender_the_language_lacks_raises_in_both_modes(gendered, strict):
     analysis = analyze("Tenho 1 livro.", "qaa", NormalizationParams(strict=strict))
-    with pytest.raises(UndefinedGrammaticalGender):
+    with pytest.raises(UnsupportedParameterError):
         render(analysis, {analysis.spans[0].start: Features(gender=N)})
 
 
@@ -75,7 +75,7 @@ def test_supports_lists_the_genders(gendered):
 
 @pytest.mark.parametrize("strict", [False, True])
 def test_the_entry_check_reads_the_file_code_for_a_served_code(gendered, strict):
-    with pytest.raises(UndefinedGrammaticalGender):
+    with pytest.raises(UnsupportedParameterError):
         normalize("Tenho 1 livro.", "qab", NormalizationParams(default_gender=FrozenMap({"qaa": N}), strict=strict))
     assert normalize("Tenho 1 livro.", "qab", params(qab=N)) == "Tenho um livro."
 

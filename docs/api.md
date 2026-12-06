@@ -23,7 +23,7 @@ This page gives each function, param and record of text2spoken. Every name on th
 | `distributions(lang)` | The names of the installed distributions that write the output of `normalize` for the language |
 | `revision(lang)` | The name and the installed version of each of `distributions(lang)` |
 
-`lang` is a BCP 47 tag, for example `en`, `en-GB` or `pt-PT`. A tag that is not valid raises `InvalidLanguageTagError`. `normalize(text, lang, params)` gives the same text as `render(analyze(text, lang, params))`, except with `params.script_languages`: `analyze` ignores that map, and `normalize` reads each script run apart.
+`lang` is a BCP 47 tag, for example `en`, `en-GB` or `pt-PT`. A tag that is not valid raises `InvalidParameterError`. `normalize(text, lang, params)` gives the same text as `render(analyze(text, lang, params))`, except with `params.script_languages`: `analyze` ignores that map, and `normalize` reads each script run apart.
 
 ## normalize
 
@@ -37,7 +37,7 @@ This page gives each function, param and record of text2spoken. Every name on th
 
 ## unread
 
-`unread` gives the runs of the text that `normalize` leaves as written: a form that no verbalizer reads, and a digit or a symbol of a form in `forms` that no form claims. Each run is an `UnreadRun` with `start`, `end` and `text`, and `text[run.start:run.end] == run.text` holds for the text that the caller passes. The runs come in text order. The call takes the same arguments as `normalize` with no tokenizer. It does not raise `UnreadFormError` in strict mode, and it logs no warning.
+`unread` gives the runs of the text that `normalize` leaves as written: a form that no verbalizer reads, and a digit or a symbol of a form in `forms` that no form claims. Each run is an `UnreadRun` with `start`, `end` and `text`, and `text[run.start:run.end] == run.text` holds for the text that the caller passes. The runs come in text order. The call takes the same arguments as `normalize` with no tokenizer. It does not raise `UnsupportedParameterError` in strict mode, and it logs no warning.
 
 ```python
 >>> from text2spoken import unread
@@ -110,7 +110,7 @@ SSML markup can name the form of a run of text, as in `<say-as interpret-as="ord
 
 An abbreviation reads in its position only. In English, a street suffix reads as the last word of the street part, which ends at a comma, a line break, a secondary unit, a `#` or a number. A direction that ends the street part reads too, and the suffix is then the word before it, as in `2 Park Ave S`. A word that is not a number comes before the suffix, so `12 St` stays as written. `St` reads as `Saint` when a capitalised word of the name follows it, and as `Street` at the end of the street part. A single letter reads as a direction beside the house number when two more words of the street part follow it, so `12 E St` stays `E Street`. A state code in capitals stays as written after a comma or before a ZIP code. In French, the type of street is the first word, or the word after the house number. Neither language reads an abbreviation that its tables do not list, as `ch.` in French. An address with no abbreviation reads as plain text, with no warning.
 
-The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `name`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnreadFormError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
+The rest of the text reads as plain text, as `people` does in the first examples. Any other value, such as `name`, gives the plain reading and a `ParameterNotHonouredWarning`. A format or a detail that the language cannot use is dropped with the same warning. When the text holds nothing of the form, as `abc` with `cardinal`, the call gives the plain reading and logs one `WARNING`. With `strict=True`, these cases raise `UnsupportedParameterError` and `UnsupportedParameterError` (see [Errors and warnings](errors.md)). `analysis.request.say_as` shows the say-as that the call read, or `None`.
 
 ## analyze and render
 
@@ -162,7 +162,7 @@ For a German number and a Russian cardinal, a hint replaces all the features tha
 'в одна квартире'
 ```
 
-A hint is data. It does not change which forms the library finds. A hint for a span whose reading takes no features has no effect. A hint at an offset where no span starts gives a `HintWarning`, or `InvalidHintError` in strict mode. A language with no genders ignores a gender in a hint. [Errors and warnings](errors.md#genders) gives the case of a gender that a language does not have.
+A hint is data. It does not change which forms the library finds. A hint for a span whose reading takes no features has no effect. A hint at an offset where no span starts gives a `HintWarning`, or `UnsupportedParameterError` in strict mode. A language with no genders ignores a gender in a hint. [Errors and warnings](errors.md#genders) gives the case of a gender that a language does not have.
 
 `GrammaticalGender` has the values `MASCULINE`, `FEMININE`, `NEUTER` and `COMMON`. `Animacy` has the values `ANIMATE`, `INANIMATE` and `PERSONAL`. `supports(lang).genders` and `supports(lang).animacies` give the values that a language reads.
 

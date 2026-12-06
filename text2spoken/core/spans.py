@@ -15,8 +15,8 @@ from text2spoken.core.emoji import emoji_view, sequences_in
 from text2spoken.core.numbers import GROUP_SPACES, SPACE_GROUPS, WHOLE_GROUPS, number_marks
 from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, fold_digits, is_mark, is_punctuation,
                                      is_word_char, next_visible)
-from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning, InvalidHintError, Text2SpokenError,
-                                UndefinedGrammaticalGender, UnreadFormError, require_type)
+from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning, Text2SpokenError,
+                                UnsupportedParameterError, require_type, unread_form)
 from text2spoken.params import Animacy, FrozenMap, Form, GrammaticalGender
 
 if TYPE_CHECKING:
@@ -127,7 +127,7 @@ Verbalizer = Callable[[Span, SpanContext], str]
 
 
 def check_features(features: Features, language: LanguageSpec, lang: str) -> None:
-    """Raise UndefinedGrammaticalGender for a value that the language does not define.
+    """Raise UnsupportedParameterError for a value that the language does not define.
 
     A dimension that the language does not have at all, such as gender in English, has no effect.
     """
@@ -135,7 +135,8 @@ def check_features(features: Features, language: LanguageSpec, lang: str) -> Non
                            (features.noun_class, language.noun_classes),
                            (features.numeral_system, language.numeral_systems)):
         if value is not None and defined and value not in defined:
-            raise UndefinedGrammaticalGender(lang, str(value), frozenset(str(v) for v in defined))
+            raise UnsupportedParameterError(
+                f"{lang!r} does not define {str(value)!r}; it defines {sorted(str(v) for v in defined)}")
 
 
 def _inside(span: Span, blocks: Sequence[tuple[int, int]]) -> bool:
@@ -614,7 +615,7 @@ def check_hints(hints: Mapping[int, Features], analysis: Analysis) -> dict[int, 
         if key not in starts:
             message = f"no span starts at offset {key!r}"
             if request.params.strict:
-                raise InvalidHintError(message)
+                raise UnsupportedParameterError(message)
             warnings.warn(message, HintWarning, stacklevel=3)
             continue
         checked[key] = features
@@ -647,7 +648,7 @@ def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> s
     """The spoken text of an analysis. With `LETTERS` on, a run of capitals in the reading of another form reads
     as the `LETTERS` form reads it, so a second pass leaves the reading unchanged (design section 11). When the
     verbalizer declines a say-as span, the text reads as if no say-as were given, with one log warning, or
-    `UnreadFormError` in strict mode (design section 17.4)."""
+    `UnsupportedParameterError` in strict mode (design section 17.4)."""
     require_type(analysis, "analysis", Analysis)
     return _render(analysis, hints, None)
 
@@ -703,7 +704,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
             if said and span.recognizer != "say_as_ordinal":
                 reason = f"the say-as {say_as.value!r} does not read {written!r} for {request.tag}: {error}"
                 if request.params.strict:
-                    raise UnreadFormError((written,), reason) from error
+                    raise unread_form((written,), reason) from error
                 LOG.warning("%s; the text reads as if no say-as were given", reason)
                 unsaid = _without_say_as(analysis)
                 starts = {other.start for other in unsaid.spans}
@@ -711,7 +712,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
             if unread_runs is not None:
                 unread_runs.append((span.start, span.end))
             elif request.params.strict:
-                raise UnreadFormError((written,), f"{span.form}: {error}") from error
+                raise unread_form((written,), f"{span.form}: {error}") from error
             else:
                 LOG.warning("unread %s span %r at %d: %s", span.form, written, span.start, error)
             out.append(written)
@@ -760,6 +761,6 @@ def _check_unread(analysis: Analysis, passthrough: list[tuple[int, int]],
     if not texts:
         return
     if request.params.strict:
-        raise UnreadFormError(tuple(texts))
+        raise unread_form(tuple(texts))
     for run in texts:
         LOG.warning("unread written form %r for %s", run, request.tag)
