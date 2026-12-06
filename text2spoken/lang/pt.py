@@ -833,7 +833,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
     found = _compound_gender(after[:run], data) \
         or (_gender_of(noun, request) if noun and not singular_determiner else None)
     gender = (GrammaticalGender(determiner) if determiner else None) or found
-    return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
+    return gender or request.params.default_gender.get(request.language.code) or request.language.default_gender
 
 
 def agreement(context: SpanContext, role: str | None = None, one: bool = False, run: int = 0) -> GrammaticalGender:
