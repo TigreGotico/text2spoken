@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a292](https://github.com/TigreGotico/text2spoken/tree/0.0.2a292) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a291...0.0.2a292)
+
+**Merged pull requests:**
+
+- refactor!: drop ovos-number-parser [\#1110](https://github.com/TigreGotico/text2spoken/pull/1110) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a291](https://github.com/TigreGotico/text2spoken/tree/0.0.2a291) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a290...0.0.2a291)
@@ -328,7 +336,6 @@
 - refactor\(core\): simplify language, spans, dates and parsers [\#979](https://github.com/TigreGotico/text2spoken/pull/979) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(pt\): cite sources for 73 time, decimal and money rows [\#970](https://github.com/TigreGotico/text2spoken/pull/970) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(es,it\): read the unit symbol s as segundos, and es m² as metros cuadrados [\#967](https://github.com/TigreGotico/text2spoken/pull/967) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): 1/2 before a noun reads meio or meia [\#965](https://github.com/TigreGotico/text2spoken/pull/965) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
 
@@ -338,7 +345,6 @@
 
 - fix\(pt\): read a time with written horas as hours and minutes [\#972](https://github.com/TigreGotico/text2spoken/pull/972) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(de\): an ordinal pair before a month keeps one declension [\#966](https://github.com/TigreGotico/text2spoken/pull/966) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(pt-BR\): cite Brazilian sources for the D. honorific rows [\#964](https://github.com/TigreGotico/text2spoken/pull/964) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
 
