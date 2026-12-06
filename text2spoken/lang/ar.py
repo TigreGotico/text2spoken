@@ -132,7 +132,7 @@ from text2spoken.core.language import LanguageSpec, Request, Variety, plural_cat
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
                                          TimeClock, signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer, numtag_forms
+from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
@@ -396,9 +396,8 @@ JOINED = frozenset({"joined"})
 
 
 class ArabicSpeller:
-    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`. ovos-number-parser for the rest, with
-    the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and with the tag `ar` for every
-    other request: the formal register reads the literary words. A decimal reads the
+    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`. ovos-number-parser for the words of
+    a lect in the colloquial register (`LECT_REGIONS`) and for the ordinals from 100. A decimal reads the
     integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction reads its
     denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
@@ -407,7 +406,6 @@ class ArabicSpeller:
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
         # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
         self.cardinals: dict[tuple, str] = {}
-        self.maximum = None
 
     @staticmethod
     def _writer(request: Request) -> Request:
@@ -416,13 +414,11 @@ class ArabicSpeller:
         return replace(request, tag=code if lect else "ar")
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """numtag writes the cardinal of the tag `ar` up to its maximum, with the hundreds joined to their unit
-        ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often united with مائة
-        into one word". ovos-number-parser writes the words of a lect and the numbers above the maximum."""
+        """numtag writes the cardinal of the tag `ar` up to its maximum and declines above it, with the hundreds
+        joined to their unit ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often
+        united with مائة into one word". ovos-number-parser writes the words of a lect."""
         writer = self._writer(request)
-        if self.maximum is None:
-            self.maximum = int(numtag_forms("ar")["cardinal"]["maximum"])
-        if writer.tag != "ar" or int(digits) > self.maximum:
+        if writer.tag != "ar":
             return self.ovos.cardinal(digits, features, writer)
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)

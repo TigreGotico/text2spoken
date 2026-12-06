@@ -339,17 +339,13 @@ def core_language(code: str) -> LanguageSpec:
         written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
         cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
         gender_arg = {gender: gender.value for gender in written}
-        parsed = code in parsers.NUMBER_PARSER_LANGUAGES
-        maximum = {name: int(form["maximum"]) for name, form in forms.items()}
-        speller = CoreNumtagSpeller(gender_arg, cases, maximum, OvosNumberSpeller(WRITER_GENDERS) if parsed else None)
-        if parsed:
-            writers.append("ovos-number-parser")
+        speller = CoreNumtagSpeller(gender_arg, cases)
         if "ordinal" in forms:
             ordinal_speller = speller
             named = forms["ordinal"]["genders"]
             genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
         else:
-            ordinal_speller, genders = writer_ordinals(tag) if parsed else (None, frozenset())
+            ordinal_speller, genders = None, frozenset()
         one = spell("1", code)[0].text.split()
         minus = " ".join(word for word in spell("-1", code)[0].text.split() if word not in one)
         sign_words = {"-": minus} if minus else {}

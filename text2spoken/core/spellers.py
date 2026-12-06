@@ -247,29 +247,12 @@ class NumtagSpeller:
 
 
 class CoreNumtagSpeller(NumtagSpeller):
-    """numtag for a language with no file. A cardinal or an ordinal above the maximum that `numtag.capabilities`
-    gives for the form reads through `beyond`, or declines when `beyond` is None. A decimal reads its digits one by
-    one, with the zeros at its end."""
-
-    def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...],
-                 maximum: Mapping[str, int], beyond: NumberSpeller | None):
-        super().__init__(gender_arg, cases)
-        self.maximum = maximum
-        self.beyond = beyond
-
-    def _above(self, form: str, digits: str) -> bool:
-        return self.beyond is not None and _integer(digits) > self.maximum[form]
-
-    def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        if self._above("cardinal", digits):
-            return self.beyond.cardinal(digits, features, request)
-        return super().cardinal(digits, features, request)
+    """numtag for a language with no file. A number above the maximum of numtag declines. A decimal reads its digits
+    one by one, with the zeros at its end."""
 
     def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
         """The cardinal of minus the number. Zero declines, and so does a reading with no word more than the reading
         of the number, because then the sign is not read."""
-        if self._above("cardinal", digits):
-            return self.beyond.negative_cardinal(digits, features, request)
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
@@ -277,11 +260,6 @@ class CoreNumtagSpeller(NumtagSpeller):
         if len(spoken.split()) <= len(self.cardinal(digits, features, request).split()):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
-
-    def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        if self._above("ordinal", digits):
-            return self.beyond.ordinal(digits, features, request)
-        return super().ordinal(digits, features, request)
 
     def _decimal(self, sign: str, integer: str, fraction: str, features: Features, request: Request) -> str:
         return self._spell(f"{sign}{_integer(integer or '0')}.{fraction}", features, request, decimals="digits",
