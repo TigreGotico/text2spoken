@@ -232,18 +232,18 @@ def test_a_letter_keeps_its_combining_marks():
 @pytest.mark.parametrize("number", [1, 3, 21, 101])
 def test_a_bare_ordinal_reads_through_the_ordinal_of_the_language(tag, number):
     """W3C Note, section 3.6: "the processor will produce the best representation of the ordinal that it can". A
-    number that the rule set has no rule for, as 21 in RBNF `ta`, declines to the plain reading."""
+    number that the rule set has no rule for, as 21 in RBNF `ta`, stays as written."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         spoken = say(str(number), tag, "ordinal")
     try:
         expected = " ".join(ORDINALS[tag](number).replace(",", " ").split())
     except NoRuleForNumberError:
-        expected = normalize(str(number), tag)
+        expected = str(number)
     if any(char.isdigit() for char in expected):  # unicode-rbnf 2.5.1 writes digits for a number with no rule
-        expected = normalize(str(number), tag)
+        expected = str(number)
     assert spoken == expected
-    assert reads_again_the_same(spoken, tag)
+    assert spoken == str(number) or reads_again_the_same(spoken, tag)
 
 
 @pytest.mark.parametrize("gender,rule_set", [(GrammaticalGender.FEMININE, "spellout-ordinal-feminine"),

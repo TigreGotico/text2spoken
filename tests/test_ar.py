@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from packaging.requirements import Requirement
 
-from text2spoken import Features, NormalizationParams, analyze, effective_params, normalize, render
+from text2spoken import Features, NormalizationParams, SayAs, analyze, effective_params, normalize, render
 from text2spoken.core.language import resolve
 from text2spoken.errors import DeclinedReading
 from text2spoken.lang.ar import LECT_REGIONS, SERVES, SPELLER
@@ -245,3 +245,12 @@ def test_a_trillion_stays_as_written_when_numtag_declines(text, expected):
 ])
 def test_a_cardinal_of_the_standard_register_reads_through_numtag(number, features, words):
     assert SPELLER.cardinal(str(number), features, resolve("ar", NormalizationParams())) == words
+
+
+@pytest.mark.parametrize(("number", "spoken"), [("100", "100"), ("250", "250"), ("3", "الثالث")])
+def test_a_say_as_ordinal_that_the_speller_declines_stays_as_written(number, spoken):
+    assert normalize(number, "ar", say_as=SayAs(interpret_as="ordinal")) == spoken
+
+
+def test_a_plain_hundred_still_reads_as_a_cardinal():
+    assert normalize("الصفحة 100.", "ar") == "الصفحة مئة."

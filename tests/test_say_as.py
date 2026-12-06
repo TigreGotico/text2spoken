@@ -296,16 +296,16 @@ def test_a_say_as_ordinal_never_reads_the_cardinal(lang):
 
 
 @pytest.mark.parametrize("lang", ["it-IT"])
-def test_a_say_as_span_that_the_verbalizer_declines_gives_the_plain_reading(caplog, lang):
-    """The Italian ordinal speller declines above 999999 (design section 17.6)."""
+def test_a_say_as_ordinal_that_the_speller_declines_stays_as_written(caplog, lang):
+    """The Italian ordinal speller declines above 999999 (design section 17.6). The digits stay as written, with an
+    unread run, and no plain cardinal reading takes their place."""
     named = SayAs(interpret_as="ordinal")
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         once = normalize("3981900", lang, say_as=named)
-    assert once == normalize("3981900", lang) != "3981900"
-    say_as_records = [r for r in caplog.records if "say-as" in r.getMessage()]
-    assert len(say_as_records) == 1 and "'ordinal'" in say_as_records[0].getMessage()
-    assert normalize(once, lang) == once
-    with pytest.raises(UnreadFormError, match="say-as"):
+    assert once == "3981900"
+    unread = [r for r in caplog.records if "unread ordinal span '3981900'" in r.getMessage()]
+    assert len(unread) == 1
+    with pytest.raises(UnreadFormError, match="ordinal"):
         normalize("3981900", lang, NormalizationParams(strict=True), say_as=named)
 
 
