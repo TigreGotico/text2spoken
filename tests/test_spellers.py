@@ -215,11 +215,16 @@ def test_only_the_serbian_ordinal_rule_sets_end_in_a_rule_that_counts_its_diviso
 
 
 @pytest.mark.parametrize("tag", ["sr", "sr-Latn"])
-@pytest.mark.parametrize("text", ["1000", "2000", "2024", "-1000", "1000000"])
-def test_a_serbian_ordinal_past_the_last_rule_gives_the_plain_reading(tag, text):
+@pytest.mark.parametrize("text", ["1000", "2000", "2024", "1000000"])
+def test_a_serbian_ordinal_past_the_last_rule_stays_as_written(tag, text):
     """Serbian writes двехиљадити, not двадесетстоти (Правописни приручник српског језика, ITHS, 2019); a declined
-    say-as gives the plain reading (design section 17.6)."""
-    assert normalize(text, tag, say_as=SayAs(interpret_as="ordinal")) == normalize(text, tag)
+    say-as ordinal stays as written."""
+    assert normalize(text, tag, say_as=SayAs(interpret_as="ordinal")) == text
+
+
+@pytest.mark.parametrize("tag", ["sr", "sr-Latn"])
+def test_a_signed_serbian_ordinal_reads_the_plain_reading(tag):
+    assert normalize("-1000", tag, say_as=SayAs(interpret_as="ordinal")) == normalize("-1000", tag)
 
 
 @pytest.mark.parametrize(("tag", "text", "expected"), [

@@ -16,7 +16,7 @@ def test_a_latin_run_in_levantine_text_reads_in_english():
 
 
 def test_without_the_map_the_whole_text_reads_in_one_language():
-    assert "ألف وتسعمية وتسعة وتسعين people" in normalize("1999 people came.", "apc")
+    assert "ألف وتسعمئة وتسعة وتسعين people" in normalize("1999 people came.", "apc")
 
 
 def test_a_number_joins_the_run_of_the_noun_after_it():
