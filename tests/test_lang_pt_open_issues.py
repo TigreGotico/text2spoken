@@ -257,6 +257,9 @@ CASES = [
                  id="250-PT-4", marks=known("250", "a number joined or enclosed by a mark stays as written")),
     pytest.param(':7:', 'pt-BR', ':sete:',
                  id="250-BR-4", marks=known("250", "a number joined or enclosed by a mark stays as written")),
+    pytest.param('O Netflix 7.99 por mês ficou caro.', 'pt-PT',
+                 'O Netflix sete vírgula noventa e nove por mês ficou caro.', id='475-1',
+                 marks=known('475', 'a price after a name reads ponto as if it were a version')),
 ]
 
 

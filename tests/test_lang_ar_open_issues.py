@@ -110,6 +110,10 @@ CASES = [
                  marks=known('576', 'a percent sign after an amount that a currency symbol starts is left behind (frame joined to the stated reading)')),
     pytest.param('مرحبا5', 'ar', {}, 'مرحبا خمسة', id='637-glued-digit',
                  marks=known('637', 'a digit glued to an Arabic word stays unread')),
+    pytest.param('2 1/2', 'ar', {}, 'اثنان ونصف', id='372-1',
+                 marks=known('372', 'a mixed number stays as written')),
+    pytest.param('خصم 15% و%20 على القطع', 'ar', {}, 'خصم خمسة عشر في المئة وعشرين في المئة على القطع', id='364-1',
+                 marks=known('364', 'a percent sign after a joined و stays as written')),
 ]
 
 IDEMPOTENT = [

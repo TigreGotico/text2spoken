@@ -74,6 +74,8 @@ CASES = [
                  marks=known('340', 'a day-first date with a Roman month reads the day and keeps the month')),
     pytest.param('7/III/1995', 'eu', {}, 'mila bederatziehun eta laurogeita hamabosteko martxoaren zazpia', id='340-roman-month-slash',
                  marks=known('340', 'a day-first date with a Roman month reads the day and keeps the month')),
+    pytest.param('12:15 dira', 'eu-ES', {}, 'hamabiak eta hamabost dira', id='267-1',
+                 marks=known('267', 'a clock time before dira reads laurden for the quarter')),
 ]
 
 @pytest.mark.parametrize("text, tag, kw, expected", CASES)
