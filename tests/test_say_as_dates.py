@@ -151,7 +151,8 @@ def test_a_date_reads_the_case_of_the_cited_source(tag, text, spoken):
     assert normalize(spoken, tag) == spoken
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="issue #1107: pl dates read through chronologia differ from the cited rows")
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="issue #1107: pl dates read through chronologia differ from the cited rows")
 @pytest.mark.parametrize("text,spoken", [("2023-06-30", "trzydziesty czerwca"), ("2026-11-09", "dziewiąty listopada")])
 def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):
     """Adam Wolański, Poradnia Językowa PWN, "Odczytywanie daty zapisanej cyfrowo": "– Który dziś jest? – 30.06.2023 r.
