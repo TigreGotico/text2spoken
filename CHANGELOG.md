@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a289](https://github.com/TigreGotico/text2spoken/tree/0.0.2a289) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a288...0.0.2a289)
+
+**Merged pull requests:**
+
+- refactor: the core OrdinalMark for more languages [\#1095](https://github.com/TigreGotico/text2spoken/pull/1095) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a288](https://github.com/TigreGotico/text2spoken/tree/0.0.2a288) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a287...0.0.2a288)
@@ -328,11 +336,6 @@
 ## [0.0.2a248](https://github.com/TigreGotico/text2spoken/tree/0.0.2a248) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a247...0.0.2a248)
-
-**Merged pull requests:**
-
-- test: cite what the sources print for the Basque numtag floor and pt time rows [\#957](https://github.com/TigreGotico/text2spoken/pull/957) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(eu\): read cardinals through numtag [\#956](https://github.com/TigreGotico/text2spoken/pull/956) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a247](https://github.com/TigreGotico/text2spoken/tree/0.0.2a247) (2026-12-02)
 
