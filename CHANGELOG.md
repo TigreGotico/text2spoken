@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a293](https://github.com/TigreGotico/text2spoken/tree/0.0.2a293) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a292...0.0.2a293)
+
+**Merged pull requests:**
+
+- test: a strict xfail for each open issue with one expected text [\#1115](https://github.com/TigreGotico/text2spoken/pull/1115) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a292](https://github.com/TigreGotico/text2spoken/tree/0.0.2a292) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a291...0.0.2a292)
@@ -334,8 +342,6 @@
 **Merged pull requests:**
 
 - refactor\(core\): simplify language, spans, dates and parsers [\#979](https://github.com/TigreGotico/text2spoken/pull/979) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(pt\): cite sources for 73 time, decimal and money rows [\#970](https://github.com/TigreGotico/text2spoken/pull/970) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(es,it\): read the unit symbol s as segundos, and es m² as metros cuadrados [\#967](https://github.com/TigreGotico/text2spoken/pull/967) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
 
@@ -344,7 +350,6 @@
 **Merged pull requests:**
 
 - fix\(pt\): read a time with written horas as hours and minutes [\#972](https://github.com/TigreGotico/text2spoken/pull/972) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(de\): an ordinal pair before a month keeps one declension [\#966](https://github.com/TigreGotico/text2spoken/pull/966) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
 
