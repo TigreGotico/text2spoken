@@ -171,7 +171,7 @@ CAPITALS = ["NATO", "BMW", "RTP", "IRS", "TAP", "EUA", "MP3", "4G", "T2", "AM", 
 
 @pytest.mark.parametrize("seed", range(4))
 def test_normalize_with_the_form_on_is_idempotent_on_random_text(seed):
-    """Section 11 with `LETTERS` on: a second pass changes nothing, except in the known limits of the README. A
+    """Section 11 with `LETTERS` on: a second pass changes nothing, except in the known limits of docs/second-pass.md. A
     text whose second pass changes with the form off too holds a defect of another form, outside this form."""
     rng = random.Random(seed)
     for _ in range(2000):
@@ -220,7 +220,7 @@ JOINERS = list("0123456789٢ .,;:!?-'/%#@()") + ["\t", "\u00a0", "www.", ".com",
 @pytest.mark.parametrize("seed", range(4))
 def test_numerals_text_in_capitals_and_codes_are_idempotent(seed):
     """Section 11 for the Roman numerals, the text in capitals and the codes of letters and digits, with `LETTERS`
-    off and on: a second pass changes nothing, except in the known limits of the README. The joiners put digits,
+    off and on: a second pass changes nothing, except in the known limits of docs/second-pass.md. The joiners put digits,
     marks, spaces and claims next to the runs."""
     rng = random.Random(seed)
     for _ in range(2000):

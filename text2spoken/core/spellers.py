@@ -15,10 +15,10 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Protocol
 
 from text2spoken.core import parsers
-from text2spoken.core.language import cldr_locale, language_file, rbnf_locales
+from text2spoken.core.language import cldr_locale, language_file, rbnf_locales, resolve
 from text2spoken.core.spans import Features
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import GrammaticalGender
+from text2spoken.params import GrammaticalGender, NormalizationParams
 
 if TYPE_CHECKING:
     from unicode_rbnf import RbnfEngine
@@ -29,6 +29,24 @@ if TYPE_CHECKING:
 def words(text: str) -> str:
     """Speller output as words separated by single spaces; a comma between words is written style, not a word."""
     return " ".join(text.replace(",", " ").split())
+
+
+@lru_cache(maxsize=None)
+def scale_words(speller: NumberSpeller, tag: str) -> frozenset[str]:
+    """The scale nouns that numtag writes after a number, as "milió" and "milions". A thousand of a scale, as in
+    "dos mil bilions", adds no noun. The list stops where numtag writes no scale noun."""
+    request = resolve(tag, NormalizationParams())
+    words = set()
+    for power in range(6, DIGIT_BOUND, 3):
+        try:
+            readings = [speller.cardinal(str(lead * 10 ** power), Features(), request).split() for lead in (1, 2)]
+        except DeclinedReading:
+            break
+        if all(len(reading) == 2 for reading in readings):
+            words.update(reading[1] for reading in readings)
+        elif any(reading[-1] not in words for reading in readings):
+            break
+    return frozenset(words)
 
 
 class NumberSpeller(Protocol):
@@ -195,13 +213,13 @@ class NumtagSpeller:
 
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         """All the spellings of numtag, the standard one first."""
-        from numtag import spell
+        from numtag import InvalidNumberError, OutOfRangeError, UnsupportedLanguageError, spell
         gender = self.plural if self.plural and features.number == "plural" else self.gender_arg.get(features.gender)
         case = features.case if gender and features.case in self.cases else None
         try:
             return spell(value, request.tag, form=form, gender=gender, case=case, scale=request.params.scale,
                          **kwargs)
-        except ValueError as error:
+        except (UnsupportedLanguageError, InvalidNumberError, OutOfRangeError) as error:
             raise DeclinedReading(f"numtag reads no {form} of {len(value)} characters in {request.tag}: "
                                   f"{error}") from error
 
@@ -473,10 +491,10 @@ def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | 
     the digit sign 〇, and its cardinal writes the word 零. None when neither reads all ten, or a reading holds a
     digit."""
     if language_file(language.code) is None and numtag_forms(language.code) is not None:
-        from numtag import spell
+        from numtag import UnsupportedLanguageError, spell
         try:
             spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
-        except ValueError:
+        except UnsupportedLanguageError:
             return None
     elif language.code in parsers.NUMBER_PARSER_LANGUAGES:
         try:

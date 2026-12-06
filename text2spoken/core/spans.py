@@ -49,7 +49,14 @@ FIELDS: Mapping[Form, frozenset[str]] = {
     Form.SYMBOL: frozenset({"symbol"}),
     Form.EMOJI: frozenset({"sequence", "name"}),
 }
-"""The fields of each form (section 4.4). A recognizer emits exactly these."""
+"""The fields of each form (section 4.4). A span has exactly these."""
+
+_DEFAULTS = {form: tuple((name, value) for name, value in (("prefix", ""), ("suffix", ""), ("written_order", "DMY"))
+                         if name in names) for form, names in FIELDS.items()}
+"""The fields that a recognizer may leave out, with their values: no text before or after the number, and the
+day first in a date."""
+_SIZES = {form: len(FIELDS[form]) for form, defaults in _DEFAULTS.items() if defaults}
+"""The field count of each form that has a default: a span with fewer fields left one out."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +71,11 @@ class Span:
     recognizer: str = ""
     keep: bool = False
     """A span that keeps its text as written: it claims its characters, so that no other span reads them."""
+
+    def __post_init__(self):
+        if len(self.fields) < _SIZES.get(self.form, 0):
+            missing = [(name, value) for name, value in _DEFAULTS[self.form] if name not in self.fields]
+            object.__setattr__(self, "fields", FrozenMap([*self.fields.items(), *missing]))
 
 
 @dataclass(frozen=True)
@@ -478,9 +490,17 @@ class Word:
     clause_end: bool
 
 
-def context_words(tokens: Sequence[Token], schemes: Mapping[str, str] = FrozenMap()) -> tuple[Word, ...]:
+def context_words(tokens: Sequence[Token], memo: dict, schemes: Mapping[str, str] = FrozenMap()) -> tuple[Word, ...]:
     """The words of the tokens. A scheme of `schemes` that the language drops, with its `://`, gives no word, as it
-    gives no word in the reading."""
+    gives no word in the reading. `memo` keeps the words for the call, by the identity of `tokens` and `schemes`."""
+    key = ("context_words", id(tokens), id(schemes))
+    if key not in memo:
+        # The entry holds `tokens` and `schemes`, so their ids stay unique while the entry lives.
+        memo[key] = (tokens, schemes, _context_words(tokens, schemes))
+    return memo[key][2]
+
+
+def _context_words(tokens: Sequence[Token], schemes: Mapping[str, str]) -> tuple[Word, ...]:
     found = []
     for index, token in enumerate(tokens):
         if schemes.get(token.text.lower()) == "drop" and "".join(t.text for t in tokens[index + 1:index + 4]) == "://" \
@@ -655,7 +675,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
     letters = Form.LETTERS in request.params.forms and Form.LETTERS in language.verbalizers
     hints = check_hints(hints or {}, analysis)
     schemes = request.data.get("electronic_schemes", FrozenMap())
-    words = context_words(analysis.tokens, schemes) if language.context_words else ()
+    words = context_words(analysis.tokens, request.memo, schemes) if language.context_words else ()
     breaks = clause_breaks(analysis.text)
     marks = punctuation_regions(analysis.text, analysis.spans, analysis.blocks, request)
     say_as = request.say_as

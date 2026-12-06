@@ -343,7 +343,8 @@ from text2spoken.core.currencies import currency_name, currency_table
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category, resolve
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, UnitFirstMeasure, number_gaps, numbers_in,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, TimeClock, UnitFirstMeasure,
+                                          number_gaps, numbers_in,
                                           signed, speak_decimal, speak_expression, speak_roman, speak_telephone,
                                           unit_after_number)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
@@ -445,6 +446,7 @@ DATA = freeze({
     "date_cues": ["il", "l'", "dal", "dall'", "al", "all'", "del", "dell'", "nel", "nell'", "sul", "sull'", "data",
                   "giorno", "entro"],
     "no_date_words": ["tel", "tel.", "telefono", "cell", "cell.", "cellulare", "fax", "pagina", "pag."],
+    "version_words": ["versione", "release"],
     "date_cues_dash": ["del", "dal", "al", "dell'", "dall'", "all'", "data", "giorno"],
     "no_date_after": ["volte", "litro", "litri", "metri", "chilometri", "anni", "ore", "giorni", "euro", "persone", "%",
                       "per cento"],
@@ -1157,7 +1159,7 @@ class BeforeWord:
             else:
                 role = "article"
             yield Span(number.start, end, Form.CARDINAL,
-                       FrozenMap({"digits": number.integer, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": number.integer, "sign": "", "lead": "",
                                   "script": number.script}), recognizer=f"{self.name}:{role}", keep=keep)
 
 
@@ -1240,7 +1242,7 @@ class KeptSign:
                     continue
                 end = measure.end() - 1
             yield Span(match.start(1), end, Form.CARDINAL,
-                       FrozenMap({"digits": match[2], "sign": "", "lead": "", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": match[2], "sign": "", "lead": "",
                                   "script": "Latn"}), recognizer=self.name, keep=True)
 
 
@@ -1254,7 +1256,7 @@ class PairOperand:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for match in pair_operands(text):
             yield Span(match.start(3), match.end(), Form.CARDINAL,
-                       FrozenMap({"digits": match[4], "sign": "", "lead": "", "prefix": "", "suffix": "",
+                       FrozenMap({"digits": match[4], "sign": "", "lead": "",
                                   "script": "Latn"}), recognizer=f"{self.name}:{match[3][0]}")
 
 
@@ -1267,8 +1269,8 @@ class KeptPair:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for match in pair_operands(text):
             yield Span(match.start(), match.end(2), Form.FRACTION,
-                       FrozenMap({"whole": "", "numerator": match[1], "denominator": match[2], "sign": "", "prefix": "",
-                                  "suffix": ""}), recognizer=self.name, keep=True)
+                       FrozenMap({"whole": "", "numerator": match[1], "denominator": match[2], "sign": ""}),
+                       recognizer=self.name, keep=True)
 
 
 @dataclass(frozen=True)
@@ -1295,8 +1297,7 @@ class DateNamed:
             if is_bounded(text, number.start, stop) and is_valid(None, month, day):
                 elided = day == 1 and text[number.start - 1:number.start] in ("'", "’")
                 yield Span(number.start, stop, Form.DATE,
-                           FrozenMap({"year": None, "month": month, "day": day, "written_order": "DMY",
-                                      "month_written": "name", "era": "", "prefix": "", "suffix": ""}),
+                           FrozenMap({"year": None, "month": month, "day": day, "month_written": "name", "era": ""}),
                            recognizer=f"{self.name}:elided" if elided else self.name, keep=elided and end > number.end)
 
 
@@ -1313,7 +1314,7 @@ class DateNumeric(CoreDateNumeric):
 
 
 DATE_NUMBERS = re.compile(r"([0-9]{1,4})([/.\- ])([0-9]{1,4})(?:([/.\- ])([0-9]{1,4}))?")
-DATE_FIELDS = {"month_written": "digits", "era": "", "prefix": "", "suffix": ""}
+DATE_FIELDS = {"month_written": "digits", "era": ""}
 
 
 def stands_alone(text: str, start: int, end: int) -> bool:
@@ -1491,11 +1492,11 @@ class UnitRange:
                 symbol, stop, suffix = unit
                 yield Span(start, stop, Form.MEASURE,
                            FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": symbol,
-                                      "prefix": "", "suffix": suffix}), recognizer=self.name)
+                                      "suffix": suffix}), recognizer=self.name)
             elif self.reads_word(text, end, request):
                 yield Span(start, end, Form.MEASURE,
-                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": "",
-                                      "prefix": "", "suffix": ""}), recognizer=self.name)
+                           FrozenMap({"amount": (low.amount(), high.amount()), "relation": "range", "unit": ""}),
+                           recognizer=self.name)
 
     @staticmethod
     def reads_word(text: str, end: int, request: Request) -> bool:
@@ -1513,9 +1514,10 @@ class DotDecimal:
     """With `decimal_fraction="number"`, `3.4` reads as `3,4` does, where the point is no decimal mark of the
     variety. With `measure`, the recognizer reads such a number and the unit after it, as `3.4 mm`. Three digits
     after the point may be a thousands group, and a first group with a leading zero or a digit after a space may be
-    part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair after a word of `date_cues`, a section number at
-    the start of a line before a capital letter, and a number that a letter, a digit or another group of digits
-    touches."""
+    part of a telephone number, so each stays as written. So do a pair with a sign of `symbols` after it, a pair
+    after a currency sign (not a currency word), a pair after a word of `date_cues` or `version_words`, a section
+    number at the start of a line before a capital letter, and a number that a letter, a digit or another group of
+    digits touches."""
     name: str = "dot_decimal"
     form: Form = Form.DECIMAL
     measure: bool = False
@@ -1536,13 +1538,19 @@ class DotDecimal:
                 if unit is not None:
                     symbol, stop, suffix = unit
                     yield Span(start, stop, Form.MEASURE,
-                               FrozenMap({"amount": number.amount(), "relation": "", "unit": symbol, "prefix": "",
+                               FrozenMap({"amount": number.amount(), "relation": "", "unit": symbol,
                                           "suffix": suffix}), recognizer=self.name)
                 continue
+            sign = start
+            while sign and text[sign - 1] in " \u00a0":
+                sign -= 1
+            before = text[sign - 1] if sign else ""
             heading = not text[:start].rsplit("\n", 1)[-1].strip(" \t") and text.startswith(" ", end) \
                 and text[end + 1:end + 2].isupper()
+            cue = cue_before(text, start).lower()
             if (unit is None and text[end:].lstrip(" \u00a0")[:1] not in request.data["symbols"] and not heading
-                    and cue_before(text, start).lower() not in request.data["date_cues"]):
+                    and request.data["symbols"].get(before) != "money"
+                    and cue not in request.data["date_cues"] and cue not in request.data["version_words"]):
                 yield Span(start, end, Form.DECIMAL, number.amount(), recognizer=self.name)
 
 
@@ -1615,8 +1623,8 @@ class DateDayMonth:
             if (word.lower() in request.data["date_words"] and is_bounded(text, start, end)
                     and is_valid(None, month, day)):
                 yield Span(start, end, Form.DATE,
-                           FrozenMap({"year": None, "month": month, "day": day, "written_order": "DMY",
-                                      "month_written": "digits", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name,
+                           FrozenMap({"year": None, "month": month, "day": day, "month_written": "digits",
+                                      "era": ""}), recognizer=self.name,
                            keep=kept)
 
 
@@ -1642,7 +1650,7 @@ class Clock(TimeClock):
                 continue
             yield Span(start, end, Form.TIME,
                        FrozenMap({"hour": 1, "minute": int(match.group()[-2:]), "second": None, "period": None,
-                                  "prefix": text[start:start + len(word)], "suffix": ""}), recognizer=self.name)
+                                  "prefix": text[start:start + len(word)]}), recognizer=self.name)
         for span in super().find(text, tokens, request):
             fields = span.fields
             hour = day_hour(fields["hour"], fields["period"])
@@ -1670,39 +1678,23 @@ class ZeroPadded:
             if written.isdecimal() and 2 <= len(written) <= 4 and written[0] == "0" \
                     and is_bounded(text, number.start, number.end):
                 yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": written, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": written, "sign": "", "lead": "",
                                       "script": number.script}), recognizer=self.name)
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1º`, `2ª`: a whole number and a marker of the `ordinal_marks` table, with no full stop between them. A mark
-    of `noun_ordinal_marks` makes an ordinal only before one space and a noun of `ordinal_nouns`, as in `3° piano`
-    and `21° secolo`: in other places it is the degree sign of an angle or a coordinate, as in `46° nord`."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        data = request.data
-        for number in numbers_in(text, request):
-            if number.sign or number.fraction is not None or (number.start and is_word_char(text[number.start - 1])):
-                continue
-            marker = text[number.end:number.end + 1]
-            if marker in data["noun_ordinal_marks"]:
-                word = "".join(takewhile(str.isalpha, text[number.end + 2:]))
-                noun = text.startswith(" ", number.end + 1) and word in data["ordinal_nouns"]
-                marker = marker if noun else ""
-            if marker in (*data["ordinal_marks"], *data["noun_ordinal_marks"]) \
-                    and is_bounded(text, number.start, number.end + 1):
-                yield Span(number.start, number.end + 1, Form.ORDINAL,
-                           FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                      "script": number.script}), recognizer=self.name)
+def ordinal_fits(text: str, number: Number, mark: str, request: Request) -> bool:
+    """`1º`, `2ª`: a mark of the `ordinal_marks` table. A mark of `noun_ordinal_marks` makes an ordinal only before
+    one space and a noun of `ordinal_nouns`, as in `3° piano` and `21° secolo`: in other places it is the degree sign
+    of an angle or a coordinate, as in `46° nord`."""
+    data = request.data
+    if mark not in data["noun_ordinal_marks"]:
+        return True
+    word = "".join(takewhile(str.isalpha, text[number.end + 2:]))
+    return text.startswith(" ", number.end + 1) and word in data["ordinal_nouns"]
 
 
 LANGUAGE = LanguageSpec(
     code="it",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], DateNumbers(), Telephone(declines=True, plans=PLANS), KeptSign(), DateNamed(), DateDayMonth(),
@@ -1711,7 +1703,8 @@ LANGUAGE = LanguageSpec(
                  SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
-                 Ordinal(), SHARED["roman"], Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
+                 OrdinalMark(accept=ordinal_fits, tables=("ordinal_marks", "noun_ordinal_marks")), SHARED["roman"],
+                 Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
                  KeptCommaTime(),
                  DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
                  SHARED["symbol"]),
@@ -1728,9 +1721,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one prefix, a word of `time_articles` before a time, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={"date_order": frozenset({"DMY", "MDY", "YMD"}), "clock": frozenset({"24h"}),
              "default_gender": frozenset({"masculine", "feminine"}), "phone_regions": frozenset(PLANS),

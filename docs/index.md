@@ -46,6 +46,7 @@ Find the page for your question below. The pages are in reading order, from a fi
 | How does it read addresses, capital letters, abbreviations and emoji? | [Addresses, letters and emoji](addresses-letters-and-emoji.md) |
 | Which forms does each language read, and how well are its rows sourced? | [Languages at a glance](coverage.md) |
 | How does a text go through the library? | [How it works](how-it-works.md) |
+| What does a second call on the output do, and where does it differ? | [The second pass](second-pass.md) |
 | What does a call cost, and how long does the first call take? | [Performance](performance.md) |
 | What is safe from several threads, and how do I warm up a server? | [Threads and servers](threads-and-servers.md) |
 | What does each function, param and field do? | [API](api.md) |

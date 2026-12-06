@@ -69,13 +69,12 @@ DATA = freeze({
 })
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -131,13 +130,12 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["date_numeric"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -246,7 +244,7 @@ pytest tests/test_rows.py -k "[id] or id-0"
 ```text output
 E           AssertionError: 16:9
 FAILED tests/test_rows.py::test_rows_cover_every_form_and_variety[id]
-1 failed, 15 passed
+1 failed, 21 passed
 ```
 
 The rows of each file must cover each form that the file declares, except `LEXICON`, and each variety. They must also hold four texts that stay as written: `16:9`, `3:16`, `#decade` and `13/13/2024`. These guard rows prove that the file does not read a ratio, a verse, a hashtag or a date that does not exist. Add to `tests/data/id.tsv`, with the form `none`:
@@ -262,7 +260,7 @@ pytest tests/test_rows.py -k "[id] or id-0"
 ```
 
 ```text output
-25 passed
+34 passed
 ```
 
 Then run the mutation test. It drops one entry of each table and checks that a row fails, which proves that each table reaches a row:
@@ -340,13 +338,12 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 
 LANGUAGE = LanguageSpec(
-    code="id", serves=(), cldr_aliases=(), varieties=(Variety("id-ID"),), data=DATA,
+    code="id", varieties=(Variety("id-ID"),), data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["date_numeric"], SHARED["cardinal"]),
     verbalizers={Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.CARDINAL: speak_cardinal},
     writers=("unicode-rbnf",),
     spellers={Form.CARDINAL: SPELLER},
-    genders=frozenset(), default_gender=None, animacies=frozenset(), noun_classes=frozenset(),
-    numeral_systems=frozenset(), context_words=True, options={}, not_applicable=frozenset(OPTIONS),
+    genders=frozenset(), default_gender=None, context_words=True, options={}, not_applicable=frozenset(OPTIONS),
 )
 ```
 
@@ -366,8 +363,8 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | Field | Value |
 | --- | --- |
 | `code` | The primary language subtag, equal to the file name |
-| `serves` | Other primary subtags that the file reads, such as the Arabic varieties of ISO 639-3 in `ar.py` |
-| `cldr_aliases` | CLDR locale ids to try after the locale of the tag |
+| `serves` | Other primary subtags that the file reads, such as the Arabic varieties of ISO 639-3 in `ar.py`. The default is none |
+| `cldr_aliases` | CLDR locale ids to try after the locale of the tag. The default is none |
 | `varieties` | The `Variety` values, each a tag and the data that differs from the language data. The first is the default |
 | `data` | The tables and patterns of the language, as JSON values only |
 | `recognizers` | The full claim order: the shared recognizers of the core, by name, and the recognizers of the file |
@@ -375,7 +372,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `spellers` | One number speller for each form that speaks a number |
 | `writers` | The distributions that write the words, and `parsers.DATES` for the date writer |
 | `genders`, `default_gender` | The genders of the language, empty when it has none, and the gender that applies when nothing else decides |
-| `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension, empty when the language has no such distinction |
+| `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension. The default is empty, for a language with no such distinction |
 | `context_words` | `False` when no verbalizer reads the words around a span, as for a script with no word boundaries |
 | `options` | The values that each option of `NormalizationParams` can take in the language |
 | `not_applicable` | The options that change nothing in the language |
@@ -406,6 +403,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `abbreviation` | `ABBREVIATION` | `abbreviations`, `number_abbreviations`, `sentence_final`, `titles` | `electronic_schemes`, `electronic_tlds` |
 | `space_groups` | `CARDINAL` | none | none |
 | `roman` | `ROMAN` | `roman_names`, `roman_nouns_after`, `roman_feminine_nouns`, `roman_article_numerals`, `roman_nouns_before`, `roman_ordinal_limit`, `list_links` | none |
+| `year` | `YEAR` | `dimension_marks`, `number_marks`, `operators`, `unit_symbols`, `units`, `year_links`, `year_words` | `function_words`, `range_marks`, `range_word`, `unit_aliases` |
 | `color` | `COLOR` | `color_words` | none |
 | `electronic` | `ELECTRONIC` | none | `electronic_schemes`, `electronic_tlds` |
 | `letters` | `LETTERS` | `letter_codas`, `letter_names`, `letter_onsets`, `letter_vowels` | `letter_free_consonants`, `letter_label_nouns`, `letter_runs`, `letter_words` |

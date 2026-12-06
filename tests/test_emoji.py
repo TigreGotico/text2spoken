@@ -175,7 +175,7 @@ KEYCAP_LEXICON = FrozenMap({code: FrozenMap({"#️⃣": "hash key", "1️⃣": "
 
 @pytest.mark.parametrize("seed", range(4))
 def test_normalize_with_the_form_on_is_idempotent_on_random_text(seed):
-    """Section 11 with `EMOJI` on: a second pass changes nothing, except in the known limits of the README and in a
+    """Section 11 with `EMOJI` on: a second pass changes nothing, except in the known limits of docs/second-pass.md and in a
     text that a second pass changes with the default params too, which is no break of this form. The same holds with
     a caller lexicon of keycap keys, on text with no address: an address puts a space after itself, and a key that a
     word character blocked on the first pass then matches, with the default forms too (`x.org😀` with a key `😀`). A

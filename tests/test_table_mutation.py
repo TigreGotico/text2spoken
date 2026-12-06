@@ -26,7 +26,8 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "es": {"roman_nouns_before", "roman_feminine_nouns", "roman_article_numerals"},
-          "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "no_date_words", "no_date_after", "date_cues_dash",
+          "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "version_words",
+                 "no_date_words", "no_date_after", "date_cues_dash",
                  "punctuation_names"},
           "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
           "zh": {"leads", "scales", "dimension_marks"}}
@@ -34,7 +35,10 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
 (the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
-words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and French, which only the say-as `address` reads and tests/test_say_as_address.py checks, and the Italian `letter_code_letters`, `date_cues`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only the
+words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and
+French, which only the say-as `address` reads and tests/test_say_as_address.py checks, and the Italian
+`letter_code_letters`, `date_cues`, `version_words`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only
+the
 params `letter_code` and `numeric_date` reach and tests/test_lang_it_transcript.py checks, and the Italian `punctuation_names`, which only the
 param `punctuation` reaches and tests/test_punctuation_spoken.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
 which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param

@@ -53,7 +53,7 @@ class Color:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         color_words = frozenset(w.lower() for w in request.data.get("color_words", ()))
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         clauses = Clauses(words, clause_breaks(text))
         colored = list(accumulate((_is_color_word(word.text, color_words) for word in words), initial=0))
         for match in _HEX.finditer(text):

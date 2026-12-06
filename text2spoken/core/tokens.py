@@ -171,9 +171,10 @@ def context_word(token_text: str) -> str | None:
 
 def fold_digits(text: str) -> str:
     """The text with every decimal digit (category Nd) as its ASCII digit; the length does not change."""
-    if text.isascii():
+    digits = set() if text.isascii() else set(filter(str.isdecimal, text))
+    if not digits:
         return text
-    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+    return text.translate({ord(c): 48 + unicodedata.decimal(c) for c in digits})
 
 
 _SCRIPT_OF_DIGIT_BLOCK = {

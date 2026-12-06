@@ -26,7 +26,7 @@ from text2spoken.core.electronic import Electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.numbers import SIGNS, written_amount
 from text2spoken.core.recognizers import (SHARED, DateNumeric, _sentence_period, digit_run_matches, numbers_in,
-                                          speak_lexicon)
+                                          signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, Word, context_words
 from text2spoken.core.spellers import NumtagSpeller, bounded_integer
 from text2spoken.core.times import clock_fields
@@ -425,22 +425,12 @@ def agreement(digits: str, context: SpanContext) -> Features:
     return Features(gender=gender or default, case=case)
 
 
-def _signed(words: str, sign: str, request: Request) -> str:
-    """The words of the number after the word of its sign. A sign with no word in `sign_words` declines the
-    reading, so the span stays as written."""
-    if not sign:
-        return words
-    if sign not in request.data["sign_words"]:
-        raise DeclinedReading(f"no word for the sign {sign}")
-    return f"{request.data['sign_words'][sign]} {words}"
-
-
 def _amount(amount: FrozenMap, gender: GrammaticalGender, case: str, request: Request) -> str:
     if amount["fraction"]:
         words = SPELLER.decimal(amount["integer"], amount["fraction"], Features(case=case), request)
     else:
         words = SPELLER.cardinal(amount["integer"], Features(gender=gender, case=case), request)
-    return _signed(words, amount["sign"], request)
+    return signed(words, amount["sign"], request)
 
 
 def _counted_amount(span: Span, amount: FrozenMap, noun: FrozenMap, context: SpanContext) -> str:
@@ -506,14 +496,14 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
             words = collective
         else:
             words = SPELLER.cardinal(digits, features, request)
-    words = _signed(words, fields["sign"], request)
+    words = signed(words, fields["sign"], request)
     return f"{request.data['leads'][fields['lead']]} {words}" if fields["lead"] else words
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
     fields, request = span.fields, context.request
     words = SPELLER.decimal(fields["integer"], fields["fraction"], Features(case=governed_case(context)), request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_fraction(span: Span, context: SpanContext) -> str:
@@ -522,7 +512,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
         raise DeclinedReading("no cited reading for a mixed number")
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], Features(case=governed_case(context)),
                              request)
-    return _signed(words, fields["sign"], request)
+    return signed(words, fields["sign"], request)
 
 
 def speak_percent(span: Span, context: SpanContext) -> str:
@@ -565,7 +555,7 @@ def speak_money(span: Span, context: SpanContext) -> str:
         words = " ".join(_number_and_noun(digits, noun, case, request) for digits, noun in parts)
     else:
         words = _counted_amount(span, amount, major, context)
-    return _signed(words, fields["amount"]["sign"], request)
+    return signed(words, fields["amount"]["sign"], request)
 
 
 def speak_time(span: Span, context: SpanContext) -> str:
@@ -811,7 +801,7 @@ class Clock:
             if fields is not None:
                 hour, minute, second = fields
                 yield Span(start, end, Form.TIME, FrozenMap({"hour": hour, "minute": minute, "second": second,
-                                                             "period": None, "prefix": "", "suffix": ""}),
+                                                             "period": None}),
                            recognizer=self.name)
 
 
@@ -847,7 +837,7 @@ class DateNamed:
     form: Form = Form.DATE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        months, words = request.data["months"], context_words(tokens)
+        months, words = request.data["months"], context_words(tokens, request.memo)
         folded = fold_digits(text)
         ranges = f"([0-9][0-9]?)[  ](?:по|до)[  ]([0-9][0-9]?)[  ]({'|'.join(months)})(?:[  ]([0-9]{{4}}))?"
         for match in re.finditer(ranges, folded):
@@ -858,8 +848,8 @@ class DateNamed:
             if is_bounded(text, start, end) and one_digit_set(text[start:end]) and 0 < first < last \
                     and is_valid(year, month, last) and not (start and text[start - 1] in ".,/-"):
                 yield Span(start, end, Form.DATE,
-                           FrozenMap({"year": None, "month": None, "day": first, "written_order": "DMY",
-                                      "month_written": "name", "era": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                           FrozenMap({"year": None, "month": None, "day": first, "month_written": "name", "era": ""}),
+                           recognizer=self.name)
         pattern = f"([0-9][0-9]?)[  ]({'|'.join(months)})(?:[  ]([0-9]{{4}})([  ]г[.])?)?"
         for match in re.finditer(pattern, folded):
             start, end = match.span()
@@ -870,8 +860,8 @@ class DateNamed:
                 continue
             suffix = match.group(4) or ""
             yield _framed(text, Span(start, end, Form.DATE,
-                                     FrozenMap({"year": year, "month": month, "day": day, "written_order": "DMY",
-                                                "month_written": "name", "era": "", "prefix": "", "suffix": suffix}),
+                                     FrozenMap({"year": year, "month": month, "day": day, "month_written": "name",
+                                                "era": "", "suffix": suffix}),
                                      trail="." if suffix and _sentence_period(text, end) else "", recognizer=self.name),
                           words, request)
 
@@ -881,7 +871,7 @@ class LabelledDateNumeric(DateNumeric):
     """The shared numeric date, `Дата: 09.05.1945`, with the punctuation around it that `_framed` adds."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         for span in super().find(text, tokens, request):
             yield _framed(text, span, words, request)
 
@@ -905,7 +895,7 @@ class HyphenOrdinal:
                 continue
             yield Span(start, end, Form.ORDINAL,
                        FrozenMap({"digits": re.sub("[ \u00a0]", "", match.group(1)), "marker": text[stop - 1:end],
-                                  "prefix": "", "suffix": "", "script": "Latn"}),
+                                  "script": "Latn"}),
                        recognizer=self.name, keep=text[stop:end] not in (*request.data["ordinal_endings"], *request.data["cardinal_endings"]))
 
 
@@ -937,7 +927,7 @@ class SpacedNumber:
                     or re.match("[.,][0-9]", text[end:end + 2]) is not None)
             yield Span(start, end, Form.CARDINAL,
                        FrozenMap({"digits": match.group(2).replace(" ", ""), "sign": SIGNS.get(sign, ""), "lead": "",
-                                  "prefix": "", "suffix": "", "script": "Latn"}), recognizer=self.name, keep=keep)
+                                  "script": "Latn"}), recognizer=self.name, keep=keep)
 
 
 @dataclass(frozen=True)
@@ -959,8 +949,8 @@ class ScaledMoney:
             if match and (match.group(1) or number.sign) and is_bounded(text, number.start, match.end()):
                 yield Span(number.start, match.end(), Form.MONEY,
                            FrozenMap({"amount": number.amount(), "currency": symbols[match.group(2)],
-                                      "written_symbol": match.group(2), "scale": match.group(1) or "", "prefix": "",
-                                      "suffix": ""}), recognizer=self.name)
+                                      "written_symbol": match.group(2), "scale": match.group(1) or ""}),
+                                      recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -1008,8 +998,8 @@ class OtherDecimalMark:
             if other in match.group() and is_bounded(text, start, end):
                 integer, fraction = re.split("[.,]", match.group(), maxsplit=1)
                 yield Span(start, end, Form.DECIMAL,
-                           FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "prefix": "",
-                                      "suffix": "", "script": "Latn"}), recognizer=self.name, keep=True)
+                           FrozenMap({"integer": integer, "fraction": fraction, "sign": "", "script": "Latn"}),
+                           recognizer=self.name, keep=True)
 
 
 @dataclass(frozen=True)
@@ -1022,7 +1012,7 @@ class AddressGuard:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for address in Electronic().find(text, tokens, request):
             yield Span(address.start, address.end, Form.CARDINAL,
-                       FrozenMap({"digits": "0", "sign": "", "lead": "", "prefix": "", "suffix": "", "script": "Latn"}),
+                       FrozenMap({"digits": "0", "sign": "", "lead": "", "script": "Latn"}),
                        recognizer=self.name, keep=True)
 
 
@@ -1038,14 +1028,12 @@ class ExpressionGuard:
             if is_bounded(text, start, end):
                 yield Span(start, end, Form.CARDINAL,
                            FrozenMap({"digits": re.match("[0-9]+", match.group()).group(), "sign": "", "lead": "",
-                                      "prefix": "", "suffix": "", "script": "Latn"}),
+                                      "script": "Latn"}),
                            recognizer=self.name, keep=True)
 
 
 LANGUAGE = LanguageSpec(
     code="ru",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], AddressGuard(), DateNamed(), LabelledDateNumeric(), Clock(), Year(), HyphenOrdinal(),
@@ -1064,9 +1052,6 @@ LANGUAGE = LanguageSpec(
     attach=attach,
     genders=frozenset({M, F, N}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

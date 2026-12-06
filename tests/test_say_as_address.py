@@ -26,7 +26,7 @@ ISSUE_ROWS = [
     ("123 N. Main St", "en-US", "one hundred twenty-three North Main Street"),
     ("12 av. Foch", "fr-FR", "douze avenue Foch"),
     pytest.param("2 ch. des Écoles", "fr-FR", "deux chemin des Écoles", marks=pytest.mark.xfail(
-        strict=True, reason="neither FANTOIR section 2.5 nor Fiche 24 lists `ch.`, so no source reads it as chemin")),
+        strict=True, reason="issue #1054: neither FANTOIR section 2.5 nor Fiche 24 lists `ch.`, so no source reads it as chemin")),
     ("8 pl. de la Mairie", "fr-FR", "huit place de la Mairie"),
 ]
 

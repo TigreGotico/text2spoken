@@ -175,7 +175,7 @@ A hint is data. It does not change which forms the library finds. A hint for a s
 | `tag` | The tag with its region, such as `en-GB` for `en` |
 | `code` | The code of the language file, such as `en` |
 | `forms` | The `Form` values that the language reads |
-| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction |
+| `genders`, `animacies`, `noun_classes`, `numeral_systems` | The values of each dimension that the language reads. Each is empty when the language has no such distinction. `animacies`, `noun_classes` and `numeral_systems` default to empty in `LanguageSpec` |
 | `options` | The values that each option can take in the language |
 | `not_applicable` | The options that change nothing in the language |
 | `context_words` | `False` when no reading of the language looks at the words around a span |
@@ -196,7 +196,7 @@ A test can assert the effective params of a call, with no log to read.
 
 ## punct2words and words2punct
 
-`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
+`punct2words` changes only the punctuation of a text. Each mark that `punctuation="spoken"` reads becomes its words. A number, a date, a time and an abbreviation stay as written. `words2punct` is the reverse: each word of the `punctuation_names` table of the language becomes its mark. A line break that the text has after a name stays after the mark. A name that also means a count, as `due punti` in `due punti in classifica`, reads as its mark. Both read the table of the language. A language with no table raises `UnsupportedParameterError`. Italian has a table.
 
 ```python
 >>> from text2spoken import punct2words, words2punct

@@ -1530,7 +1530,7 @@ class Clock(TimeClock):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         own = [*self._ranges(text, tokens, request), *self._marked(text, request)]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         day_ends = []
         for match in re.finditer("24:00", text):
             start, end = match.span()
@@ -1550,7 +1550,7 @@ class Clock(TimeClock):
     @staticmethod
     def _contracted(text: str, tokens: Sequence[Token], spans: list[Span], request: Request) -> list[Span]:
         contractions = request.data["time_contractions"]
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         out: list[Span] = []
         books = request.data["bible_books"]
         for span in spans:
@@ -1638,7 +1638,7 @@ class Clock(TimeClock):
         if fields is None:
             return None
         return Span(start, start, Form.TIME, FrozenMap({"hour": fields[0], "minute": fields[1], "second": fields[2],
-                                                        "period": None, "prefix": "", "suffix": symbol}),
+                                                        "period": None, "suffix": symbol}),
                     recognizer=self.name)
 
     def _symbols(self, text: str, request: Request) -> Iterator[Span]:
@@ -1703,7 +1703,7 @@ class Clock(TimeClock):
         data = request.data
         time = "([0-9][0-9]?)(?:h([0-9][0-9])?|:([0-9][0-9]))"
         marks = "|".join(map(re.escape, data["range_marks"]))
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         time_words = frozenset(word.lower() for word in data["time_words"])
         pair = re.compile(f"{time}(?:{marks}){time}")
         for chain in re.finditer(f"{time}(?:(?:{marks}){time})+", text):
@@ -1912,7 +1912,7 @@ class SpacedRange:
         for match in _spaced(_SPACED_RANGE, text, tokens, request):
             low, high = (_digits(group) for group in match.groups())
             reads = low.endswith("000") and high.endswith("000") and int(low) < int(high)
-            yield Span(*match.span(), Form.RANGE, FrozenMap({"low": low, "high": high, "prefix": "", "suffix": ""}),
+            yield Span(*match.span(), Form.RANGE, FrozenMap({"low": low, "high": high}),
                        recognizer=self.name, keep=not reads)
 
 
@@ -1930,7 +1930,7 @@ class SpacedNumber:
             integer = _digits(whole)
             if grouped or (not fraction and (integer.endswith("000") or self._count(text, whole, end, request))):
                 yield Span(start, end, Form.CARDINAL,
-                           FrozenMap({"digits": integer, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": integer, "sign": "", "lead": "",
                                       "script": digit_script(text[start:end])}),
                            recognizer=self.name, keep=bool(grouped))
 
@@ -1981,7 +1981,7 @@ class SpelledDecimal:
                     and number.start - len(link) in ends \
                     and is_bounded(text, number.start, number.end):
                 yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": digits, "sign": "", "lead": "", "prefix": "", "suffix": "",
+                           FrozenMap({"digits": digits, "sign": "", "lead": "",
                                       "script": number.script}), recognizer=self.name)
 
 
@@ -2001,7 +2001,7 @@ class PointDecimal(CoreDecimal):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         points = _point_starts(text, request)
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         names = _unit_names(request.variety.tag, unit_table(request), joined_table(request))
         for span in super().find(text, tokens, request):
             if span.start + len(span.fields["prefix"]) not in points:
@@ -2147,7 +2147,7 @@ class Ordinal:
             if len(digits) > 1 and digits[0] == "0":
                 continue
             yield Span(start, end, Form.ORDINAL,
-                       FrozenMap({"digits": digits, "marker": match.group(1), "prefix": "", "suffix": "",
+                       FrozenMap({"digits": digits, "marker": match.group(1),
                                   "script": script}), recognizer=self.name)
 
 
@@ -2170,8 +2170,7 @@ class DateNamed:
                 continue
             yield Span(start, end, Form.DATE,
                        FrozenMap({"year": year_value, "month": month, "day": int(day),
-                                  "written_order": "DMY", "month_written": "name", "era": "",
-                                  "prefix": "", "suffix": ""}), recognizer=self.name)
+                                  "month_written": "name", "era": ""}), recognizer=self.name)
 
 
 def _regnal_title(text: str, word: Word, titles: frozenset[str]) -> bool:
@@ -2323,7 +2322,7 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         links = frozenset(link.lower() for link in data["list_links"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         clauses = capital_clauses(text, request)
         members: dict[int, str] = {}
@@ -2391,7 +2390,7 @@ class Roman:
                     reads = len(numeral) >= 2 and not is_word and value <= 30
             if reads:
                 if start in request.memo.get("pt_roman_before_noun", {}):
-                    yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "ordinal", "suffix": ""}),
+                    yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": "ordinal"}),
                                recognizer=self.name)
                     continue
                 yield self._span(start, end, value, data, key)
@@ -2408,7 +2407,7 @@ class Roman:
     def _span(self, start: int, end: int, value: int, data, noun: str | None = None) -> Span:
         limit = data.get("roman_noun_ordinal_limits", {}).get(noun, data["roman_ordinal_limit"])
         role = "ordinal" if value <= limit else "cardinal"
-        return Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+        return Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role}),
                     recognizer=self.name)
 
 
@@ -2455,8 +2454,6 @@ class Abbreviation(CoreAbbreviation):
 
 LANGUAGE = LanguageSpec(
     code="pt",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], DateNamed(),
@@ -2480,9 +2477,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one suffix, the `h` of `14:30h`, is a word of the time reading
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

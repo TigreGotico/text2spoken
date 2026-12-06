@@ -95,5 +95,37 @@ unread cardinal span '1000000000000000000000000000000000000000001' at 4: 43 digi
 
 Every error in this page is a subclass of `Text2SpokenError`, and so of `ValueError`. `ArgumentTypeError` is also a subclass of `TypeError`. `UndefinedGrammaticalGender` is a subclass of `UnsupportedParameterError`. Every warning is a subclass of `Text2SpokenWarning`, which is a `UserWarning`. A defect in a speller or a verbalizer raises its own error, with a note that names the language, the form and the text.
 
+## The call that raises each class
+
+| Class | Base | Raised by | Example |
+| --- | --- | --- | --- |
+| `ArgumentTypeError` | `Text2SpokenError`, `TypeError` | Any public call with an argument, param field or hint of the wrong type | `normalize(5, "en")` |
+| `InvalidParameterError` | `Text2SpokenError` | `NormalizationParams(...)` with a value that no language takes | `NormalizationParams(date_order="mdy")` |
+| `InvalidLanguageTagError` | `Text2SpokenError` | A call with a `lang` that is not a BCP 47 tag | `normalize("1", "not a tag!")` |
+| `TokenizerError` | `Text2SpokenError` | `normalize` or `analyze` with a tokenizer that returns tokens that do not match the text | `normalize("x y", "en", tokenizer=lambda text, tag: 5)` |
+| `InvalidHintError` | `Text2SpokenError` | `render` in strict mode with a hint key where no span starts | `render(analyze("I have 3 cats.", "en", strict), {0: Features()})` |
+| `UnsupportedParameterError` | `Text2SpokenError` | A call in strict mode with an option value that the language cannot produce, and `punct2words` or `words2punct` for a language with no `punctuation_names` | `punct2words("a, b", "en")` |
+| `UndefinedGrammaticalGender` | `UnsupportedParameterError` | A call with a gender that a language with genders does not define, in both modes | `normalize("Comprei 1.", "pt-PT", neuter)` |
+| `InvalidLexiconError` | `Text2SpokenError` | A call with a lexicon value that a recognizer reads | `lexicon={"en": {"A": "3"}}` |
+| `UnreadFormError` | `Text2SpokenError` | A call in strict mode with a form that stays as written | `normalize("The run took 1:23:45.", "en-GB", strict)` |
+| `DeclinedReading` | `Text2SpokenError` | Never reaches the caller as the raised error. In strict mode it is the `__cause__` of `UnreadFormError` | `normalize(<43 digits>, "es-ES", strict)` |
+| `Text2SpokenError` | `ValueError` | No call raises this class itself. It is the base to catch | `except Text2SpokenError` |
+
+In the examples, `strict` stands for `NormalizationParams(strict=True)`, `neuter` for the `default_gender` param of the Genders section, and `<43 digits>` for the number of the previous section.
+
+```python
+>>> from text2spoken import InvalidLanguageTagError, Text2SpokenError, punct2words
+>>> try:
+...     normalize("1", "not a tag!")
+... except Text2SpokenError as error:
+...     print(type(error).__name__, error)
+InvalidLanguageTagError not a BCP 47 language tag: 'not a tag!'
+>>> try:
+...     punct2words("a, b", "en")
+... except Text2SpokenError as error:
+...     print(type(error).__name__, error)
+UnsupportedParameterError 'en' has no punctuation_names table
+```
+
 ---
 [← API](api.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)

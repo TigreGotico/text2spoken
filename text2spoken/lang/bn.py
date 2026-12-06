@@ -49,9 +49,9 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes
-from text2spoken.core.recognizers import (LEXICON, SHARED, Cardinal, OrdinalStop, Written, numbers_in,
+from text2spoken.core.recognizers import (LEXICON, SHARED, Cardinal, OrdinalStop, KeptCardinal, numbers_in,
                                           speak_cardinal, speak_lexicon, written_shapes)
-from text2spoken.core.spans import FIELDS, Features, Span, SpanContext
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core.spellers import NumtagSpeller
 from text2spoken.core.tokens import Token, is_bounded
 from text2spoken.params import OPTIONS, Form, FrozenMap, freeze
@@ -70,18 +70,6 @@ DATA = freeze({
     "case_suffixes": ["টি", "টা", "জন", "খানা", "খানি", "টো", "টে"],
 })
 
-KEPT_FIELDS = freeze(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
-
-
-class Kept(Written):
-    """`Written` with cardinal spans: the language file contract (design section 5.2) asks that each span has the
-    form of its recognizer."""
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in self.shape.find(text, tokens, request):
-            yield replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=self.name, keep=True)
-
-
 @dataclass(frozen=True)
 class Year:
     """A year from 1101 to 1999 before a word of `year_words`, with no last two digits 00."""
@@ -98,7 +86,7 @@ class Year:
                 continue
             following = text[number.end:].lstrip(" ").split(" ", 1)[0].rstrip("।,.")
             if text[number.end:number.end + 1] == " " and following in year_words:
-                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits}),
                            recognizer=self.name)
 
 
@@ -155,11 +143,9 @@ def speak_classified(span: Span, context: SpanContext) -> str:
 
 LANGUAGE = LanguageSpec(
     code="bn",
-    serves=(),
-    cldr_aliases=(),
     varieties=(Variety("bn-BD"), Variety("bn-IN")),
     data=DATA,
-    recognizers=(LEXICON, *map(Kept, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+    recognizers=(LEXICON, *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
                                        SHARED["fraction"], OrdinalStop(bare_stop=True))),
                  Year(), BnCardinal()),
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_classified, Form.YEAR: speak_year},
@@ -168,9 +154,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=False,
     options={},
     not_applicable=frozenset(OPTIONS),

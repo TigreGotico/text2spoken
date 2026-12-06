@@ -76,9 +76,10 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core import parsers
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
-from text2spoken.core.numbers import written_amount
+from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, numbers_in, signed, speak_decimal,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, OrdinalMark, Telephone, numbers_in, signed,
+                                          speak_decimal,
                                           speak_expression, speak_lexicon, speak_mixed_half, speak_roman,
                                           speak_telephone)
 from text2spoken.core.spans import Features, Span, SpanContext
@@ -704,36 +705,26 @@ class Clock:
                        fields=FrozenMap({**fields, "prefix": words[-1]}))
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1.º`, `2.ª`, `1.er`, `3.os`: a whole number and a marker of the `ordinal_marks` table (DPD «abreviatura»,
-    5.b: `n.º`, letters written high). `1ª` and `3er` with no full stop read as the ordinal too. A marker of
-    `degree_marks` also writes a degree, so `1º` reads as the ordinal only in the contexts of `_ordinal_context`. A
-    masculine marker after a word of `feminine_determiners`, as in `la 12.º generación`, stays as written."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
+def ordinal_fits(text: str, number: Number, mark: str, request: Request) -> bool:
+    """`1.º`, `2.ª`, `1.er`, `3.os`: a mark of the `ordinal_marks` table (DPD «abreviatura», 5.b: `n.º`, letters
+    written high). `1ª` and `3er` with no full stop read as the ordinal too. A mark of `degree_marks` also writes a
+    degree, so `1º` reads as the ordinal only in the contexts of `_ordinal_context`."""
+    if mark not in request.data["degree_marks"]:
+        return True
+    return (bounded_integer(number.integer) != 0
+            and _ordinal_context(text, number.start, number.end + len(mark), request))
 
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        marks = sorted(request.data["ordinal_marks"], key=len, reverse=True)
-        for number in numbers_in(text, request):
-            if number.sign or number.fraction is not None or (number.start and is_word_char(text[number.start - 1])):
-                continue
-            marker = next((m for m in marks if text.startswith(m, number.end)), None)
-            if marker is None or not is_bounded(text, number.start, number.end + len(marker)):
-                continue
-            if marker in request.data["degree_marks"] and (bounded_integer(number.integer) == 0
-                    or not _ordinal_context(text, number.start, number.end + len(marker), request)):
-                continue
-            end = number.end + len(marker)
-            before = text[max(0, number.start - 20):number.start]
-            last = before.split()[-1].lower() if before.strip() else ""
-            contradicted = (request.data["ordinal_marks"][marker] == "masculine" and before[-1:].isspace()
-                            and last in request.data["feminine_determiners"])
-            if not (text[end:end + 1].isspace() and next_visible(text, end).isalpha()):
-                request.memo.setdefault(_PARTED, set()).add(number.start)
-            yield Span(number.start, end, Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name, keep=contradicted)
+
+def ordinal_claim(text: str, number: Number, mark: str, request: Request) -> tuple[int, bool]:
+    """A masculine mark after a word of `feminine_determiners`, as in `la 12.º generación`, stays as written."""
+    end = number.end + len(mark)
+    before = text[max(0, number.start - 20):number.start]
+    last = before.split()[-1].lower() if before.strip() else ""
+    contradicted = (request.data["ordinal_marks"][mark] == "masculine" and before[-1:].isspace()
+                    and last in request.data["feminine_determiners"])
+    if not (text[end:end + 1].isspace() and next_visible(text, end).isalpha()):
+        request.memo.setdefault(_PARTED, set()).add(number.start)
+    return end, contradicted
 
 
 @dataclass(frozen=True)
@@ -756,7 +747,7 @@ class NamedEuroAmount:
                 continue
             yield Span(number.start, end, Form.MONEY,
                        FrozenMap({"amount": number.amount(), "currency": "EUR", "written_symbol": word.group(1),
-                                  "scale": "", "prefix": "", "suffix": ""}), recognizer=self.name)
+                                  "scale": ""}), recognizer=self.name)
 
 
 def _ordinal_context(text: str, start: int, end: int, request: Request) -> bool:
@@ -825,14 +816,13 @@ class Abbreviation(CoreAbbreviation):
 
 LANGUAGE = LanguageSpec(
     code="es",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True), SHARED["date_numeric"], Clock(), Telephone(),
                  SHARED["money"], NamedEuroAmount(),
                  SHARED["kept_money"], SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"],
-                 SHARED["range"], Ordinal(), SHARED["roman"], CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
+                 SHARED["range"], OrdinalMark(accept=ordinal_fits, claim=ordinal_claim), SHARED["roman"],
+                 CountedAbbreviation(), Abbreviation(), SHARED["decimal"],
                  SHARED["cardinal"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.DATE: speak_date, Form.TIME: speak_time,
@@ -847,9 +837,6 @@ LANGUAGE = LanguageSpec(
     attach=drop_affixes,  # the one suffix, the time symbol `h`, is a word of the time reading
     genders=frozenset({M, F}),
     default_gender=M,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),

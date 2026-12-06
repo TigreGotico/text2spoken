@@ -37,7 +37,7 @@ Set `NormalizationParams(strict=True)` to get an error instead of the warning. [
 
 ## The same input gives the same output
 
-The output depends only on the text, the tag, the params and the tokenizer. A second pass changes nothing: `normalize(normalize(text, lang), lang)` gives the same text as one pass. The known exceptions to the second-pass rule are on the pages of the forms and the languages that have them.
+The output depends only on the text, the tag, the params and the tokenizer. A second pass changes nothing: `normalize(normalize(text, lang), lang)` gives the same text as one pass. [The second pass](second-pass.md) gives the known exceptions to this rule.
 
 ## The forms
 

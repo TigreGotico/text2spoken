@@ -212,8 +212,9 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, Telephone, amount_words,
-                                          join_ranges, number_gaps, numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, OrdinalMark, Telephone, Year, amount_words,
+                                          join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal,
+                                          speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
                                           speak_percent, speak_range, speak_telephone, unit_after)
@@ -733,8 +734,8 @@ class VulgarFraction:
                 digits -= 1
             if digits < begin and digits and unicodedata.category(text[digits - 1]) == "Sc":
                 yield Span(digits - 1, end, Form.FRACTION,
-                           FrozenMap({"whole": "", "numerator": numerator, "denominator": denominator, "sign": "",
-                                      "prefix": "", "suffix": ""}), recognizer=self.name, keep=True)
+                           FrozenMap({"whole": "", "numerator": numerator, "denominator": denominator, "sign": ""}),
+                           recognizer=self.name, keep=True)
                 continue
             if digits == begin or (digits and (is_word_char(text[digits - 1]) or text[digits - 1] in ",.:/-")):
                 digits = begin = start
@@ -749,28 +750,14 @@ class VulgarFraction:
                         break
             yield Span(digits, end, Form.FRACTION,
                        FrozenMap({"whole": fold_digits(text[digits:begin].strip()), "numerator": numerator,
-                                  "denominator": denominator, "sign": "", "prefix": "", "suffix": ""}),
+                                  "denominator": denominator, "sign": ""}),
                        recognizer=self.name, trail=trail,
                        keep=joined or (not trail and unit_after(text, end, units, number_gaps(request.data))))
 
 
-@dataclass(frozen=True)
-class Ordinal:
-    """`1st`, `22nd`, `113th`, `1,000th`: a whole number with the suffix that it takes."""
-    name: str = "ordinal"
-    form: Form = Form.ORDINAL
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        marks = request.data["ordinal_marks"]
-        for number in numbers_in(text, request):
-            marker = text[number.end:number.end + 2]
-            if (number.sign or number.fraction is not None or marker not in marks
-                    or ordinal_suffix(int(number.integer[-2:])) != marker
-                    or not is_bounded(text, number.start, number.end + 2)):
-                continue
-            yield Span(number.start, number.end + 2, Form.ORDINAL,
-                       FrozenMap({"digits": number.integer, "marker": marker, "prefix": "", "suffix": "",
-                                  "script": number.script}), recognizer=self.name)
+def ordinal_suffix_fits(text: str, number: Number, mark: str, request: Request) -> bool:
+    """`1st`, `22nd`, `113th`, `1,000th`: the mark is the suffix of the last two digits."""
+    return ordinal_suffix(int(number.integer[-2:])) == mark
 
 
 @dataclass(frozen=True)
@@ -797,97 +784,6 @@ class Decade:
                     keep = digits.endswith("000")
                 yield Span(start, end, Form.YEAR, FrozenMap({"digits": digits, "suffix": "s"}),
                            recognizer=self.name, keep=keep)
-
-
-@dataclass(frozen=True)
-class Year:
-    """A year from 1000 to 2099 (section 4.2): after a year word, as in `In 1984`; two years that a range mark
-    joins, the lower one first, as in `1939-1945`, or a year and a higher two-digit end after a year word, as in
-    `during 1939-45`; and a number that a link joins to a year, as in `In 1066 and 1215`. A comma alone links
-    only inside a list that a link word ends, as in `In 1066, 1215 and 1415`.
-
-    A count read as a year is wrong, so the follower of a linked list decides for all its years, and a range is
-    one link of a list. A lowercase word that is not in `function_words` blocks them, as in `in 1234 steps`, and
-    so do a symbol of `unit_symbols` in any case, another unit symbol in its own case, an operator and a dimension
-    mark, as in `in 2048 MB`, `in 2020 mA` and `in 1920 × 1080`. An acronym that only matches a unit symbol in
-    another case, such as `EV` or `MA`, is a capitalised name, so `In 2023 EV sales rose.` keeps its year."""
-    name: str = "year"
-    form: Form = Form.YEAR
-
-    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        return join_ranges(self._years(text, tokens, request), text, request)
-
-    def _years(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        data = request.data
-        year_words = frozenset(data["year_words"])
-        function_words = frozenset(data["function_words"])
-        marks = frozenset(data["range_marks"])
-        units = unit_table(request)
-        listed = frozenset(symbol.lower() for symbol in data["unit_symbols"])
-        signs = frozenset(data["operators"]) | frozenset(data["dimension_marks"]) | {"*", "/"}
-        word_link = re.compile(",? (?:" + "|".join(map(re.escape, data["year_links"])) + ") ")
-        words = context_words(tokens)
-        breaks = clause_breaks(text)
-        numbers = [n for n in numbers_in(text, request) if not n.sign and n.fraction is None
-                   and n.end - n.start in (2, 4) and is_bounded(text, n.start, n.end)]
-
-        def year(number: Number) -> bool:
-            return number.end - number.start == 4 and 1000 <= int(number.integer) <= 2099
-
-        def after_year_word(number: Number) -> bool:
-            before = clause_window(text, words, number.start, number.end, -1, limit=1, breaks=breaks)
-            return bool(before) and before[0].lower() in year_words
-
-        def free(end: int) -> bool:
-            start = end
-            while start < len(text) and text[start].isspace():
-                start += 1
-            if start in (end, len(text)):
-                return True
-            stop = start
-            while stop < len(text) and not text[stop].isspace():
-                stop += 1
-            follower = text[start:stop].rstrip(".,;:!?)")
-            if (text[start] in signs and not text[start].isalpha()) or follower in units or follower.lower() in listed:
-                return False
-            stop = start
-            while stop < len(text) and text[stop].isalpha():
-                stop += 1
-            word = text[start:stop]
-            return not word.islower() or word in function_words
-
-        claimed = {}
-        partners = {}
-        for first, second in zip(numbers, numbers[1:]):
-            if not (year(first) and text[first.end:second.start] in marks):
-                continue
-            if year(second) and int(first.integer) < int(second.integer):
-                claimed |= {first: first.integer, second: second.integer}
-                partners |= {first: second, second: first}
-            elif (second.end - second.start == 2 and int(first.integer) % 100 < int(second.integer)
-                  and after_year_word(first)):
-                claimed |= {first: first.integer, second: first.integer[:2] + second.integer}
-                partners |= {first: second, second: first}
-        chains: list[list[Number]] = []
-        for number in numbers:
-            if not (year(number) or number in claimed):
-                continue
-            gap = text[chains[-1][-1].end:number.start] if chains else ""
-            if chains and (gap == ", " or word_link.fullmatch(gap) or partners.get(number) is chains[-1][-1]):
-                chains[-1].append(number)
-            elif number in claimed or after_year_word(number):
-                chains.append([number])
-        for chain in chains:
-            while len(chain) > 1 and text[chain[-2].end:chain[-1].start] == ", ":
-                chain.pop()
-            if free(chain[-1].end):
-                claimed |= {number: number.integer for number in chain if number not in claimed}
-            else:
-                for number in chain:
-                    claimed.pop(number, None)
-        for number, digits in claimed.items():
-            yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": digits, "suffix": ""}),
-                       recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -924,7 +820,7 @@ class Roman:
         function_words = frozenset(data["function_words"])
         numeral_words = frozenset(data["roman_words"])
         letter_words = frozenset(data["letter_words"])
-        words = context_words(tokens)
+        words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         for match in re.finditer("[IVXLCDM]+", text):
             start, end = match.span()
@@ -965,7 +861,7 @@ class Roman:
             else:
                 role = None
             if role is not None:
-                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role, "suffix": ""}),
+                yield Span(start, end, Form.ROMAN, FrozenMap({"value": value, "role": role}),
                            recognizer=self.name)
 
 
@@ -1034,14 +930,12 @@ class DateNamed:
                                         FrozenMap({"year": year_value, "month": month,
                                                    "day": int(day) if day else None,
                                                    "written_order": "DMY" if order == "DMY" else "MDY",
-                                                   "month_written": "name", "era": "", "prefix": "", "suffix": ""}),
+                                                   "month_written": "name", "era": ""}),
                                         recognizer=self.name), text, request)
 
 
 LANGUAGE = LanguageSpec(
     code="en",
-    serves=(),
-    cldr_aliases=(),
     varieties=VARIETIES,
     data=DATA,
     recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], SHARED["idiom"],
@@ -1049,7 +943,8 @@ LANGUAGE = LanguageSpec(
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
                  VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], SHARED["fraction"], SHARED["range"], Ordinal(), Roman(), SHARED["abbreviation"],
+                 SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
+                 Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,
@@ -1065,9 +960,6 @@ LANGUAGE = LanguageSpec(
               Form.YEAR: SPELLER},
     genders=frozenset(),
     default_gender=None,
-    animacies=frozenset(),
-    noun_classes=frozenset(),
-    numeral_systems=frozenset(),
     context_words=True,
     options={
         "date_order": frozenset({"DMY", "MDY", "YMD"}),
