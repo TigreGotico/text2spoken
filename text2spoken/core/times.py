@@ -1,4 +1,4 @@
-"""Time field parsing, with no speller (design section 5.3)."""
+"""Time field parsing, with no speller (design.md#design-5-3)."""
 from __future__ import annotations
 
 

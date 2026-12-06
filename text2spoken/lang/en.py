@@ -14,7 +14,7 @@ Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB an
 plain word, such as `km/h`, `°C` or `µm`, reads with no list. `unit_symbols` names the symbols made only of
 letters that read as units: the SI symbols `kg`, `g`, `mg`, `km`, `m`, `cm`, `mm` and `ml`, and `mph`, `MHz`,
 `GHz` and `MB`. Other CLDR symbols are also words or letters of running text, so `1 in 3`, `Plan 2 A` and
-`29 GB golds` read no unit. `GB` names Great Britain as often as gigabytes (design section 16), and `ft.` names
+`29 GB golds` read no unit. `GB` names Great Britain as often as gigabytes (design.md#design-4-7), and `ft.` names
 "featuring" in a music credit, as in `Maroon 5 ft. Cardi B`.
 
 Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of en-GB, en-001
@@ -55,7 +55,7 @@ letter C/c."). A keeps "a". English phonemizers read "a" inside a phrase as the 
 it as the letter name before a full stop, as in "u ess a.". The other spelling "ay" reads as /aɪ/, the name of
 I, in espeak-ng.
 
-A run of capital letters reads by the `LETTERS` form (design section 4.6) when the caller turns the form on. A run
+A run of capital letters reads by the `LETTERS` form (design.md#design-4-6) when the caller turns the form on. A run
 that splits into English syllables stays as written, and any other run reads letter by letter. The syllable sets are
 the spellings of the clusters in Wikipedia, "English phonology", Phonotactics, a secondary source: it gives English
 "clusters of up to three consonants in the syllable onset and up to four consonants in the syllable coda" (citing

@@ -54,6 +54,7 @@ Find the page for your question below. The pages are in reading order, from a fi
 | Why did my text stay as written, and what do an unknown tag or a missing library do? | [Troubleshooting](troubleshooting.md) |
 | How do I add my language? | [Adding a language](adding-a-language.md) |
 | How do I run the tests, write the row files, or release? | [Development](development.md) |
+| Which design rules does the code cite? | [Design](design.md) |
 
 ## Languages
 

@@ -1,4 +1,4 @@
-"""Roman numeral parsing (design section 5.3)."""
+"""Roman numeral parsing (design.md#design-5-3)."""
 from __future__ import annotations
 
 _THOUSANDS = ("", "M", "MM", "MMM")

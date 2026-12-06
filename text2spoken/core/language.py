@@ -1,4 +1,4 @@
-"""LanguageSpec, Variety, Request, the loader and CLDR locale mapping (design sections 5.2, 5.3, 6)."""
+"""LanguageSpec, Variety, Request, the loader and CLDR locale mapping (design.md#design-5-2, #design-5-3, #design-6)."""
 from __future__ import annotations
 
 import json

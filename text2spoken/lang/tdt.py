@@ -28,7 +28,7 @@ Zumalai on tenth April 1973.") Section 6.1: "borrowed numerals are used with muc
 their own language".
 
 A clock time: section 7.7.2, p. 86: "Time can be in any language, with Indonesian being the most common." A time
-with a colon needs a time word right before it (design section 4.2), because `16:9` and `3:16` are no times. The
+with a colon needs a time word right before it (design.md#design-4-2), because `16:9` and `3:16` are no times. The
 Tetun time word is `tuku`. Section 6.1, p. 76: "To state the time using a Tetun numeral, the noun tuku (from the verb
 tuku meaning ‘punch’) must be used, e.g., tuku haat ‘four o’clock’." Example (25), p. 86, asks the time with it:
 "Agora tuku hira?" ("What time is it?"). A time with `h`, as `9h30`, needs no time word.

@@ -1,4 +1,4 @@
-"""Tokens, the tokenizer hook, inline blocks and digit folding (design section 2.1)."""
+"""Tokens, the tokenizer hook, inline blocks and digit folding (design.md#design-2-1)."""
 from __future__ import annotations
 
 import re
@@ -33,7 +33,7 @@ def default_tokenizer(text: str, lang: str) -> tuple[Token, ...]:
 EMOJI_MARKS = frozenset("\ufe0e\ufe0f\u20e3")
 """The variation selectors U+FE0E and U+FE0F and the combining enclosing keycap U+20E3. They belong to an emoji
 sequence, so they are no part of a word at the edge of another form: `❤️2 cats` reads the number as `😀2 cats` does
-(design section 4.7)."""
+(design.md#design-4-7)."""
 
 
 STAND_IN = "\ufffc"
@@ -128,7 +128,7 @@ def join_split_words(tokens: Sequence[Token], text: str, number_marks: frozenset
 
 def cut_tokens(tokens: Sequence[Token], view: str) -> tuple[Token, ...]:
     """The tokens, each cut where the view holds `STAND_IN`. That character belongs to an emoji sequence, so it is no
-    part of a word: `5km1️⃣` gives the token `5km`, as `5km😀` does (design section 4.7)."""
+    part of a word: `5km1️⃣` gives the token `5km`, as `5km😀` does (design.md#design-4-7)."""
     cut: list[Token] = []
     for token in tokens:
         pieces, start = [], token.start

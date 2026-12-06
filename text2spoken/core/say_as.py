@@ -1,4 +1,4 @@
-"""Say-as: the form that the caller names for one run of text (design section 17).
+"""Say-as: the form that the caller names for one run of text (design.md#design-17).
 
 SSML lets an author name the form of a run: `<say-as interpret-as="ordinal">3</say-as>`. The markup is the evidence
 that a recognizer of section 4.2 asks for. `read` resolves the attributes of a `SayAs` for a language. `classify`

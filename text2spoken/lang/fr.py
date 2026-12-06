@@ -1395,7 +1395,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
     phrase = params.minute_style == "phrase" or params.register == "colloquial"
     quarter = phrase and second is None and minute in (15, 30, 45)
     # "est" names the hour, as in "il est midi", but it also comes before a ratio, so it is no time word for the
-    # colon form (design section 4.2).
+    # colon form (design.md#design-4-2).
     cue = bool(context.before) and context.before[-1].lower() in (*request.data["time_words"], "est")
     named_ok = cue or twelve or quarter
 

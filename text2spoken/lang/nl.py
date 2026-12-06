@@ -475,7 +475,7 @@ class KeptGroups:
 @dataclass(frozen=True)
 class KeptDate:
     """A numeric date such as `12-03-2024`, kept as written: no source of the file gives its words, so the span
-    keeps its digits from the cardinal recognizer, as the core language does (design section 6.1)."""
+    keeps its digits from the cardinal recognizer, as the core language does (design.md#design-6-1)."""
     name: str = "kept_date"
     form: Form = Form.CARDINAL
 

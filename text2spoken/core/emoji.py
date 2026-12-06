@@ -1,4 +1,4 @@
-"""The emoji sequences of a text and their spoken names, for the `EMOJI` form (design section 4.7).
+"""The emoji sequences of a text and their spoken names, for the `EMOJI` form (design.md#design-4-7).
 
 `scripts/extract_cldr.py` writes `text2spoken/data/cldr/<tag>.emoji.json`, which maps each emoji sequence of the
 Unicode emoji files, without U+FE0F, to the spoken form of its CLDR `tts` name, or to null when the name does not read
@@ -85,18 +85,18 @@ def sequences_in(text: str, memo: dict) -> tuple[tuple[int, int], ...]:
 
 
 def touches_word(text: str, start: int, end: int) -> bool:
-    """Whether the emoji sequence text[start:end] stays as written because it touches a word. Design section 4.7: "An
-    emoji sequence that starts with a letter or a digit and touches a letter or a digit on its left stays as written
-    (`12️⃣`)." The sequence must hold U+FE0E, U+FE0F or U+20E3, as each sequence that the view hides does."""
+    """Whether the emoji sequence text[start:end] stays as written because it touches a word
+    (design.md#design-4-7): it starts with a letter or a digit and touches a letter or a digit on its left, as
+    `12️⃣` does. The sequence must hold U+FE0E, U+FE0F or U+20E3, as each sequence that the view hides does."""
     return (start > 0 and is_word_char(text[start]) and is_word_char(text[start - 1])
             and any(char in EMOJI_MARKS for char in text[start:end]))
 
 
 def touched_words(text: str, memo: dict) -> tuple[tuple[int, int, int], ...]:
     """The start of the touched word, the start and the end of each emoji sequence that touches a word
-    (`touches_word`), in text order. Design section 4.7: such a sequence "stays as written, together with the word it
-    touches". The word is the run of letters, digits and marks right before the sequence, back to the sequence before
-    it. A space, a symbol or a punctuation mark ends it, so the `2` of `2,cats1️⃣` and the date of
+    (`touches_word`), in text order. Such a sequence stays as written, together with the word it touches
+    (design.md#design-4-7). The word is the run of letters, digits and marks right before the sequence, back to the
+    sequence before it. A space, a symbol or a punctuation mark ends it, so the `2` of `2,cats1️⃣` and the date of
     `12/03/2024.Next1️⃣` stay out of it and read. `memo` keeps the result for the call."""
     key = ("touched", text)
     if key not in memo:
@@ -114,7 +114,7 @@ def touched_words(text: str, memo: dict) -> tuple[tuple[int, int, int], ...]:
 
 def emoji_view(text: str, memo: dict) -> str:
     """The text as every form other than `EMOJI` and `ELECTRONIC` reads it. A character of an emoji sequence that
-    U+FE0E, U+FE0F or U+20E3 follows belongs to the sequence (design section 4.7). When it is no symbol, as the digit
+    U+FE0E, U+FE0F or U+20E3 follows belongs to the sequence (design.md#design-4-7). When it is no symbol, as the digit
     of `1️⃣` and the `#` of `#️⃣` are, it is U+FFFC here, a symbol that no form reads, so no number takes it. A symbol
     stays, because `SYMBOL` already leaves a symbol that such a mark follows. The view has the length of the text, so
     a span of the view is the same span of the text.

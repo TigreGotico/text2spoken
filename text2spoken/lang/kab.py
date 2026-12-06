@@ -16,7 +16,7 @@ CLDR `kab`.
 
 numtag reads no Kabyle decimal and no minus sign, and the file adds no word that no source gives, so `3,5` and `-5`
 stay as written. Money, percentages, measures, numeric dates, fractions and ordinals stay as written, as for a
-language with no file (design section 6.1).
+language with no file (design.md#design-6-1).
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Russian: ru-RU, the one variety, which every other ru-* tag selects through closest_lang.
 
-Cardinals, ordinals and decimals come from numtag, in each gender and case (design section 5.4). A number
+Cardinals, ordinals and decimals come from numtag, in each gender and case (design.md#design-5-4). A number
 agrees in gender and case with the noun it counts, and a preposition before it gives the case. The rules cite these
 sources:
 
@@ -759,7 +759,7 @@ def _framed(text: str, span: Span, words: Sequence[Word], request: Request) -> S
     `Дата: 9 мая`, is the lead, and the one space after the colon is in the span. The closing quotes and the mark
     of `_FINAL_MARKS` after the date, or after "года" after its year, are the trail, and the span holds that "года"
     too. A mark that a letter or a digit follows is no trail, so that a second pass reads the text the same way. The
-    lead and the trail hold only punctuation (design section 5.1). The scope of `_scope` goes into `Request.memo`;
+    lead and the trail hold only punctuation (design.md#design-5-1). The scope of `_scope` goes into `Request.memo`;
     `words` are the context words of the call's tokens."""
     if text[max(0, span.start - 2):span.start] == ": ":
         span = replace(span, start=span.start - 2, lead=":")
@@ -987,7 +987,7 @@ class Abbreviation:
 @dataclass(frozen=True)
 class OtherDecimalMark:
     """`3.5` when the decimal mark is the comma, and `3,5` when it is the full stop. The run may be a version number
-    or a list, so it stays as written (design section 4.2)."""
+    or a list, so it stays as written (design.md#design-4-2)."""
     name: str = "other_decimal_mark"
     form: Form = Form.DECIMAL
 
