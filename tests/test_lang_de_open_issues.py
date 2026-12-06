@@ -36,6 +36,9 @@ CASES = [
                  marks=known("1012", "a unit after a verb reads in the nominative")),
     pytest.param('Gib 1 cl dazu.', 'de-DE', 'Gib einen Zentiliter dazu.', id="1012-gib-cl",
                  marks=known("1012", "a unit after a verb stays as written")),
+    pytest.param('Touristeninformation: www.visitberlin.de, +49 (0) 30', 'de-DE',
+                 'Touristeninformation: www.visitberlin.de, +49 (0) 30', id='587-1',
+                 marks=known('587', 'a phone number with a bracketed zero reads in part')),
 ]
 
 IDEMPOTENT = [
