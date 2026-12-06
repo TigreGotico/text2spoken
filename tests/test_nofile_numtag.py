@@ -50,11 +50,11 @@ def test_a_language_that_numtag_does_not_write_keeps_the_parser():
     assert normalize("1999", "hu") == "ezerkilencszázkilencvenkilenc"
 
 
-def test_a_number_above_the_maximum_of_numtag_reads_through_the_parser():
+def test_a_number_above_the_maximum_of_numtag_stays_as_written():
     above = "12345678901234567890"
     assert int(above) > int(numtag.capabilities("cs")["forms"]["cardinal"]["maximum"])
-    assert normalize(above, "cs").startswith("dvanáct trilionů tři sta čtyřicet pět")
-    assert "ovos-number-parser" in distributions("cs")
+    assert normalize(above, "cs") == above
+    assert "ovos-number-parser" not in distributions("cs")
 
 
 def test_a_number_above_the_maximum_without_a_parser_stays_as_written():
