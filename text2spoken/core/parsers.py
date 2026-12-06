@@ -1,4 +1,4 @@
-"""The one module that imports chronologia (design section 5.4).
+"""The one module that imports chronologia (design.md#design-5-4).
 
 `import text2spoken` does not import chronologia: the first date or time read does."""
 from __future__ import annotations

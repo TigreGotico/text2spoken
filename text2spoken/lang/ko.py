@@ -15,12 +15,12 @@ right after it, alone or after one space, and the counter reads after one space,
 스물세 개. The longest counter counts, so that `3개월` is no 개, and the Hangul after the counter must be empty or start with a
 word of `counter_followers`; it stays as written after the counter, so that `3명이` reads 세 명이. Any other Hangul right
 after the number keeps the number as written, as for a language with no file, and so does Hangul right before it, as
-`25` in `9월25일`. The text, not the copy with the space, decides the sign and the range rule of design section 6.1: in
+`25` in `9월25일`. The text, not the copy with the space, decides the sign and the range rule of design.md#design-6-1: in
 `7명-5` the minus after 명 is no sign and marks no range, and the line reads 일곱 명-오, as a second pass reads it. A range
 mark that joins the digits of the number to another digit keeps it as written, as in `3~4개`; a minus after a range mark
-is a sign, as for a language with no file (design section 6.1), so `0~-5` reads 공~마이너스 오. A number before a space and a
-word that is no counter reads as a plain number. The decimal recognizer claims before the cardinal recognizer, so that a
-decimal after a counter and one mark reads: `3월(50.5)` reads 삼월(오십점오).
+is a sign, as for a language with no file (design.md#design-6-1), so `0~-5` reads 공~마이너스 오. A number before a
+space and a word that is no counter reads as a plain number. The decimal recognizer claims before the cardinal
+recognizer, so that a decimal after a counter and one mark reads: `3월(50.5)` reads 삼월(오십점오).
 
 The counter decides the numerals. The Standard Korean Language Dictionary (표준국어대사전) gives each:
 
@@ -53,11 +53,11 @@ A minus reads 마이너스 before the number, by the rule "-x: 마이너스 →�
 set that `spellout-numbering` reads from 1 up: `-5` reads 마이너스 오 and `-3.5` 마이너스 삼점오. The Standard Korean
 Language Dictionary of the National Institute of Korean Language (표준국어대사전, 국립국어원), "마이너스", sense
 「4」: "『수학』 뺄셈의 부호 ‘-’를 이르는 말", and sense 「5」: "『수학』 어떤 수가 0보다 작은 일". A minus that may mark
-something else keeps the number as written, as for a language with no file (design section 6.1): a range or a code
+something else keeps the number as written, as for a language with no file (design.md#design-6-1): a range or a code
 after a number or a dash, as `5 -10`, and an amount next to a currency sign, as `-50 ₩`.
 
 Money, percentages, measures, numeric dates, fractions and ordinals with a full stop stay as written, as for a
-language with no file (design section 6.1).
+language with no file (design.md#design-6-1).
 
 A say-as `ordinal` reads the native ordinal, through the RBNF rule set `spellout-ordinal-native`: 1 첫째, 2 둘째, 3 셋째,
 11 열한째, 12 열두째, 20 스무째, 22 스물두째. The Standard Korean Language Dictionary gives each of these words as a

@@ -1,6 +1,6 @@
 """Greek: el-GR.
 
-Cardinals come from the CLDR RBNF rule sets of `el` (design section 5.4): `spellout-cardinal-masculine`,
+Cardinals come from the CLDR RBNF rule sets of `el` (design.md#design-5-4): `spellout-cardinal-masculine`,
 `spellout-cardinal-feminine` and `spellout-cardinal-neuter`. A number takes the gender of the noun that it counts. The
 words that change are 1 (ένας, μία, ένα), 3 (τρεις, τρία), 4 (τέσσερις, τέσσερα), 13 and 14, the hundreds from 200
 (διακόσιοι, διακόσιες, διακόσια) and 1000 (χίλιοι, χίλιες, χίλια). From 2000 up the thousands are the feminine noun
@@ -75,11 +75,11 @@ wide and abbreviated. So `4 Ιουνίου` reads "τέσσερις Ιουνίο
 
 The RBNF data of unicode-rbnf writes "χίλιάδες" with two accents, "εννενήντα" with two ν and 13 as "δεκατρεις" with
 no accent. The core table `data/rbnf_corrections.json` gives the right words and their sources, and `RbnfSpeller`
-reads it (design section 5.4).
+reads it (design.md#design-5-4).
 
 A minus reads "μείον", the word of the RBNF rule `-x: μείον >>;`. As in the other files, the hyphen of `5-10` and
 `A-5` is no minus. Money, measures and an ordinal with a full stop stay as written, as for a language with no file
-(design section 6.1), and so does an amount with a minus, as `-50 €` and `€ -50`.
+(design.md#design-6-1), and so does an amount with a minus, as `-50 €` and `€ -50`.
 
 A percentage reads its number and "τοις εκατό", the unit pattern of `concentr-percent` in the CLDR units of `el`, which
 gives the unit the neuter gender: `20%` reads "είκοσι τοις εκατό" and `-5%` "μείον πέντε τοις εκατό". A decimal
@@ -98,7 +98,7 @@ numerator reads in the neuter: `1/3` reads "ένα τρίτο" and `3/4` "τρί
 neuter plural of its ordinal adjective in -ος. Any other fraction stays as written.
 
 A fraction with a denominator up to 12 may be a day and a month: the CLDR 49 date formats of `el` write `d/M/yy`
-(short) and `d/M` (`Md`). With no mark of a fraction, such a form stays as written (design section 10), as do a
+(short) and `d/M` (`Md`). With no mark of a fraction, such a form stays as written (design.md#design-10), as do a
 score and a count of tries. The marks are a neuter article before it, as the fraction is a neuter noun ("Το μισό
 αριθμητικά γράφεται ως 1/2 ή 0,5", Λεξικό της κοινής νεοελληνικής, "μισός"); a genitive article or noun after it,
 the whole that it divides ("Ένα τέταρτο της ώρας", "ώρα" 1); and, for 1/2, a noun after it ("Μισό μέτρο / κιλό.
@@ -130,7 +130,7 @@ the day, and when both fields are 12 or below the day comes first, as in the CLD
 decimal mark is the comma and the group mark the full stop (CLDR 49 number symbols of `el`), so `1.234` reads as one
 number. A decimal stays as written.
 
-The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads through the
+The file claims no ordinal in plain text. A say-as ordinal (design.md#design-17-5) reads through the
 ordinal rule sets of `el`, `spellout-ordinal-masculine`, `-feminine` and `-neuter`, in the default gender, the neuter:
 `3` reads "τρίτο".
 """
@@ -421,7 +421,7 @@ KEPT_FIELDS = FrozenMap(dict.fromkeys(FIELDS[Form.CARDINAL], ""))
 
 
 def kept(span: Span, name: str) -> Span:
-    """`span` as a span that keeps its text and guards it from the cardinal reading (design section 6.1)."""
+    """`span` as a span that keeps its text and guards it from the cardinal reading (design.md#design-6-1)."""
     return replace(span, form=Form.CARDINAL, fields=KEPT_FIELDS, recognizer=name, keep=True)
 
 

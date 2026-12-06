@@ -11,7 +11,7 @@ as in `1 €-etik` (Araua 197, section 6.4). `attach` joins the ending to the la
 Araua 203, section 12.
 
 A Roman numeral and a full stop read as an ordinal only on evidence that no verbalizer of this file writes, so a
-second pass reads nothing that the first pass left as written (design section 11). The evidence is a noun of the
+second pass reads nothing that the first pass left as written (design.md#design-11). The evidence is a noun of the
 `roman_nouns` table, a case ending on the numeral, the comma of a list, or a conjunction and a numeral that reads.
 The last one follows Araua 203, section 5, page 27: "Ordinal bat baino gehiago elkarren ondoan gertatzen direnean,
 aukerakoa da bakoitzean -garren atzizkia jartzea edo azkenean bakarrik jartzea", with the example "XIX., XX. eta
@@ -335,7 +335,7 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
 
 def _symbol_suffix(text: str, end: int, symbol: str, data) -> tuple[int, str] | None:
     """The end and the case ending after `symbol`: a hyphen and a declared ending, as in `€-etik` and `kg-ek`
-    (Araua 197, section 6.4), or what `_suffix` reads, as in `5€ko` (design section 4.4). Letters that touch a symbol
+    (Araua 197, section 6.4), or what `_suffix` reads, as in `5€ko` (design.md#design-4-4). Letters that touch a symbol
     of one letter are no ending, because the symbol and the letters may be one word: `0033 sei` holds no unit `s`."""
     if text.startswith("-", end):
         stop = end + 1

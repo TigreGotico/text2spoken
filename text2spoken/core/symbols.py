@@ -1,11 +1,11 @@
 """The `SYMBOL` form, a character that no other form claims read by its CLDR name, and the `EMOJI` form, an emoji
-sequence read by its CLDR name (design section 4.7).
+sequence read by its CLDR name (design.md#design-4-7).
 
 `scripts/extract_cldr.py` writes `text2spoken/data/cldr/<tag>.symbols.json`: the `tts` name of each character
 outside ASCII whose Unicode general category is `Sm`, `Sc`, `Sk` or `So`, or that is one of `§ ¶ † ‡ •`, and
 that is no emoji with emoji presentation by default. So `©` reads "copyright" and `→` reads "right-pointing arrow"
 in English. A name that holds a character other than a letter, a space, `-` or `'`, such as "A button (blood
-type)", does not read, because a reading holds words only (design section 11).
+type)", does not read, because a reading holds words only (design.md#design-11).
 
 A character that a table of the language gives to another form belongs to that form: a character of the `symbols`
 table or a unit symbol, as `°` and `‰` belong to `MEASURE`, an operator, and a symbol of the currency table, as `€`

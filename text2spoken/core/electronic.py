@@ -1,4 +1,4 @@
-"""The e-mail and web address recognizer and its verbalizer: the `ELECTRONIC` rows of design section 4.2 and the
+"""The e-mail and web address recognizer and its verbalizer: the `ELECTRONIC` rows of design.md#design-4-2 and the
 reading of section 4.5.
 
 A token between spaces that holds an address marker is spoken in full, even when it is not one valid address. The
@@ -6,7 +6,7 @@ recognizer claims the token whole, without the punctuation at its ends that belo
 `[[...]]` blocks and lexicon spans. The verbalizer reads the claim piece by piece from the tables of the language
 file: a label as a word or letter by letter, each digit by its digit word, each symbol by its word, and a character
 with no word as written. With the `SYMBOL` form, a character that the address tables do not name reads by the CLDR
-name that `SYMBOL` gives it (design section 4.7), so a second pass finds no symbol for that form to read. An emoji
+name that `SYMBOL` gives it (design.md#design-4-7), so a second pass finds no symbol for that form to read. An emoji
 sequence is one piece. With the `EMOJI` form it reads by its name, so `x@a👍🏽b.com` reads "ex at a thumbs up medium
 skin tone bee dot com", and with the form off it stays whole as written: "ex at a 👍🏽 bee dot com".
 """
@@ -114,7 +114,7 @@ def _parts(ranges: list[list[int]], index: int, start: int, stop: int) -> Iterat
 
 
 def _fields(written: str, schemes: FrozenMap, tlds: frozenset[str]) -> FrozenMap:
-    """The kind of a claim: one e-mail address, URL or bare domain of design section 4.2, or `run` for any other
+    """The kind of a claim: one e-mail address, URL or bare domain of design.md#design-4-2, or `run` for any other
     claim. A scheme of the `electronic_schemes` table at the start goes to the `scheme` field."""
     start = _SCHEME.match(written)
     scheme = start.group(1).lower() if start and start.group(1).lower() in schemes else ""
@@ -137,7 +137,7 @@ class Electronic:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         """The claim of each token that holds a marker outside its blocks, split around its blocks and lexicon spans
-        (design section 4.5). A block passes through as written, so no marker inside it counts. A single space
+        (design.md#design-4-5). A block passes through as written, so no marker inside it counts. A single space
         separates the reading of each part from a block or a lexicon span that touches it."""
         data = request.data
         written = written_text(text, request)
