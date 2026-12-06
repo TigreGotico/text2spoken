@@ -28,7 +28,7 @@ def test_an_entry_with_a_gender_the_language_lacks_raises_in_both_modes(gendered
     p = NormalizationParams(default_gender=FrozenMap({"qaa": N}), strict=strict)
     with pytest.raises(UnsupportedParameterError) as raised:
         normalize("Tenho 1 livro.", "qaa", p)
-    assert raised.value.value == "neuter" and raised.value.defined == {"masculine", "feminine"}
+    assert str(raised.value) == "'qaa' does not define 'neuter'; it defines ['feminine', 'masculine']"
 
 
 def test_an_entry_for_another_language_never_affects_the_call(gendered):
