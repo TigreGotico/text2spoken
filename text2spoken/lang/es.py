@@ -7,6 +7,9 @@ The file adds the apocope `un` and `veintiún` before a masculine noun (DPD «un
 because the DLE entry «coma» (1.b) reads the decimal part as a number after one `cero` for each leading zero:
 "trescientos veinticinco coma ochenta y cinco".
 
+The words of a numeric date come from `chronologia.spoken` (design section 5.4): day, `de`, month, `de`, year, with
+`uno` for the first day in Spain and `primero` in America (DPD «fecha», 1.a, 2.b and 3.c; «primero», 3).
+
 A mixed number of a half reads the whole part, `y` and `medio`, as `2 1/2` reads "dos y medio" (Wiktionary, "y
 medio": "(after a number) and a half"). The half agrees with the noun that it counts, and the noun stands between
 the whole part and the half: Wikipedia, "Fracción", Fracción mixta, «Una cucharadita y media de...». So with no
@@ -71,6 +74,7 @@ import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
+from text2spoken.core import parsers
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.numbers import Number, written_amount
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
@@ -93,7 +97,7 @@ MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agost
 
 MONTH_VARIANTS = ["setiembre"]
 """Other written forms of a month name: `setiembre` is the preferred form in Costa Rica, Paraguay, Peru and
-Uruguay (DPD «septiembre», 1). A date reads the month from `MONTHS`."""
+Uruguay (DPD «septiembre», 1)."""
 
 _INITIAL = re.compile("[A-ZÁÉÍÓÚÑ][.] $")
 
@@ -247,6 +251,13 @@ ciento` for a whole percentage (DPD «ciento», 3), `número` for `#`, which DPD
 de menos cuarto"; "se expresan primero los minutos, seguidos de la preposición para y la indicación de la hora
 siguiente (veinte para las tres, cinco para las cuatro, etc.)"). The euro cent is `céntimo` in every variety (DPD
 «euro», 3)."""
+
+CHRONOLOGIA_VARIETIES = frozenset({"es-ES", "es-MX", "es-AR", "es-CO", "es-US"})
+"""The varieties whose dates chronologia writes. Every other American variety reads the date of `AMERICA_DATES`."""
+
+AMERICA_DATES = "es-MX"
+"""The tag of the date reading of an American variety that chronologia has no block for. DPD «primero», 3 names
+America as a whole, and the es-MX block of chronologia follows that sentence."""
 
 POINT = {"decimal_mark": "."}
 """The decimal point and the group comma of CLDR `es_419`, which `es_MX`, `es_US` and the other American locales
@@ -511,16 +522,15 @@ def speak_range(span: Span, context: SpanContext) -> str:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """Day, `de`, the month name, `de`, the year (DPD «fecha», 1.a and 3.c). The first day is `uno` in Spain and
-    `primero` in America (DPD «primero», 3)."""
-    request = context.request
+    """The date words of chronologia: "uno de mayo de dos mil veinticuatro" in Spain, "primero de mayo de ..." in
+    America."""
     fields = span.fields
-    if fields["day"] == 1 and request.data["first_of_month"] == "ordinal":
-        day = SPELLER.ordinal("1", Features(gender=M), request)
-    else:
-        day = _plain_cardinal(str(fields["day"]), request)
-    month = request.data["months"][fields["month"] - 1]
-    return f"{day} de {month} de {SPELLER.year(str(fields['year']), Features(), request)}"
+    tag = context.request.variety.tag
+    try:
+        return parsers.spoken_date(tag if tag in CHRONOLOGIA_VARIETIES else AMERICA_DATES, day=fields["day"],
+                                   month=fields["month"], year=fields["year"])
+    except ValueError as error:
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
 
 
 def _day_period(hour: int) -> str:
@@ -822,7 +832,7 @@ LANGUAGE = LanguageSpec(
         Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("numtag",),
+    writers=("numtag", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
     attach=drop_affixes,  # the one suffix, the time symbol `h`, is a word of the time reading
     genders=frozenset({M, F}),

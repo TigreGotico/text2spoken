@@ -28,6 +28,11 @@ def test_a_tag_of_the_pt_pt_variety_reads_dates_through_chronologia(lang):
     assert distributions(lang) == (*CORE, "numtag", "chronologia")
 
 
+@pytest.mark.parametrize("lang", ["es-ES", "es-MX", "es-419", "es-CL"])
+def test_a_spanish_variety_reads_numbers_and_dates_through_numtag_and_chronologia(lang):
+    assert distributions(lang) == (*CORE, "numtag", "chronologia")
+
+
 def test_tetun_reads_through_the_pt_pt_writers():
     assert distributions("tdt") == (*CORE, "numtag", "chronologia")
 
