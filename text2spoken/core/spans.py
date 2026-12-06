@@ -700,7 +700,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
             spoken = language.attach(spoken, span.fields.get("prefix", ""), span.fields.get("suffix", ""))
             out.append(span.lead + spoken + sentence_trail(analysis.text, span, request))
         except DECLINED as error:
-            if said:
+            if said and not (span.form == Form.ORDINAL and Form.ORDINAL not in language.spellers):
                 reason = f"the say-as {say_as.value!r} does not read {written!r} for {request.tag}: {error}"
                 if request.params.strict:
                     raise UnreadFormError((written,), reason) from error

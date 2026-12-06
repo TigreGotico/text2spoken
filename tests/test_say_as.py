@@ -168,9 +168,10 @@ UNSUPPORTED = [
 
 
 @pytest.mark.parametrize("text,lang,value", UNSUPPORTED, ids=[f"{lang}-{value}" for _, lang, value in UNSUPPORTED])
-def test_an_unsupported_value_gives_the_plain_reading_and_a_warning(text, lang, value):
+def test_an_unsupported_value_gives_the_plain_reading_and_a_warning_and_an_ordinal_stays_as_written(text, lang, value):
     with pytest.warns(ParameterNotHonouredWarning, match=value):
-        assert normalize(text, lang, say_as=SayAs(interpret_as=value)) == normalize(text, lang)
+        spoken = normalize(text, lang, say_as=SayAs(interpret_as=value))
+    assert spoken == (text if value == "ordinal" else normalize(text, lang))
     with pytest.raises(UnsupportedParameterError, match=value):
         normalize(text, lang, NormalizationParams(strict=True), say_as=SayAs(interpret_as=value))
 

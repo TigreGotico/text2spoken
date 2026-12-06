@@ -298,7 +298,7 @@ def test_a_say_as_ordinal_never_raises(tag, digits):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         spoken = say(digits, tag, "ordinal")
-    assert not any(char.isdigit() for char in spoken) or spoken == normalize(digits, tag)
+    assert not any(char.isdigit() for char in spoken) or spoken == digits
 
 
 DECLINES = [(tag, value) for value, tags in (("digits", NO_NUMBERS), ("telephone", NO_NUMBERS),
@@ -307,10 +307,10 @@ DECLINES = [(tag, value) for value, tags in (("digits", NO_NUMBERS), ("telephone
 
 
 @pytest.mark.parametrize("tag,value", DECLINES, ids=[f"{tag}-{value}" for tag, value in DECLINES])
-def test_a_language_with_no_reading_of_the_value_gives_the_plain_reading(tag, value):
+def test_a_language_with_no_reading_of_the_value_gives_the_plain_reading_and_an_ordinal_stays_as_written(tag, value):
     text = {"digits": "2024", "telephone": "912 345 678", "characters": "XK7", "ordinal": "3"}[value]
     with pytest.warns(ParameterNotHonouredWarning, match=value):
-        assert say(text, tag, value) == normalize(text, tag)
+        assert say(text, tag, value) == (text if value == "ordinal" else normalize(text, tag))
 
 
 def test_the_declining_languages_are_exactly_the_listed_ones():

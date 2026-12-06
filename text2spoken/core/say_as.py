@@ -487,9 +487,12 @@ def read(say_as: SayAs, tag: str, language: LanguageSpec, data: FrozenMap,
     value = _clean(say_as.interpret_as) or ""
     value = ALIASES.get(value, value)
     if value not in VALUES or not _reads(value, tag, language, data):
-        not_honoured(f"{tag!r} reads no say-as {say_as.interpret_as!r}; the text reads as if no say-as were given",
-                     strict, 6)
-        return None, params
+        if value == "ordinal" and value in VALUES:
+            not_honoured(f"{tag!r} reads no say-as 'ordinal'; the digits stay as written", strict, 6)
+        else:
+            not_honoured(f"{tag!r} reads no say-as {say_as.interpret_as!r}; the text reads as if no say-as were given",
+                         strict, 6)
+            return None, params
     attributes = {"format": _clean(say_as.format), "detail": _clean(say_as.detail)}
 
     def ignore(name: str, written: str) -> None:
