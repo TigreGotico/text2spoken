@@ -359,8 +359,8 @@ class Decimal:
 class RbnfDecimal(Decimal):
     """The decimal of a language with no file (section 6.1), in the CLDR marks of the locale, as `RbnfCardinal`
     reads a cardinal. A sign with no word in `sign_words` and an integer part with a leading zero, as in `03.5`, keep
-    the number as written, as they keep a cardinal. So does a fraction of zeros, as in `3.0`: RBNF and
-    ovos-number-parser read it as the integer, without the zeros that the text writes."""
+    the number as written, as they keep a cardinal. So does a fraction of zeros, as in `3.0`: RBNF reads it as
+    the integer, without the zeros that the text writes."""
 
     def numbers(self, text: str, request: Request) -> Sequence[Number]:
         sign_words = request.data.get("sign_words", FrozenMap())
@@ -1435,13 +1435,13 @@ def speak_rbnf_decimal(span: Span, context: SpanContext) -> str:
 
 
 def speak_spoken_date(span: Span, context: SpanContext) -> str:
-    """The date words of `ovos_date_parser.spoken_date`, as "negen november tweeduizend zesentwintig"."""
+    """The date words of `chronologia.spoken.spoken_date`, as "negen november tweeduizend zesentwintig"."""
     fields = span.fields
     try:
         return parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                    year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
 
 
 def speak_cldr_date(span: Span, context: SpanContext) -> str:

@@ -40,7 +40,7 @@ null and stays as written, as en `flag: Antigua & Barbuda` and `keycap: #` do. T
 
 A dates file holds the wide month names of the Gregorian calendar in the format context, the one that a date
 pattern uses, and the `long` date pattern. A date with no file reads through them (design section 17.5). The
-`DATE_LOCALES` are the languages with no language file whose numbers read through ovos-number-parser or CLDR RBNF.
+`DATE_LOCALES` are the languages with no language file whose numbers read through CLDR RBNF.
 A locale that the release does not hold gets no file.
 
 The data is under the Unicode License v3, which the script copies to `text2spoken/data/cldr/LICENSE`.

@@ -13,156 +13,66 @@ import pytest
 from text2spoken import (DeclinedReading, Features, GrammaticalGender, NormalizationParams, SayAs, UnreadFormError,
                          normalize)
 from text2spoken.core.language import LANGUAGE_MODULES, Request, Variety, plural_category, rbnf_locales
-from text2spoken.core.spellers import (DigitSpeller, OvosNumberSpeller, RbnfSpeller, _integer, corrected, rbnf_bound,
+from text2spoken.core.spellers import (DigitSpeller, RbnfSpeller, _integer, corrected, rbnf_bound,
                                        rbnf_corrections, rbnf_engine, words)
 
 F, M = GrammaticalGender.FEMININE, GrammaticalGender.MASCULINE
-OVOS_GENDER = {M: "masculine", F: "feminine", GrammaticalGender.NEUTER: "neutral"}
 
 
 def request(gendered, tag, **params):
     return Request(tag, Variety(tag), gendered.LANGUAGE, NormalizationParams(**params))
 
 
-def test_ovos_speller_passes_the_tag_and_the_scale(gendered):
-    # Portuguese: 10^9 is "mil milhões" on the long scale of pt-PT and "um bilhão" in pt-BR
-    # (design section 5.4, Ciberdúvidas on the long and short scales).
-    speller = OvosNumberSpeller(OVOS_GENDER)
-    assert speller.cardinal("1000000000", Features(), request(gendered, "pt-PT")) == "mil milhões"
-    assert speller.cardinal("1000000000", Features(), request(gendered, "pt-BR")) == "um bilhão"
-    assert speller.cardinal("1000000000", Features(), request(gendered, "pt-PT", scale="short")) == "um bilião"
-
-
-def test_ovos_speller_maps_the_gender(gendered):
-    speller = OvosNumberSpeller(OVOS_GENDER)
-    assert speller.cardinal("2", Features(gender=F), request(gendered, "pt-PT")) == "duas"
-    assert speller.cardinal("2", Features(gender=M), request(gendered, "pt-PT")) == "dois"
-    assert speller.ordinal("2", Features(gender=F), request(gendered, "pt-PT")) == "segunda"
-
-
-def test_ovos_speller_passes_places_equal_to_the_written_digits(gendered):
-    speller = OvosNumberSpeller(OVOS_GENDER)
-    assert speller.decimal("1", "2345", Features(), request(gendered, "en")) == "one point two three four five"
-
-
-def test_ovos_speller_reads_a_decimal_that_a_float_holds_exactly(gendered):
-    """The integer part, the decimal word, then the fraction: Portuguese composes the digits after the leading zeros,
-    and Spanish reads them one by one. Each expected value comes from ovos-number-parser on exact integers. A
-    written trailing zero is not spoken, because a float does not hold it (design section 5.4). 16 digits that a
-    float holds still read."""
-    from ovos_number_parser import pronounce_number
-
-    speller = OvosNumberSpeller(OVOS_GENDER)
-    pt, es = request(gendered, "pt-PT"), request(gendered, "es-ES")
-    assert speller.decimal("1", "05", Features(), pt) == "um vírgula zero cinco"
-    assert speller.decimal("1", "05", Features(), es) == "uno coma cero cinco"
-    assert speller.decimal("2", "50", Features(), pt) == "dois vírgula cinco"
-    assert speller.decimal("2", "50", Features(), es) == "dos coma cinco"
-    assert speller.decimal("0", "1", Features(), pt) == "zero vírgula um"
-    assert speller.decimal("12345678901234", "56", Features(), pt) == (
-        f"{pronounce_number(12345678901234, 'pt-PT')} vírgula cinquenta e seis")
-    assert speller.decimal("12345678901234", "56", Features(), es) == (
-        f"{pronounce_number(12345678901234, 'es-ES')} coma cinco seis")
-    assert speller.decimal("0", "1234567890123456", Features(), pt) == (
-        f"zero vírgula {pronounce_number(1234567890123456, 'pt-PT')}")
-    assert speller.decimal("0", "000000000000000012", Features(), pt) == "zero vírgula " + "zero " * 16 + "doze"
-
-
-@pytest.mark.parametrize("tag", ["pt-PT", "es-ES"])
-@pytest.mark.parametrize(("integer", "fraction"), [
-    ("123456789012345678", "5"),         # the float is 123456789012345680.0
-    ("1", "1234567890123456789"),        # the float is 1.1234567890123457
-    ("1", "000000000000000005"),         # the float is 1.0
-    ("12345678901234567", "50"),         # the float is 12345678901234568.0
-    ("9007199254740993", "5"),           # the float is 9007199254740994.0
-    ("100000000000000000000000", "0"),   # the float prints as 1e+23, and its integer part is 99999999999999991611392
-    ("1", "9" * 400),                    # the float is 2.0
-])
-def test_ovos_speller_declines_a_decimal_that_no_float_holds(gendered, tag, integer, fraction):
-    """ovos-number-parser reads a float. A decimal that no float holds declines: the float gives other digits,
-    drops the fraction or changes the integer part, and the parser gives no error."""
-    with pytest.raises(DeclinedReading, match=f"no float holds the decimal of {len(integer)}.{len(fraction)} "
-                                              "digits exactly"):
-        OvosNumberSpeller(OVOS_GENDER).decimal(integer, fraction, Features(), request(gendered, tag))
-
-
-def test_ovos_speller_declines_a_language_it_does_not_read(gendered):
-    # ovos-number-parser raises NotImplementedError for a language that it does not read.
-    with pytest.raises(DeclinedReading, match="reads no cardinal of 1 digits in qaa") as declined:
-        OvosNumberSpeller(OVOS_GENDER).cardinal("7", Features(), request(gendered, "qaa"))
-    assert type(declined.value.__cause__) is NotImplementedError
-
-
-def test_ovos_speller_declines_a_number_too_large_to_read(gendered, monkeypatch):
-    """A run past the digit bound, an integer part past it, which ovos-number-parser reads as "infinity" past 308
-    digits, and an OverflowError of the library, as for a Kabyle number past 9999."""
-    import ovos_number_parser
-
-    speller, en = OvosNumberSpeller(OVOS_GENDER), request(gendered, "en")
-    with pytest.raises(DeclinedReading, match="4301 digits pass the bound of 308 digits"):
-        speller.cardinal("9" * 4301, Features(), en)
-    with pytest.raises(DeclinedReading, match="400 integer digits pass the bound of 308 digits"):
-        speller.decimal("9" * 400, "5", Features(), en)
-
-    def overflow(number, lang, **kwargs):
-        raise OverflowError("Kabyle pronunciation is supported up to 9999")
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_number", overflow)
-    with pytest.raises(DeclinedReading, match="up to 9999") as declined:
-        speller.cardinal("10000", Features(), request(gendered, "kab"))
-    assert type(declined.value.__cause__) is OverflowError
-
-
 LONG_RUN_PROBE = """
 from text2spoken import DeclinedReading, Features, NormalizationParams
 from text2spoken.core.language import Request, Variety
-from text2spoken.core.spellers import OvosNumberSpeller, RbnfSpeller
+from text2spoken.core.spellers import RbnfSpeller
 from text2spoken.lang.en import LANGUAGE
 
 request = Request(tag="en", variety=Variety("en"), language=LANGUAGE, params=NormalizationParams())
 rbnf = RbnfSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"})
-for speller in (OvosNumberSpeller({}), rbnf):
-    try:
-        print(speller.cardinal("9" * 4301, Features(), request))
-    except DeclinedReading as error:
-        print("declined:", error)
+try:
+    print(rbnf.cardinal("9" * 4301, Features(), request))
+except DeclinedReading as error:
+    print("declined:", error)
 """
 
 
 def test_a_long_run_reads_the_same_whatever_the_integer_string_limit_of_python():
     """The design forbids output that depends on the environment. `-X int_max_str_digits=0` lifts the limit of
-    `int()`, and the run of 4301 digits must still decline in both spellers, with the same reason."""
+    `int()`, and the run of 4301 digits must still decline, with the same reason."""
     runs = [subprocess.run([sys.executable, *flags, "-c", LONG_RUN_PROBE], capture_output=True, text=True,
                            check=True).stdout for flags in ([], ["-X", "int_max_str_digits=0"])]
-    assert runs[0] == runs[1] == "declined: 4301 digits pass the bound of 308 digits that a speller reads\n" * 2
+    assert runs[0] == runs[1] == "declined: 4301 digits pass the bound of 308 digits that a speller reads\n"
 
 
 LONG_DECIMAL_PROBE = """
 from text2spoken import DeclinedReading, Features, NormalizationParams
-from text2spoken.core.language import Request, Variety
-from text2spoken.core.spellers import OvosNumberSpeller
-from text2spoken.lang.en import LANGUAGE
+from text2spoken.core.language import Request, Variety, core_language
+from text2spoken.params import Form
 
-request = Request(tag="pt-PT", variety=Variety("pt-PT"), language=LANGUAGE, params=NormalizationParams())
+language = core_language("hu")
+request = Request(tag="hu", variety=Variety("hu"), language=language, params=NormalizationParams())
 for integer, fraction in (("9" * 4301, "5"), ("9" * 309, "5"), ("9" * 308, "5"), ("1", "9" * 5000), ("2", "5")):
     try:
-        print(OvosNumberSpeller({}).decimal(integer, fraction, Features(), request))
+        print(language.spellers[Form.DECIMAL].decimal(integer, fraction, Features(), request))
     except DeclinedReading as error:
         print("declined:", error)
 """
 
 
 def test_a_long_decimal_reads_the_same_whatever_the_integer_string_limit_of_python():
-    """An integer part past the digit bound declines before `int()`, and a decimal that no float holds declines,
-    under the default limit of `int()`, the lowest limit Python allows and no limit."""
+    """An integer part or a fraction past the digit bound declines before `int()`, under the default limit of `int()`,
+    the lowest limit Python allows and no limit."""
     runs = [subprocess.run([sys.executable, *flags, "-c", LONG_DECIMAL_PROBE], capture_output=True, text=True,
                            check=True).stdout
             for flags in ([], ["-X", "int_max_str_digits=640"], ["-X", "int_max_str_digits=0"])]
-    no_float = "declined: ovos-number-parser reads a float, and no float holds the decimal of {} digits exactly\n"
     assert runs[0] == runs[1] == runs[2] == "".join([
-        "declined: 4301 integer digits pass the bound of 308 digits that a speller reads\n",
-        "declined: 309 integer digits pass the bound of 308 digits that a speller reads\n",
-        no_float.format("308.1"), no_float.format("1.5000"), "dois vírgula cinco\n"])
+        "declined: 4301 digits pass the bound of 308 digits that a speller reads\n",
+        "declined: 309 digits pass the bound of 308 digits that a speller reads\n",
+        "declined: RBNF reads the decimal 308.1 digits as an integer\n",
+        "declined: 5000 fraction digits pass the bound of 308 digits that a speller reads\n",
+        "kettő egész öt\n"])
 
 
 LEADING_ZEROS_PROBE = """
@@ -242,14 +152,10 @@ def test_a_long_run_in_a_recognizer_stays_as_written_under_any_integer_limit():
                                 *readings, "five to nine kilometers", "ten percent"]
 
 
-def test_the_digit_bound_reads_308_digits_and_declines_309(gendered):
-    en = request(gendered, "en")
-    ovos = OvosNumberSpeller(OVOS_GENDER)
+def test_the_digit_bound_declines_309_digits(gendered):
     rbnf = RbnfSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"})
-    assert ovos.cardinal("9" * 308, Features(), en).endswith("nine hundred and ninety nine")
-    for speller in (ovos, rbnf):
-        with pytest.raises(DeclinedReading, match="^309 digits pass the bound of 308 digits that a speller reads$"):
-            speller.cardinal("9" * 309, Features(), en)
+    with pytest.raises(DeclinedReading, match="^309 digits pass the bound of 308 digits that a speller reads$"):
+        rbnf.cardinal("9" * 309, Features(), request(gendered, "en"))
 
 
 @pytest.mark.parametrize("written", ["1,000", "", "12a"])
@@ -261,56 +167,6 @@ def test_text_that_is_not_digits_raises_and_does_not_decline(gendered, written):
         with pytest.raises(ValueError) as raised:
             read(written)
         assert not isinstance(raised.value, DeclinedReading)
-
-
-@pytest.mark.parametrize("reading", ["", 0, " , "])
-def test_ovos_speller_declines_an_empty_reading(gendered, monkeypatch, reading):
-    # The ordinal of 0 is "" in sl and the integer 0 in et.
-    import ovos_number_parser
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_ordinal", lambda number, lang, **kwargs: reading)
-    with pytest.raises(DeclinedReading, match="empty ordinal of 1 digits in sl"):
-        OvosNumberSpeller(OVOS_GENDER).ordinal("0", Features(), request(gendered, "sl"))
-
-
-def test_ovos_speller_raises_any_other_error_of_the_library(gendered, monkeypatch):
-    import ovos_number_parser
-
-    def fail(number, lang, **kwargs):
-        raise KeyError(2000000)
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_ordinal", fail)
-    with pytest.raises(KeyError):
-        OvosNumberSpeller(OVOS_GENDER).ordinal("0", Features(), request(gendered, "el"))
-
-
-def test_ovos_speller_declines_an_ordinal_that_the_library_refuses_with_a_value_error(gendered, monkeypatch):
-    import ovos_number_parser
-
-    def fail(number, lang, **kwargs):
-        raise ValueError("Greek ordinals start at 1")
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_ordinal", fail)
-    with pytest.raises(DeclinedReading, match="Greek ordinals start at 1"):
-        OvosNumberSpeller(OVOS_GENDER).ordinal("0", Features(), request(gendered, "el"))
-
-
-def test_ovos_speller_declines_an_ordinal_that_the_library_writes_in_digits(gendered, monkeypatch):
-    import ovos_number_parser
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_ordinal", lambda number, lang, **kwargs: "8901234567890")
-    with pytest.raises(DeclinedReading, match="digits for the ordinal"):
-        OvosNumberSpeller(OVOS_GENDER).ordinal("8901234567890", Features(), request(gendered, "el"))
-
-
-def test_ovos_speller_declines_an_ordinal_that_the_library_writes_as_the_cardinal(gendered, monkeypatch):
-    """The cardinal is no ordinal: Turkish adds -inci, as "yüzüncü", "hundredth" (Wiktionary)."""
-    import ovos_number_parser
-
-    monkeypatch.setattr(ovos_number_parser, "pronounce_ordinal", lambda number, lang, **kwargs: "iki yüz")
-    monkeypatch.setattr(ovos_number_parser, "pronounce_number", lambda number, lang, **kwargs: "iki yüz")
-    with pytest.raises(DeclinedReading, match="the cardinal for the ordinal of 3 digits in tr-TR"):
-        OvosNumberSpeller(OVOS_GENDER).ordinal("200", Features(), request(gendered, "tr-TR"))
 
 
 def test_rbnf_speller_falls_back_case_then_animacy_then_numeral_system_then_bare(gendered):
@@ -359,11 +215,16 @@ def test_only_the_serbian_ordinal_rule_sets_end_in_a_rule_that_counts_its_diviso
 
 
 @pytest.mark.parametrize("tag", ["sr", "sr-Latn"])
-@pytest.mark.parametrize("text", ["1000", "2000", "2024", "-1000", "1000000"])
-def test_a_serbian_ordinal_past_the_last_rule_gives_the_plain_reading(tag, text):
+@pytest.mark.parametrize("text", ["1000", "2000", "2024", "1000000"])
+def test_a_serbian_ordinal_past_the_last_rule_stays_as_written(tag, text):
     """Serbian writes двехиљадити, not двадесетстоти (Правописни приручник српског језика, ITHS, 2019); a declined
-    say-as gives the plain reading (design section 17.6)."""
-    assert normalize(text, tag, say_as=SayAs(interpret_as="ordinal")) == normalize(text, tag)
+    say-as ordinal stays as written."""
+    assert normalize(text, tag, say_as=SayAs(interpret_as="ordinal")) == text
+
+
+@pytest.mark.parametrize("tag", ["sr", "sr-Latn"])
+def test_a_signed_serbian_ordinal_reads_the_plain_reading(tag):
+    assert normalize("-1000", tag, say_as=SayAs(interpret_as="ordinal")) == normalize("-1000", tag)
 
 
 @pytest.mark.parametrize(("tag", "text", "expected"), [

@@ -33,7 +33,7 @@ from text2spoken.core.spans import FIELDS, Span
 from text2spoken.core.recognizers import (SHARED, speak_abbreviation, speak_cardinal, speak_decimal, speak_expression,
                                           speak_fraction, speak_idiom, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_range, speak_roman, speak_telephone)
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, RbnfSpeller, rbnf_engine
+from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller, rbnf_engine
 from text2spoken.core.tokens import default_tokenizer
 from text2spoken.params import OPTIONS, READING_OPTIONS, Form, FrozenMap, GrammaticalGender
 
@@ -41,14 +41,12 @@ FORM_METHOD = {Form.CARDINAL: "cardinal", Form.ORDINAL: "ordinal", Form.YEAR: "y
                Form.FRACTION: "fraction"}
 METHOD_ARGS = {"cardinal": ("2",), "ordinal": ("2",), "year": ("2024",), "decimal": ("2", "5"),
                "fraction": ("1", "2")}
-ALLOWED_IMPORTS = {"linguatag", "ovos_number_parser", "ovos_date_parser", "ovos_color_parser", "unicode_rbnf",
-                   "quebra_frases"}
+ALLOWED_IMPORTS = {"linguatag", "ovos_color_parser", "unicode_rbnf", "quebra_frases"}
 LAZY_ONLY = {"tugalex"}
-DISTRIBUTIONS = {"linguatag": "linguatag", "ovos_number_parser": "ovos-number-parser",
-                 "ovos_date_parser": "ovos-date-parser", "ovos_color_parser": "ovos-color-parser",
+DISTRIBUTIONS = {"linguatag": "linguatag", "ovos_color_parser": "ovos-color-parser",
                  "unicode_rbnf": "unicode-rbnf", "quebra_frases": "quebra-frases", "tugalex": "tugalex"}
 """The distribution that installs each allowed import."""
-SPELLER_DISTRIBUTIONS = {OvosNumberSpeller: "ovos-number-parser", RbnfSpeller: "unicode-rbnf"}
+SPELLER_DISTRIBUTIONS = {RbnfSpeller: "unicode-rbnf"}
 """The distribution that each core speller imports when it speaks."""
 PATTERN_REFUSED = re.compile(r"\\[dDwWsSbB1-9]|\(\?(?!:)")
 DIGIT_RUN = [(_parser.IN, [(_parser.RANGE, (ord("0"), ord("9")))])]

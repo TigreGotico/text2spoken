@@ -85,6 +85,6 @@ The leader languages come first, in this order: Portuguese, Spanish, French, Ita
 | [Tetun Dili](languages/tdt.md) | `tdt-TL` |
 | [Chinese](languages/zh.md) | `zh-CN`, `zh-TW`, and `cmn` |
 
-A tag with no language file reads cardinal numbers, decimals and a minus, with the words of numtag, of ovos-number-parser or of the CLDR spell-out rules, in the decimal and group marks of CLDR for the locale. The page [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+A tag with no language file reads cardinal numbers, decimals and a minus, with the words of numtag or of the CLDR spell-out rules, in the decimal and group marks of CLDR for the locale. The page [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
 The language pages come after [Troubleshooting](troubleshooting.md) in the reading order.

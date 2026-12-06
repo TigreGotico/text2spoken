@@ -10,11 +10,9 @@ Glottolog lists among the countries of the lect, so `ary` reads the Moroccan mon
 Ryding writes that "colloquial forms of Arabic do not have case marking" (p. 166), so a lect reads in the colloquial
 register by default. Each code of `SERVES` but `arb` names a regional or ethnic variety in the ISO 639-3 code table,
 such as "Egyptian Arabic" or "Chadian Arabic"; `arb` is "Standard Arabic" and stays formal, as `ar` does. In the
-colloquial register, the number words of a lect come from ovos-number-parser with the code of the lect, so `arz`
-reads the Egyptian تلتاشر for 13 and `apc` the Levantine تلتعش. A lect with no dialect words in ovos-number-parser
-reads colloquial Standard Arabic, which the parser gives each member of the macrolanguage `ara`. ISO 639-3 change
-request 2022-006 merged the retired South Levantine `ajp` into `apc`, and linguatag standardizes `ajp` to `apc`, so an
-`ajp` tag reads as `apc`.
+colloquial register, the number words of a lect are the number words of Modern Standard Arabic from numtag. ISO
+639-3 change request 2022-006 merged the retired South Levantine `ajp` into `apc`, and linguatag standardizes `ajp`
+to `apc`, so an `ajp` tag reads as `apc`.
 
 The rules and their sources:
 
@@ -114,8 +112,8 @@ section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal
 reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
-accusative reads as the genitive in unvowelled script. The ordinals from 100 and the ordinals of a lect come from
-ovos-number-parser, because numtag writes neither.
+accusative reads as the genitive in unvowelled script. An ordinal from 100 stays as written, because numtag
+writes none.
 
 Ryding 2005 is Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic*, Cambridge University Press. Wright
 1896 is W. Wright, *A Grammar of the Arabic Language*, 3rd edition, volume 1.
@@ -128,11 +126,11 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import has_sign
 from text2spoken.core.dates import is_valid
-from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category, primary_subtag
+from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.recognizers import (SHARED, Cardinal as CoreCardinal, Measure as CoreMeasure, Money as CoreMoney,
                                          TimeClock, signed, speak_lexicon)
 from text2spoken.core.spans import Features, Span, SpanContext, clause_window, context_words
-from text2spoken.core.spellers import NumtagSpeller, OvosNumberSpeller, bounded_integer, numtag_forms
+from text2spoken.core.spellers import NumtagSpeller, bounded_integer
 from text2spoken.core.times import day_hour, twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, one_digit_set
 from text2spoken.errors import DeclinedReading
@@ -396,34 +394,20 @@ JOINED = frozenset({"joined"})
 
 
 class ArabicSpeller:
-    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`. ovos-number-parser for the rest, with
-    the code of the lect in the colloquial register for a lect of `LECT_REGIONS`, and with the tag `ar` for every
-    other request: the formal register reads the literary words. A decimal reads the
-    integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction reads its
-    denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
+    """numtag for the cardinals and the ordinals from 1 to 99 of the tag `ar`, in every register and lect. A decimal
+    reads the integer, the decimal word and the fraction digits as one number (Wiktionary, فاصلة), and a fraction
+    reads its denominator by name, from 2 to 10 (Ryding 2005, pp. 360-361)."""
 
     def __init__(self):
-        self.ovos = OvosNumberSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
         # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
         self.cardinals: dict[tuple, str] = {}
-        self.maximum = None
-
-    @staticmethod
-    def _writer(request: Request) -> Request:
-        code = primary_subtag(request.tag)
-        lect = code in LECT_REGIONS and request.params.register == "colloquial"
-        return replace(request, tag=code if lect else "ar")
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """numtag writes the cardinal of the tag `ar` up to its maximum, with the hundreds joined to their unit
-        ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often united with مائة
-        into one word". ovos-number-parser writes the words of a lect and the numbers above the maximum."""
-        writer = self._writer(request)
-        if self.maximum is None:
-            self.maximum = int(numtag_forms("ar")["cardinal"]["maximum"])
-        if writer.tag != "ar" or int(digits) > self.maximum:
-            return self.ovos.cardinal(digits, features, writer)
+        """numtag writes the cardinal of the tag `ar` up to its maximum and declines above it, with the hundreds
+        joined to their unit ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often
+        united with مائة into one word"."""
+        writer = replace(request, tag="ar")
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale)
         text = self.cardinals.get(key)
@@ -436,12 +420,12 @@ class ArabicSpeller:
         return text
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        writer = self._writer(request)
-        if writer.tag == "ar" and 1 <= int(digits) <= 99:
-            case = "genitive" if features.case == OBLIQUE else NOMINATIVE
-            gender = features.gender or MASCULINE
-            return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), writer)
-        return self.ovos.ordinal(digits, features, writer)
+        number = bounded_integer(digits)
+        if number is None or not 1 <= number <= 99:
+            raise DeclinedReading("numtag writes no Arabic ordinal from 100")
+        case = "genitive" if features.case == OBLIQUE else NOMINATIVE
+        gender = features.gender or MASCULINE
+        return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), replace(request, tag="ar"))
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         return self.cardinal(digits, features, request)
@@ -990,7 +974,7 @@ LANGUAGE = LanguageSpec(
         Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction,
         Form.RANGE: speak_range, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
     },
-    writers=("numtag", "ovos-number-parser"),
+    writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER, Form.ORDINAL: SPELLER},
     genders=frozenset({MASCULINE, FEMININE}),
     default_gender=MASCULINE,

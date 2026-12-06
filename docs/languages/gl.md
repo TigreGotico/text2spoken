@@ -115,7 +115,7 @@ The file reads no dates, times, ranges, telephone numbers, identifiers, words in
 | `Gira 90°.` | `gl-ES` | stays as written | The degree sign alone stays as written. |
 | `Falou co prof. Díaz.` | `gl-ES` | stays as written | `prof.` is "profesor" or "profesora", and the file does not know the gender. |
 | `Un cálculo aprox. do custo.` | `gl-ES` | stays as written | `aprox.` is "aproximado" or "aproximadamente", so it stays as written. |
-| `Chegou o 12/03/2024 ás 7:30.` | `gl-ES` | stays as written | ovos-date-parser reads no Galician date or time, so a numeric date and a clock time stay as written. |
+| `Chegou o 12/03/2024 ás 7:30.` | `gl-ES` | stays as written | chronologia reads no Galician date or time, so a numeric date and a clock time stay as written. |
 | `Chama ao 981 123 456.` | `gl-ES` | stays as written | Three groups of three digits may be a telephone number, so they stay as written. |
 | `Existen 400 00 casos.` | `gl-ES` | stays as written | A group of two digits after a number is no group of that number, so the run stays as written. |
 | `O rei Afonso X.` | `gl-ES` | stays as written | A Roman numeral stays as written. |

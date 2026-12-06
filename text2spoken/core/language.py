@@ -292,27 +292,23 @@ def plural_category(request: Request, written: str) -> str:
 @cache
 def core_language(code: str) -> LanguageSpec:
     """The language of a code with no file: cardinals through numtag where `numtag.writer_languages()` lists the
-    code, else through ovos-number-parser where it has a writer of its own for the language, else through RBNF where
-    RBNF has the locale (section 6.1). `RBNF_HELD` names the parser languages that read through RBNF instead. The
-    numtag speller reads a number above the maximum of `numtag.capabilities` through the parser.
+    code, else through RBNF where RBNF has the locale (section 6.1), else the numbers stay as written. The numtag
+    speller declines a number above the maximum of `numtag.capabilities`.
 
-    A minus reads when the speller reads it: for the parser, when its reading of -1 has a word that its reading of 1
-    lacks; for RBNF, when the cardinal rule set has a `-x` rule, in itself or in the rule set that its 0 rule names.
-    `sign_words` holds that word.
+    A minus reads when the speller reads it: for RBNF, when the cardinal rule set has a `-x` rule, in itself or in
+    the rule set that its 0 rule names. `sign_words` holds that word.
 
-    An ordinal reads through the `ORDINAL` speller, which a say-as ordinal reads through (section 17.5): the
-    parser's when it reads the ordinal of 1 (`writer_ordinals`), else the RBNF one when the locale has an ordinal
-    rule set (`rbnf_ordinals`). A language of `RBNF_HELD` with no RBNF ordinal rule set reads ordinals through the
-    parser. Where the speller reads more than one gender, `genders` holds them.
+    An ordinal reads through the `ORDINAL` speller, which a say-as ordinal reads through (section 17.5): numtag's
+    when it writes ordinals, else the RBNF one when the locale has an ordinal rule set (`rbnf_ordinals`). Where the
+    speller reads more than one gender, `genders` holds them.
 
-    A decimal reads in the CLDR marks of the locale (`cldr_number_marks`) when the speller reads it: the parser when
-    it reads 1.5, except in `RBNF_HELD_DECIMALS`; RBNF when the cardinal rule set has an `x.x` rule, in itself or in
-    the rule set that its 0 rule names. Each other CLDR locale of the language whose marks differ is a variety.
-    The marks come from `symbols-numberSystem-<system>` of CLDR 49 cldr-numbers-full/main/<locale>/numbers.json, for
-    `latn`, `defaultNumberingSystem` and the native system.
+    A decimal reads in the CLDR marks of the locale (`cldr_number_marks`) when the speller reads it: RBNF when the
+    cardinal rule set has an `x.x` rule, in itself or in the rule set that its 0 rule names. Each other CLDR locale
+    of the language whose marks differ is a variety. The marks come from `symbols-numberSystem-<system>` of CLDR 49
+    cldr-numbers-full/main/<locale>/numbers.json, for `latn`, `defaultNumberingSystem` and the native system.
 
     A numeric date stays as written. A say-as `date` reads through the `DATE` verbalizer: the `spoken_date` of
-    ovos-date-parser where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when
+    chronologia where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when
     `long_date` gives its parts and the language has an ordinal speller for an ordinal day or year (section 17.5)."""
     from unicode_rbnf import RbnfEngine
     from unicode_rbnf.engine import RbnfSpecialRule, TextRulePart
@@ -320,8 +316,7 @@ def core_language(code: str) -> LanguageSpec:
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_HELD, RBNF_HELD_DECIMALS, CoreNumtagSpeller,
-                                           OvosNumberSpeller, RbnfSpeller, numtag_forms, rbnf_engine, words)
+    from text2spoken.core.spellers import CARDINAL_RULE_SETS, CoreNumtagSpeller, RbnfSpeller, numtag_forms, rbnf_engine
     import linguatag
 
     tag = linguatag.with_default_region(code)
@@ -339,51 +334,19 @@ def core_language(code: str) -> LanguageSpec:
         written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
         cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
         gender_arg = {gender: gender.value for gender in written}
-        parsed = code in parsers.NUMBER_PARSER_LANGUAGES
-        maximum = {name: int(form["maximum"]) for name, form in forms.items()}
-        speller = CoreNumtagSpeller(gender_arg, cases, maximum, OvosNumberSpeller(WRITER_GENDERS) if parsed else None)
-        if parsed:
-            writers.append("ovos-number-parser")
+        speller = CoreNumtagSpeller(gender_arg, cases)
         if "ordinal" in forms:
             ordinal_speller = speller
             named = forms["ordinal"]["genders"]
             genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
         else:
-            ordinal_speller, genders = writer_ordinals(tag) if parsed else (None, frozenset())
+            ordinal_speller, genders = None, frozenset()
         one = spell("1", code)[0].text.split()
         minus = " ".join(word for word in spell("-1", code)[0].text.split() if word not in one)
         sign_words = {"-": minus} if minus else {}
         ordinals = {}
         decimals = True
         decimal_speller = speller
-    elif code in parsers.NUMBER_PARSER_LANGUAGES and code not in RBNF_HELD:
-        writers.append("ovos-number-parser")
-        speller = OvosNumberSpeller({})
-        one = words(parsers.pronounce_number(1, tag)).split()
-        try:
-            negative = words(parsers.pronounce_number(-1, tag)).split()
-        except (ValueError, NotImplementedError):
-            negative = []
-        minus = " ".join(word for word in negative if word not in one)
-        sign_words = {"-": minus} if minus else {}
-        ordinal_speller, genders = writer_ordinals(tag)
-        ordinals = rbnf_ordinals(locale) if ordinal_speller is None and locale is not None else {}
-        if ordinals:
-            ordinal_speller = RbnfSpeller(cardinal={Features(): "spellout-numbering"}, ordinal=ordinals)
-        try:
-            decimals = bool(words(parsers.pronounce_number(1.5, tag, places=1)))
-        except (ValueError, NotImplementedError):
-            decimals = False
-        decimal_speller = speller
-        if code in RBNF_HELD_DECIMALS:
-            names = rbnf_engine(locale).rulesets if locale is not None else {}
-            cardinal = next((name for name in CARDINAL_RULE_SETS if name in names), None)
-            decimal = None if cardinal is None else _special_rule_set(names, cardinal,
-                                                                      RbnfSpecialRule.IMPROPER_FRACTION)
-            decimals = decimal is not None
-            # This speller reads only decimals, so its ordinal map, which RbnfSpeller requires, is never read.
-            rule_sets = {Features(): cardinal}
-            decimal_speller = RbnfSpeller(cardinal=rule_sets, ordinal=rule_sets, decimal=decimal) if decimals else None
     elif locale is None:
         return bare
     else:
@@ -394,9 +357,6 @@ def core_language(code: str) -> LanguageSpec:
         speller = RbnfSpeller(cardinal={Features(): cardinal}, ordinal=ordinals or {Features(): cardinal},
                               decimal=decimal)
         ordinal_speller, genders = speller if ordinals else None, frozenset()
-        if not ordinals and code in parsers.NUMBER_PARSER_LANGUAGES:
-            ordinal_speller, genders = writer_ordinals(tag)
-            writers.append("ovos-number-parser")
         decimal_speller = speller
         minus = names[cardinal].find_special_rule(RbnfSpecialRule.NEGATIVE_NUMBER, names)
         sign_words = {} if minus is None else {
@@ -410,7 +370,7 @@ def core_language(code: str) -> LanguageSpec:
         parsers.spoken_date(tag, day=1, month=1, year=2000)
         verbalizers[Form.DATE] = recognizers.speak_spoken_date
         writers.append(parsers.DATES)
-    except NotImplementedError:
+    except parsers.UnsupportedForm:
         date_locale = cldr_locale(tag, date_locales(), bare)
         pattern = None if date_locale is None else long_date(date_locale)
         if pattern is not None and (ordinal_speller is not None or
@@ -436,40 +396,6 @@ def core_language(code: str) -> LanguageSpec:
                    recognizers=(recognizers.LEXICON, *map(recognizers.Written, shapes), *numbers),
                    verbalizers=verbalizers, spellers=spellers, writers=tuple(writers),
                    genders=genders | {features.gender for features in ordinals if features.gender is not None})
-
-
-WRITER_GENDERS = FrozenMap({GrammaticalGender.MASCULINE: "masculine", GrammaticalGender.FEMININE: "feminine",
-                            GrammaticalGender.NEUTER: "neutral"})
-"""The `gender` argument of ovos-number-parser for each gender that it reads."""
-
-NEUTER_READS_MASCULINE = frozenset({"ro"})
-"""Languages whose neuter ordinal is the masculine one, which ovos-number-parser reads with no article in the neuter,
-as Romanian "al treilea", masculine and neuter (Wiktionary, "treilea")."""
-
-
-def writer_ordinals(tag: str) -> tuple[NumberSpeller | None, frozenset[GrammaticalGender]]:
-    """The writer ordinal speller, or None when the writer reads no ordinal of 1, and its genders: those whose
-    ordinals of 1 to 3 differ from the masculine ones, with the masculine, as Polish "trzeci", "trzecia", "trzecie"."""
-    from text2spoken.core import parsers
-    from text2spoken.core.spellers import OvosNumberSpeller, words
-
-    try:
-        if not parsers.pronounce_ordinal(1, tag):
-            return None, frozenset()
-    except NotImplementedError:
-        return None, frozenset()
-
-    def readings(gender: GrammaticalGender) -> tuple[str, ...]:
-        argument = parsers.GrammaticalGender(WRITER_GENDERS[gender])
-        return tuple(words(parsers.pronounce_ordinal(number, tag, gender=argument)) for number in (1, 2, 3))
-
-    masculine = readings(GrammaticalGender.MASCULINE)
-    others = frozenset(gender for gender in WRITER_GENDERS
-                       if gender is not GrammaticalGender.MASCULINE and readings(gender) != masculine)
-    gender_arg = WRITER_GENDERS
-    if primary_subtag(tag) in NEUTER_READS_MASCULINE:
-        gender_arg = {**WRITER_GENDERS, GrammaticalGender.NEUTER: "masculine"}
-    return OvosNumberSpeller(gender_arg), (others | {GrammaticalGender.MASCULINE}) if others else frozenset()
 
 
 def rbnf_ordinals(locale: str) -> dict[Features, str]:

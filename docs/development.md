@@ -51,7 +51,6 @@ Each expected value comes from a cited rule, from arithmetic done by hand, or fr
 | `tests/test_table_mutation.py` | That dropping one entry of each table of a language file fails a row. A language file that you add puts its entries to `ENTRIES` |
 | `tests/test_properties.py` | Determinism, inline blocks byte for byte, text outside the spans unchanged, params that do not affect each other, and an import that loads no language file |
 | `tests/test_errors.py`, `tests/test_effective_params.py`, `tests/test_gender.py` | The errors and warnings of [Errors and warnings](errors.md): the failure policy and the lexicon, a param value that a language cannot produce, and the genders |
-| `tests/test_round_trip.py` | That `ovos-number-parser` parses each English cardinal back to its number. This proves self-consistency only, and never replaces a cited row |
 | `tests/test_docs_examples.py` | That each example in `README.md` and `docs/` is the output of a real run, and that each link resolves |
 | `tests/test_doc_pages.py` | That each page with an agent hint calls `scripts/check_doc_page.py` from its `verify` line, and that the script passes on the page |
 

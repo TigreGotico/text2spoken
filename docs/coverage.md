@@ -37,7 +37,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 
 English reads all 22 forms that any file reads. Danish reads cardinals, decimals, ordinals, clock times, years and the lexicon. Japanese reads cardinals, dates, decimals and the lexicon. Hindi and Korean read cardinals, decimals and the lexicon. Bengali reads cardinals, years and the lexicon. Kabyle reads cardinals and the lexicon. A language page names the forms of its file in the sentence "The file reads ...". [How it reads text](how-it-reads.md#the-forms) lists every form and its default.
 
-A tag with no language file reads only the forms that its number words give. When `numtag` has a writer for the language, `ovos-number-parser` has a module for it, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with none of them reads only the lexicon. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
+A tag with no language file reads only the forms that its number words give. When `numtag` has a writer for the language, or CLDR has spell-out rules for it, the tag reads cardinal numbers, and decimals when that owner reads them. A language with neither reads only the lexicon, as Frisian does. [How it reads text](how-it-reads.md#a-language-with-no-file) gives the rules.
 
 The form `lexicon` reads an entry of the `lexicon` param, so a tag reads its lexicon even with no number words. `scripts/docs_figures.py` writes the sentence and the table below from `supports(tag).forms`:
 

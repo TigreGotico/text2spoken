@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/ar.md`
 see: ca.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its cardinals and its ordinals from 1 to 99 come from `numtag`, in the nominative and the oblique form, with the hundreds joined to their unit ("خمسمئة"). Both packages are in the base install. `numtag` writes no cardinal from 10^12, no ordinal from 100, no fraction and no lect, so those read through `ovos-number-parser`.
+The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its cardinals and its ordinals from 1 to 99 come from `numtag`, in the nominative and the oblique form, with the hundreds joined to their unit ("خمسمئة"). Both packages are in the base install. `numtag` writes no cardinal from 10^12, so a larger number stays as written. It writes no ordinal from 100, so an ordinal from 100 stays as written, and a say-as ordinal of such a number gives the plain reading.
 
 ## What it reads
 
@@ -66,16 +66,16 @@ Each spoken Arabic lect of ISO 639-3 that writes Arabic script reads as itself:
 
 - It reads the month names and the number marks of its region. A tag with no region, or with a region that is not the region below, reads the region below.
 - It reads in the colloquial register, because colloquial Arabic has no case marking (Ryding 2005, p. 166).
-- In the colloquial register, its number words come from `ovos-number-parser` with the code of the lect. Where the parser has no dialect words for a lect, the words are colloquial Standard Arabic: the oblique case, with no case ending.
+- In the colloquial register, its number words are the Modern Standard Arabic words of `numtag`: the oblique case, with no case ending. No lect reads dialect number words.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `الطقس 13 جميل 250 جدا` | `ar` | الطقس ثلاثة عشر جميل مئتان وخمسون جدا |
-| `الطقس 13 جميل 250 جدا` | `arz` | الطقس تلتاشر جميل ميتين وخمسين جدا |
-| `الطقس 13 جميل 250 جدا` | `ary` | الطقس تلتاش جميل ميتين وخمسين جدا |
-| `25/7/1930` | `ary` | الخامس والعشرين من يوليوز ألف وتسعمية وتلاتين |
-| `الوزن 2,5` | `ary` | الوزن تنين فاصلة خمسة |
-| `الطقس 13 جميل 250 جدا` | `apc` | الطقس تلتعش جميل ميتين وخمسين جدا |
+| `الطقس 13 جميل 250 جدا` | `arz` | الطقس ثلاثة عشر جميل مئتين وخمسين جدا |
+| `الطقس 13 جميل 250 جدا` | `ary` | الطقس ثلاثة عشر جميل مئتين وخمسين جدا |
+| `25/7/1930` | `ary` | الخامس والعشرين من يوليوز ألف وتسعمئة وثلاثين |
+| `الوزن 2,5` | `ary` | الوزن اثنين فاصلة خمسة |
+| `الطقس 13 جميل 250 جدا` | `apc` | الطقس ثلاثة عشر جميل مئتين وخمسين جدا |
 
 | Lect | Region | Number words |
 | --- | --- | --- |
@@ -87,8 +87,8 @@ Each spoken Arabic lect of ISO 639-3 that writes Arabic script reads as itself:
 | `ary` Moroccan | `MA` | Moroccan |
 | `aeb` Tunisian | `TN` | Tunisian |
 | `arq` Algerian | `DZ` | Algerian |
-| `acm` Mesopotamian, `ayl` Libyan | `IQ`, `LY` | Colloquial Standard Arabic, from `ovos-number-parser` with the code of the lect |
-| `aao`, `aec`, `apd`, `auz`, `avl`, `abh`, `abv`, `acq`, `acx`, `adf`, `ayh`, `ayn`, `ayp`, `shu`, `ssh` | `DZ`, `EG`, `SD`, `UZ`, `EG`, `TJ`, `BH`, `YE`, `OM`, `OM`, `YE`, `YE`, `IQ`, `TD`, `AE` | Colloquial Standard Arabic, from `ovos-number-parser` with the code of the lect |
+| `acm` Mesopotamian, `ayl` Libyan | `IQ`, `LY` | Colloquial Standard Arabic |
+| `aao`, `aec`, `apd`, `auz`, `avl`, `abh`, `abv`, `acq`, `acx`, `adf`, `ayh`, `ayn`, `ayp`, `shu`, `ssh` | `DZ`, `EG`, `SD`, `UZ`, `EG`, `TJ`, `BH`, `YE`, `OM`, `OM`, `YE`, `YE`, `IQ`, `TD`, `AE` | Colloquial Standard Arabic |
 | `arb` Standard Arabic | none | Modern Standard Arabic, in the formal register |
 
 The region of each lect is the region of its CLDR 49 likely subtags, which Glottolog lists among the countries of the lect. `register="formal"` gives a lect the words and the case of `ar`.
@@ -112,9 +112,9 @@ The `register` option chooses formal or colloquial words. A spoken lect such as 
 
 ## Sources
 
-The rules cite Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic* (Cambridge University Press, 2005), W. Wright, *A Grammar of the Arabic Language* (3rd edition, 1896), Wiktionary, Arabic Wikipedia, the ISO 639-3 macrolanguage table of iso639-3.sil.org, the CLDR 49 data of each locale, the CLDR 49 likely subtags and the country lists of Glottolog. The number words of a lect come from `ovos-number-parser`, whose tables cite a grammar for each word. The docstring of [`ar.py`](../../text2spoken/lang/ar.py) gives the page of each rule.
+The rules cite Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic* (Cambridge University Press, 2005), W. Wright, *A Grammar of the Arabic Language* (3rd edition, 1896), Wiktionary, Arabic Wikipedia, the ISO 639-3 macrolanguage table of iso639-3.sil.org, the CLDR 49 data of each locale, the CLDR 49 likely subtags and the country lists of Glottolog. The number words of a lect are the words of `numtag`. The docstring of [`ar.py`](../../text2spoken/lang/ar.py) gives the page of each rule.
 
-Each row in `tests/data/ar.tsv` cites its source, and no native speaker has checked the rows. A row of a lect takes its number words from `ovos-number-parser` and says so.
+Each row in `tests/data/ar.tsv` cites its source, and no native speaker has checked the rows. A row of a lect takes its number words from `numtag` and says so. The rows `ar-014`, `ar-154` and `ar-155` cite dialect number words that no lect reads, and they stay as expected failures (issue 1109).
 
 ## Limits
 
@@ -146,7 +146,7 @@ Some Arabic readings wait for a native speaker:
 | `الساعة 0:30` | stays as written | A time from 0:00 to 0:59 stays as written. The CLDR name of its day period is "في المساء", which no source here confirms for midnight. |
 | `النسبة 0.05` | stays as written | A fraction part with a leading zero stays as written, because no source gives its reading. |
 | `دفعت 800 دولار` | دفعت ثمانمئة دولار | 800 reads ثمانمئة, where Ryding (2005, p. 348) writes thamaanii mi'at-in. Not fetched: no copy of that page was read. |
-| `دفعت 45001 دولار` | دفعت خمسة وأربعون ألف وواحد دولار | 45,001 reads with no tamyiz ending on the thousand, as ovos-number-parser writes it. |
+| `دفعت 45001 دولار` | دفعت خمسة وأربعون ألف وواحد دولار | 45,001 reads with no tamyiz ending on the thousand, as `numtag` writes it. |
 
 ---
 [← Bengali](bn.md) · [Home](../index.md) · [Catalan →](ca.md)
