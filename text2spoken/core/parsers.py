@@ -1,4 +1,4 @@
-"""The one module that imports ovos-number-parser, ovos-date-parser and chronologia (design section 5.4).
+"""The one module that imports ovos-number-parser and chronologia (design section 5.4).
 
 Each name of `WRITERS` imports its library on its first use, so `import text2spoken` imports neither library."""
 from __future__ import annotations
@@ -12,33 +12,29 @@ WRITERS = {
     "pronounce_fraction": ("ovos_number_parser", "pronounce_fraction"),
     "GrammaticalGender": ("ovos_number_parser.util", "GrammaticalGender"),
     "Scale": ("ovos_number_parser.util", "Scale"),
+    "UnsupportedForm": ("chronologia.spoken", "UnsupportedForm"),
 }
 """Each name that text2spoken reads from the parsers: its module and its attribute."""
 
-CHRONOLOGIA_TAGS = frozenset({"pt-PT", "pt-BR", "it-IT", "it-CH", "it-SM"})
-"""The tags whose dates and times read through `chronologia.spoken`. Every other tag reads through
-`ovos_date_parser.spoken`."""
-
-
 DATES = "dates"
-"""The name in `LanguageSpec.writers` of the date writer of the variety, `date_distribution(variety.tag)`."""
+"""The name in `LanguageSpec.writers` of the date writer, `date_distribution(variety.tag)`."""
 
 
 def date_distribution(tag: str) -> str:
-    return "chronologia" if tag in CHRONOLOGIA_TAGS else "ovos-date-parser"
+    return "chronologia"
 
 
 @cache
-def _date_writers(distribution: str):
-    return import_module(f"{distribution.replace('-', '_')}.spoken")
+def _date_writers():
+    return import_module("chronologia.spoken")
 
 
 def spoken_date(tag: str, **fields) -> str:
-    return _date_writers(date_distribution(tag)).spoken_date(tag, **fields)
+    return _date_writers().spoken_date(tag, **fields)
 
 
 def spoken_time(tag: str, *clock, **options) -> str:
-    return _date_writers(date_distribution(tag)).spoken_time(tag, *clock, **options)
+    return _date_writers().spoken_time(tag, *clock, **options)
 
 
 def __getattr__(name: str):

@@ -96,7 +96,7 @@ so it stays as written: the file does not know the gender.
 
 A clock time with `:` or `.` reads after "les" in the quarter system of the IEC, "Les notacions horàries", which
 counts a quarter toward the next hour: "són les vuit i cinc" (20.05), "són dos quarts de nou" (20.30), "un quart de
-sis del matí" (5.15). A numeric date stays as written: ovos-date-parser has no Catalan `spoken_*` reading. A
+sis del matí" (5.15). A numeric date stays as written: chronologia has no Catalan `spoken_*` reading. A
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file (design section
 17.5).
 

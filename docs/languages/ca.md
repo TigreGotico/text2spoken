@@ -125,7 +125,7 @@ The file reads no dates, ranges, telephone numbers, identifiers, words in capita
 | `Una sala de 3 × 4 cm.` | `ca-ES` | stays as written | No source gives the Catalan word for the dimension mark. |
 | `La Prof. Oliver.` | `ca-ES` | stays as written | `Prof.` is "professor" or "professora", and the file does not know the gender. |
 | `Vegeu ∞.` | `ca-ES` | stays as written | A CLDR name with the apostrophe ’, as "signe d’infinit", does not read. |
-| `El 12/03/2024.` | `ca-ES` | stays as written | ovos-date-parser reads no Catalan date, so a numeric date stays as written. |
+| `El 12/03/2024.` | `ca-ES` | stays as written | chronologia reads no Catalan numeric date, so a numeric date stays as written. |
 | `Les 20.30 és l'hora.` | `ca-ES` | Les vuit i trenta és l'hora. | A quarter reads in the quarter system only after a lowercase "les". After "Les" it reads as minutes. |
 | `Va fer les 3.15 km.` | `ca-ES` | stays as written | A unit or a currency after the number shows that it is no time. |
 | `Són les 1.05.` | `ca-ES` | stays as written | One o'clock takes the article "la", so "les" with the hour 1 or 13 and minutes other than a quarter stays as written. |

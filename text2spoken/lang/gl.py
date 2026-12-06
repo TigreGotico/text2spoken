@@ -102,7 +102,7 @@ edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are 
 "primeiro", "segundo", [...] "sétimo", [...] "décimo", "undécimo / décimo primeiro", [...] "vixésimo", "vixésimo
 primeiro", [...] "sesaxésimo", [...] "centésimo", "milésimo", "millonésimo". "Todas estas formas admiten morfemas de
 xénero e número, que nas formas compostas só se unen ao último elemento (décimo primeira)". A numeric date stays as written, and so
-does a clock time: ovos-date-parser has no Galician `spoken_*` reading. A say-as `date` reads the CLDR 49 `gl` long
+does a clock time: chronologia has no Galician `spoken_*` reading. A say-as `date` reads the CLDR 49 `gl` long
 date pattern `d 'de' MMMM 'de' y`, as on a tag with no file (design section 17.5).
 """
 from __future__ import annotations

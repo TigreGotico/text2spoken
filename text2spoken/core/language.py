@@ -312,7 +312,7 @@ def core_language(code: str) -> LanguageSpec:
     `latn`, `defaultNumberingSystem` and the native system.
 
     A numeric date stays as written. A say-as `date` reads through the `DATE` verbalizer: the `spoken_date` of
-    ovos-date-parser where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when
+    chronologia where it reads the language, else the CLDR `long` date pattern (`speak_cldr_date`), when
     `long_date` gives its parts and the language has an ordinal speller for an ordinal day or year (section 17.5)."""
     from unicode_rbnf import RbnfEngine
     from unicode_rbnf.engine import RbnfSpecialRule, TextRulePart
@@ -406,7 +406,7 @@ def core_language(code: str) -> LanguageSpec:
         parsers.spoken_date(tag, day=1, month=1, year=2000)
         verbalizers[Form.DATE] = recognizers.speak_spoken_date
         writers.append(parsers.DATES)
-    except NotImplementedError:
+    except parsers.UnsupportedForm:
         date_locale = cldr_locale(tag, date_locales(), bare)
         pattern = None if date_locale is None else long_date(date_locale)
         if pattern is not None and (ordinal_speller is not None or

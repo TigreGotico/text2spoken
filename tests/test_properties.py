@@ -75,17 +75,10 @@ def test_spans_are_in_order_with_no_overlap(stubs, code):
 def test_import_loads_no_language_file_and_no_dependency():
     script = ("import sys, text2spoken; "
               "print(sorted(m for m in sys.modules if m.split('.')[0] in {'quebra_frases', 'linguatag', "
-              "'unicode_rbnf', 'ovos_number_parser', 'ovos_date_parser', 'ovos_color_parser', 'langcodes'} "
+              "'unicode_rbnf', 'ovos_number_parser', 'chronologia', 'ovos_color_parser', 'langcodes'} "
               "or m.startswith('text2spoken.lang.')))")
     out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True).stdout
     assert out.strip() == "[]"
-
-
-def test_no_core_path_imports_ovos_date_parser():
-    script = ("import sys; from text2spoken import normalize; "
-              "[normalize(t, l) for t, l in " + repr(TEXTS) + "]; print('ovos_date_parser' in sys.modules)")
-    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True).stdout
-    assert out.strip() == "False"
 
 
 def test_analysis_params_drive_the_forms():

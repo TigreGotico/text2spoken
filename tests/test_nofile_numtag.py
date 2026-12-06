@@ -40,7 +40,7 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
-        f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag"))
+        f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag", "chronologia"))
 
 
 def test_a_language_that_numtag_does_not_write_keeps_the_parser():
