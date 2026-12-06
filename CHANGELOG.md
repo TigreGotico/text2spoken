@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a290](https://github.com/TigreGotico/text2spoken/tree/0.0.2a290) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a289...0.0.2a290)
+
+**Merged pull requests:**
+
+- fix!: numtag languages read no number through ovos-number-parser [\#1106](https://github.com/TigreGotico/text2spoken/pull/1106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a289](https://github.com/TigreGotico/text2spoken/tree/0.0.2a289) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a288...0.0.2a289)
