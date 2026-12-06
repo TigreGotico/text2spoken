@@ -7,10 +7,11 @@ no name for that currency, so the whole amount is a decline: it stays as written
 import random
 import unicodedata
 
+import numtag
 import pytest
 
 from text2spoken import NormalizationParams, UnreadFormError, normalize
-from text2spoken.core import language, parsers
+from text2spoken.core import language
 
 SIGNS = ("€", "¥", "₹", "£")
 
@@ -87,7 +88,8 @@ def sweep_tags() -> list[str]:
     """Each variety tag of each language file, and each language with no file that reads cardinals."""
     specs = {spec.code: spec for spec in language._registry().values()}
     with_file = {variety.tag for spec in specs.values() for variety in spec.varieties}
-    no_file = {locale.split("_")[0] for locale in language.rbnf_locales()} | set(parsers.NUMBER_PARSER_LANGUAGES)
+    no_file = ({locale.split("_")[0] for locale in language.rbnf_locales()}
+               | {code.split("-")[0] for code in numtag.writer_languages()})
     return sorted(with_file | (no_file - set(specs)))
 
 

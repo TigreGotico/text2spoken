@@ -254,7 +254,5 @@ def test_a_roman_numeral_reads_its_gender_from_the_noun_or_the_title(text, expec
 def test_without_the_number_library_digits_read_one_by_one(monkeypatch, text, expected):
     """Design section 10: without the number library of the cardinal speller, the digits of a run read by their
     words in `digit_words`, and no `ModuleNotFoundError` reaches the caller."""
-    monkeypatch.setitem(sys.modules, "ovos_number_parser", None)
-    monkeypatch.setitem(sys.modules, "ovos_number_parser.util", None)
     monkeypatch.setitem(sys.modules, "numtag", None)
     assert normalize(text, "pt-PT", LETTERS_ON) == expected

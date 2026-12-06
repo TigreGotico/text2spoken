@@ -4,16 +4,14 @@ import csv
 import logging
 import warnings
 
+import numtag
 import pytest
-from ovos_number_parser import pronounce_number
 
 from tests.conftest import DATA, row_params, rows
 from text2spoken import (ArgumentTypeError, Form, FrozenMap, GrammaticalGender, NormalizationParams,
                          ParameterNotHonouredWarning, SayAs, UnreadFormError, UnsupportedParameterError, analyze,
                          normalize)
 from text2spoken.core import say_as as module
-from text2spoken.core.parsers import NUMBER_PARSER_LANGUAGES
-from text2spoken.core.spellers import RBNF_HELD
 
 with open(DATA / "say_as" / "rows.tsv", encoding="utf-8") as f:
     ROWS = list(csv.DictReader(f, delimiter="\t"))
@@ -170,9 +168,10 @@ UNSUPPORTED = [
 
 
 @pytest.mark.parametrize("text,lang,value", UNSUPPORTED, ids=[f"{lang}-{value}" for _, lang, value in UNSUPPORTED])
-def test_an_unsupported_value_gives_the_plain_reading_and_a_warning(text, lang, value):
+def test_an_unsupported_value_gives_the_plain_reading_and_a_warning_and_an_ordinal_stays_as_written(text, lang, value):
     with pytest.warns(ParameterNotHonouredWarning, match=value):
-        assert normalize(text, lang, say_as=SayAs(interpret_as=value)) == normalize(text, lang)
+        spoken = normalize(text, lang, say_as=SayAs(interpret_as=value))
+    assert spoken == (text if value == "ordinal" else normalize(text, lang))
     with pytest.raises(UnsupportedParameterError, match=value):
         normalize(text, lang, NormalizationParams(strict=True), say_as=SayAs(interpret_as=value))
 
@@ -274,37 +273,39 @@ def test_the_rows_fail_when_the_say_as_table_or_the_evidence_step_is_removed(mon
 
 
 ROUND_NUMBERS = [100, 200, 300, 1000, 2000, 10000, 1000000, 1000000000]
-"""Round numbers, for which some writers of ovos-number-parser return the cardinal as the ordinal."""
+"""Round numbers, for which a writer may return the cardinal as the ordinal."""
 
 
-WRITER_LANGUAGES = sorted(NUMBER_PARSER_LANGUAGES - RBNF_HELD)
-"""The languages whose numbers the writer reads. RBNF `da` reads 2000 "to tusinde" as an ordinal, a Danish cardinal too."""
+WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()}
+                          | {"az", "bg", "et", "fa", "fi", "hr", "hu", "sk", "sl", "uk"})
+"""The languages that numtag writes, and the languages with no numtag writer that read through RBNF. RBNF `he` writes
+the ordinals of 100 and 1000 as the cardinals."""
 
 
 @pytest.mark.parametrize("lang", WRITER_LANGUAGES)
-def test_a_say_as_ordinal_never_reads_the_cardinal_of_the_parser(lang):
+def test_a_say_as_ordinal_never_reads_the_cardinal(lang):
     """W3C Note, section 3.6: "should be spoken as an ordinal number". Turkish adds -inci, as "yüzüncü",
-    "hundredth" (Wiktionary), and the writer returns the cardinal "iki yüz" for 200, so the span declines."""
+    "hundredth" (Wiktionary), and a writer that returns the cardinal "iki yüz" for 200 makes the span decline."""
     strict = NormalizationParams(strict=True)
     for number in ROUND_NUMBERS:
         try:
             spoken = normalize(str(number), lang, strict, say_as=SayAs(interpret_as="ordinal"))
         except (UnreadFormError, UnsupportedParameterError):
             continue
-        assert spoken != " ".join(pronounce_number(number, lang).replace(",", " ").split()), (lang, number)
+        assert spoken != normalize(str(number), lang), (lang, number)
 
 
 @pytest.mark.parametrize("lang", ["it-IT"])
-def test_a_say_as_span_that_the_verbalizer_declines_gives_the_plain_reading(caplog, lang):
-    """The Italian ordinal speller declines above 999999 (design section 17.6)."""
+def test_a_say_as_ordinal_that_the_speller_declines_stays_as_written(caplog, lang):
+    """The Italian ordinal speller declines above 999999 (design section 17.6). The digits stay as written, with an
+    unread run, and no plain cardinal reading takes their place."""
     named = SayAs(interpret_as="ordinal")
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         once = normalize("3981900", lang, say_as=named)
-    assert once == normalize("3981900", lang) != "3981900"
-    say_as_records = [r for r in caplog.records if "say-as" in r.getMessage()]
-    assert len(say_as_records) == 1 and "'ordinal'" in say_as_records[0].getMessage()
-    assert normalize(once, lang) == once
-    with pytest.raises(UnreadFormError, match="say-as"):
+    assert once == "3981900"
+    unread = [r for r in caplog.records if "unread ordinal span '3981900'" in r.getMessage()]
+    assert len(unread) == 1
+    with pytest.raises(UnreadFormError, match="ordinal"):
         normalize("3981900", lang, NormalizationParams(strict=True), say_as=named)
 
 
