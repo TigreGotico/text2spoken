@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a291](https://github.com/TigreGotico/text2spoken/tree/0.0.2a291) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a290...0.0.2a291)
+
+**Merged pull requests:**
+
+- refactor!: every date and time reads through chronologia [\#1108](https://github.com/TigreGotico/text2spoken/pull/1108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a290](https://github.com/TigreGotico/text2spoken/tree/0.0.2a290) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a289...0.0.2a290)
@@ -331,15 +339,10 @@
 - fix\(pt\): read a time with written horas as hours and minutes [\#972](https://github.com/TigreGotico/text2spoken/pull/972) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(de\): an ordinal pair before a month keeps one declension [\#966](https://github.com/TigreGotico/text2spoken/pull/966) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(pt-BR\): cite Brazilian sources for the D. honorific rows [\#964](https://github.com/TigreGotico/text2spoken/pull/964) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: numtag writes the Catalan feminine cardinals; list each writer case in api.md [\#963](https://github.com/TigreGotico/text2spoken/pull/963) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a248...0.0.2a249)
-
-**Merged pull requests:**
-
-- fix\(gl\): read decimals of two or more digits the Xunta way [\#960](https://github.com/TigreGotico/text2spoken/pull/960) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a248](https://github.com/TigreGotico/text2spoken/tree/0.0.2a248) (2026-12-03)
 
