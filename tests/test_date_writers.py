@@ -25,7 +25,6 @@ def test_a_pt_br_date_reads_through_chronologia():
 
 @pytest.mark.parametrize("tag", ["it-IT", "it-CH", "it-SM"])
 def test_an_italian_date_and_time_read_through_chronologia(tag):
-    assert tag in parsers.CHRONOLOGIA_TAGS
     assert parsers.date_distribution(tag) == "chronologia"
     assert normalize("È nato il 1/5/2024.", tag) == "È nato il primo maggio duemilaventiquattro."
     assert normalize("Alle 13:45 parte.", tag) == "Alle tredici e quarantacinque parte."

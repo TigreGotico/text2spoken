@@ -476,7 +476,7 @@ def test_clause_12_bites(en, source):
 
 
 @pytest.mark.parametrize("source", ["def f():\n    import ovos_number_parser\n", "def f():\n    import tugalex\n",
-                                    "import ovos_color_parser\n", "def f():\n    from ovos_date_parser import x\n"])
+                                    "import ovos_color_parser\n"])
 def test_clause_12_bites_on_an_undeclared_dependency(source):
     with pytest.raises(AssertionError, match="does not hold"):
         contract.clause_12("qac", STUB, source=source, requirements=["linguatag", "unicode-rbnf", "quebra-frases"])

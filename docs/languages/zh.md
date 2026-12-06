@@ -101,7 +101,7 @@ The file reads no times, ranges, telephone numbers, Roman numerals, symbols, col
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `会议12:30开始。` | `zh-CN` | stays as written | A time stays as written. ovos-date-parser has no Chinese module. |
+| `会议12:30开始。` | `zh-CN` | stays as written | A time stays as written. chronologia has no Chinese module. |
 | `我们2人一起去。` | `zh-CN` | stays as written | Before a word that is not in `number_words`, a number reads only when 二 and 两 give the same words. 2人 and 20000人 stay as written, and 3人 reads 三人. |
 | `他身高2米。` | `zh-CN` | stays as written | 米 is not in `number_words`, so the metre after 2 stays as written. |
 | `这座城有2000年的历史。` | `zh-CN` | stays as written | A round hundred of four digits before 年 can be a year or a count of years. It reads only when a month follows. |
