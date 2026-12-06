@@ -96,6 +96,19 @@ the genitive singular masculine/neutral form", with the twelve days and months o
 dvacátého osmého září dva tisíce deset"; the year of the other rows is the cardinal of numtag, as the source
 reads it."""
 
+CITED_UK = (
+    ("1967-03-07", "сьоме березня тисяча дев'ятсот шістдесят сьомого року"),
+    ("1967-04-15", "п'ятнадцяте квітня тисяча дев'ятсот шістдесят сьомого року"),
+    ("1967-09-26", "двадцять шосте вересня тисяча дев'ятсот шістдесят сьомого року"),
+    ("1967-12-31", "тридцять перше грудня тисяча дев'ятсот шістдесят сьомого року"),
+    ("1991-08-24", "двадцять четверте серпня тисяча дев'ятсот дев'яносто першого року"),
+)
+"""Ukrainian dates with the reading of the source: Ivanna Voitsekhovych, Ukrainian Lessons, "How to Write Dates in
+Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнадцяте квітня", "двадцять шосте вересня", "тридцять перше
+грудня", "Двадцять четверте серпня 1991 року", and the year "тисяча дев’ятсот шістдесят сьомого року". The genitive
+"першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
+першого"."""
+
 NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "uk-UA", "sk-SK"})
 """Tags with no reading of a say-as date. `is`, `uk` and `sk` write `d.`, an ordinal day, and have no ordinal. The
 other tags read no numbers."""
@@ -137,6 +150,13 @@ def test_a_date_reads_the_cldr_long_pattern(tag, text, fields, day, month, year)
 def test_a_date_reads_the_case_of_the_cited_source(tag, text, spoken):
     assert say(text, tag) == spoken
     assert normalize(spoken, tag) == spoken
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/text2spoken/issues/1111: uk has no ordinal speller")
+@pytest.mark.parametrize("text,spoken", CITED_UK)
+def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
+    assert say(text, "uk-UA") == spoken
 
 
 @pytest.mark.parametrize("text,spoken", [("2023-06-30", "trzydziesty czerwca"), ("2026-11-09", "dziewiąty listopada")])
