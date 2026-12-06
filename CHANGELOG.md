@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a294](https://github.com/TigreGotico/text2spoken/tree/0.0.2a294) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a293...0.0.2a294)
+
+**Merged pull requests:**
+
+- docs: a design page that each design citation resolves to [\#1103](https://github.com/TigreGotico/text2spoken/pull/1103) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a293](https://github.com/TigreGotico/text2spoken/tree/0.0.2a293) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a292...0.0.2a293)
@@ -304,7 +312,6 @@
 
 - refactor\(ru\): read every number through numtag [\#997](https://github.com/TigreGotico/text2spoken/pull/997) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(es,it\): read Roman numerals after a century noun or a sovereign's name [\#974](https://github.com/TigreGotico/text2spoken/pull/974) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(pt\): cite sources for the cardinal and Roman numeral rows [\#971](https://github.com/TigreGotico/text2spoken/pull/971) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a255](https://github.com/TigreGotico/text2spoken/tree/0.0.2a255) (2026-12-03)
 
@@ -346,10 +353,6 @@
 ## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a249...0.0.2a250)
-
-**Merged pull requests:**
-
-- fix\(pt\): read a time with written horas as hours and minutes [\#972](https://github.com/TigreGotico/text2spoken/pull/972) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a249](https://github.com/TigreGotico/text2spoken/tree/0.0.2a249) (2026-12-03)
 
