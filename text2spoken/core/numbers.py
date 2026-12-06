@@ -1,4 +1,4 @@
-"""Number parsing by the marks that a language declares for each digit script (design section 5.3).
+"""Number parsing by the marks that a language declares for each digit script (design.md#design-5-3).
 
 A space groups the digits on both sides of the decimal mark. BIPM, SI Brochure, 9th edition, section 5.4.4: "for
 numbers with many digits the digits may be divided into groups of three by a space, in order to facilitate reading.

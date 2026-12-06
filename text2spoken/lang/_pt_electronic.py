@@ -1,4 +1,4 @@
-"""The tables with which Portuguese reads an e-mail or web address (design section 4.5), for pt-PT and pt-BR.
+"""The tables with which Portuguese reads an e-mail or web address (design.md#design-4-5), for pt-PT and pt-BR.
 
 `pt.py` takes `ELECTRONIC` into its language data and each entry of `VARIETIES` into the data of that variety.
 

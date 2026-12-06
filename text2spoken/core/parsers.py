@@ -1,4 +1,4 @@
-"""The one module that imports ovos-number-parser, ovos-date-parser and chronologia (design section 5.4).
+"""The one module that imports ovos-number-parser, ovos-date-parser and chronologia (design.md#design-5-4).
 
 Each name of `WRITERS` imports its library on its first use, so `import text2spoken` imports neither library."""
 from __future__ import annotations

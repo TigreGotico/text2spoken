@@ -1,6 +1,6 @@
 """Japanese: ja-JP.
 
-The file reads what the core reads for a language with no file (design section 6.1), and it reads the decimal mark
+The file reads what the core reads for a language with no file (design.md#design-6-1), and it reads the decimal mark
 as 点.
 
 The number words come from the CLDR RBNF rule set `spellout-cardinal` of `ja` (unicode-rbnf 2.5.0, `ja.xml`): "0:

@@ -585,7 +585,7 @@ def _case(span: Span, context: SpanContext) -> str:
 
 
 def agreement(span: Span, context: SpanContext, gender: GrammaticalGender | None = None) -> Features:
-    """The agreement order of design section 5.6: the hint, the noun that the form names, the year noun before the
+    """The agreement order of design.md#design-5-6: the hint, the noun that the form names, the year noun before the
     number, the counted noun after it, the params, the file."""
     request = context.request
     if context.hint is not None and context.hint.gender is not None:

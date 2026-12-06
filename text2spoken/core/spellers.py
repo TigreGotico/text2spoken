@@ -1,4 +1,4 @@
-"""Number spellers: one interface and three implementations (design section 5.4).
+"""Number spellers: one interface and three implementations (design.md#design-5-4).
 
 A speller holds no tag and no option. Each method takes the Request, so one speller serves every variety of
 its file. A speller returns words separated by single spaces, with no space at either end.
@@ -90,7 +90,7 @@ def _integer(digits: str) -> int:
 class OvosNumberSpeller:
     """ovos-number-parser, for a language and form where its output is right.
 
-    The refusals of ovos-number-parser decline the span (design section 5.4): a language or a form that it does
+    The refusals of ovos-number-parser decline the span (design.md#design-5-4): a language or a form that it does
     not read (`NotImplementedError`), a number too large for it (`OverflowError`) and an empty reading. A run past
     DIGIT_BOUND also declines, and so does a decimal that a float does not hold exactly, because ovos-number-parser
     reads a decimal from a float. Any other error raises."""
@@ -362,7 +362,7 @@ number."""
 @cache
 def rbnf_corrections() -> dict[str, dict[str, str]]:
     """The cited corrections of `data/rbnf_corrections.json`, by language: each wrong word of the CLDR RBNF data and
-    its right word (design section 5.4). The core keeps every such correction in this one table, never in a language
+    its right word (design.md#design-5-4). The core keeps every such correction in this one table, never in a language
     file. The dict is shared, so a caller does not change it."""
     table = json.loads((files("text2spoken") / "data" / "rbnf_corrections.json").read_text(encoding="utf-8"))
     by_language: dict[str, dict[str, str]] = {}

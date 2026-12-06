@@ -1,5 +1,5 @@
 """`distributions(lang)` and `revision(lang)`: the distributions on the output path of `normalize` for a language, and
-their installed versions (design section 12.1)."""
+their installed versions (design.md#design-12-1)."""
 from __future__ import annotations
 
 import importlib.metadata

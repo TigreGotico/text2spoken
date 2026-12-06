@@ -9,8 +9,8 @@ endings of an ordinal, and the speller builds the mixed endings after "ein" from
 de-CH, whose decimal mark is the point, reads a decimal comma next to `€`, as in `23,88 €`, because CLDR 49 de
 writes the euro with that comma (`#,##0.00 ¤`).
 
-The German palettes of ovos-color-parser hold catalogue names, so the file has no `colors` table (design section
-12), and the shared colour verbalizer spells the digits of a colour as the text writes them.
+The German palettes of ovos-color-parser hold catalogue names, so the file has no `colors` table
+(design.md#design-12), and the shared colour verbalizer spells the digits of a colour as the text writes them.
 
 The amtliche Regelwerk is the rule source for spelling. Its § 25 E2 lets Switzerland always write ss for ß, so
 de-CH reads RBNF `de_CH`, which writes "dreissig", and its tables write ss. CLDR gives the Austrian month name
@@ -325,7 +325,7 @@ def _noun_after(after: Sequence[str]) -> str | None:
 
 
 def _features(context: SpanContext, gender: GrammaticalGender | None = None, price: bool = False) -> Features:
-    """The agreement of design section 5.6: the hint, then the gender of the counted noun or of the unit, then the
+    """The agreement of design.md#design-5-6: the hint, then the gender of the counted noun or of the unit, then the
     params and the file. With no noun after it, a number is counted: "eins". The word right before the number
     gives the case. A noun with no known gender takes only the dative, where the masculine and the neuter of the
     default share "einem"."""
@@ -746,7 +746,7 @@ class DateNamed:
                 else:
                     day, month_name, year = match.group(1), match.group(2), match.group(3)
                     # The start of a longer number is no year, and the portable patterns hold no lookahead
-                    # (design section 8), so the date ends at the month.
+                    # (design.md#design-8), so the date ends at the month.
                     if year is not None and folded[end:end + 1].isdecimal():
                         end, year = match.end(2), None
                 if not is_bounded(text, start, end) or not one_digit_set(text[start:end]):

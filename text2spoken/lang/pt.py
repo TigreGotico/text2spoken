@@ -136,7 +136,7 @@ the hour, the minute or the second. So does a section number: one that opens a l
 
 Two numbers that `a`, `e` or `ou` join, as in `de 1 a 3 semanas` and `entre 1 e 2 semanas`, stay as written when the
 noun after the second number gives the first number another reading. No source gives the gender of the first number
-of such a pair, so the pair declines (design section 10).
+of such a pair, so the pair declines (design.md#design-10).
 
 The gender of a number comes from the determiner right before it first, as in `as 2 melhores`. Else it comes from the
 noun after it: `currency_noun_gender`, then the `noun_gender` parameter, then the `noun_gender` table, then the
@@ -241,7 +241,7 @@ CLDR 49 pt annotations name `$` "dólar" and `¥` "iene", so `$` reads as the do
 shares the narrow `$` and `¥` between currencies. A `$` after the number is the escudo (see `Money`); CLDR 49 pt-PT
 gives the escudo `$` as its decimal mark. The minor units: Priberam, "cêntimo": "Moeda divisionária que corresponde à
 centésima parte do euro"; "dólar": "dividida em 100 cêntimos". The design keeps the cêntimo of the euro in pt-BR
-(design section 7.1), because no source names the centavo of the euro. An amount with one decimal reads the decimal
+(design.md#design-7-1), because no source names the centavo of the euro. An amount with one decimal reads the decimal
 as tens of the minor unit: `2,5 €` reads "dois euros e cinquenta cêntimos" and pt-BR `R$ 2,5` "dois reais e
 cinquenta centavos". Ciberdúvidas 25561, asked about "cinquenta vírgula três euros": "não é habitual referir a vírgula
 numa representação por extenso dum numeral", and "Escreveria também: «o casaco custou cinquenta euros e trinta
@@ -254,10 +254,10 @@ takes a name that its locale does not give from pt, so `†` reads "obelisco" in
 CLDR name "secção" and "seção" of `§` with the name of the sign: Priberam, "parágrafo", sense 3: "Sinal desta divisão
 (§)." So `Veja o § 5` reads "Veja o parágrafo cinco".
 
-An e-mail or web address reads by the `ELECTRONIC` form (design section 4.5), with the tables of
+An e-mail or web address reads by the `ELECTRONIC` form (design.md#design-4-5), with the tables of
 `lang/_pt_electronic.py`, whose docstring quotes their sources.
 
-A run of capital letters reads by the `LETTERS` form (design section 4.6) when the caller turns the form on.
+A run of capital letters reads by the `LETTERS` form (design.md#design-4-6) when the caller turns the form on.
 Correia and San Payo de Lemos, Inovação Lexical em Português (2005, p. 46), quoted in Ciberdúvidas answer 26164,
 give the rule: "aquilo que distingue uma sigla de um acrónimo é apenas a sua concordância/não-concordância com a
 estrutura silábica da língua em causa". The Gramática do Português (Fundação Calouste Gulbenkian, p. 222), quoted in
@@ -296,10 +296,10 @@ FAOJ, FENPROF, FIFA, ONU, PALOP, TAP, UEFA, UNESCO ou VARIG?" The final consonan
 consonant before a vowel (p. 13: "Para serem lidos, os acrónimos necessitam de compreender, pelo menos, um grupo
 CV"), so IRS still reads letter by letter. It also reads only in a run with no h outside ch, lh and nh (p. 13: "a
 presença da consoante «H», em qualquer posição"), so HIV reads letter by letter. A run that is a well-formed Roman
-numeral, which `ROMAN` declines in its context, takes no free consonant (design section 4.6). So `XIV` reads letter
+numeral, which `ROMAN` declines in its context, takes no free consonant (design.md#design-4-6). So `XIV` reads letter
 by letter where `ROMAN` does not read it, and `CIC`, which is no Roman numeral, reads as a word.
 
-The words of a date, a clock time and a year come from `chronologia.spoken` (design section 5.4), read with the
+The words of a date, a clock time and a year come from `chronologia.spoken` (design.md#design-5-4), read with the
 variety tag: `1/5/2024` reads "primeiro de maio de dois mil e vinte e quatro", `14:30` "catorze e trinta" and
 `17h30` "dezassete horas e trinta minutos". text2spoken recognises the written form and gives the parser its fields.
 A field that the parser refuses with `ValueError` (`UnsupportedForm` is a subclass) keeps the written text. The maintainer ruled
@@ -381,7 +381,7 @@ this form ends right before `e`, as the second hour of `entre as 15h e as 16h` d
 `entre` also comes before an amount, so the number after it stays. A time reads as the colon form does: `Chego às
 10.30 horas.` reads "Chego às dez horas e trinta minutos.", `às 9.30h` "às nove horas e trinta minutos", `às 10.30 da manhã`
 "às dez e trinta da manhã", `até à 1.30` "até à uma e trinta" and `às 24.00` "à meia-noite". With no such word, the
-number may write a decimal and stays as written (design section 10), as `Durou 1.30 h.` and `O índice fechou em
+number may write a decimal and stays as written (design.md#design-10), as `Durou 1.30 h.` and `O índice fechou em
 10.30.` do. A word or a sign after the number that shows an amount keeps the reading of the number without the rule:
 a scale word, a currency code, sign or name, `%`, `por cento`, a word of `amount_words`, and a symbol or the first
 word of a name of a CLDR unit of the variety, with `2` or `3` after it too (`m2`, `cm3`). This holds every CLDR unit
@@ -396,8 +396,8 @@ reads "das três vírgula vinte quilogramas", and `das 10.30 euros`, `pelas 10.3
 as written. `a.m.` and `p.m.` keep that reading too, because this rule does not read them.
 
 A clock with a colon after `é` or another verb stays as written. `é` comes before a ratio as well as a time, as in `A
-proporção do ecrã é 16:10`, and design section 4.2 of text2spoken says: "A word that also comes before a ratio or a
-quantity, such as `to`, `by` or `about`, is no time word". No source gives the reading of a clock after `começa`.
+proporção do ecrã é 16:10`, and a word that also comes before a ratio or a
+quantity is no time word (design.md#design-4-2). No source gives the reading of a clock after `começa`.
 
 `letter_runs` holds five runs that the rule reads wrong. EUA reads letter by letter against the syllable rule:
 Ciberdúvidas answer 9355 lists EUA among the "Siglas (siglóides)", with "letras em que é típico (mas não
@@ -1163,7 +1163,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
 
 
 def agreement(context: SpanContext, role: str | None = None, one: bool = False, run: int = 0) -> GrammaticalGender:
-    """The gender of a number (design section 5.6): the hint, then the masculine of a number that counts no noun,
+    """The gender of a number (design.md#design-5-6): the hint, then the masculine of a number that counts no noun,
     then the noun that it counts. The `role` is `year` or `list` when `Cardinal.find` found one (the module docstring
     gives the sources), and a number after a label noun has the role `label`."""
     if context.hint is not None and context.hint.gender is not None:
@@ -1521,7 +1521,7 @@ class Clock(TimeClock):
     None. It reads when a lexicon entry claims the word first, and then the word stays as written and the time reads
     its 24-hour form: `às zero horas`. A word with two characters right before it that are no white space, as in
     `5(às 0:00`, gives only that span, because the span at the word would wait on the digit that the word touches
-    (design section 4.2). So does a character between the word and the time, such as the `§` of `às § 0:00`, so that
+    (design.md#design-4-2). So does a character between the word and the time, such as the `§` of `às § 0:00`, so that
     the span claims no character that another form reads. So does a word of `time_article_prepositions` with no
     preposition of its list right before it, as in `Almoçamos as 12:00`. In a range, the range word of the first
     time takes the article: `das 9:00-12:00` reads `das nove horas ao meio-dia`. A time that reads its own hour
@@ -2259,7 +2259,7 @@ def _given_name_gender(name: str, request: Request) -> GrammaticalGender | None:
 
 
 def _name_gender(before: Sequence[str], request: Request) -> GrammaticalGender:
-    """The gender of a numeral after a capitalised word, with no guess from an ending (design section 4.2): the gender
+    """The gender of a numeral after a capitalised word, with no guess from an ending (design.md#design-4-2): the gender
     of a regnal title before the name, as `rainha` in `Rainha Elizabeth II`, then a name of `roman_masculine_names`,
     which reads masculine, then the `noun_gender` parameter, then the common noun, as `Região` in `Região III`, then
     the given name, as `Isabel` in `Isabel II`, else masculine. `D.`, which reads `Dom` or `Dona`, gives no gender."""
