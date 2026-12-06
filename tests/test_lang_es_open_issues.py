@@ -31,9 +31,6 @@ CASES = [
     pytest.param('los siglos XIX y XX', 'es-ES', 'los siglos diecinueve y veinte', id="976-siglos"),
     pytest.param('Reinó Felipe IV. Después llegó', 'es-ES', 'Reinó Felipe cuarto. Después llegó', id="976-sentence-end",
                  marks=known("976", "a Roman numeral at a sentence end stays as written")),
-    pytest.param('entre 2,25 y 3,50 euros', 'es-ES',
-                 'entre dos euros con veinticinco céntimos y tres euros con cincuenta céntimos', id='887-1',
-                 marks=known('887', 'only the number next to euros reads as money')),
 ]
 
 

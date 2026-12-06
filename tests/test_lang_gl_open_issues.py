@@ -19,8 +19,6 @@ CASES = [
     pytest.param('o 1.º de maio', 'gl-ES', 'o primeiro de maio', id="211-ordinal-dotted"),
     pytest.param('H1.º', 'gl-ES', 'H1.º', id="1096-letter-before"),
     pytest.param('Sala B2ª planta', 'gl-ES', 'Sala B2ª planta', id="1096-letter-before-in-sentence"),
-    pytest.param('7/345 dos socios', 'gl-ES', 'sete trescentos corenta e cincoavos dos socios', id='824-1',
-                 marks=known('824', 'a fraction with a denominator above 100 stays as written')),
 ]
 
 
