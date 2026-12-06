@@ -588,7 +588,6 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import cache, lru_cache
 from importlib.resources import files
-from typing import Any
 
 from text2spoken.core import parsers
 from text2spoken.core.color import speak_color
@@ -616,6 +615,7 @@ from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
 from text2spoken.core.units import cldr_data, joined_table, unit_reading, unit_table
 from text2spoken.errors import DeclinedReading
 from text2spoken.lang import _pt_electronic
+from text2spoken.lang._pt_data import (BIBLE_BOOKS, FUNCTION_WORDS, GENDER_SUFFIXES, NOUN_GENDER)
 from text2spoken.params import FrozenMap, Form, GrammaticalGender, READING_OPTIONS, freeze
 
 MASCULINE, FEMININE = GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE
@@ -623,10 +623,161 @@ MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "
           "novembro", "dezembro"]
 _MONTH = "(" + "|".join(f"[{m[0]}{m[0].upper()}]{m[1:]}" for m in MONTHS) + ")"
 
-def _table(name: str) -> Any:
-    """The JSON table `text2spoken/data/pt/<name>.json`."""
-    return json.loads((files("text2spoken") / "data" / "pt" / f"{name}.json").read_text(encoding="utf-8"))
+DATA = freeze({
+    **_pt_electronic.ELECTRONIC,
+    "number_marks": {"Latn": [{"decimal": ",.", "group": "."}, {"decimal": ".", "group": ","}]},
+    "decimal_word": "vírgula",
+    "point_word": "ponto",
+    "point_version_words": ["versão", "atualização", "v"],
+    "point_section_words": ["artigo", "art.", "cláusula", "secção", "seção", "capítulo", "cap.", "alínea", "ponto",
+                            "figura", "fig.", "gráfico", "tabela", "quadro", "anexo", "item", "itens", "subitem",
+                            "subitens", "n.º", "nº", "rcl"],
+    "bible_books": BIBLE_BOOKS,
+    "sign_words": {"-": "menos", "+": "mais"},
+    "digit_words": ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"],
+    "leads": {"#": "número", "-": ""},
+    "range_word": "a",
+    "range_marks": ["-", "–"],
+    "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
+                    {"mark": "h", "seconds": False, "needs": "none", "closes_hour": True}],
+    "time_words": ["às", "as", "à", "pelas", "das", "até", "desde", "são", "é", "começa", "começam", "termina",
+                   "terminam", "abre", "fecha", "parte", "chega", "chegam", "sai"],
+    "point_time_words": ["às", "das", "pelas"],
+    "point_one_words": ["à"],
+    "point_article_prepositions": {"as": ["até", "desde", "após", "para", "entre"]},
+    "amount_words": ["vezes", "valores", "pp.", "p.p."],
+    "plural_time_verbs": ["são"],
+    "singular_time_verbs": {"é": "são"},
+    "time_verb_adverbs": ["já", "agora", "ainda"],
+    "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
+                           "sai"],
+    "time_suffixes": ["h"],
+    "time_units": {"h": {"one": "hora", "other": "horas"}},
+    "time_contractions": {"às": {"0": "à", "1": "à", "12": "ao"}, "à": {"0": "à", "1": "à", "12": "ao"},
+                          "as": {"0": "a", "1": "a", "12": "o"}, "das": {"0": "da", "1": "da", "12": "do"},
+                          "da": {"0": "da", "1": "da", "12": "do"}, "pelas": {"0": "pela", "1": "pela", "12": "pelo"}},
+    "time_article_prepositions": {"as": ["entre", "desde", "após", "até", "para", "sobre", "contra", "sem"]},
+    "range_articles": {"da": {"one": "à", "other": "às"}, "das": {"one": "à", "other": "às"}},
+    "day_periods": {"am": ["a.m."], "pm": ["p.m."]},
+    "dimension_marks": ["x", "×"],
+    "dimension_word": "por",
+    "operators": {"+": "mais", "−": "menos", "×": "vezes", "=": "igual a"},
+    "months": MONTHS,
+    "currencies": {
+        "EUR": {"minor": {"one": "cêntimo", "other": "cêntimos"}},
+        "BRL": {"one": "real", "other": "reais", "minor": {"one": "centavo", "other": "centavos"}},
+        "USD": {"symbols": ["$"], "one": "dólar", "other": "dólares", "minor": {"one": "cêntimo", "other": "cêntimos"}},
+        "GBP": {"one": "libra", "other": "libras"},
+        "JPY": {"symbols": ["¥"], "one": "iene", "other": "ienes"},
+        "UAH": {"one": "hryvnia ucraniana", "other": "hryvnias ucranianas"},
+    },
+    "currency_symbols": ["EUR", "USD", "BRL", "GBP", "JPY", "CHF"],
+    "symbol_names": {"§": "parágrafo"},
+    "scales": {"mil": "mil", "milhão": "milhão de", "milhões": "milhões de", "bilhão": "bilhão de",
+               "bilhões": "bilhões de", "bilião": "bilião de", "biliões": "biliões de",
+               "trilhão": "trilhão de", "trilhões": "trilhões de", "trilião": "trilião de",
+               "triliões": "triliões de"},
+    "symbols_before_only": ["$"],
+    "percent": {"signs": ["%"], "position": "after", "word": "por cento"},
+    "fraction_denominators": ("1000",),
+    "label_nouns": ["página", "folha", "casa", "apartamento", "quarto", "cabine", "poltrona", "sala", "porta",
+                    "figura", "fig", "tabela", "linha", "fila", "lugar", "número"],
+    "plural_labels": {"a páginas": "feminine", "a folhas": "feminine"},
+    "year_words": ["em", "desde", "até", "de"],
+    "hour_periods": ["manhã", "tarde", "noite", "madrugada"],
+    "number_links": ["vezes", "vírgula"],
+    "letter_label_nouns": ["vitamina", "grupo", "classe"],
+    "honorific_refusing_next": ["a", "as", "o", "os"],
+    "mixed_word": "e",
+    "mixed_half": {"feminine": "meia", "other": "meio"},
+    "half_noun": "metade",
+    "half_of_words": ["de", "do", "da", "dos", "das"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
+    "line_power_symbols": ["km", "m", "cm", "mm"],
+    "unjoined_symbols": ["ML"],
+    "spaced_unit_symbols": ["s"],
+    "decimal_unit_symbols": ["L"],
+    "phone_words": ["telefone", "tel", "telemóvel", "telemóveis", "ligue", "ligar", "liga", "telefona", "fax",
+                    "contacto", "contato", "celular"],
+    "short_codes": ["112", "190", "192", "193", "199"],
+    "list_links": ["e", "ou"],
+    "phone_shapes": [],
+    "phone_unit_shapes": ["[29][0-9]{2} [0-9]{3} [0-9]{3}"],
+    "phone_kept_shapes": ["[1-9][0-9]{0,2}(?: [0-9]{3})+"],
+    "no_phone_shapes": ["(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})"],
+    "function_words": FUNCTION_WORDS,
+    "color_words": ["cor", "cores"],
+    "colors": {"000000": "preto", "0000ff": "azul", "008000": "verde", "ff0000": "vermelho", "ffff00": "amarelo",
+               "ffffff": "branco"},
+    "titles": {"Sr.": "Senhor", "Sra.": "Senhora", "Sr.ª": "Senhora", "Dr.": "Doutor", "Dra.": "Doutora",
+               "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
+    "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
+    "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
+    "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
+                                  "sr.ª": "feminine", "srª": "feminine"},
+    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
+    "sentence_final": ["etc."],
+    "number_abbreviations": {"n.º": "número", "N.º": "Número"},
+    "ordinal_marks": {"º": "masculine", "ª": "feminine"},
+    "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
+    "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
+                      "princesa", "infante", "infanta"],
+    "century_words": ["século", "séculos"],
+    "roman_ordinal_limit": 10,
+    "roman_nouns": {"classe": "feminine", "capítulo": "masculine", "volume": "masculine", "tomo": "masculine",
+                    "artigo": "masculine", "cláusula": "feminine", "parte": "feminine", "livro": "masculine",
+                    "título": "masculine", "secção": "feminine", "seção": "feminine", "canto": "masculine",
+                    "ato": "masculine", "acto": "masculine", "cena": "feminine", "fase": "feminine",
+                    "grupo": "masculine", "nível": "masculine", "categoria": "feminine", "guerra mundial": "feminine"},
+    "roman_words": ["CC", "CD", "CDI", "CDL", "CI", "CL", "CM", "CML", "CV", "DC", "DL", "MC", "MCI", "MD", "MDC",
+                    "MI", "MIX", "ML", "MM", "MV", "MX", "XL"],
+    "roman_letter_nouns": ["capítulo", "volume", "tomo", "livro", "parte", "ato", "acto", "cena", "título", "artigo",
+                           "secção", "seção", "canto", "cláusula"],
+    "determiners": {"as": "feminine", "das": "feminine", "nas": "feminine", "pelas": "feminine", "às": "feminine",
+                    "à": "feminine", "os": "masculine", "dos": "masculine", "nos": "masculine", "pelos": "masculine",
+                    "destas": "feminine", "dessas": "feminine", "daquelas": "feminine", "destes": "masculine",
+                    "desses": "masculine", "daqueles": "masculine", "outra": "feminine", "outras": "feminine",
+                    "outro": "masculine", "outros": "masculine"},
+    "noun_gender": NOUN_GENDER,
+    "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
+                             "capital de risco": "masculine", "capitais de risco": "masculine",
+                             "capital de giro": "masculine", "capitais de giro": "masculine"},
+    "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
+                             "córdobas": "masculine"},
+    "gender_suffixes": GENDER_SUFFIXES,
+    "symbols": {"%": "percent", "€": "money", "$": "money", "°": "measure", "×": "measure"},
+    "letter_names": {**_pt_electronic.ELECTRONIC["letter_names"], "ç": "cê cedilhado"},
+    "letter_words": ["A", "E", "O", "À", "É", "DA", "DO", "AO", "NO", "NA", "OS", "AS", "ÀS", "UM", "EM", "DE", "SE",
+                     "OU", "EU", "TU", "ME", "TE", "LHE", "VI", "LI"],
+    "letter_vowels": [*"aeiouáéíóúâêôàãõ"],
+    "letter_onsets": [*"bcçdfghjlmnpqrstvxz", "ch", "lh", "nh",
+                      *(first + second for first in "pbcgtdfv" for second in "lr")],
+    "letter_codas": [*"lrszxmn", "ns"],
+    "letter_free_consonants": [*"bcçdfgjklmnpqrstvwxz"],
+    "letter_runs": {"EUA": "letters", "APPO": "letters", "OCDE": "letters", "ANS": "letters", "ONS": "letters"},
+    "patterns": {
+        "date_named": "([0-9][0-9]?) de " + _MONTH + "(?: de ([0-9][0-9][0-9][0-9]))?",
+        "expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+",
+    },
+})
 
+DEFAULTS = {"date_order": "DMY", "clock": "24h", "minute_style": "number", "decimal_mark": ","}
+
+VARIETIES = (
+    Variety("pt-PT", freeze({"defaults": {**DEFAULTS, "scale": "long"},
+                             "space_group_money": True,
+                             "space_group_count": True,
+                             "colors": {"808080": "cinzento"},
+                             **_pt_electronic.VARIETIES["pt-PT"]})),
+    Variety("pt-BR", freeze({
+        "defaults": {**DEFAULTS, "scale": "short"},
+        "space_group_money": True,
+        **_pt_electronic.VARIETIES["pt-BR"],
+        "roman_noun_ordinal_limits": {"artigo": 9},
+        "colors": {"808080": "cinza"},
+        "currencies": {"USD": {"minor": {"one": "centavo", "other": "centavos"}}},
+    })),
+)
 
 _SCALE_WORD = re.compile("[a-z]+(?:ão|ões)")
 
@@ -833,7 +984,7 @@ def _counted_gender(context: SpanContext, role: str | None = None, one: bool = F
     found = _compound_gender(after[:run], data) \
         or (_gender_of(noun, request) if noun and not singular_determiner else None)
     gender = (GrammaticalGender(determiner) if determiner else None) or found
-    return gender or request.params.default_gender.get(request.language.code) or request.language.default_gender
+    return gender or request.params.default_gender.get(LANGUAGE.code) or LANGUAGE.default_gender
 
 
 def agreement(context: SpanContext, role: str | None = None, one: bool = False, run: int = 0) -> GrammaticalGender:
@@ -1801,7 +1952,7 @@ def _unit_names(tag: str, *tables: FrozenMap) -> frozenset[str]:
     `graus`, apart from the units of duration."""
     durations = [unit for key, unit in cldr_data(tag)["units"].items() if key.startswith("duration-")]
     return frozenset(name.replace("{0}", "").split()[0] for table in tables for unit in table.values()
-                     if unit not in durations for name in unit["names"].values()) - frozenset(_build()["DATA"]["function_words"])
+                     if unit not in durations for name in unit["names"].values()) - frozenset(DATA["function_words"])
 
 
 @dataclass(frozen=True)
@@ -2126,209 +2277,40 @@ class Abbreviation(CoreAbbreviation):
                 ("abbreviations", data["abbreviations"], lambda _: True))
 
 
-
-
-@cache
-def _build() -> dict[str, Any]:
-    """The language tables and the spec, built on first use because importing a language file reads no file
-    (contract clause 12)."""
-    DATA = freeze({
-        **_pt_electronic.ELECTRONIC,
-        "number_marks": {"Latn": [{"decimal": ",.", "group": "."}, {"decimal": ".", "group": ","}]},
-        "decimal_word": "vírgula",
-        "point_word": "ponto",
-        "point_version_words": ["versão", "atualização", "v"],
-        "point_section_words": ["artigo", "art.", "cláusula", "secção", "seção", "capítulo", "cap.", "alínea", "ponto",
-                                "figura", "fig.", "gráfico", "tabela", "quadro", "anexo", "item", "itens", "subitem",
-                                "subitens", "n.º", "nº", "rcl"],
-        "bible_books": _table("bible_books"),
-        "sign_words": {"-": "menos", "+": "mais"},
-        "digit_words": ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"],
-        "leads": {"#": "número", "-": ""},
-        "range_word": "a",
-        "range_marks": ["-", "–"],
-        "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
-                        {"mark": "h", "seconds": False, "needs": "none", "closes_hour": True}],
-        "time_words": ["às", "as", "à", "pelas", "das", "até", "desde", "são", "é", "começa", "começam", "termina",
-                       "terminam", "abre", "fecha", "parte", "chega", "chegam", "sai"],
-        "point_time_words": ["às", "das", "pelas"],
-        "point_one_words": ["à"],
-        "point_article_prepositions": {"as": ["até", "desde", "após", "para", "entre"]},
-        "amount_words": ["vezes", "valores", "pp.", "p.p."],
-        "plural_time_verbs": ["são"],
-        "singular_time_verbs": {"é": "são"},
-        "time_verb_adverbs": ["já", "agora", "ainda"],
-        "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
-                               "sai"],
-        "time_suffixes": ["h"],
-        "time_units": {"h": {"one": "hora", "other": "horas"}},
-        "time_contractions": {"às": {"0": "à", "1": "à", "12": "ao"}, "à": {"0": "à", "1": "à", "12": "ao"},
-                              "as": {"0": "a", "1": "a", "12": "o"}, "das": {"0": "da", "1": "da", "12": "do"},
-                              "da": {"0": "da", "1": "da", "12": "do"}, "pelas": {"0": "pela", "1": "pela", "12": "pelo"}},
-        "time_article_prepositions": {"as": ["entre", "desde", "após", "até", "para", "sobre", "contra", "sem"]},
-        "range_articles": {"da": {"one": "à", "other": "às"}, "das": {"one": "à", "other": "às"}},
-        "day_periods": {"am": ["a.m."], "pm": ["p.m."]},
-        "dimension_marks": ["x", "×"],
-        "dimension_word": "por",
-        "operators": {"+": "mais", "−": "menos", "×": "vezes", "=": "igual a"},
-        "months": MONTHS,
-        "currencies": {
-            "EUR": {"minor": {"one": "cêntimo", "other": "cêntimos"}},
-            "BRL": {"one": "real", "other": "reais", "minor": {"one": "centavo", "other": "centavos"}},
-            "USD": {"symbols": ["$"], "one": "dólar", "other": "dólares", "minor": {"one": "cêntimo", "other": "cêntimos"}},
-            "GBP": {"one": "libra", "other": "libras"},
-            "JPY": {"symbols": ["¥"], "one": "iene", "other": "ienes"},
-            "UAH": {"one": "hryvnia ucraniana", "other": "hryvnias ucranianas"},
-        },
-        "currency_symbols": ["EUR", "USD", "BRL", "GBP", "JPY", "CHF"],
-        "symbol_names": {"§": "parágrafo"},
-        "scales": {"mil": "mil", "milhão": "milhão de", "milhões": "milhões de", "bilhão": "bilhão de",
-                   "bilhões": "bilhões de", "bilião": "bilião de", "biliões": "biliões de",
-                   "trilhão": "trilhão de", "trilhões": "trilhões de", "trilião": "trilião de",
-                   "triliões": "triliões de"},
-        "symbols_before_only": ["$"],
-        "percent": {"signs": ["%"], "position": "after", "word": "por cento"},
-        "fraction_denominators": ("1000",),
-        "label_nouns": ["página", "folha", "casa", "apartamento", "quarto", "cabine", "poltrona", "sala", "porta",
-                        "figura", "fig", "tabela", "linha", "fila", "lugar", "número"],
-        "plural_labels": {"a páginas": "feminine", "a folhas": "feminine"},
-        "year_words": ["em", "desde", "até", "de"],
-        "hour_periods": ["manhã", "tarde", "noite", "madrugada"],
-        "number_links": ["vezes", "vírgula"],
-        "letter_label_nouns": ["vitamina", "grupo", "classe"],
-        "honorific_refusing_next": ["a", "as", "o", "os"],
-        "mixed_word": "e",
-        "mixed_half": {"feminine": "meia", "other": "meio"},
-        "half_noun": "metade",
-        "half_of_words": ["de", "do", "da", "dos", "das"],
-        "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
-        "line_power_symbols": ["km", "m", "cm", "mm"],
-        "unjoined_symbols": ["ML"],
-        "spaced_unit_symbols": ["s"],
-        "decimal_unit_symbols": ["L"],
-        "phone_words": ["telefone", "tel", "telemóvel", "telemóveis", "ligue", "ligar", "liga", "telefona", "fax",
-                        "contacto", "contato", "celular"],
-        "short_codes": ["112", "190", "192", "193", "199"],
-        "list_links": ["e", "ou"],
-        "phone_shapes": [],
-        "phone_unit_shapes": ["[29][0-9]{2} [0-9]{3} [0-9]{3}"],
-        "phone_kept_shapes": ["[1-9][0-9]{0,2}(?: [0-9]{3})+"],
-        "no_phone_shapes": ["(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})"],
-        "function_words": _table("function_words"),
-        "color_words": ["cor", "cores"],
-        "colors": {"000000": "preto", "0000ff": "azul", "008000": "verde", "ff0000": "vermelho", "ffff00": "amarelo",
-                   "ffffff": "branco"},
-        "titles": {"Sr.": "Senhor", "Sra.": "Senhora", "Sr.ª": "Senhora", "Dr.": "Doutor", "Dra.": "Doutora",
-                   "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
-        "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
-        "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
-        "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
-                                      "sr.ª": "feminine", "srª": "feminine"},
-        "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
-        "sentence_final": ["etc."],
-        "number_abbreviations": {"n.º": "número", "N.º": "Número"},
-        "ordinal_marks": {"º": "masculine", "ª": "feminine"},
-        "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
-        "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
-                          "princesa", "infante", "infanta"],
-        "century_words": ["século", "séculos"],
-        "roman_ordinal_limit": 10,
-        "roman_nouns": {"classe": "feminine", "capítulo": "masculine", "volume": "masculine", "tomo": "masculine",
-                        "artigo": "masculine", "cláusula": "feminine", "parte": "feminine", "livro": "masculine",
-                        "título": "masculine", "secção": "feminine", "seção": "feminine", "canto": "masculine",
-                        "ato": "masculine", "acto": "masculine", "cena": "feminine", "fase": "feminine",
-                        "grupo": "masculine", "nível": "masculine", "categoria": "feminine", "guerra mundial": "feminine"},
-        "roman_words": ["CC", "CD", "CDI", "CDL", "CI", "CL", "CM", "CML", "CV", "DC", "DL", "MC", "MCI", "MD", "MDC",
-                        "MI", "MIX", "ML", "MM", "MV", "MX", "XL"],
-        "roman_letter_nouns": ["capítulo", "volume", "tomo", "livro", "parte", "ato", "acto", "cena", "título", "artigo",
-                               "secção", "seção", "canto", "cláusula"],
-        "determiners": {"as": "feminine", "das": "feminine", "nas": "feminine", "pelas": "feminine", "às": "feminine",
-                        "à": "feminine", "os": "masculine", "dos": "masculine", "nos": "masculine", "pelos": "masculine",
-                        "destas": "feminine", "dessas": "feminine", "daquelas": "feminine", "destes": "masculine",
-                        "desses": "masculine", "daqueles": "masculine", "outra": "feminine", "outras": "feminine",
-                        "outro": "masculine", "outros": "masculine"},
-        "noun_gender": _table("noun_gender"),
-        "compound_noun_gender": {"capital social": "masculine", "capitais sociais": "masculine",
-                                 "capital de risco": "masculine", "capitais de risco": "masculine",
-                                 "capital de giro": "masculine", "capitais de giro": "masculine"},
-        "currency_noun_gender": {"taka": "masculine", "takas": "masculine", "córdoba": "masculine",
-                                 "córdobas": "masculine"},
-        "gender_suffixes": _table("gender_suffixes"),
-        "symbols": {"%": "percent", "€": "money", "$": "money", "°": "measure", "×": "measure"},
-        "letter_names": {**_pt_electronic.ELECTRONIC["letter_names"], "ç": "cê cedilhado"},
-        "letter_words": ["A", "E", "O", "À", "É", "DA", "DO", "AO", "NO", "NA", "OS", "AS", "ÀS", "UM", "EM", "DE", "SE",
-                         "OU", "EU", "TU", "ME", "TE", "LHE", "VI", "LI"],
-        "letter_vowels": [*"aeiouáéíóúâêôàãõ"],
-        "letter_onsets": [*"bcçdfghjlmnpqrstvxz", "ch", "lh", "nh",
-                          *(first + second for first in "pbcgtdfv" for second in "lr")],
-        "letter_codas": [*"lrszxmn", "ns"],
-        "letter_free_consonants": [*"bcçdfgjklmnpqrstvwxz"],
-        "letter_runs": {"EUA": "letters", "APPO": "letters", "OCDE": "letters", "ANS": "letters", "ONS": "letters"},
-        "patterns": {
-            "date_named": "([0-9][0-9]?) de " + _MONTH + "(?: de ([0-9][0-9][0-9][0-9]))?",
-            "expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+",
-        },
-    })
-
-    DEFAULTS = {"date_order": "DMY", "clock": "24h", "minute_style": "number", "decimal_mark": ","}
-
-    VARIETIES = (
-        Variety("pt-PT", freeze({"defaults": {**DEFAULTS, "scale": "long"},
-                                 "space_group_money": True,
-                                 "space_group_count": True,
-                                 "colors": {"808080": "cinzento"},
-                                 **_pt_electronic.VARIETIES["pt-PT"]})),
-        Variety("pt-BR", freeze({
-            "defaults": {**DEFAULTS, "scale": "short"},
-            "space_group_money": True,
-            **_pt_electronic.VARIETIES["pt-BR"],
-            "roman_noun_ordinal_limits": {"artigo": 9},
-            "colors": {"808080": "cinza"},
-            "currencies": {"USD": {"minor": {"one": "centavo", "other": "centavos"}}},
-        })),
-    )
-
-    LANGUAGE = LanguageSpec(
-        code="pt",
-        varieties=VARIETIES,
-        data=DATA,
-        recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], DateNamed(),
-                     SHARED["date_numeric"],
-                     Clock(), SpacedMoney(), SpacedRange(), SpacedNumber(), SpacedDecimal(), TELEPHONE, Money(),
-                     SHARED["kept_money"], SHARED["percent"], PointMeasure(), SHARED["expression"], SHARED["fraction"],
-                     SHARED["range"], Ordinal(), Roman(), Abbreviation(),
-                     Letters(known_word=_known_word, titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
-                     SpelledDecimal(), Cardinal(), SHARED["emoji"], SHARED["symbol"]),
-        verbalizers={
-            Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.DATE: speak_date, Form.TIME: speak_time,
-            Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
-            Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression, Form.FRACTION: speak_fraction,
-            Form.RANGE: speak_range,
-            Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman, Form.ABBREVIATION: speak_abbreviation,
-            Form.DECIMAL: speak_point_decimal, Form.CARDINAL: speak_cardinal, Form.LETTERS: speak_letters,
-            Form.ELECTRONIC: speak_electronic, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
-        },
-        writers=("numtag", parsers.DATES),
-        spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
-        attach=drop_affixes,  # the one suffix, the `h` of `14:30h`, is a word of the time reading
-        genders=frozenset({MASCULINE, FEMININE}),
-        default_gender=MASCULINE,
-        context_words=True,
-        options={
-            "date_order": frozenset({"DMY", "MDY", "YMD"}),
-            "clock": frozenset({"24h"}),
-            "minute_style": frozenset({"number"}),
-            "decimal_mark": frozenset({",", "."}),
-            "scale": frozenset({"long", "short"}),
-            "default_gender": frozenset({"masculine", "feminine"}),
-            "phone_regions": frozenset(PHONE_PLANS),
-        },
-        not_applicable=frozenset({"register"}) | frozenset(READING_OPTIONS),
-    )
-    return {"DATA": DATA, "VARIETIES": VARIETIES, "LANGUAGE": LANGUAGE}
-
-
-def __getattr__(name: str) -> Any:
-    if name in {"DATA", "VARIETIES", "LANGUAGE"}:
-        return _build()[name]
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+LANGUAGE = LanguageSpec(
+    code="pt",
+    varieties=VARIETIES,
+    data=DATA,
+    recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], DateNamed(),
+                 SHARED["date_numeric"],
+                 Clock(), SpacedMoney(), SpacedRange(), SpacedNumber(), SpacedDecimal(), TELEPHONE, Money(),
+                 SHARED["kept_money"], SHARED["percent"], PointMeasure(), SHARED["expression"], SHARED["fraction"],
+                 SHARED["range"], Ordinal(), Roman(), Abbreviation(),
+                 Letters(known_word=_known_word, titles=frozenset(DATA["honorific_before_name"])), PointDecimal(),
+                 SpelledDecimal(), Cardinal(), SHARED["emoji"], SHARED["symbol"]),
+    verbalizers={
+        Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.DATE: speak_date, Form.TIME: speak_time,
+        Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
+        Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression, Form.FRACTION: speak_fraction,
+        Form.RANGE: speak_range,
+        Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman, Form.ABBREVIATION: speak_abbreviation,
+        Form.DECIMAL: speak_point_decimal, Form.CARDINAL: speak_cardinal, Form.LETTERS: speak_letters,
+        Form.ELECTRONIC: speak_electronic, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+    },
+    writers=("numtag", parsers.DATES),
+    spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
+    attach=drop_affixes,  # the one suffix, the `h` of `14:30h`, is a word of the time reading
+    genders=frozenset({MASCULINE, FEMININE}),
+    default_gender=MASCULINE,
+    context_words=True,
+    options={
+        "date_order": frozenset({"DMY", "MDY", "YMD"}),
+        "clock": frozenset({"24h"}),
+        "minute_style": frozenset({"number"}),
+        "decimal_mark": frozenset({",", "."}),
+        "scale": frozenset({"long", "short"}),
+        "default_gender": frozenset({"masculine", "feminine"}),
+        "phone_regions": frozenset(PHONE_PLANS),
+    },
+    not_applicable=frozenset({"register"}) | frozenset(READING_OPTIONS),
+)
