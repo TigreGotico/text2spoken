@@ -18,7 +18,7 @@ text2spoken is the normalisation stage before a phonemizer or a voice. These lib
 - the voice library phoonnx,
 - the `TextFrontend` of scriptconv. `uv pip install --prerelease=allow "scriptconv[normalize]"` installs text2spoken with it.
 
-Each language file lists its writers in its `writers` tuple. The number writers are numtag and unicode-rbnf. The `dates` entry resolves to chronologia or ovos-date-parser, as `text2spoken/core/parsers.py` shows. text2spoken also calls linguatag and quebra-frases.
+Each language file lists its writers in its `writers` tuple. The number writers are numtag and unicode-rbnf. The `dates` entry resolves to chronologia, as `text2spoken/core/parsers.py` shows. text2spoken also calls linguatag and quebra-frases.
 
 ## The stages
 

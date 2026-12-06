@@ -124,7 +124,6 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(LEXICON, *(JaView(KeptCardinal(shape)) for shape in KEPT), JaView(JaDate()), JaView(RBNF_CARDINAL),
                  JaView(RBNF_DECIMAL)),
-    # chronologia.spoken takes over the ja-JP date when it writes ja (CHRONOLOGIA_TAGS in core/parsers.py).
     verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_rbnf_cardinal, Form.DECIMAL: speak_rbnf_decimal,
                  Form.DATE: speak_cldr_date},
     writers=("unicode-rbnf",),

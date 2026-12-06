@@ -40,7 +40,7 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
-        f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag"))
+        f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag", "chronologia"))
 
 
 def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
@@ -54,7 +54,7 @@ def test_a_number_above_the_maximum_of_numtag_stays_as_written():
     above = "12345678901234567890"
     assert int(above) > int(numtag.capabilities("cs")["forms"]["cardinal"]["maximum"])
     assert normalize(above, "cs") == above
-    assert distributions("cs") == (*CORE, "numtag")
+    assert distributions("cs") == (*CORE, "numtag", "chronologia")
 
 
 def test_a_number_above_the_maximum_without_a_parser_stays_as_written():

@@ -475,8 +475,8 @@ def test_clause_12_bites(en, source):
         contract.clause_12("en", en, source=source)
 
 
-@pytest.mark.parametrize("source", ["def f():\n    import ovos_date_parser\n", "def f():\n    import tugalex\n",
-                                    "import ovos_color_parser\n", "def f():\n    from ovos_date_parser import x\n"])
+@pytest.mark.parametrize("source", ["def f():\n    import tugalex\n", "import ovos_color_parser\n",
+                                    "def f():\n    from ovos_color_parser import x\n"])
 def test_clause_12_bites_on_an_undeclared_dependency(source):
     with pytest.raises(AssertionError, match="does not hold"):
         contract.clause_12("qac", STUB, source=source, requirements=["linguatag", "unicode-rbnf", "quebra-frases"])
@@ -576,8 +576,8 @@ def test_clause_12_admits_a_lazy_extra(en):
     extra = [*requires("text2spoken"), 'tugalex; extra == "en"']
     contract.clause_12("en", en, source="import re\nfrom text2spoken.core import spans\ndef f():\n    import tugalex\n",
                        requirements=extra)
-    contract.clause_12("qac", STUB, source="import linguatag\ndef f():\n    import ovos_date_parser\n",
-                       requirements=["linguatag", 'ovos-date-parser>=0.24; extra == "qac"'])
+    contract.clause_12("qac", STUB, source="import linguatag\ndef f():\n    import ovos_color_parser\n",
+                       requirements=["linguatag", 'ovos-color-parser>=0.1; extra == "qac"'])
 
 
 def test_clause_12_sandbox_sees_a_file_read_and_a_new_module(tmp_path):

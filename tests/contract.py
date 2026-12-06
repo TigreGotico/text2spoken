@@ -41,11 +41,9 @@ FORM_METHOD = {Form.CARDINAL: "cardinal", Form.ORDINAL: "ordinal", Form.YEAR: "y
                Form.FRACTION: "fraction"}
 METHOD_ARGS = {"cardinal": ("2",), "ordinal": ("2",), "year": ("2024",), "decimal": ("2", "5"),
                "fraction": ("1", "2")}
-ALLOWED_IMPORTS = {"linguatag", "ovos_date_parser", "ovos_color_parser", "unicode_rbnf",
-                   "quebra_frases"}
+ALLOWED_IMPORTS = {"linguatag", "ovos_color_parser", "unicode_rbnf", "quebra_frases"}
 LAZY_ONLY = {"tugalex"}
-DISTRIBUTIONS = {"linguatag": "linguatag",
-                 "ovos_date_parser": "ovos-date-parser", "ovos_color_parser": "ovos-color-parser",
+DISTRIBUTIONS = {"linguatag": "linguatag", "ovos_color_parser": "ovos-color-parser",
                  "unicode_rbnf": "unicode-rbnf", "quebra_frases": "quebra-frases", "tugalex": "tugalex"}
 """The distribution that installs each allowed import."""
 SPELLER_DISTRIBUTIONS = {RbnfSpeller: "unicode-rbnf"}

@@ -1435,13 +1435,13 @@ def speak_rbnf_decimal(span: Span, context: SpanContext) -> str:
 
 
 def speak_spoken_date(span: Span, context: SpanContext) -> str:
-    """The date words of `ovos_date_parser.spoken_date`, as "negen november tweeduizend zesentwintig"."""
+    """The date words of `chronologia.spoken.spoken_date`, as "negen november tweeduizend zesentwintig"."""
     fields = span.fields
     try:
         return parsers.spoken_date(context.request.variety.tag, day=fields["day"], month=fields["month"],
                                    year=fields["year"])
     except ValueError as error:
-        raise DeclinedReading(f"ovos-date-parser reads no date {fields['day']}/{fields['month']}: {error}") from error
+        raise DeclinedReading(f"chronologia reads no date {fields['day']}/{fields['month']}: {error}") from error
 
 
 def speak_cldr_date(span: Span, context: SpanContext) -> str:
