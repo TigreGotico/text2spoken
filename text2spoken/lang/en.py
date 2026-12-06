@@ -238,146 +238,11 @@ def _table(file: str) -> Any:
     return json.loads((files("text2spoken") / "data" / "en" / file).read_text(encoding="utf-8"))
 
 
-COLORS = _table("colors.json")
-"""Seeded by `scripts/seed_colors.py en` from the ovos-color-parser palette `en-US/dot-net-colors.json`."""
-
-
 @cache
 def _names(file: str) -> frozenset[str]:
     """The `names` field of a person-name list of `text2spoken/data/en/`, read on first use, because importing a
     language file reads no file (contract clause 12)."""
     return frozenset(_table(file)["names"])
-
-
-_CODAS = _table("codas.json")
-
-# USPS Publication 28 (July 2006), Appendix C1: the primary name, the common forms and the standard abbreviation of
-# each street suffix. A form that two primary names share (MDW, PKWY), a form that is a whole word (Express), a
-# plural form of a primary name (Tracks) and a form equal to its primary name carry no entry.
-STREET_SUFFIXES = _table("street_suffixes.json")
-
-# USPS Publication 28, Appendix B, "Geographic Directional".
-DIRECTIONALS = {"n": "North", "e": "East", "s": "South", "w": "West", "ne": "Northeast", "se": "Southeast",
-                "nw": "Northwest", "sw": "Southwest"}
-
-# USPS Publication 28, Appendix C2: the approved abbreviation of each secondary unit designator that takes a range.
-SECONDARY_UNITS = {"apt": "Apartment", "bldg": "Building", "dept": "Department", "fl": "Floor", "hngr": "Hanger",
-                   "rm": "Room", "spc": "Space", "ste": "Suite", "trlr": "Trailer"}
-
-# USPS Publication 28, Appendix B, "Two-Letter State and Possession Abbreviations", with the military "states".
-STATE_CODES = tuple(_table("state_codes.json"))
-
-
-DATA = freeze({
-    "number_marks": {"Latn": [{"decimal": ".", "group": ","}, {"decimal": ",", "group": "."}]},
-    "defaults": {"date_order": "DMY", "clock": "12h", "minute_style": "number", "decimal_mark": ".",
-                 "scale": "short"},
-    "sign_words": {"-": "minus", "+": "plus"},
-    "decimal_word": "point",
-    "digit_words": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
-    "leads": {"#": "number", "-": ""},
-    "fraction_names": {"2": ["half", "halves"], "4": ["quarter", "quarters"]},
-    "mixed_word": "and",
-    "idioms": {"24/7": "twenty-four seven", "50/50": "fifty-fifty"},
-    "range_word": "to",
-    "range_marks": ["-", "–"],
-    "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
-                    {"mark": ".", "seconds": False, "needs": "day_period"}],
-    "dimension_marks": ["x", "×"],
-    "dimension_word": "by",
-    "operators": {"+": "plus", "−": "minus", "×": "times", "÷": "divided by", "=": "equals"},
-    "time_words": ["at", "from", "until", "till", "since", "before", "after", "around"],
-    "year_words": ["in", "since", "until", "till", "during", "circa", "year"],
-    "year_links": ["and", "or", "to"],
-    "function_words": _table("function_words.json"),
-    "day_periods": {"am": ["am", "a.m.", "AM", "A.M."], "pm": ["pm", "p.m.", "PM", "P.M."]},
-    "spoken_periods": {"am": "AM", "pm": "PM"},
-    "minute_phrases": {"0": "{hour} o'clock", "15": "quarter past {hour}", "30": "half past {hour}",
-                       "45": "quarter to {next_hour}"},
-    "months": MONTHS,
-    "numeric_date_reading": {"full": "the {day} of {month} {year}", "no_year": "the {day} of {month}"},
-    "currencies": {
-        "USD": {"one": "dollar", "other": "dollars", "minor": {"one": "cent", "other": "cents"}},
-        "GBP": {"one": "pound", "other": "pounds", "minor": {"one": "penny", "other": "pence"}},
-        "EUR": {"minor": {"one": "cent", "other": "cents"}},
-        "JPY": {"one": "yen", "other": "yen", "minor": {"one": "sen", "other": "sen"}},
-    },
-    "currency_symbols": ["USD", "EUR", "GBP", "JPY", "CHF"],
-    "scales": {"thousand": "thousand", "million": "million", "billion": "billion", "trillion": "trillion",
-               "k": "thousand", "m": "million", "bn": "billion"},
-    "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
-    "unjoined_symbols": ["CD", "ML"],
-    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "mph", "ml", "MHz", "GHz", "MB"],
-    "phone_words": ["phone", "telephone", "tel", "call", "dial", "ring", "text", "mobile", "cell", "fax"],
-    "short_codes": ["000", "101", "111", "112", "211", "311", "411", "511", "611", "711", "811", "911", "988", "999"],
-    "list_links": ["and", "or"],
-    "phone_shapes": ["[(][2-9][0-9]{2}[)] [2-9][0-9]{2}[- ][0-9]{4}", "[2-9][0-9]{2}-[2-9][0-9]{2}-[0-9]{4}"],
-    "phone_unit_shapes": ["(?:[(]0[0-9]*[)]|0[0-9]*)(?: [0-9]+)+"],
-    "phone_kept_shapes": ["[1-9][0-9]{0,2}(?: [0-9]{3})+"],
-    "no_phone_shapes": ["(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})"],
-    "color_words": ["color", "colour", "colors", "colours"],
-    "colors": COLORS,
-    "titles": {"Dr.": "Doctor", "Mr.": "Mister", "Mrs.": "Missus", "Prof.": "Professor",
-               "Dr": "Doctor", "Mr": "Mister", "Mrs": "Missus"},
-    "abbreviations": {"etc.": "et cetera", "e.g.": "for example", "i.e.": "that is", "vs.": "versus",
-                      "Prof.": "Professor"},
-    "sentence_final": ["etc.", "Prof."],
-    "address_position": "last",
-    "address_suffixes": STREET_SUFFIXES,
-    "address_directions": DIRECTIONALS,
-    "address_units": SECONDARY_UNITS,
-    "address_saints": {"st": "Saint"},
-    "address_states": STATE_CODES,
-    "number_abbreviations": {"No.": "number"},
-    "symbols": {"%": "percent", "$": "money", "£": "money", "€": "money", "¥": "money", "°": "measure",
-                "×": "measure"},
-    "ordinal_marks": ["st", "nd", "rd", "th"],
-    "electronic_symbols": {"@": "at", ".": "dot", "-": "dash", "_": "underscore", "/": "slash", ":": "colon",
-                           "~": "tilde", "#": "hash", "?": "question mark", "=": "equals", "&": "ampersand",
-                           "+": "plus"},
-    "letter_names": dict(zip("abcdefghijklmnopqrstuvwxyz", (
-        "a", "bee", "see", "dee", "e", "ef", "gee", "aitch", "i", "jay", "kay", "el", "em", "en", "o", "pee", "cue",
-        "ar", "ess", "tee", "u", "vee", "double-u", "ex", "wye", "zed"))),
-    "electronic_vowels": ["a", "e", "i", "o", "u"],
-    "electronic_schemes": {"http": "drop", "https": "drop", "ftp": "read"},
-    "electronic_tlds": ["com", "org", "net", "edu", "gov", "uk"],
-    "letter_vowels": ["a", "e", "i", "o", "u", "y", "aw", "ew", "ow"],
-    "letter_onsets": _table("letter_onsets.json"),
-    "letter_codas": [*_CODAS, *(coda + "s" for coda in _CODAS if not coda.endswith(("s", "z", "x", "sh", "ch")))],
-    "regnal_titles": ["King", "Queen", "Pope", "Prince", "Princess", "Saint", "Emperor", "Empress", "Tsar", "Tsarina",
-                      "king", "queen", "pope", "prince", "princess", "saint", "emperor", "empress", "tsar", "tsarina"],
-    "apposition_marks": [",", "(", "[", '"', "“", "‘", "'", "«", ")", "]", "”", "’", "»"],
-    "regnal_names": _table("regnal_names.json"),
-    "roman_words": ["CC", "CD", "CDI", "CDL", "CI", "CL", "CM", "CML", "CV", "DC", "DIV", "DL", "MC", "MCI", "MD",
-                    "MDC", "MI", "MIX", "ML", "MM", "MV", "MX", "XL"],
-    "roman_nouns": ["chapter", "volume", "book", "act", "grade", "episode", "section", "part", "phase", "class",
-                    "level", "stage", "type", "war", "world war", "super bowl"],
-    "roman_letter_nouns": ["chapter", "volume", "book", "act", "episode", "war", "world war", "super bowl"],
-    "letter_words": ["I", "A", "DO", "NO", "TO", "IN", "ON", "AT", "OF", "IT", "IS", "BE", "WE", "ME", "MY", "SO", "UP",
-                     "OR", "AN", "AS", "BY", "GO", "HE", "IF", "AM"],
-    "letter_runs": {"CIA": "letters", "IRS": "letters", "USA": "letters", "IBS": "letters", "IDS": "letters"},
-    "patterns": {
-        "expression": "[-−+]?[0-9]+(?: ?[+−×÷=] ?[-−+]*[0-9]+)+",
-        "date_month_day": _MONTH + " ([0-9][0-9]?)" + _ORDINAL_MARK + "?(?:,? ([0-9][0-9][0-9][0-9]))?",
-        "date_day_month": "([0-9][0-9]?)" + _ORDINAL_MARK + "? (?:of )?" + _MONTH + "(?:,? ([0-9][0-9][0-9][0-9]))?",
-        "date_month_year": _MONTH + " ([0-9][0-9][0-9][0-9])",
-        "decade": "(?:(1[0-9]|20)([0-9]0)|['’]([1-9]0))s",
-    },
-})
-
-VARIETIES = (
-    Variety("en-GB", freeze({"colors": {code: name.replace("gray", "grey") for code, name in COLORS.items()
-                                        if "gray" in name},
-                             "currencies": {"USD": {"symbols": ["$"]}, "JPY": {"symbols": ["¥"]}}})),
-    Variety("en-US", freeze({
-        "defaults": {"date_order": "MDY"},
-        "currencies": {"USD": {"symbols": ["US$"]}},
-        "letter_names": {"z": "zee"},
-        "numeric_date_reading": {"full": "{month} {day} {year}", "no_year": "{month} {day}"},
-        "percent": {"word": "percent"},
-        "titles": {"Dr": None, "Mr": None, "Mrs": None},
-    })),
-)
 
 
 def ordinal_suffix(number: int) -> str:
@@ -822,40 +687,185 @@ class DateNamed:
                                         recognizer=self.name), text, request)
 
 
-LANGUAGE = LanguageSpec(
-    code="en",
-    varieties=VARIETIES,
-    data=DATA,
-    recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], SHARED["idiom"],
-                 DateNamed(),
-                 EnglishDateNumeric(), SHARED["time_clock"],
-                 Telephone(),
-                 VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
-                 SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
-                 Roman(), SHARED["abbreviation"],
-                 SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
-    verbalizers={
-        Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,
-        Form.TIME: speak_time, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,
-        Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression,
-        Form.FRACTION: speak_fraction, Form.RANGE: speak_range, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
-        Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
-        Form.YEAR: speak_year, Form.ELECTRONIC: speak_electronic, Form.LETTERS: speak_letters,
-        Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
-    },
-    writers=("numtag", "unicode-rbnf"),
-    spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,
-              Form.YEAR: SPELLER},
-    genders=frozenset(),
-    default_gender=None,
-    context_words=True,
-    options={
-        "date_order": frozenset({"DMY", "MDY", "YMD"}),
-        "clock": frozenset({"12h", "24h"}),
-        "minute_style": frozenset({"number", "phrase"}),
-        "decimal_mark": frozenset({".", ","}),
-        "scale": frozenset({"short"}),
-        "phone_regions": frozenset(PHONE_PLANS),
-    },
-    not_applicable=frozenset({"default_gender", "register"}) | frozenset(READING_OPTIONS),
-)
+
+
+@cache
+def _build() -> dict[str, Any]:
+    """The language tables and the spec, built on first use because importing a language file reads no file
+    (contract clause 12)."""
+    # Seeded by `scripts/seed_colors.py en` from the ovos-color-parser palette `en-US/dot-net-colors.json`.
+    colors = _table("colors.json")
+    codas = _table("codas.json")
+
+    # USPS Publication 28 (July 2006), Appendix C1: the primary name, the common forms and the standard abbreviation of
+    # each street suffix. A form that two primary names share (MDW, PKWY), a form that is a whole word (Express), a
+    # plural form of a primary name (Tracks) and a form equal to its primary name carry no entry.
+    street_suffixes = _table("street_suffixes.json")
+
+    # USPS Publication 28, Appendix B, "Geographic Directional".
+    directionals = {"n": "North", "e": "East", "s": "South", "w": "West", "ne": "Northeast", "se": "Southeast",
+                    "nw": "Northwest", "sw": "Southwest"}
+
+    # USPS Publication 28, Appendix C2: the approved abbreviation of each secondary unit designator that takes a range.
+    secondary_units = {"apt": "Apartment", "bldg": "Building", "dept": "Department", "fl": "Floor", "hngr": "Hanger",
+                       "rm": "Room", "spc": "Space", "ste": "Suite", "trlr": "Trailer"}
+
+    # USPS Publication 28, Appendix B, "Two-Letter State and Possession Abbreviations", with the military "states".
+    state_codes = tuple(_table("state_codes.json"))
+
+
+    DATA = freeze({
+        "number_marks": {"Latn": [{"decimal": ".", "group": ","}, {"decimal": ",", "group": "."}]},
+        "defaults": {"date_order": "DMY", "clock": "12h", "minute_style": "number", "decimal_mark": ".",
+                     "scale": "short"},
+        "sign_words": {"-": "minus", "+": "plus"},
+        "decimal_word": "point",
+        "digit_words": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
+        "leads": {"#": "number", "-": ""},
+        "fraction_names": {"2": ["half", "halves"], "4": ["quarter", "quarters"]},
+        "mixed_word": "and",
+        "idioms": {"24/7": "twenty-four seven", "50/50": "fifty-fifty"},
+        "range_word": "to",
+        "range_marks": ["-", "–"],
+        "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
+                        {"mark": ".", "seconds": False, "needs": "day_period"}],
+        "dimension_marks": ["x", "×"],
+        "dimension_word": "by",
+        "operators": {"+": "plus", "−": "minus", "×": "times", "÷": "divided by", "=": "equals"},
+        "time_words": ["at", "from", "until", "till", "since", "before", "after", "around"],
+        "year_words": ["in", "since", "until", "till", "during", "circa", "year"],
+        "year_links": ["and", "or", "to"],
+        "function_words": _table("function_words.json"),
+        "day_periods": {"am": ["am", "a.m.", "AM", "A.M."], "pm": ["pm", "p.m.", "PM", "P.M."]},
+        "spoken_periods": {"am": "AM", "pm": "PM"},
+        "minute_phrases": {"0": "{hour} o'clock", "15": "quarter past {hour}", "30": "half past {hour}",
+                           "45": "quarter to {next_hour}"},
+        "months": MONTHS,
+        "numeric_date_reading": {"full": "the {day} of {month} {year}", "no_year": "the {day} of {month}"},
+        "currencies": {
+            "USD": {"one": "dollar", "other": "dollars", "minor": {"one": "cent", "other": "cents"}},
+            "GBP": {"one": "pound", "other": "pounds", "minor": {"one": "penny", "other": "pence"}},
+            "EUR": {"minor": {"one": "cent", "other": "cents"}},
+            "JPY": {"one": "yen", "other": "yen", "minor": {"one": "sen", "other": "sen"}},
+        },
+        "currency_symbols": ["USD", "EUR", "GBP", "JPY", "CHF"],
+        "scales": {"thousand": "thousand", "million": "million", "billion": "billion", "trillion": "trillion",
+                   "k": "thousand", "m": "million", "bn": "billion"},
+        "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
+        "unjoined_symbols": ["CD", "ML"],
+        "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "mph", "ml", "MHz", "GHz", "MB"],
+        "phone_words": ["phone", "telephone", "tel", "call", "dial", "ring", "text", "mobile", "cell", "fax"],
+        "short_codes": ["000", "101", "111", "112", "211", "311", "411", "511", "611", "711", "811", "911", "988", "999"],
+        "list_links": ["and", "or"],
+        "phone_shapes": ["[(][2-9][0-9]{2}[)] [2-9][0-9]{2}[- ][0-9]{4}", "[2-9][0-9]{2}-[2-9][0-9]{2}-[0-9]{4}"],
+        "phone_unit_shapes": ["(?:[(]0[0-9]*[)]|0[0-9]*)(?: [0-9]+)+"],
+        "phone_kept_shapes": ["[1-9][0-9]{0,2}(?: [0-9]{3})+"],
+        "no_phone_shapes": ["(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})"],
+        "color_words": ["color", "colour", "colors", "colours"],
+        "colors": colors,
+        "titles": {"Dr.": "Doctor", "Mr.": "Mister", "Mrs.": "Missus", "Prof.": "Professor",
+                   "Dr": "Doctor", "Mr": "Mister", "Mrs": "Missus"},
+        "abbreviations": {"etc.": "et cetera", "e.g.": "for example", "i.e.": "that is", "vs.": "versus",
+                          "Prof.": "Professor"},
+        "sentence_final": ["etc.", "Prof."],
+        "address_position": "last",
+        "address_suffixes": street_suffixes,
+        "address_directions": directionals,
+        "address_units": secondary_units,
+        "address_saints": {"st": "Saint"},
+        "address_states": state_codes,
+        "number_abbreviations": {"No.": "number"},
+        "symbols": {"%": "percent", "$": "money", "£": "money", "€": "money", "¥": "money", "°": "measure",
+                    "×": "measure"},
+        "ordinal_marks": ["st", "nd", "rd", "th"],
+        "electronic_symbols": {"@": "at", ".": "dot", "-": "dash", "_": "underscore", "/": "slash", ":": "colon",
+                               "~": "tilde", "#": "hash", "?": "question mark", "=": "equals", "&": "ampersand",
+                               "+": "plus"},
+        "letter_names": dict(zip("abcdefghijklmnopqrstuvwxyz", (
+            "a", "bee", "see", "dee", "e", "ef", "gee", "aitch", "i", "jay", "kay", "el", "em", "en", "o", "pee", "cue",
+            "ar", "ess", "tee", "u", "vee", "double-u", "ex", "wye", "zed"))),
+        "electronic_vowels": ["a", "e", "i", "o", "u"],
+        "electronic_schemes": {"http": "drop", "https": "drop", "ftp": "read"},
+        "electronic_tlds": ["com", "org", "net", "edu", "gov", "uk"],
+        "letter_vowels": ["a", "e", "i", "o", "u", "y", "aw", "ew", "ow"],
+        "letter_onsets": _table("letter_onsets.json"),
+        "letter_codas": [*codas, *(coda + "s" for coda in codas if not coda.endswith(("s", "z", "x", "sh", "ch")))],
+        "regnal_titles": ["King", "Queen", "Pope", "Prince", "Princess", "Saint", "Emperor", "Empress", "Tsar", "Tsarina",
+                          "king", "queen", "pope", "prince", "princess", "saint", "emperor", "empress", "tsar", "tsarina"],
+        "apposition_marks": [",", "(", "[", '"', "“", "‘", "'", "«", ")", "]", "”", "’", "»"],
+        "regnal_names": _table("regnal_names.json"),
+        "roman_words": ["CC", "CD", "CDI", "CDL", "CI", "CL", "CM", "CML", "CV", "DC", "DIV", "DL", "MC", "MCI", "MD",
+                        "MDC", "MI", "MIX", "ML", "MM", "MV", "MX", "XL"],
+        "roman_nouns": ["chapter", "volume", "book", "act", "grade", "episode", "section", "part", "phase", "class",
+                        "level", "stage", "type", "war", "world war", "super bowl"],
+        "roman_letter_nouns": ["chapter", "volume", "book", "act", "episode", "war", "world war", "super bowl"],
+        "letter_words": ["I", "A", "DO", "NO", "TO", "IN", "ON", "AT", "OF", "IT", "IS", "BE", "WE", "ME", "MY", "SO", "UP",
+                         "OR", "AN", "AS", "BY", "GO", "HE", "IF", "AM"],
+        "letter_runs": {"CIA": "letters", "IRS": "letters", "USA": "letters", "IBS": "letters", "IDS": "letters"},
+        "patterns": {
+            "expression": "[-−+]?[0-9]+(?: ?[+−×÷=] ?[-−+]*[0-9]+)+",
+            "date_month_day": _MONTH + " ([0-9][0-9]?)" + _ORDINAL_MARK + "?(?:,? ([0-9][0-9][0-9][0-9]))?",
+            "date_day_month": "([0-9][0-9]?)" + _ORDINAL_MARK + "? (?:of )?" + _MONTH + "(?:,? ([0-9][0-9][0-9][0-9]))?",
+            "date_month_year": _MONTH + " ([0-9][0-9][0-9][0-9])",
+            "decade": "(?:(1[0-9]|20)([0-9]0)|['’]([1-9]0))s",
+        },
+    })
+
+    VARIETIES = (
+        Variety("en-GB", freeze({"colors": {code: name.replace("gray", "grey") for code, name in colors.items()
+                                            if "gray" in name},
+                                 "currencies": {"USD": {"symbols": ["$"]}, "JPY": {"symbols": ["¥"]}}})),
+        Variety("en-US", freeze({
+            "defaults": {"date_order": "MDY"},
+            "currencies": {"USD": {"symbols": ["US$"]}},
+            "letter_names": {"z": "zee"},
+            "numeric_date_reading": {"full": "{month} {day} {year}", "no_year": "{month} {day}"},
+            "percent": {"word": "percent"},
+            "titles": {"Dr": None, "Mr": None, "Mrs": None},
+        })),
+    )
+
+    LANGUAGE = LanguageSpec(
+        code="en",
+        varieties=VARIETIES,
+        data=DATA,
+        recognizers=(SHARED["lexicon"], SHARED["electronic"], Telephone(declines=True), SHARED["color"], SHARED["idiom"],
+                     DateNamed(),
+                     EnglishDateNumeric(), SHARED["time_clock"],
+                     Telephone(),
+                     VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
+                     SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
+                     Roman(), SHARED["abbreviation"],
+                     SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
+        verbalizers={
+            Form.LEXICON: speak_lexicon, Form.COLOR: speak_color, Form.IDIOM: speak_idiom, Form.DATE: speak_date,
+            Form.TIME: speak_time, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,
+            Form.PERCENT: speak_percent, Form.MEASURE: speak_measure, Form.EXPRESSION: speak_expression,
+            Form.FRACTION: speak_fraction, Form.RANGE: speak_range, Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman,
+            Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
+            Form.YEAR: speak_year, Form.ELECTRONIC: speak_electronic, Form.LETTERS: speak_letters,
+            Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        },
+        writers=("numtag", "unicode-rbnf"),
+        spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,
+                  Form.YEAR: SPELLER},
+        genders=frozenset(),
+        default_gender=None,
+        context_words=True,
+        options={
+            "date_order": frozenset({"DMY", "MDY", "YMD"}),
+            "clock": frozenset({"12h", "24h"}),
+            "minute_style": frozenset({"number", "phrase"}),
+            "decimal_mark": frozenset({".", ","}),
+            "scale": frozenset({"short"}),
+            "phone_regions": frozenset(PHONE_PLANS),
+        },
+        not_applicable=frozenset({"default_gender", "register"}) | frozenset(READING_OPTIONS),
+    )
+    return {"COLORS": colors, "DATA": DATA, "VARIETIES": VARIETIES, "LANGUAGE": LANGUAGE}
+
+
+def __getattr__(name: str) -> Any:
+    if name in {"COLORS", "DATA", "VARIETIES", "LANGUAGE"}:
+        return _build()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
