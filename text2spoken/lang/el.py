@@ -130,7 +130,7 @@ the day, and when both fields are 12 or below the day comes first, as in the CLD
 decimal mark is the comma and the group mark the full stop (CLDR 49 number symbols of `el`), so `1.234` reads as one
 number. A decimal stays as written.
 
-The file claims no ordinal in plain text. A say-as ordinal (text2spoken design, section 17.5) reads through the
+The file claims no ordinal in plain text. A say-as ordinal (design.md#design-17-5) reads through the
 ordinal rule sets of `el`, `spellout-ordinal-masculine`, `-feminine` and `-neuter`, in the default gender, the neuter:
 `3` reads "τρίτο".
 """

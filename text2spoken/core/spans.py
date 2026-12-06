@@ -332,7 +332,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
             # every digit of the span and no `+` reads: a kept span can hold more text than its groups, as the `+44`
             # of `Dial+44 164` or the `,30 118` of `130 509,30 118`, and its reading would drop that text. A run that
             # a letter or a digit touches is kept for the word it is glued to, not for want of evidence, so the
-            # markup does not read it (design.md#design-17-4 step 3), as `76 50` in `76 50h 087`.
+            # markup does not read it (design.md#design-17-4 step 4), as `76 50` in `76 50h 087`.
             extents = {(span.start, span.end) for span in first}
             for kept_span in held:
                 run = fold_digits(text[kept_span.start:kept_span.end])

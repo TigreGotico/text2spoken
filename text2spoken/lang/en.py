@@ -2,7 +2,7 @@
 
 Number words come from CLDR RBNF. American English writes no "and" in the whole part of a number, and
 British English writes "one hundred and one" (Wikipedia, "English numerals"), so each variety names its rule
-set. The design page `text2spoken-design.md`, section 5.4, gives the measured reason for each speller.
+set. The design page, design.md#design-5-4, gives the measured reason for each speller.
 
 A mixed number reads its whole part, "and", and its fraction: Wikipedia, "Fraction", Mixed numbers: "The mixed number
 2+3/4 is spoken two and three quarters or two and three fourths", "with the integer and fraction portions connected by

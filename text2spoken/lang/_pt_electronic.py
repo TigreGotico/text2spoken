@@ -22,7 +22,7 @@ A letter reads by its name in the Acordo Ortográfico de 1990, Base I, 1.º. For
 names, "gê ou guê" and "capa ou cá", and the table takes the first. A phonemizer reads each name with no context,
 and three names of the Base are also common words with a closed [e]: the pronoun "ele", the determiner "esse" and
 the verb form "erre". So the table marks the open vowel with an acute accent in "éfe", "éle", "éme", "éne", "érre"
-and "ésse" (text2spoken design, section 4.5; the measured readings of tugaphone and espeak-ng are in
+and "ésse" (design.md#design-4-5; the measured readings of tugaphone and espeak-ng are in
 knowledge/wiki/audits/text2spoken-langs/pt/letter-names/README.md). The name of "w" differs by variety. pt-PT
 writes "dâblio" [ˈdɐbliu], with a closed vowel (ruling of Miro, a native speaker of pt-PT), and pt-BR writes
 "dáblio" [ˈdabliu], the name in the Base. Unaccented "dablio" moves the stress to the last syllable in tugaphone,

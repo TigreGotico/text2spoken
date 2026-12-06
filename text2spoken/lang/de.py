@@ -4,7 +4,7 @@ Number words come from numtag, and years from CLDR RBNF. numtag writes the endin
 so `1` reads "ein", "eine", "einen", "einem", "einer" or "eines" by the gender of the counted noun and the case
 that a preposition before it governs, and "eins" when no noun follows. It writes the weak and the strong adjective
 endings of an ordinal, and the speller builds the mixed endings after "ein" from them. The design page
-`text2spoken-design.md`, section 5.4, gives the measured reason for each speller.
+design.md#design-5-4 gives the measured reason for each speller.
 
 de-CH, whose decimal mark is the point, reads a decimal comma next to `€`, as in `23,88 €`, because CLDR 49 de
 writes the euro with that comma (`#,##0.00 ¤`).
