@@ -17,7 +17,7 @@ from text2spoken.params import SCRIPT_NAMES, FrozenMap, NormalizationParams
 
 def analyze(text: str, lang: str, params: NormalizationParams | None = None,
             tokenizer: Tokenizer | None = None, *, say_as: SayAs | None = None) -> Analysis:
-    """The spans of the text. With `say_as`, the form that it names reads first (design section 17). When no span of
+    """The spans of the text. With `say_as`, the form that it names reads first (design.md#design-17). When no span of
     that form reads, the call gives the analysis with no say-as, and logs a warning, or raises `UnsupportedParameterError`
     in strict mode."""
     require_type(text, "text", str)

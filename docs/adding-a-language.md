@@ -250,9 +250,9 @@ FAILED tests/test_rows.py::test_rows_cover_every_form_and_variety[id]
 The rows of each file must cover each form that the file declares, except `LEXICON`, and each variety. They must also hold four texts that stay as written: `16:9`, `3:16`, `#decade` and `13/13/2024`. These guard rows prove that the file does not read a ratio, a verse, a hashtag or a date that does not exist. Add to `tests/data/id.tsv`, with the form `none`:
 
 ```text +tests/data/id.tsv
-id-006	id-ID	none	Rasio 16:9 dan ayat 3:16.	Rasio 16:9 dan ayat 3:16.	text2spoken-design section 4.2: the file reads no time	unchecked
-id-007	id-ID	none	Tagar #decade.	Tagar #decade.	text2spoken-design section 4.2: # is no lead in id	unchecked
-id-008	id-ID	none	Tanggal 13/13/2024.	Tanggal 13/13/2024.	text2spoken-design section 4.2: no month 13	unchecked
+id-006	id-ID	none	Rasio 16:9 dan ayat 3:16.	Rasio 16:9 dan ayat 3:16.	design.md#design-4-2: the file reads no time	unchecked
+id-007	id-ID	none	Tagar #decade.	Tagar #decade.	design.md#design-4-2: # is no lead in id	unchecked
+id-008	id-ID	none	Tanggal 13/13/2024.	Tanggal 13/13/2024.	design.md#design-4-2: no month 13	unchecked
 ```
 
 ```bash

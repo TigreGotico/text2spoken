@@ -1,4 +1,4 @@
-"""The recognizer and the verbalizer of the `LETTERS` form: runs of capital letters (design section 4.6).
+"""The recognizer and the verbalizer of the `LETTERS` form: runs of capital letters (design.md#design-4-6).
 
 A run is a token of capital letters that touches no other letter, digit or combining mark, with optional ASCII
 digits before or after the letters. A run of one letter needs a digit. The `letter_runs` table of the language
@@ -161,7 +161,7 @@ def respell(text: str, request: Request) -> str:
 def _label_letters(text: str, tokens: Sequence[Token], label_nouns: frozenset[str],
                    names: FrozenMap, memo: dict) -> Iterator[tuple[int, int]]:
     """The start and end of each single capital letter right after a word of `label_nouns`, as `C` in `vitamina C`,
-    which reads by its letter name (design section 4.6). A run of one letter otherwise needs a digit."""
+    which reads by its letter name (design.md#design-4-6). A run of one letter otherwise needs a digit."""
     if not label_nouns:
         return
     for word in context_words(tokens, memo):
@@ -294,8 +294,8 @@ class Letters:
     titles: frozenset[str] = frozenset()
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        """A span for each run of design section 4.6. A run that reads as a word keeps its text. A word of a clause in
-        capitals also gives its clause, because `classify` writes it in lower case when no part next to it stays as
+        """A span for each run of design.md#design-4-6. A run that reads as a word keeps its text. A word of a clause
+        in capitals also gives its clause, because `classify` writes it in lower case when no part next to it stays as
         written in capitals. A single capital letter after a noun of `letter_label_nouns`, as `C` in `vitamina C`,
         reads by its letter name."""
         data = request.data

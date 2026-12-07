@@ -1,4 +1,4 @@
-"""The colour recognizer: the `COLOR` rows of design section 4.2."""
+"""The colour recognizer: the `COLOR` rows of design.md#design-4-2."""
 from __future__ import annotations
 
 import logging
@@ -31,7 +31,7 @@ def hex_fields(code: str) -> FrozenMap | None:
 
 def speak_color(span: Span, context: SpanContext) -> str:
     """The name of the six `rgb` digits in the `colors` table of the language, else the hex digits as the text
-    writes them. The alpha has no reading, so it is logged as unread (design section 12)."""
+    writes them. The alpha has no reading, so it is logged as unread (design.md#design-5-3)."""
     request = context.request
     if span.fields["alpha"] is not None:
         LOG.warning("unread alpha %r of colour #%s for %s", span.fields["alpha"], span.fields["rgb"], request.tag)

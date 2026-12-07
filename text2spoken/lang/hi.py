@@ -17,7 +17,7 @@ part, so `2.75` reads "दो दशमलव सात पाँच".
 `digit_words` holds the words of 0 to 9 of the same rule set, "0: शून्य;" to "9: नौ;". An ordinal of an SSML say-as
 reads the rule sets `spellout-ordinal-masculine` and `spellout-ordinal-feminine`, by gender, and a say-as date the
 CLDR `long` date pattern, as with no file. Money, percentages, measures, numeric dates, fractions and ordinals in
-plain text stay as written, as for a language with no file (design section 6.1).
+plain text stay as written, as for a language with no file (design.md#design-6-1).
 """
 from __future__ import annotations
 

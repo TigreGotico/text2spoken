@@ -103,7 +103,7 @@ edición". A say-as `ordinal` reads the same ordinal of numtag, whose words are 
 primeiro", [...] "sesaxésimo", [...] "centésimo", "milésimo", "millonésimo". "Todas estas formas admiten morfemas de
 xénero e número, que nas formas compostas só se unen ao último elemento (décimo primeira)". A numeric date stays as written, and so
 does a clock time: chronologia has no Galician `spoken_*` reading. A say-as `date` reads the CLDR 49 `gl` long
-date pattern `d 'de' MMMM 'de' y`, as on a tag with no file (design section 17.5).
+date pattern `d 'de' MMMM 'de' y`, as on a tag with no file (design.md#design-17-5).
 """
 from __future__ import annotations
 
@@ -386,7 +386,7 @@ KEPT_MEASURE_DATA = FrozenMap({**{key: DATA[key] for key in ("number_marks", "di
 @dataclass(frozen=True)
 class KeptMeasure:
     """A number and a unit symbol that every language writes the same way, which CLDR 49 `gl` does not hold, as
-    `5000 mAh`, stays as written, as on a tag with no file (design section 6.1)."""
+    `5000 mAh`, stays as written, as on a tag with no file (design.md#design-6-1)."""
     name: str = "kept_measure"
     form: Form = Form.MEASURE
 
@@ -474,7 +474,7 @@ def speak_ordinal(span: Span, context: SpanContext) -> str:
 @dataclass(frozen=True)
 class KeptDate:
     """A numeric date such as `12/03/2024`, kept as written: the file reads no date, so the span keeps its digits
-    from the cardinal recognizer, as the core language does (design section 6.1)."""
+    from the cardinal recognizer, as the core language does (design.md#design-6-1)."""
     name: str = "kept_date"
     form: Form = Form.CARDINAL
 

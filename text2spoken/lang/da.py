@@ -33,7 +33,7 @@ in `klokken 8.30 kr.`, makes it no time.
 A year after "i" reads in hundreds, as the class `Year` says. An ordinal before a lowercase word that is no
 month name reads as an ordinal, as the class `Ordinal` says. Money, percentages, measures, numeric dates, fractions
 and other ordinals stay as written, as for a language with no file
-(design section 6.1). A say-as ordinal and a say-as date read as in a language with no file: the ordinal through the
+(design.md#design-6-1). A say-as ordinal and a say-as date read as in a language with no file: the ordinal through the
 RBNF `da` rule set `spellout-ordinal-common`, with the corrections of `data/rbnf_corrections.json`, and the date by
 the CLDR `long` pattern.
 """

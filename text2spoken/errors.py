@@ -35,7 +35,7 @@ class InvalidLexiconError(Text2SpokenError):
 
 
 class DeclinedReading(Text2SpokenError):
-    """A speller cannot read this number, so the span stays as written (design section 10)."""
+    """A speller cannot read this number, so the span stays as written (design.md#design-10)."""
 
 
 def unread_form(unread: tuple[str, ...], reason: str = "") -> UnsupportedParameterError:

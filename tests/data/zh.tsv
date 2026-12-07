@@ -55,21 +55,21 @@ zh-053	zh-CN	measure	这袋米5kg。	这袋米五千克。	CLDR 49 zh units, mas
 zh-054	zh-CN	measure	这袋米2kg。	这袋米两千克。	CLDR 49 zh units, mass-kilogram long: {0}千克; Wiktionary 千克: classifier for kilograms; Wiktionary 兩, usage notes	unchecked
 zh-055	zh-CN	measure	今天气温25°C。	今天气温二十五摄氏度。	CLDR 49 zh units, temperature-celsius long: {0}摄氏度	unchecked
 zh-056	zh-TW	measure	今天氣溫25°C。	今天氣溫攝氏 二十五 度。	CLDR 49 zh_Hant units, temperature-celsius long: 攝氏 {0} 度	unchecked
-zh-057	zh-CN	none	屏幕比例是16:9。	屏幕比例是16:9。	a colon between two numbers may write a ratio or a time, and ovos-date-parser 0.41.0a1 has no zh module, so it stays as written, design section 10	unchecked
-zh-058	zh-CN	none	请读约翰福音3:16。	请读约翰福音3:16。	a colon between two numbers may write a verse or a time, and ovos-date-parser 0.41.0a1 has no zh module, so it stays as written, design section 10	unchecked
-zh-059	zh-CN	none	标签#decade。	标签#decade。	a hashtag is no number, design section 4.2	unchecked
-zh-060	zh-CN	none	日期13/13/2024。	日期13/13/2024。	CLDR 49 zh gregorian dateFormats short: y/M/d; month 13 does not exist, so the text stays as written, design section 10	unchecked
-zh-061	zh-CN	none	会议12:30开始。	会议12:30开始。	a time has no source for its reading in this file: ovos-date-parser 0.41.0a1 has no zh module, design section 10	unchecked
-zh-062	zh-CN	none	我们2人一起去。	我们2人一起去。	2 reads 二 in CLDR 49 RBNF zh spellout-cardinal and 两 in spellout-cardinal-alternate2, and Wiktionary 人 gives no classifier sense, so the reading is not clear, design section 10	unchecked
-zh-063	zh-CN	none	这座城有2000年的历史。	这座城有2000年的历史。	Wiktionary 年: classifier for years; a round hundred before 年 may be a year or a count of years, so it stays as written, design section 10	unchecked
-zh-064	zh-CN	none	公司市值¥3亿。	公司市值¥3亿。	a numeral after an amount belongs to the number, and the file has no source for the order of the currency word, design section 10	unchecked
-zh-065	zh-CN	none	他用5G网络。	他用5G网络。	a Latin letter next to a number keeps it as written, design section 4.2	unchecked
+zh-057	zh-CN	none	屏幕比例是16:9。	屏幕比例是16:9。	a colon between two numbers may write a ratio or a time, and ovos-date-parser 0.41.0a1 has no zh module, so it stays as written, design.md#design-10	unchecked
+zh-058	zh-CN	none	请读约翰福音3:16。	请读约翰福音3:16。	a colon between two numbers may write a verse or a time, and ovos-date-parser 0.41.0a1 has no zh module, so it stays as written, design.md#design-10	unchecked
+zh-059	zh-CN	none	标签#decade。	标签#decade。	a hashtag is no number, design.md#design-4-2	unchecked
+zh-060	zh-CN	none	日期13/13/2024。	日期13/13/2024。	CLDR 49 zh gregorian dateFormats short: y/M/d; month 13 does not exist, so the text stays as written, design.md#design-10	unchecked
+zh-061	zh-CN	none	会议12:30开始。	会议12:30开始。	a time has no source for its reading in this file: ovos-date-parser 0.41.0a1 has no zh module, design.md#design-10	unchecked
+zh-062	zh-CN	none	我们2人一起去。	我们2人一起去。	2 reads 二 in CLDR 49 RBNF zh spellout-cardinal and 两 in spellout-cardinal-alternate2, and Wiktionary 人 gives no classifier sense, so the reading is not clear, design.md#design-10	unchecked
+zh-063	zh-CN	none	这座城有2000年的历史。	这座城有2000年的历史。	Wiktionary 年: classifier for years; a round hundred before 年 may be a year or a count of years, so it stays as written, design.md#design-10	unchecked
+zh-064	zh-CN	none	公司市值¥3亿。	公司市值¥3亿。	a numeral after an amount belongs to the number, and the file has no source for the order of the currency word, design.md#design-10	unchecked
+zh-065	zh-CN	none	他用5G网络。	他用5G网络。	a Latin letter next to a number keeps it as written, design.md#design-4-2	unchecked
 zh-066	zh-TW	none	這袋米5kg。	這袋米5kg。	CLDR 49 zh_Hant units, mass-kilogram: symbol 公斤, so kg is no unit of zh-TW, and a Latin letter next to a number keeps it as written	unchecked
-zh-067	zh-TW	none	我們2人一起去。	我們2人一起去。	2 reads 二 in CLDR 49 RBNF zh_Hant spellout-cardinal and 兩 in spellout-cardinal-alternate2, and Wiktionary 人 gives no classifier sense, design section 10	unchecked
+zh-067	zh-TW	none	我們2人一起去。	我們2人一起去。	2 reads 二 in CLDR 49 RBNF zh_Hant spellout-cardinal and 兩 in spellout-cardinal-alternate2, and Wiktionary 人 gives no classifier sense, design.md#design-10	unchecked
 zh-068	zh-TW	cardinal	我有23個蘋果。	我有二十三個蘋果。	Wiktionary 個: classifier for people or for things lacking specific classifiers; CLDR 49 RBNF zh_Hant, spellout-cardinal-alternate2: 20: =%spellout-numbering=	unchecked
 zh-069	zh-TW	cardinal	他在這裡住了3年。	他在這裡住了三年。	Wiktionary 年: classifier for years; 3 reads 三 in CLDR 49 RBNF zh and zh_Hant	unchecked
-zh-070	zh-CN	none	日期是01/02/2000。	日期是01/02/2000。	CLDR 49 zh gregorian dateFormats: long y年M月d日, short y/M/d, both with the year first; a date with the year last may be day-month or month-day, so it stays as written, design section 10	unchecked
-zh-071	zh-CN	none	它兼容802.11g。	它兼容802.11g。	a Latin letter next to a number keeps it as written: g ends the name of the standard 802.11g, design section 4.2	unchecked
+zh-070	zh-CN	none	日期是01/02/2000。	日期是01/02/2000。	CLDR 49 zh gregorian dateFormats: long y年M月d日, short y/M/d, both with the year first; a date with the year last may be day-month or month-day, so it stays as written, design.md#design-10	unchecked
+zh-071	zh-CN	none	它兼容802.11g。	它兼容802.11g。	a Latin letter next to a number keeps it as written: g ends the name of the standard 802.11g, design.md#design-4-2	unchecked
 zh-072	zh-CN	cardinal	我们2月见。	我们二月见。	Wiktionary 二月: February; Wiktionary 兩, usage notes: 二 is used in numbers; Wiktionary 月: month, counted with the measure word 個	unchecked
 zh-073	zh-CN	emoji	我很👍	我很拇指向上	CLDR 49 zh annotations (cldr-json a4b67247): 👍 tts 拇指向上; Chinese writes no space between words, so the name joins the Han characters with no space	unchecked
 zh-074	zh-CN	emoji	太好笑了😂！	太好笑了笑哭了！	CLDR 49 zh annotations (cldr-json a4b67247): 😂 tts 笑哭了; no space before the fullwidth exclamation mark	unchecked
