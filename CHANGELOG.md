@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a296](https://github.com/TigreGotico/text2spoken/tree/0.0.2a296) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a295...0.0.2a296)
+
+**Merged pull requests:**
+
+- docs\(it\): the rules and their sources move to the language page [\#1122](https://github.com/TigreGotico/text2spoken/pull/1122) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(en\): the large tables live in a private data module [\#1120](https://github.com/TigreGotico/text2spoken/pull/1120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: merge the error classes that a caller cannot tell apart [\#1116](https://github.com/TigreGotico/text2spoken/pull/1116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a294...0.0.2a295)
@@ -324,10 +334,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a254...0.0.2a255)
 
-**Merged pull requests:**
-
-- test\(pt-BR\): cite sources for the supported rows [\#982](https://github.com/TigreGotico/text2spoken/pull/982) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a254](https://github.com/TigreGotico/text2spoken/tree/0.0.2a254) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a253...0.0.2a254)
@@ -339,7 +345,6 @@
 **Merged pull requests:**
 
 - fix\(fr,pt,de\): the unit s needs a space after the number, and de reads m² [\#984](https://github.com/TigreGotico/text2spoken/pull/984) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(pt\): optional tugalex extra for noun gender [\#981](https://github.com/TigreGotico/text2spoken/pull/981) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
 
@@ -348,10 +353,6 @@
 ## [0.0.2a251](https://github.com/TigreGotico/text2spoken/tree/0.0.2a251) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a250...0.0.2a251)
-
-**Merged pull requests:**
-
-- refactor\(core\): simplify language, spans, dates and parsers [\#979](https://github.com/TigreGotico/text2spoken/pull/979) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a250](https://github.com/TigreGotico/text2spoken/tree/0.0.2a250) (2026-12-03)
 
