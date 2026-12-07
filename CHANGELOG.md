@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a297](https://github.com/TigreGotico/text2spoken/tree/0.0.2a297) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a296...0.0.2a297)
+
+**Merged pull requests:**
+
+- refactor\(pt\): the large tables live in a private data module [\#1119](https://github.com/TigreGotico/text2spoken/pull/1119) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: merge the error classes that a caller cannot tell apart [\#1116](https://github.com/TigreGotico/text2spoken/pull/1116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a296](https://github.com/TigreGotico/text2spoken/tree/0.0.2a296) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a295...0.0.2a296)
@@ -8,7 +17,6 @@
 
 - docs\(it\): the rules and their sources move to the language page [\#1122](https://github.com/TigreGotico/text2spoken/pull/1122) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(en\): the large tables live in a private data module [\#1120](https://github.com/TigreGotico/text2spoken/pull/1120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: merge the error classes that a caller cannot tell apart [\#1116](https://github.com/TigreGotico/text2spoken/pull/1116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
 
@@ -316,7 +324,6 @@
 **Merged pull requests:**
 
 - refactor\(it\): read dates and times through chronologia [\#1001](https://github.com/TigreGotico/text2spoken/pull/1001) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): 1/2 before de, do or da reads metade [\#983](https://github.com/TigreGotico/text2spoken/pull/983) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a257](https://github.com/TigreGotico/text2spoken/tree/0.0.2a257) (2026-12-03)
 
@@ -341,10 +348,6 @@
 ## [0.0.2a253](https://github.com/TigreGotico/text2spoken/tree/0.0.2a253) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a252...0.0.2a253)
-
-**Merged pull requests:**
-
-- fix\(fr,pt,de\): the unit s needs a space after the number, and de reads m² [\#984](https://github.com/TigreGotico/text2spoken/pull/984) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
 
