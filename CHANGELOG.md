@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a294...0.0.2a295)
+
+**Merged pull requests:**
+
+- docs\(pt\): the rules and their sources move to the language page [\#1117](https://github.com/TigreGotico/text2spoken/pull/1117) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a294](https://github.com/TigreGotico/text2spoken/tree/0.0.2a294) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a293...0.0.2a294)
@@ -311,7 +319,6 @@
 **Merged pull requests:**
 
 - refactor\(ru\): read every number through numtag [\#997](https://github.com/TigreGotico/text2spoken/pull/997) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(es,it\): read Roman numerals after a century noun or a sovereign's name [\#974](https://github.com/TigreGotico/text2spoken/pull/974) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a255](https://github.com/TigreGotico/text2spoken/tree/0.0.2a255) (2026-12-03)
 
@@ -337,10 +344,6 @@
 ## [0.0.2a252](https://github.com/TigreGotico/text2spoken/tree/0.0.2a252) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a251...0.0.2a252)
-
-**Merged pull requests:**
-
-- fix\(pt\): read a Roman list that starts with XL after a chapter noun [\#975](https://github.com/TigreGotico/text2spoken/pull/975) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a251](https://github.com/TigreGotico/text2spoken/tree/0.0.2a251) (2026-12-03)
 
