@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a304](https://github.com/TigreGotico/text2spoken/tree/0.0.2a304) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a303...0.0.2a304)
+
+**Merged pull requests:**
+
+- docs\(fr\): the number words come from the numtag writer, not CLDR [\#1138](https://github.com/TigreGotico/text2spoken/pull/1138) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a303](https://github.com/TigreGotico/text2spoken/tree/0.0.2a303) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a302...0.0.2a303)
@@ -331,10 +339,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a262...0.0.2a263)
 
-**Merged pull requests:**
-
-- fix\(core\): a per-unit reading takes the CLDR per pattern of a typographic-apostrophe unit [\#1009](https://github.com/TigreGotico/text2spoken/pull/1009) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a262](https://github.com/TigreGotico/text2spoken/tree/0.0.2a262) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a261...0.0.2a262)
@@ -350,10 +354,6 @@
 ## [0.0.2a260](https://github.com/TigreGotico/text2spoken/tree/0.0.2a260) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a259...0.0.2a260)
-
-**Merged pull requests:**
-
-- fix\(es,de,fr\): read millilitres, milligrams and per-unit doses [\#1008](https://github.com/TigreGotico/text2spoken/pull/1008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a259](https://github.com/TigreGotico/text2spoken/tree/0.0.2a259) (2026-12-03)
 
