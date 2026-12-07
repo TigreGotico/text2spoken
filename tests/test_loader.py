@@ -246,7 +246,6 @@ NO_FILE_RBNF_DECIMALS = [
     ("he-IL", "he", "spellout-cardinal-masculine", "."),
     ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
     ("hu-HU", "hu", "spellout-cardinal", ","),
-    ("sl-SI", "sl", "spellout-cardinal-masculine", ","),
 ]
 
 
@@ -261,6 +260,23 @@ def test_a_language_with_no_file_reads_a_minus_and_a_decimal_through_rbnf(tag, l
             expected = f"x {expected} y"
         assert normalize(written, tag) == expected
         assert normalize(expected, tag) == expected
+
+
+# Slovenian reads through the numtag writer `sl`. "cel" agrees with the whole part: «ena cela», «dve celi»,
+# «tri cele», «pet celih» (SSKJ², «stotinka»: «ena cela, pet stotink»).
+SL_DECIMALS = [
+    ("-5", "minus pet"),
+    pytest.param("3,5", "tri cele pet", marks=pytest.mark.xfail(strict=True, reason="numtag#742: cela after tri")),
+    pytest.param("-3,5", "minus tri cele pet",
+                 marks=pytest.mark.xfail(strict=True, reason="numtag#742: cela after tri")),
+    pytest.param("x -12,05 y", "x minus dvanajst celih nič pet y",
+                 marks=pytest.mark.xfail(strict=True, reason="numtag#742: cela after dvanajst")),
+]
+
+
+@pytest.mark.parametrize(("written", "spoken"), SL_DECIMALS)
+def test_slovenian_reads_a_minus_and_a_decimal_through_numtag(written, spoken):
+    assert normalize(written, "sl-SI") == spoken
 
 
 # Hand readings of the CLDR XML rules of unicode-rbnf 2.5.0. hi.xml spellout-cardinal: `-x: ऋण →→;`,
