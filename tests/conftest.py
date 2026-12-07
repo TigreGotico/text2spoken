@@ -54,7 +54,7 @@ def stubs(monkeypatch):
 
 KNOWN_ISSUES = {
     "pt-340": "issue #864: the pronoun TI in a clause in capitals reads as the initialism",
-    **dict.fromkeys(("ar-014", "ar-154", "ar-155"), "issue #1109: a lect reads Modern Standard Arabic number words"),
+    "ar-014": "issue #1109: the Egyptian lect reads Modern Standard Arabic number words",
 }
 """The rows that fail on a known open issue, by the issue."""
 
