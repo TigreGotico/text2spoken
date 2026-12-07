@@ -89,20 +89,20 @@ dvacátého osmého září dva tisíce deset"; the year of the other rows is th
 reads it."""
 
 CITED_UK = (
-    ("1967-03-07", "сьоме березня тисяча дев'ятсот шістдесят сьомого року"),
-    ("1967-04-15", "п'ятнадцяте квітня тисяча дев'ятсот шістдесят сьомого року"),
-    ("1967-09-26", "двадцять шосте вересня тисяча дев'ятсот шістдесят сьомого року"),
-    ("1967-12-31", "тридцять перше грудня тисяча дев'ятсот шістдесят сьомого року"),
-    ("1991-08-24", "двадцять четверте серпня тисяча дев'ятсот дев'яносто першого року"),
+    ("1967-03-07", "сьоме березня тисяча девʼятсот шістдесят сьомого року"),
+    ("1967-04-15", "пʼятнадцяте квітня тисяча девʼятсот шістдесят сьомого року"),
+    ("1967-09-26", "двадцять шосте вересня тисяча девʼятсот шістдесят сьомого року"),
+    ("1967-12-31", "тридцять перше грудня тисяча девʼятсот шістдесят сьомого року"),
+    ("1991-08-24", "двадцять четверте серпня тисяча девʼятсот девʼяносто першого року"),
 )
 """Ukrainian dates with the reading of the source: Ivanna Voitsekhovych, Ukrainian Lessons, "How to Write Dates in
 Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнадцяте квітня", "двадцять шосте вересня", "тридцять перше
 грудня", "Двадцять четверте серпня 1991 року", and the year "тисяча дев’ятсот шістдесят сьомого року". The genitive
 "першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
-першого"."""
+першого". The rows write the apostrophe as U+02BC, the modifier letter that numtag writes; the source prints U+2019."""
 
-NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "uk-UA", "sk-SK"})
-"""Tags with no reading of a say-as date. `is`, `uk` and `sk` write `d.`, an ordinal day, and have no ordinal. The
+NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "sk-SK"})
+"""Tags with no reading of a say-as date. `is` and `sk` write `d.`, an ordinal day, and have no ordinal. The
 other tags read no numbers."""
 
 FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU", "eu-ES", "el-GR", "ar", "apc",
@@ -112,7 +112,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
 CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO"})
 """Tags that read through `chronologia.spoken`."""
 
-assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | NO_DATE | FILES | CHRONOLOGIA
+assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
 
 
 def expected(tag: str, day: int, month: int, year: int) -> str:
@@ -147,8 +147,6 @@ def test_a_date_reads_the_case_of_the_cited_source(tag, text, spoken):
     assert normalize(spoken, tag) == spoken
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/1111: uk has no ordinal speller")
 @pytest.mark.parametrize("text,spoken", CITED_UK)
 def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
     assert say(text, "uk-UA") == spoken
@@ -221,8 +219,6 @@ def readings(monkeypatch):
     long_date.cache_clear()
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/1111: uk has no ordinal speller")
 def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
     """Design section 10: a reading that cannot be made declines, leaves the written form and logs one WARNING."""
     readings["uk"]["day"]["endings"] = [["ий", "е"]]
@@ -231,8 +227,6 @@ def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
     assert [r.levelname for r in caplog.records if "третій" in r.getMessage()] == ["WARNING"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/1111: uk has no ordinal speller")
 def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings):
     readings["uk"]["day"] = {"reading": "cardinal"}
     assert say("2026-11-09", "uk-UA").startswith(f"{rule_set('uk-UA', 'spellout-cardinal-neuter')(9)} листопада ")
