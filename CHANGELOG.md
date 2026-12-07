@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a305](https://github.com/TigreGotico/text2spoken/tree/0.0.2a305) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a304...0.0.2a305)
+
+**Merged pull requests:**
+
+- docs: figures as one white PNG each [\#1136](https://github.com/TigreGotico/text2spoken/pull/1136) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a304](https://github.com/TigreGotico/text2spoken/tree/0.0.2a304) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a303...0.0.2a304)
@@ -322,10 +330,6 @@
 ## [0.0.2a265](https://github.com/TigreGotico/text2spoken/tree/0.0.2a265) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a264...0.0.2a265)
-
-**Merged pull requests:**
-
-- fix\(it\): a Roman numeral after a part or grade noun reads as an ordinal [\#1017](https://github.com/TigreGotico/text2spoken/pull/1017) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a264](https://github.com/TigreGotico/text2spoken/tree/0.0.2a264) (2026-12-04)
 
