@@ -63,6 +63,10 @@ KEPT_BARE = [
     ("Il mio numero è 333-1234.", "Il mio numero è 333-1234."),
     ("ISBN 978-88", "ISBN 978-88"),
     ("sabato 3-4", "sabato 3-4"),
+    ("Tel.: 333-1234", "Tel.: 333-1234"),
+    ("(tel. 333-1234)", "(tel. 333-1234)"),
+    ("Codice: 12-14", "Codice: 12-14"),
+    ("numero: 5-6", "numero: 5-6"),
 ]
 
 

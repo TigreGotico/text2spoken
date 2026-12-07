@@ -180,7 +180,7 @@ DATA = freeze({
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+"},
     "phone_words": ["telefono", "telefonino", "cellulare", "fax", "telefona", "telefonare", "chiama", "chiamare"],
     # A bare range after one of these is a code or a part of a telephone number.
-    "code_words": ["tel", "tel.", "cell", "cell.", "numero", "n.", "isbn", "cap", "codice"],
+    "code_words": ["tel", "tel.", "cell", "cell.", "numero", "numeri", "n.", "isbn", "cap", "codice"],
     "weekdays": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
     "short_codes": ["112", "113", "114", "115", "117", "118"],
     "list_links": ["e", "o"],
@@ -1194,8 +1194,9 @@ class UnitRange:
             return False
         following = "".join(takewhile(str.isalpha, text[end + 1:])).lower() if text.startswith(" ", end) else ""
         before = word_before(text, start).lower()
+        last_two = {word.strip("()[]:;,\"'«»") for word in text[:start].lower().split()[-2:]}
         if (following in month_names(request.variety.tag) or before in request.data["phone_words"]
-                or set(text[:start].lower().split()[-2:]) & set(request.data["code_words"])):
+                or last_two & set(request.data["code_words"])):
             return False
         return not ((cue_before(text, start).lower() in request.data["date_cues"] or before in request.data["weekdays"])
                     and is_valid(None, int(ends[1]), int(ends[0])))
