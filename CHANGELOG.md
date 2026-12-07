@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.0.2a302](https://github.com/TigreGotico/text2spoken/tree/0.0.2a302) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a301...0.0.2a302)
+
+**Merged pull requests:**
+
+- docs\(fr\): the rules and their sources move to the language page [\#1134](https://github.com/TigreGotico/text2spoken/pull/1134) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a301](https://github.com/TigreGotico/text2spoken/tree/0.0.2a301) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a300...0.0.2a301)
+
+**Merged pull requests:**
+
+- test\(sl\): Slovenian decimals read through numtag, the agreement of "cel" waits for numtag\#742 [\#1135](https://github.com/TigreGotico/text2spoken/pull/1135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a300](https://github.com/TigreGotico/text2spoken/tree/0.0.2a300) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a299...0.0.2a300)
@@ -331,7 +347,6 @@
 
 - fix\(es,de,fr\): read millilitres, milligrams and per-unit doses [\#1008](https://github.com/TigreGotico/text2spoken/pull/1008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): read millilitres, milligrams and other volume and mass symbols [\#1007](https://github.com/TigreGotico/text2spoken/pull/1007) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(ar\): read ordinals 1-99 through numtag [\#1002](https://github.com/TigreGotico/text2spoken/pull/1002) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a259](https://github.com/TigreGotico/text2spoken/tree/0.0.2a259) (2026-12-03)
 
@@ -340,10 +355,6 @@
 ## [0.0.2a258](https://github.com/TigreGotico/text2spoken/tree/0.0.2a258) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a257...0.0.2a258)
-
-**Merged pull requests:**
-
-- refactor\(it\): read dates and times through chronologia [\#1001](https://github.com/TigreGotico/text2spoken/pull/1001) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a257](https://github.com/TigreGotico/text2spoken/tree/0.0.2a257) (2026-12-03)
 
