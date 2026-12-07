@@ -66,13 +66,13 @@ When all four steps give no cause, the text has a shape that no recognizer of th
 
 ## The tag is unknown
 
-A tag that does not parse as a BCP 47 tag raises `InvalidLanguageTagError`, in both modes:
+A tag that does not parse as a BCP 47 tag raises `InvalidParameterError`, in both modes:
 
 ```python
->>> from text2spoken import InvalidLanguageTagError
+>>> from text2spoken import InvalidParameterError
 >>> try:
 ...     normalize("12", "en-GB!")
-... except InvalidLanguageTagError as error:
+... except InvalidParameterError as error:
 ...     print(error)
 not a BCP 47 language tag: 'en-GB!'
 ```
@@ -87,13 +87,13 @@ unread written form '5' for tlh
 'Tenho 5 anos.'
 ```
 
-`unread` lists the runs that stay as written, with their offsets, in either mode. In strict mode the same call raises `UnreadFormError`, because the number stays as written:
+`unread` lists the runs that stay as written, with their offsets, in either mode. In strict mode the same call raises `UnsupportedParameterError`, because the number stays as written:
 
 ```python
->>> from text2spoken import NormalizationParams, UnreadFormError
+>>> from text2spoken import NormalizationParams, UnsupportedParameterError
 >>> try:
 ...     normalize("Tenho 5 anos.", "tlh", NormalizationParams(strict=True))
-... except UnreadFormError as error:
+... except UnsupportedParameterError as error:
 ...     print(error.unread)
 ('5',)
 ```

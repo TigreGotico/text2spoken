@@ -16,30 +16,30 @@ This page gives each error and warning of text2spoken, and the case that causes 
 | --- | --- | --- |
 | An argument, a param field or a hint of the wrong type | `ArgumentTypeError` | `ArgumentTypeError` |
 | A param value that no language takes, such as `date_order="mdy"` | `InvalidParameterError` | `InvalidParameterError` |
-| A tag that is not a BCP 47 tag | `InvalidLanguageTagError` | `InvalidLanguageTagError` |
-| A form that the library cannot read | Stays as written, WARNING logged | `UnreadFormError` |
+| A tag that is not a BCP 47 tag | `InvalidParameterError` | `InvalidParameterError` |
+| A form that the library cannot read | Stays as written, WARNING logged | `UnsupportedParameterError` |
 | A param value that the language cannot produce | Language default, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
 | A `say_as` value, format or detail that the language cannot read | The reading without it, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
-| A `say_as` whose form is not in the text | The reading with no `say_as`, WARNING logged | `UnreadFormError` |
-| A `say_as` span that the language cannot speak, such as an Italian ordinal of one million | The reading with no `say_as`, WARNING logged | `UnreadFormError` |
+| A `say_as` whose form is not in the text | The reading with no `say_as`, WARNING logged | `UnsupportedParameterError` |
+| A `say_as` span that the language cannot speak, such as an Italian ordinal of one million | The reading with no `say_as`, WARNING logged | `UnsupportedParameterError` |
 | A `say_as` `characters` in a language with no letter names | Each letter as written, alone, `ParameterNotHonouredWarning` | `UnsupportedParameterError` |
-| A `say_as` `telephone` with a `+` that the language has no word for | The country code without the `+`, WARNING logged | `UnreadFormError` |
-| A gender that a language with genders does not have | `UndefinedGrammaticalGender` | `UndefinedGrammaticalGender` |
-| A hint at an offset where no span starts | `HintWarning` | `InvalidHintError` |
+| A `say_as` `telephone` with a `+` that the language has no word for | The country code without the `+`, WARNING logged | `UnsupportedParameterError` |
+| A gender that a language with genders does not have | `UnsupportedParameterError` | `UnsupportedParameterError` |
+| A hint at an offset where no span starts | `HintWarning` | `UnsupportedParameterError` |
 | A lexicon value that contains a readable form | `InvalidLexiconError` | `InvalidLexiconError` |
 | A tokenizer result that is not a sequence of tokens that match the text | `TokenizerError` | `TokenizerError` |
 
 ## A form that the library cannot read
 
-In the default mode the form stays as written. `unread(text, lang, params)` lists the runs with their offsets and does not raise. In strict mode, `UnreadFormError.unread` holds each run that stays as written:
+In the default mode the form stays as written. `unread(text, lang, params)` lists the runs with their offsets and does not raise. In strict mode, `UnsupportedParameterError.unread` holds each run that stays as written:
 
 ```python
->>> from text2spoken import NormalizationParams, UnreadFormError, normalize
+>>> from text2spoken import NormalizationParams, UnsupportedParameterError, normalize
 >>> normalize("The run took 1:23:45.", "en-GB")
 'The run took 1:23:45.'
 >>> try:
 ...     normalize("The run took 1:23:45.", "en-GB", NormalizationParams(strict=True))
-... except UnreadFormError as error:
+... except UnsupportedParameterError as error:
 ...     print(error.unread)
 ('1:23:45.',)
 ```
@@ -64,13 +64,13 @@ An option that changes nothing in a language, which `supports(lang).not_applicab
 
 ## Genders
 
-A language with genders raises `UndefinedGrammaticalGender` for a gender that it does not have, in both modes, because a substitute gender would change the words of the sentence. The error names the language, the value and the genders that the language has:
+A language with genders raises `UnsupportedParameterError` for a gender that it does not have, in both modes, because a substitute gender would change the words of the sentence. The error names the language, the value and the genders that the language has:
 
 ```python
->>> from text2spoken import FrozenMap, GrammaticalGender, UndefinedGrammaticalGender
+>>> from text2spoken import FrozenMap, GrammaticalGender, UnsupportedParameterError
 >>> try:
 ...     normalize("Comprei 1.", "pt-PT", NormalizationParams(default_gender=FrozenMap({"pt": GrammaticalGender.NEUTER})))
-... except UndefinedGrammaticalGender as error:
+... except UnsupportedParameterError as error:
 ...     print(error)
 'pt-PT' does not define 'neuter'; it defines ['feminine', 'masculine']
 ```
@@ -79,7 +79,7 @@ A language with no genders ignores a gender in a hint or in `default_gender`. En
 
 ## When a reading stays as written
 
-The library declines a reading that it cannot give for sure. A speller or a verbalizer that cannot read a span that the library found raises `DeclinedReading`. The span then stays as written, and the library logs one WARNING that names the form, the span and the reason. In strict mode, `UnreadFormError` replaces the warning, chained to the cause. A digit or a symbol of a form in `forms` that stays in the output gets the same treatment.
+The library declines a reading that it cannot give for sure. A speller or a verbalizer that cannot read a span that the library found declines it. The span then stays as written, and the library logs one WARNING that names the form, the span and the reason. In strict mode, `UnsupportedParameterError` replaces the warning, chained to the cause. A digit or a symbol of a form in `forms` that stays in the output gets the same treatment.
 
 The logger is `logging.getLogger("text2spoken")`. A log warning names the form and the text, so a reader can find each span that the library declined, and each digit or symbol that it left unread. The Spanish file reads no number from 10^42 up, so this number stays as written:
 
@@ -93,33 +93,28 @@ unread cardinal span '1000000000000000000000000000000000000000001' at 4: 43 digi
 
 ## The error classes
 
-Every error in this page is a subclass of `Text2SpokenError`, and so of `ValueError`. `ArgumentTypeError` is also a subclass of `TypeError`. `UndefinedGrammaticalGender` is a subclass of `UnsupportedParameterError`. Every warning is a subclass of `Text2SpokenWarning`, which is a `UserWarning`. A defect in a speller or a verbalizer raises its own error, with a note that names the language, the form and the text.
+Every error in this page is a subclass of `Text2SpokenError`, and so of `ValueError`. `ArgumentTypeError` is also a subclass of `TypeError`. Every warning is a subclass of `Text2SpokenWarning`, which is a `UserWarning`. A defect in a speller or a verbalizer raises its own error, with a note that names the language, the form and the text.
 
 ## The call that raises each class
 
 | Class | Base | Raised by | Example |
 | --- | --- | --- | --- |
 | `ArgumentTypeError` | `Text2SpokenError`, `TypeError` | Any public call with an argument, param field or hint of the wrong type | `normalize(5, "en")` |
-| `InvalidParameterError` | `Text2SpokenError` | `NormalizationParams(...)` with a value that no language takes | `NormalizationParams(date_order="mdy")` |
-| `InvalidLanguageTagError` | `Text2SpokenError` | A call with a `lang` that is not a BCP 47 tag | `normalize("1", "not a tag!")` |
+| `InvalidParameterError` | `Text2SpokenError` | `NormalizationParams(...)` with a value that no language takes, and a call with a `lang` that is not a BCP 47 tag | `NormalizationParams(date_order="mdy")`, `normalize("1", "not a tag!")` |
 | `TokenizerError` | `Text2SpokenError` | `normalize` or `analyze` with a tokenizer that returns tokens that do not match the text | `normalize("x y", "en", tokenizer=lambda text, tag: 5)` |
-| `InvalidHintError` | `Text2SpokenError` | `render` in strict mode with a hint key where no span starts | `render(analyze("I have 3 cats.", "en", strict), {0: Features()})` |
-| `UnsupportedParameterError` | `Text2SpokenError` | A call in strict mode with an option value that the language cannot produce, and `punct2words` or `words2punct` for a language with no `punctuation_names` | `punct2words("a, b", "en")` |
-| `UndefinedGrammaticalGender` | `UnsupportedParameterError` | A call with a gender that a language with genders does not define, in both modes | `normalize("Comprei 1.", "pt-PT", neuter)` |
+| `UnsupportedParameterError` | `Text2SpokenError` | In strict mode, a hint key where no span starts, an option value that the language cannot produce, or a form that stays as written. In both modes, a gender that a language with genders does not define, and `punct2words` or `words2punct` for a language with no `punctuation_names`. Its `unread` attribute holds the forms that stay as written, and is empty for any other cause | `normalize("The run took 1:23:45.", "en-GB", strict)`, `normalize("Comprei 1.", "pt-PT", neuter)`, `punct2words("a, b", "en")` |
 | `InvalidLexiconError` | `Text2SpokenError` | A call with a lexicon value that a recognizer reads | `lexicon={"en": {"A": "3"}}` |
-| `UnreadFormError` | `Text2SpokenError` | A call in strict mode with a form that stays as written | `normalize("The run took 1:23:45.", "en-GB", strict)` |
-| `DeclinedReading` | `Text2SpokenError` | Never reaches the caller as the raised error. In strict mode it is the `__cause__` of `UnreadFormError` | `normalize(<43 digits>, "es-ES", strict)` |
 | `Text2SpokenError` | `ValueError` | No call raises this class itself. It is the base to catch | `except Text2SpokenError` |
 
-In the examples, `strict` stands for `NormalizationParams(strict=True)`, `neuter` for the `default_gender` param of the Genders section, and `<43 digits>` for the number of the previous section.
+In the examples, `strict` stands for `NormalizationParams(strict=True)`, and `neuter` for the `default_gender` param of the Genders section.
 
 ```python
->>> from text2spoken import InvalidLanguageTagError, Text2SpokenError, punct2words
+>>> from text2spoken import InvalidParameterError, Text2SpokenError, punct2words
 >>> try:
 ...     normalize("1", "not a tag!")
 ... except Text2SpokenError as error:
 ...     print(type(error).__name__, error)
-InvalidLanguageTagError not a BCP 47 language tag: 'not a tag!'
+InvalidParameterError not a BCP 47 language tag: 'not a tag!'
 >>> try:
 ...     punct2words("a, b", "en")
 ... except Text2SpokenError as error:

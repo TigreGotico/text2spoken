@@ -9,8 +9,7 @@ import pytest
 
 from tests.conftest import DATA, row_params, rows
 from text2spoken import (ArgumentTypeError, Form, FrozenMap, GrammaticalGender, NormalizationParams,
-                         ParameterNotHonouredWarning, SayAs, UnreadFormError, UnsupportedParameterError, analyze,
-                         normalize)
+                         ParameterNotHonouredWarning, SayAs, UnsupportedParameterError, analyze, normalize)
 from text2spoken.core import say_as as module
 
 with open(DATA / "say_as" / "rows.tsv", encoding="utf-8") as f:
@@ -152,7 +151,7 @@ def test_a_say_as_with_no_reading_gives_the_plain_reading_and_one_warning(caplog
     record = say_as_records[0]
     assert record.levelno == logging.WARNING and record.name == "text2spoken"
     assert repr(named.interpret_as) in record.getMessage() and repr(text) in record.getMessage()
-    with pytest.raises(UnreadFormError, match="say-as"):
+    with pytest.raises(UnsupportedParameterError, match="say-as"):
         normalize(text, lang, NormalizationParams(strict=True), say_as=named)
 
 
@@ -290,7 +289,7 @@ def test_a_say_as_ordinal_never_reads_the_cardinal(lang):
     for number in ROUND_NUMBERS:
         try:
             spoken = normalize(str(number), lang, strict, say_as=SayAs(interpret_as="ordinal"))
-        except (UnreadFormError, UnsupportedParameterError):
+        except (UnsupportedParameterError, UnsupportedParameterError):
             continue
         assert spoken != normalize(str(number), lang), (lang, number)
 
@@ -305,7 +304,7 @@ def test_a_say_as_ordinal_that_the_speller_declines_stays_as_written(caplog, lan
     assert once == "3981900"
     unread = [r for r in caplog.records if "unread ordinal span '3981900'" in r.getMessage()]
     assert len(unread) == 1
-    with pytest.raises(UnreadFormError, match="ordinal"):
+    with pytest.raises(UnsupportedParameterError, match="ordinal"):
         normalize("3981900", lang, NormalizationParams(strict=True), say_as=named)
 
 

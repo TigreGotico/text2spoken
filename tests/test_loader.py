@@ -8,8 +8,7 @@ from packaging.requirements import Requirement
 
 from tests.contract import language_files, module_table
 
-from text2spoken import (Form, InvalidLanguageTagError, NormalizationParams, UnreadFormError, normalize,
-                         supports)
+from text2spoken import Form, InvalidParameterError, NormalizationParams, UnsupportedParameterError, normalize, supports
 from text2spoken.core.language import (check_tag, cldr_locale, language_file, plural_locales, rbnf_locales, select,
                                        subtags)
 
@@ -45,13 +44,13 @@ def test_the_package_requires_langcodes_through_linguatag():
 
 @pytest.mark.parametrize("tag", ["not a tag", "", "x-private", "en--US", "12", "e", "en-US-", "pt PT"])
 def test_a_tag_that_is_not_bcp47_raises(tag):
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         normalize("1", tag)
 
 
 def test_a_tag_with_a_repeated_extension_singleton_raises():
     """RFC 5646 section 2.2.6, rule 3: "Each singleton subtag MUST appear at most one time in each tag"."""
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         normalize("1", "en-a-bb-a-cc")
 
 
@@ -63,7 +62,7 @@ def test_a_grandfathered_tag_reads_as_its_preferred_value(tag, preferred):
 
 @pytest.mark.parametrize("value", [None, 5, b"en"])
 def test_a_tag_that_is_not_a_str_is_no_language_tag(value):
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         select(value)
 
 
@@ -121,7 +120,7 @@ def test_a_language_with_no_file_keeps_the_forms_it_cannot_read_as_written(tag, 
     assert normalize(text, tag) == text
     assert normalize(text, tag, NormalizationParams().only(Form.CARDINAL)) == text
     assert "unread written form" in caplog.text
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, tag, NormalizationParams(strict=True))
 
 
@@ -520,4 +519,4 @@ def test_a_call_imports_only_the_language_file_that_it_reads():
     probe = ("import sys; from text2spoken import normalize; normalize('12 euros', 'pt-PT'); normalize('3', 'xx'); "
              "print(sorted(m for m in sys.modules if m.startswith('text2spoken.lang.')))")
     out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
-    assert out.strip() == "['text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"
+    assert out.strip() == "['text2spoken.lang._pt_data', 'text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"
