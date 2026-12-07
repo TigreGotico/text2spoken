@@ -8,7 +8,7 @@ LANG_DIR = Path(__file__).resolve().parent.parent / "text2spoken" / "lang"
 # Modules still over the limit. Each page move removes one entry.
 OVER_LIMIT = {
     "_pt_electronic", "ar", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fr", "gl", "it", "ja",
-    "ko", "nl", "tdt", "zh",
+    "ko", "tdt", "zh",
 }
 
 
