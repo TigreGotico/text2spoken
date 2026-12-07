@@ -101,7 +101,7 @@ A span that a mark joins to a digit run that no span reads waits. When a span cl
 
 ## Read: the verbalizer
 
-A verbalizer receives the span and its context: the words before and after it in the same clause, and the hint of the caller if there is one. It returns words. When it cannot read a span, it declines. The default mode then keeps the written text and logs a WARNING on the `text2spoken` logger. Strict mode raises `UnreadFormError`:
+A verbalizer receives the span and its context: the words before and after it in the same clause, and the hint of the caller if there is one. It returns words. When it cannot read a span, it declines. The default mode then keeps the written text and logs a WARNING on the `text2spoken` logger. Strict mode raises `UnsupportedParameterError`:
 
 ```python
 >>> from text2spoken import NormalizationParams, normalize
@@ -110,7 +110,7 @@ A verbalizer receives the span and its context: the words before and after it in
 >>> normalize("The time was 1:23:45.", "en-GB", NormalizationParams(strict=True))
 Traceback (most recent call last):
     ...
-text2spoken.errors.UnreadFormError: ...
+text2spoken.errors.UnsupportedParameterError: ...
 ```
 
 A `say_as` argument moves the form that it names to the front of the claim step. [API, say_as](api.md#say_as) gives the forms and their formats.

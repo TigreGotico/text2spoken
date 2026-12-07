@@ -8,7 +8,7 @@ from importlib import import_module
 import pytest
 
 from tests.conftest import KNOWN_ISSUES, language_names, registry_with_stubs, row_params, rows
-from text2spoken import NormalizationParams, UnreadFormError, analyze, normalize
+from text2spoken import NormalizationParams, UnsupportedParameterError, analyze, normalize
 from text2spoken.core import language as loader
 from text2spoken.params import FrozenMap, freeze
 
@@ -327,7 +327,7 @@ def test_dropping_an_entry_fails_a_row(monkeypatch, code, table):
 
 def test_dropping_a_symbol_hides_it_from_the_unread_check(monkeypatch):
     strict = NormalizationParams(strict=True)
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize("Pay in $ only.", "en", strict)
     monkeypatch.setattr(loader, "_registry", lambda: {"en": replace(EN, data=drop(EN.data, "symbols", "$"))})
     assert normalize("Pay in $ only.", "en", strict) == "Pay in $ only."

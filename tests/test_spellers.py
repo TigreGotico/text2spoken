@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from text2spoken import (DeclinedReading, Features, GrammaticalGender, NormalizationParams, SayAs, UnreadFormError,
-                         normalize)
+from text2spoken import Features, GrammaticalGender, NormalizationParams, SayAs, UnsupportedParameterError, normalize
+from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import LANGUAGE_MODULES, Request, Variety, plural_category, rbnf_locales
 from text2spoken.core.spellers import (DigitSpeller, RbnfSpeller, _integer, corrected, rbnf_bound,
                                        rbnf_corrections, rbnf_engine, words)
@@ -24,7 +24,8 @@ def request(gendered, tag, **params):
 
 
 LONG_RUN_PROBE = """
-from text2spoken import DeclinedReading, Features, NormalizationParams
+from text2spoken import Features, NormalizationParams
+from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import Request, Variety
 from text2spoken.core.spellers import RbnfSpeller
 from text2spoken.lang.en import LANGUAGE
@@ -47,7 +48,8 @@ def test_a_long_run_reads_the_same_whatever_the_integer_string_limit_of_python()
 
 
 LONG_DECIMAL_PROBE = """
-from text2spoken import DeclinedReading, Features, NormalizationParams
+from text2spoken import Features, NormalizationParams
+from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import Request, Variety, core_language
 from text2spoken.params import Form
 
@@ -347,7 +349,7 @@ def test_the_plural_category_is_exact_under_a_caller_context_of_low_precision(ge
 def test_a_fraction_past_the_int_string_limit_keeps_the_written_form(tag, text, form, caplog):
     """unicode_rbnf converts the fraction digits to an `int`, and Python converts no string longer than
     `sys.get_int_max_str_digits()`, 4300 by default. The plural category declines, so the span stays as written with
-    one warning, and strict mode raises `UnreadFormError` (design section 10)."""
+    one warning, and strict mode raises `UnsupportedParameterError` (design section 10)."""
     limit = sys.get_int_max_str_digits()
     text = text.format("1" * (limit + 1))
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
@@ -355,7 +357,7 @@ def test_a_fraction_past_the_int_string_limit_keeps_the_written_form(tag, text, 
     [warning] = [record.getMessage() for record in caplog.records if record.getMessage().startswith(f"unread {form} ")]
     assert warning.endswith(f": a number of 1 integer and {limit + 1} fraction digits passes the int string limit of "
                             f"{limit} digits, so it has no plural category")
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize(text, tag, NormalizationParams(strict=True))
     assert type(raised.value.__cause__) is DeclinedReading
 
@@ -379,7 +381,8 @@ def test_a_fraction_at_the_int_string_limit_reads():
 
 
 INT_LIMIT_PROBE = """
-from text2spoken import DeclinedReading, NormalizationParams
+from text2spoken import NormalizationParams
+from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import Request, Variety, plural_category
 from text2spoken.lang.en import LANGUAGE
 

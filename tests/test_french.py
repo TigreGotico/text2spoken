@@ -6,20 +6,8 @@ import warnings
 
 import pytest
 
-from text2spoken import (
-    Features,
-    FrozenMap,
-    Form,
-    GrammaticalGender,
-    NormalizationParams,
-    ParameterNotHonouredWarning,
-    UnreadFormError,
-    analyze,
-    effective_params,
-    normalize,
-    render,
-    supports,
-)
+from text2spoken import (Features, FrozenMap, Form, GrammaticalGender, NormalizationParams, ParameterNotHonouredWarning,
+                         UnsupportedParameterError, analyze, effective_params, normalize, render, supports)
 
 F, M = GrammaticalGender.FEMININE, GrammaticalGender.MASCULINE
 NB, NN = "\u00a0", "\u202f"
@@ -116,7 +104,7 @@ def test_a_number_that_the_marks_do_not_settle_stays_as_written(written, caplog)
     text = f"La valeur {written} reste."
     assert normalize(text, "fr") == text
     assert "unread written form" in caplog.text
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, "fr", NormalizationParams(strict=True))
 
 
@@ -289,7 +277,7 @@ def test_a_time_that_cannot_be_one_stays_as_written_with_a_warning(written, capl
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         assert normalize(text, "fr") == text
     assert "unread written form" in caplog.text
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, "fr", NormalizationParams(strict=True))
 
 
@@ -451,9 +439,9 @@ def test_a_hint_decides_before_the_noun_and_the_params():
 
 
 def test_a_gender_that_french_lacks_raises():
-    from text2spoken import UndefinedGrammaticalGender
+    from text2spoken import UnsupportedParameterError
 
-    with pytest.raises(UndefinedGrammaticalGender):
+    with pytest.raises(UnsupportedParameterError):
         normalize("21 chats", "fr", NormalizationParams(default_gender=FrozenMap({"fr": GrammaticalGender.NEUTER})))
 
 

@@ -12,8 +12,8 @@ import pytest
 
 from tests.known_limits import known_limit
 from text2spoken import (Animacy, Features, FrozenMap, InvalidLexiconError, NormalizationParams,
-                         ParameterNotHonouredWarning, SayAs, Token, TokenizerError, UndefinedGrammaticalGender,
-                         UnreadFormError, analyze, effective_params, normalize, render, supports)
+                         ParameterNotHonouredWarning, SayAs, Token, TokenizerError, UnsupportedParameterError, analyze,
+                         effective_params, normalize, render, supports)
 from text2spoken.core import language as loader
 from text2spoken.core import recognizers
 from text2spoken.core.language import cldr_locale
@@ -101,7 +101,7 @@ def test_the_unread_check_takes_linear_time_in_the_blocks():
 
 
 def test_unread_digits_between_blocks_are_reported_once_each():
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("05 [[01]] 06 [[02]][[03]] 07 [[04]]", "en", NormalizationParams(strict=True))
     assert raised.value.unread == ("05", "06", "07")
 
@@ -135,7 +135,7 @@ def test_a_span_that_overlaps_a_block_edge_is_inside_it():
 def test_a_hint_value_that_the_language_lacks_raises_in_every_dimension(gendered, features):
     language = replace(gendered.LANGUAGE, animacies=frozenset({Animacy.ANIMATE}), noun_classes=frozenset({"1"}),
                        numeral_systems=frozenset({"standard"}))
-    with pytest.raises(UndefinedGrammaticalGender):
+    with pytest.raises(UnsupportedParameterError):
         check_features(features, language, "qaa")
 
 
@@ -868,7 +868,7 @@ def test_an_expression_with_two_signs_on_one_operand_or_a_symbol_next_to_it_stay
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
         assert normalize(text, tag) == text
     assert any("unread written form" in r.message for r in caplog.records)
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, tag, NormalizationParams(strict=True))
 
 

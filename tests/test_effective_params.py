@@ -3,8 +3,8 @@ import warnings
 
 import pytest
 
-from text2spoken import (Form, NormalizationParams, ParameterNotHonouredWarning, UnreadFormError,
-                         SayAs, UnsupportedParameterError, analyze, effective_params, normalize)
+from text2spoken import (Form, NormalizationParams, ParameterNotHonouredWarning, UnsupportedParameterError, SayAs,
+                         analyze, effective_params, normalize)
 
 
 def test_none_becomes_the_variety_default():
@@ -92,6 +92,6 @@ def test_a_form_outside_forms_stays_as_written():
 
 
 def test_strict_raises_for_a_written_form_that_stays():
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize("The ratio is 16:9 here.", "en", NormalizationParams(strict=True))
     assert raised.value.unread == ("16:9",)

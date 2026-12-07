@@ -6,7 +6,7 @@ import json
 import sys
 
 from text2spoken.core.language import language_file, select
-from text2spoken.errors import InvalidLanguageTagError
+from text2spoken.errors import InvalidParameterError
 from text2spoken.params import thaw
 
 
@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         tables = export(args.lang)
-    except (InvalidLanguageTagError, LookupError) as error:
+    except (InvalidParameterError, LookupError) as error:
         print(f"{parser.prog}: error: {error}", file=sys.stderr)
         return 1
     json.dump(tables, sys.stdout, ensure_ascii=False, indent=2)

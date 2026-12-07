@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from text2spoken import FrozenMap, GrammaticalGender, NormalizationParams, UnreadFormError, normalize
+from text2spoken import FrozenMap, GrammaticalGender, NormalizationParams, UnsupportedParameterError, normalize
 
 SECOND_PASS = [
     ("de-CH", "Der Preis stieg um 2.50 Franken."),
@@ -52,7 +52,7 @@ def test_random_german_text_never_raises_and_reads_the_same_on_a_second_pass(see
 def test_a_fraction_before_a_noun_is_unread_like_a_fraction_before_a_unit():
     strict = NormalizationParams(strict=True)
     for text in ("Ich esse 1/2 Pizza.", "Es wiegt 3/4 kg."):
-        with pytest.raises(UnreadFormError) as raised:
+        with pytest.raises(UnsupportedParameterError) as raised:
             normalize(text, "de-DE", strict)
         assert raised.value.unread == (text.split()[2],)
 
