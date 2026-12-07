@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a303](https://github.com/TigreGotico/text2spoken/tree/0.0.2a303) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a302...0.0.2a303)
+
+**Merged pull requests:**
+
+- test\(uk\): read uk-UA dates and ordinals through the numtag writer [\#1140](https://github.com/TigreGotico/text2spoken/pull/1140) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a302](https://github.com/TigreGotico/text2spoken/tree/0.0.2a302) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a301...0.0.2a302)
@@ -346,7 +354,6 @@
 **Merged pull requests:**
 
 - fix\(es,de,fr\): read millilitres, milligrams and per-unit doses [\#1008](https://github.com/TigreGotico/text2spoken/pull/1008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): read millilitres, milligrams and other volume and mass symbols [\#1007](https://github.com/TigreGotico/text2spoken/pull/1007) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a259](https://github.com/TigreGotico/text2spoken/tree/0.0.2a259) (2026-12-03)
 
