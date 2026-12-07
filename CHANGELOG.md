@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a298](https://github.com/TigreGotico/text2spoken/tree/0.0.2a298) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a297...0.0.2a298)
+
+**Merged pull requests:**
+
+- docs\(en\): the rules and their sources move to the language page [\#1123](https://github.com/TigreGotico/text2spoken/pull/1123) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a297](https://github.com/TigreGotico/text2spoken/tree/0.0.2a297) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a296...0.0.2a297)
