@@ -114,7 +114,7 @@ The `register` option chooses formal or colloquial words. A spoken lect such as 
 
 The rules cite Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic* (Cambridge University Press, 2005), W. Wright, *A Grammar of the Arabic Language* (3rd edition, 1896), Wiktionary, Arabic Wikipedia, the ISO 639-3 macrolanguage table of iso639-3.sil.org, the CLDR 49 data of each locale, the CLDR 49 likely subtags and the country lists of Glottolog. The number words of a lect are the words of `numtag`. The docstring of [`ar.py`](../../text2spoken/lang/ar.py) gives the page of each rule.
 
-Each row in `tests/data/ar.tsv` cites its source, and no native speaker has checked the rows. A row of a lect takes its number words from `numtag` and says so. The rows `ar-014`, `ar-154` and `ar-155` cite dialect number words that no lect reads, and they stay as expected failures (issue 1109).
+Each row in `tests/data/ar.tsv` cites its source, and no native speaker has checked the rows. A row of a lect takes its number words from `numtag` and says so. The Levantine tags (`apc`, `ajp`) read their number words through the `numtag` writer `apc`, with its phonetic spelling where one exists. The row `ar-014` cites Egyptian number words that no lect reads, and it stays an expected failure (issue 1109).
 
 ## Limits
 
