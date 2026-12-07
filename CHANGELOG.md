@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a301](https://github.com/TigreGotico/text2spoken/tree/0.0.2a301) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a300...0.0.2a301)
+
+**Merged pull requests:**
+
+- test\(sl\): Slovenian decimals read through numtag, the agreement of "cel" waits for numtag\#742 [\#1135](https://github.com/TigreGotico/text2spoken/pull/1135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a300](https://github.com/TigreGotico/text2spoken/tree/0.0.2a300) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a299...0.0.2a300)
