@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/fr.md`
 see: it.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/fr.py` reads French. Its number words come from the CLDR spell-out rules, which the core dependency `unicode-rbnf` holds.
+The file `text2spoken/lang/fr.py` reads French. Its number words come from the numtag writer for the tag.
 
 ## What it reads
 
@@ -148,11 +148,11 @@ Only the counted noun takes *de*. A determiner, pronoun, preposition, conjunctio
 
 | Tag | What differs |
 | --- | --- |
-| `fr-FR` (the default variety) | The base readings. `fr` and every region with no variety of its own use the data of `fr-FR`, with the number words of their own CLDR locale |
+| `fr-FR` (the default variety) | The base readings. `fr` and every region with no variety of its own use the data of `fr-FR`, with the number words that the numtag writer gives for their region |
 | `fr-CA` | `$` is the Canadian dollar. A telephone number reads digit by digit. `register="colloquial"` says *piastres* and *cennes* |
 | `fr-CH` | `Fr.` and `fr.` are Swiss francs, as `CHF` is in every variety |
 
-The number words follow the CLDR locale of the tag. So `fr-BE` and `fr-CH` say *septante* and *nonante*, `fr-CH` says *huitante*, and every other region says *soixante-dix*, *quatre-vingts* and *quatre-vingt-dix*. CLDR gives *huitante* for all of Switzerland, and Geneva, Neuchâtel and Jura do not use it.
+The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH` say *septante* and *nonante*, `fr-CH` says *huitante*, and every other region says *soixante-dix*, *quatre-vingts* and *quatre-vingt-dix*. The writer gives *huitante* for all of Switzerland, and Geneva, Neuchâtel and Jura do not use it.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
