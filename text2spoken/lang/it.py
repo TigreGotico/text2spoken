@@ -179,6 +179,9 @@ DATA = freeze({
     "symbols": {"%": "percent", "€": "money", "£": "money", "$": "money", "¥": "money", "°": "measure", "×": "measure"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−×=] ?[-−+]*[0-9]+)+"},
     "phone_words": ["telefono", "telefonino", "cellulare", "fax", "telefona", "telefonare", "chiama", "chiamare"],
+    # A bare range after one of these is a code or a part of a telephone number.
+    "code_words": ["tel", "tel.", "cell", "cell.", "numero", "n.", "isbn", "cap", "codice"],
+    "weekdays": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
     "short_codes": ["112", "113", "114", "115", "117", "118"],
     "list_links": ["e", "o"],
     "function_words": ["il", "al"],
@@ -1184,15 +1187,17 @@ class UnitRange:
     def bare(text: str, start: int, end: int, written: str, request: Request) -> bool:
         """Whether text[start:end] is a bare range of two whole numbers, as `2012-2014`, `3-4` and the score `5-0`,
         with no unit or word of `range_words` after it. An end with more than four digits or a leading zero, and a pair after a word of
-        `phone_words`, may be part of a code or a telephone number, a month name after the pair makes it a date, and a pair that can be a day and a month after
-        a cue of `date_cues` may be a date, so each stays as written."""
+        `phone_words`, or one of the two words before it in `code_words`, may be part of a code or a telephone number, a month name after the pair makes it a date, and a pair that can be a day and a month after
+        a cue of `date_cues` or a weekday may be a date, so each stays as written."""
         ends = re.split("[-–]", written)
         if not all(end_.isdigit() and len(end_) <= 4 and (end_ == "0" or end_[0] != "0") for end_ in ends):
             return False
         following = "".join(takewhile(str.isalpha, text[end + 1:])).lower() if text.startswith(" ", end) else ""
-        if following in month_names(request.variety.tag) or word_before(text, start).lower() in request.data["phone_words"]:
+        before = word_before(text, start).lower()
+        if (following in month_names(request.variety.tag) or before in request.data["phone_words"]
+                or set(text[:start].lower().split()[-2:]) & set(request.data["code_words"])):
             return False
-        return not (cue_before(text, start).lower() in request.data["date_cues"]
+        return not ((cue_before(text, start).lower() in request.data["date_cues"] or before in request.data["weekdays"])
                     and is_valid(None, int(ends[1]), int(ends[0])))
 
     @staticmethod
