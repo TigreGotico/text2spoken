@@ -28,7 +28,7 @@ NO_NUMBERS = frozenset({"yo-NG", "ha-NG", "tw"})
 """Tags with no writer of numtag and no RBNF locale: no word for a digit, so `digits`, `telephone` and
 `characters` decline to the plain reading."""
 
-NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN", "uk-UA", "fa-IR", "sk-SK"}
+NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN", "fa-IR", "sk-SK"}
 """Tags whose say-as `ordinal` declines. RBNF `cy`, `is`, `uk`, `fa` and `sk` have no ordinal rule set, and no writer
 reads them. The `bn` file reads no ordinal."""
 
