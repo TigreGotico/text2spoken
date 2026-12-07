@@ -57,6 +57,7 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Le prix monte de 50 %.` | `fr-FR` | Le prix monte de cinquante pour cent. |
 | `Le taux est de 5 ‰.` | `fr-FR` | Le taux est de cinq pour mille. |
 | `Il prend 1/2 heure.` | `fr-FR` | Il prend une demi heure. |
+| `Il y a 12 1/2.` | `fr-FR` | Il y a douze et demi. |
 | `Il mange 3/4 du gâteau.` | `fr-FR` | Il mange trois quarts du gâteau. |
 | `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilogrammes. |
 | `Appelez le 06 12 34 56 78.` | `fr-FR` | Appelez le zéro six douze trente-quatre cinquante-six soixante-dix-huit. |
@@ -188,7 +189,7 @@ The number words follow the CLDR locale of the tag. So `fr-BE` and `fr-CH` say *
 
 ## Sources
 
-The rules cite the Académie française (Questions de langue, "Nombres" and "Deuxième, second", and the Dictionnaire, "unième"), the Office québécois de la langue française for the agreement of *un*, the plural, the common abbreviations, the aspirated h and the imperative, the English Wiktionary for the gender of a noun, the Clés de la rédaction of the Bureau de la traduction for an adjective before a noun, the Wiktionnaire, the Lexique des règles typographiques en usage à l'Imprimerie nationale, the SI Brochure of the BIPM, CLDR, ITU-T E.164 and the ARCEP numbering plan. The docstring of [`fr.py`](../../text2spoken/lang/fr.py) gives each rule family its source.
+The rules cite the Académie française (Questions de langue, "Nombres" and "Deuxième, second", and the Dictionnaire, "unième"), the Office québécois de la langue française for the agreement of *un*, the plural, the common abbreviations, the aspirated h and the imperative, the English Wiktionary for the gender of a noun, the Clés de la rédaction of the Bureau de la traduction for an adjective before a noun, the Wiktionnaire, the Lexique des règles typographiques en usage à l'Imprimerie nationale, the SI Brochure of the BIPM, CLDR, ITU-T E.164 and the ARCEP numbering plan. The [Rules and sources](#rules-and-sources) section gives each rule family its source.
 
 Some test rows in `tests/data/fr.tsv` quote a source that was fetched. Others say that a rule comes from memory. No native speaker has checked any row. The cited rows are the check for numbers. No other number engine checks them.
 
@@ -227,6 +228,96 @@ French leaves these forms as written or reads them in a limited way:
 | `Une page 300 mots.` | `fr-FR` | Une page trois cent mots. | A number right after a label, such as *page* or *numéro*, takes the invariable form, also where it counts the next noun. |
 
 The *de* rule reads only spaces between a number and the noun that it counts. A line break between them stops the rule, and the noun on the next line takes no *de*.
+
+## Rules and sources
+
+The rules of this section and the sources that support them are those that `text2spoken/lang/fr.py` follows.
+
+### Number words
+
+Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante", `fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", in the traditional spelling "vingt et un" and "soixante et onze".
+
+### Agreement
+
+A number that ends in 1 says "un" or "une" with its noun: "vingt et un kilos", "vingt et une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
+
+The gender of a noun comes from the noun list `data/wiktionary/fr_noun_genders.json`, which `scripts/extract_noun_genders.py fr` makes from the categories "French masculine nouns", "French feminine nouns" and "French nouns with multiple genders" of the English Wiktionary (CC BY-SA 4.0), corrected by `scripts/fr_noun_gender_corrections.json` where the French Wiktionary gives the opposite single gender, as for "bobsleigh". The list holds the singular, so a plural reads through the singulars that `_singulars` gives it, as the example table shows for "tonnes". A noun of both categories or of several genders, as "élève", "enfant" and "livre", takes no gender from the list, as the example table shows for "livre", and the table `feminine_nouns` names the few of them that count things only as feminine nouns, as "page". An adjective of `preposed_adjectives` between the number and its noun agrees with the noun, so a form that marks a gender gives it, as the example table shows for "belle maison"; "jeune" marks none and passes to the noun. A function word gives no gender (`_noun_after`), and a number that names a numeral or a numéro takes none (`_named`).
+
+### Street types
+
+The type of street under the say-as `address`: DGFiP, "Description du fichier FANTOIR des voies et lieux-dits", section 2.5 "Nature de la voie", and formalitesvalides.fr, Fiche 24 "Table des abréviations admises", which cites the norm AFNOR Z 10-011. The two tables write the promenade `PROM` and `PRO`, and the file reads both. Neither table lists `ch.`, `r.` or `bd.`, so only `bd` of `titles` reads.
+
+### Gender of "un"
+
+The gender of "un": Office québécois de la langue française, Vitrine linguistique, "Déterminant numéral se terminant par un": "Lorsqu'il fait partie d'un déterminant numéral composé, un est variable seulement en genre", "Trente et une espèces de parulines", "Vingt et un mille personnes [...] Vingt et un détermine le nom mille, et non le nom personnes".
+
+### Cardinals, "cent", "vingt", "mille" and years
+
+Cardinals, the agreement of "cent", "vingt" and "mille", and years: Académie française, Questions de langue, "Nombres (écriture, lecture, accord)" (academie-francaise.fr/questions-de-langue). It gives the hyphen and "et" rule, "quatre-vingts hommes" but "quatre-vingt-deux hommes", "deux cents euros" but "deux cent vingt euros", "deux cents millions d'années", "Mille (ou mil) est toujours invariable", and the singular of a numeral that stands for an ordinal: "Ils restent également invariables lorsqu'ils sont employés comme adjectifs numéraux ordinaux : page deux cent ; page quatre-vingt ; l'an mille neuf cent." The file reads that singular in an ordinal ("deux cent millionième"), in a year, and in a number that labels a page or a year, as the passage writes them: "page" and "l'an", which the table `ordinal_nouns` holds, with only spaces before the number. Both ends of a range read so: "page 80-90" is "page quatre-vingt à quatre-vingt-dix". The table holds the other labels of a numeral with "une valeur ordinale" of the Office québécois de la langue française, Vitrine linguistique, "Pluriel de vingt, de cent et de mille": "Le paragraphe quatre-vingt (le 80e paragraphe)", "L'article quatre-vingt (le 80e article)", "Le quatre-vingt de la rue des Érables (le numéro 80)", so "numéro", and with it `n°`, reads so; and the decade of Larousse, "quatre-vingts, quatre-vingt", Difficultés: "S'écrit sans s à vingt quand il est employé comme adjectif numéral ordinal [...] les années quatre-vingt", which "des années" and "aux années" contract.
+
+### Mixed number of a half
+
+A mixed number of a half: Dictionnaire de l'Académie française, 9th edition, "demi", II.1: "La moitié d'une unité", "Douze et demi ou 12,5". So a whole number and a half read as the whole number, "et" and "demi", as the example table shows. Before a noun, "demi" follows the noun and agrees with it, I.1: "Coordonné par et à un nom précédé d'un numéral, s'accorde en genre", "Il va bientôt être trois heures et demie". So with no noun the whole part and the half take the gender of `default_gender`, and `2 1/2 heures` stays as written. No source gives the reading of a mixed number of another fraction, so it stays as written.
+
+### A noun after a round million or milliard
+
+A noun after a round million or milliard: the same entry, "vingt et cent varient devant millier, million, milliard, qui sont des noms et non des adjectifs numéraux : [...] deux cents millions d'années ; trois cents milliers d'habitants." Larousse, "million", Difficultés: "Le nom complément de million ou de milliard se construit toujours avec de". So a number whose words end in a noun of `scale_nouns`, or a number that the text writes before one, takes "de" before the noun that it counts: "un million d'habitants". The rule reads a range whose high end is a round million so too. A word that is not that noun takes none: a function word of `no_de_words`, an adjective of `no_de_adjectives`, a participle of `no_de_participles`, a verb with an inverted subject ("disent-ils"), an imperative with an object pronoun ("croyez-moi"), a word of one letter, a mark or the end of the text.
+
+### Plural of the noun that a million counts
+
+The noun that a million counts is plural, and a plural noun ends in "s", "x" or "z": Office québécois de la langue française, Banque de dépannage linguistique, "Pluriel des mots d'origine étrangère : rectifications": such words "suivent la règle générale du singulier et du pluriel des mots français. Ils prennent donc un s au pluriel, sauf s'ils se terminent par un s, un x ou un z". So a word with another ending takes no "de", such as the verb in "2 000 000 manifestent", unless `invariable_plurals` holds it. A word with a hyphen counts as one, and it is plural when any of its parts is: "années-lumière", "timbres-poste".
+
+### Elision of "de"
+
+"De" before a vowel or a mute h elides to "d'". The words of `aspirated_h` and the words derived from them begin with an aspirated h, which takes no elision: Office québécois de la langue française, Banque de dépannage linguistique, "La prononciation du h aspiré": "Voici une liste des principaux mots qui commencent par un h aspiré, dont plusieurs comportent des dérivés", and "dans le cas du h aspiré, on ne peut faire l'élision". The page "Élision interdite" of the same bank gives the other cases: "C'est le cas de la plupart des noms propres qui commencent par un h", so a capitalised h takes no elision. That is a tendency: the page "Noms propres : quand faire l'élision" says "il n'existe pas de règle systématique et que l'usage varie considérablement", and the page "HAÏTI, HAÏTIEN et HAÏTIENNE : élision et liaison" finds "une forte tendance à le considérer comme un h muet", with "originaire d'Haïti" and "de nombreux Haïtiens", so the words of `eliding_h` elide. A word all in capitals, such as "HABITANTS", is no proper noun and follows the rules of its lowercase form. A y before a consonant is a vowel, and a y before a vowel is the yod: Académie française, Dictionnaire, 9th edition, "Y": "La liaison et l'élision se font avec les mots qui commencent par un y se prononçant i, comme dans l'ypérite. Elles ne se font pas si y sert à noter le yod, comme le yack, la yole, sauf avec yeux et yeuse". So "de" elides before a y and a consonant ("d'Yvelinois"), and before a y and a vowel only in a word of `eliding_y`. The OQLF page "Élision interdite" names the same yod words: "Devant les mots étrangers commençant par y, il ne faut pas faire d'élision", "yacht, yankee, yaourt". "Il ne faut pas faire d'élision devant les mots oui et ouistiti", which `no_elision` holds.
+
+### Ordinals
+
+Ordinals: Académie française, Questions de langue, "Deuxième, second": "seul deuxième entre dans la formation des ordinaux complexes (vingt-deuxième, etc.)". Dictionnaire de l'Académie française, 9th edition, "unième": "Ne s'emploie qu'avec les nombres vingt, trente, quarante, cinquante, soixante, quatre-vingts, cent et mille, souvent précédé de et", with the example "la mille et unième nuit". So 101e is "cent et unième" and 1001e is "mille et unième". The marks are "lettres minuscules surélevées", and "Lorsqu'il n'est pas possible de surélever les lettres, il est admis de les écrire sur la ligne" (Office québécois de la langue française, Vitrine linguistique, "Abréviation de l'adjectif ordinal"). Plain text writes the raised letters with the Unicode modifier letters ᵉ (U+1D49), ʳ (U+02B3), ˢ (U+02E2), ᵈ (U+1D48) and ⁿ (U+207F), so `2ᵉ`, `1ᵉʳ`, `1ʳᵉ`, `2ᵈᵉ` and `XIXᵉ` read as `2e`, `1er`, `1re`, `2de` and `XIXe` do, and so does `1ᵉʳ` in a date.
+
+### Times
+
+Times: the same "Nombres" entry ("deux heures et demie", "midi et quart"), and the SI Brochure, Table 8, for the symbol `h` of the hour.
+
+### Number marks and gaps
+
+Number marks and gaps: BIPM, The International System of Units (SI Brochure), 9th edition. Section 5.4.4 says that the decimal marker is the point or the comma on the line, and that the digits "may be divided into groups of three by a space". Section 5.4.3 puts a space between a number and its unit symbol, and section 5.4.7 a space between a number and `%`.
+
+### A half before a noun
+
+A half before a noun: Wiktionnaire, "demi", Notes: "reste invariable quand il le précède", "Une demi-heure.".
+
+### Elision of articles
+
+Elision: Wiktionnaire, "l’", Forme d'article défini: "Élision des articles définis le et la devant une voyelle ou un h muet", so `3 l'an` holds an article and no litre.
+
+### Telephone numbers
+
+Telephone numbers: ITU-T E.164 country codes (1 for Canada, 32 for Belgium, 33 for France, 41 for Switzerland) and the ARCEP numbering plan of France for the ten digits read in pairs.
+
+### Abbreviations, amounts and Roman numerals
+
+Abbreviations, amounts (`k`, `M`, `Md`) and Roman numerals after a sovereign or before `e`: Lexique des règles typographiques en usage à l'Imprimerie nationale.
+
+### Common abbreviations
+
+`cf.`, `env.`, `av. J.-C.`, `apr. J.-C.`, `boul.` and `Me`: Office québécois de la langue française, Vitrine linguistique, "Liste d'abréviations courantes": "confer (« reportez-vous à ») | cf.", "environ | env.", "avant Jésus-Christ | av. J.-C.", "après Jésus-Christ | apr. J.-C.", "boulevard | boul.", and "Me" for "maître (avocat ou avocate, notaire)". The Wiktionnaire gives `ap. J.-C.` ("Par abréviation de après Jésus-Christ") and `bd` ("Abréviation de boulevard", "8, bd Bonne-Nouvelle"). `Me` and `bd` are also the pronoun "me" and the noun "bd", so they read only as titles do, before a capitalised name: "Me Dupond", "bd Haussmann". The full stop of a `J.-C.` abbreviation also ends a sentence, as the one of `etc.` does.
+
+### Unit, month and currency names
+
+Unit, month and currency names: CLDR `common/main` `fr`, `fr_CA` and `fr_CH`. The volt and its multiples: SI Brochure, Table 4 ("volt", "V") and Table 7 (the prefixes "kilo", "k", and "milli", "m").
+
+### A written million before a currency symbol
+
+A written "million" or "milliard" before a currency symbol, as in `1 million €`, reads as the scale `M` does, with "de" before the currency, by the Larousse rule above: "un million d'euros".
+
+### A rate after a currency symbol
+
+A rate after a currency symbol, as in `5 €/mois`: see `speak_french_abbreviation`.
+
+### Test rows
+
+The rows of `tests/data/fr.tsv` give the source of each expected reading. The rows of the telephone, abbreviation, date, money and Imprimerie nationale families say that their source was not fetched.
 
 ---
 [← Spanish](es.md) · [Home](../index.md) · [Italian →](it.md)
