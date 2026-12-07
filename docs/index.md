@@ -10,10 +10,7 @@ see: quickstart.md
 
 text2spoken rewrites written forms, such as `12/03/2024`, `£3.50` or `Dr`, into the words that a speaker says.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Forms that each of 21 language files reads, of 22: English reads all 22, Portuguese 20, French 18; Kabyle reads 2." src="img/forms-per-language.svg">
-</picture>
+![Forms that each of 21 language files reads, of 22: English reads all 22, Portuguese 20, French 18; Kabyle reads 2.](img/forms-per-language.png)
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 

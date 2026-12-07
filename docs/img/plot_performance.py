@@ -1,4 +1,4 @@
-"""docs/img/performance.svg: the process time of `normalize` against the length of the text.
+"""docs/img/performance.png: the process time of `normalize` against the length of the text.
 
     python docs/img/plot_performance.py
 

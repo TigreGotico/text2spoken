@@ -299,7 +299,7 @@ def check_figures(page: str):
                          text=True)
     if run.returncode:
         fail(page, "a figure is out of date: " + run.stderr.strip())
-    for alt, stem in re.findall(r'<img alt="([^"]*)" src="img/([\w-]+)\.svg">', read(page)):
+    for alt, stem in re.findall(r'!\[([^\]]*)\]\(img/([\w-]+)\.png\)', read(page)):
         if (page, stem) not in ALT_TEXTS:
             if re.search(r"\d", alt):
                 fail(page, f"the alt text of {stem} states a number that no check reads")

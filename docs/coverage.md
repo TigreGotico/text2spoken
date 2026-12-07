@@ -3,7 +3,7 @@
 <!-- agent-hint
 covers: which forms each language file reads, how many test rows each file holds, how many cite a source and how many a person checked.
 source: text2spoken/lang/, text2spoken/core/language.py:supports, tests/data/*.tsv, scripts/docs_figures.py
-generated: the support table and the no-file table, by scripts/docs_figures.py, and docs/img/forms-per-language.svg and docs/img/rows-per-language.svg, which docs/img/plot_forms_per_language.py and docs/img/plot_rows_per_language.py write
+generated: the support table and the no-file table, by scripts/docs_figures.py, and docs/img/forms-per-language.png and docs/img/rows-per-language.png, which docs/img/plot_forms_per_language.py and docs/img/plot_rows_per_language.py write
 verify: `python scripts/check_doc_page.py docs/coverage.md`
 see: how-it-reads.md, development.md, languages/en.md
 -->
@@ -26,10 +26,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 '5 kg and 三点五'
 ```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/forms-per-language-dark.svg">
-  <img alt="Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 15, French 18, Italian 16, German 17, Dutch 15, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Russian 12, Tetun Dili 7, Chinese 11." src="img/forms-per-language.svg">
-</picture>
+![Matrix of 21 language files by 22 forms. Portuguese reads 20, Spanish 15, French 18, Italian 16, German 17, Dutch 15, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Russian 12, Tetun Dili 7, Chinese 11.](img/forms-per-language.png)
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 
@@ -54,12 +51,12 @@ One leader language has no language file. `mwr` reads `cardinal`, `decimal`, `le
 One row for each leader tag, then one row for each other language file. The Forms column lists the forms that `supports(tag).forms` gives, with their number. The row columns come from `tests/data/<code>.tsv` and count the whole file of the tag: a row is a policy row when its `source` column is `policy` or starts with `policy:`, a row is silver when its `source` column holds the word `silver`, a row is checked when its `checked_by` column says anything but `unchecked`, and every other row is cited. A policy row pins a decision of the library, not a fact of the language. The column "Rows of the tag" counts the rows that carry the regional tag. Tags with no region, such as `kab`, have no count of their own. A regional tag reads with the data of the file in the File column, so `pt-PT` and `pt-BR` share one file.
 
 <!-- support-table -->
-The 21 files hold 5,368 test rows. 148 rows are policy rows. 113 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 8 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `zh`. 22 of 5,368 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
+The 21 files hold 5,363 test rows. 143 rows are policy rows. 113 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 8 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `zh`. 22 of 5,363 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
 
 | Language | Tag | File | Forms | Rows | Rows of the tag | Cited | Policy | Silver | Checked |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Portuguese](languages/pt.md) | `pt-PT` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1146 | 872 | 1104 | 15 | 27 | 14 (1.2 %) |
-| [Portuguese](languages/pt.md) | `pt-BR` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1146 | 274 | 1104 | 15 | 27 | 14 (1.2 %) |
+| [Portuguese](languages/pt.md) | `pt-PT` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1141 | 869 | 1104 | 10 | 27 | 14 (1.2 %) |
+| [Portuguese](languages/pt.md) | `pt-BR` | `pt.tsv` | 20: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `electronic`, `emoji`, `expression`, `fraction`, `letters`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `symbol`, `telephone`, `time` | 1141 | 272 | 1104 | 10 | 27 | 14 (1.2 %) |
 | [Spanish](languages/es.md) | `es-CO` | `es.tsv` | 15: `abbreviation`, `cardinal`, `date`, `decimal`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `telephone`, `time` | 237 | 17 | 225 | 10 | 2 | 0 (0.0 %) |
 | [French](languages/fr.md) | `fr-FR` | `fr.tsv` | 18: `abbreviation`, `cardinal`, `color`, `date`, `decimal`, `expression`, `fraction`, `idiom`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `range`, `roman`, `telephone`, `time`, `year` | 787 | 713 | 776 | 6 | 5 | 0 (0.0 %) |
 | [Italian](languages/it.md) | `it-IT` | `it.tsv` | 16: `abbreviation`, `cardinal`, `date`, `decimal`, `emoji`, `expression`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `roman`, `symbol`, `telephone`, `time` | 512 | 493 | 420 | 91 | 1 | 0 (0.0 %) |
@@ -97,10 +94,7 @@ The leader regions read most forms in the same way as the other regions of their
 
 Each language file has a file of test rows in `tests/data`. Each row holds a written text and the spoken text that a cited rule or a calculation by hand gives, never a run of the code. A row whose reading no source holds is marked `silver` in its `source` column. The `checked_by` column of a row names the person who checked it, and says `unchecked` for nearly every row, as the support table shows. [Development](development.md#the-row-files) describes the columns.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/rows-per-language-dark.svg">
-  <img alt="Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, French and English hold the most rows." src="img/rows-per-language.svg">
-</picture>
+![Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, French and English hold the most rows.](img/rows-per-language.png)
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
 
