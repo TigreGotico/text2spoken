@@ -171,12 +171,8 @@ NOUN_GENDER = {
         "áries": "masculine", "slice": "feminine", "slices": "feminine",
         "lingerie": "feminine", "lingeries": "feminine",
         "síndrome": "feminine", "síndromes": "feminine",
-        # Universal Dependencies r2.19, Portuguese treebanks (CC BY-SA 4.0): lemmas with at least 10 votes and at
-        # least 90% agreement.
-        "interface": "feminine", "interfaces": "feminine", "montante": "masculine", "montantes": "masculine",
-        "repique": "masculine", "repiques": "masculine", "nanomaterial": "masculine",
-        "nanomateriais": "masculine", "hexacarbonil": "masculine", "hexacarbonis": "masculine",
-        "desemulsificante": "masculine", "desemulsificantes": "masculine",
+        # Universal Dependencies r2.19, Portuguese treebanks (CC BY-SA 4.0).
+        "interface": "feminine", "interfaces": "feminine",
     }
 
 GENDER_SUFFIXES = [["grama", "masculine"], ["gramas", "masculine"], ["dade", "feminine"],
