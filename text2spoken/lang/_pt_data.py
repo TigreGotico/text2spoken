@@ -170,6 +170,7 @@ NOUN_GENDER = {
         "bandidão": "masculine", "bandidões": "masculine",
         "áries": "masculine", "slice": "feminine", "slices": "feminine",
         "lingerie": "feminine", "lingeries": "feminine",
+        "síndrome": "feminine", "síndromes": "feminine",
     }
 
 GENDER_SUFFIXES = [["grama", "masculine"], ["gramas", "masculine"], ["dade", "feminine"],

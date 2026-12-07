@@ -276,3 +276,9 @@ def test_a_list_that_starts_with_a_roman_word_stays_as_written_unless_it_is_nume
 ])
 def test_one_half_before_a_noun_reads_meio_or_meia(text, expected):
     assert normalize(text, "pt-BR") == expected
+
+
+@pytest.mark.parametrize("text, expected", [("2 síndromes", "duas síndromes"), ("1 síndrome", "uma síndrome")])
+def test_sindrome_is_feminine(text, expected):
+    """Priberam, «síndrome»: «nome feminino»."""
+    assert normalize(text, "pt-PT") == expected
