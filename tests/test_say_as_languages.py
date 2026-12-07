@@ -38,14 +38,17 @@ LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
 WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages())
 """The languages with a numtag writer."""
 
-AR_LECTS = frozenset({"apc"})
-"""Arabic lect codes that read the number words of `ar`. linguatag standardizes `ajp` to `apc` (ISO 639-3 change
-request 2022-006), so both read the same."""
+LEVANTINE_DIGITS = ("صفر", "واحد", "تنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة")
+"""The Levantine words of 0 to 9, which numtag writes for `apc`."""
 
 
 RBNF_DIGITS = frozenset({"ca"})
 """Languages with a writer whose file names each digit by RBNF `spellout-numbering`. The Catalan file names the digit 1
 "u", by the `1: u` rule of RBNF `ca`, where the writer writes "un"."""
+
+
+def test_numtag_writes_the_levantine_digits():
+    assert tuple(numtag.spell(str(digit), "apc")[0].text for digit in range(10)) == LEVANTINE_DIGITS
 
 
 def code(tag: str) -> str:
@@ -71,8 +74,8 @@ def digit_word(tag: str, digit: str) -> str:
     first plain cardinal rule set of the locale (`spellout-numbering` of `zh` writes the digit sign 〇 for zero)."""
     if code(tag) == "bn":
         return BN_DIGITS[int(digit)]
-    if (code(tag) in WRITERS or code(tag) in AR_LECTS) and code(tag) not in RBNF_DIGITS:
-        return numtag.spell(digit, "ar" if code(tag) in AR_LECTS else code(tag))[0].text
+    if code(tag) in WRITERS and code(tag) not in RBNF_DIGITS:
+        return numtag.spell(digit, code(tag))[0].text
     if digit == "0":
         names = RbnfEngine.for_language(code(tag)).rulesets
         return rbnf(tag, 0, next(name for name in ("spellout-cardinal", "spellout-cardinal-masculine",

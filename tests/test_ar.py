@@ -98,7 +98,7 @@ def test_the_writer_reads_each_lect(code):
 # The rows of issue #166. A lect reads each number in the oblique case of Modern Standard Arabic: colloquial Arabic
 # has no case marking (Ryding 2005, p. 166), and the nominative endings -aan and -uun of اثنان, مئتان and ثلاثون
 # never appear. Ryding 2005, p. 343, note 11, gives the spoken tens in -iina; p. 350 gives the oblique mi'atayn.
-LECTS_166 = ["acm", "acw", "aeb", "afb", "apc", "arq", "ars", "ary", "arz", "ayl"]
+LECTS_166 = ["acm", "acw", "aeb", "afb", "arq", "ars", "ary", "arz", "ayl"]
 READINGS_166 = [
     ("الكتاب 7 الجديد 42 على 1234", "الكتاب سبعة الجديد اثنين وأربعين على ألف ومئتين وأربعة وثلاثين"),
     ("mama 7 ana 42 sule 1234", "mama سبعة ana اثنين وأربعين sule ألف ومئتين وأربعة وثلاثين"),
@@ -116,13 +116,17 @@ def test_a_lect_reads_its_numbers_without_case_endings(tag, text, expected):
 
 
 # The words of the table of English Wikipedia, "Levantine Arabic grammar", Numerals (revision 1368977674) are
-# dialect words. A lect reads the Modern Standard Arabic words, in the oblique case, with no vowel marks.
-LEVANTINE_CELLS = [("30", "ثلاثين"), ("102", "مئة واثنين"), ("200", "مئتي"), ("300", "ثلاثمئة")]
+# dialect words, which numtag writes for the Levantine tags `apc` and `ajp`.
+LEVANTINE_CELLS = [("30", "تلاتين"), ("102", "مية وتنين"), ("200", "ميتين"), ("300", "تلتمية"), ("13", "تلتعش")]
 
 
 @pytest.mark.parametrize(("digits", "words"), LEVANTINE_CELLS)
-def test_levantine_reads_the_number_words_of_modern_standard_arabic(digits, words):
+def test_levantine_reads_the_number_words_of_levantine(digits, words):
     assert normalize(f"الطقس {digits} جدا", "apc") == f"الطقس {words} جدا"
+
+
+def test_levantine_reads_the_hundreds_and_the_year_in_levantine_words():
+    assert normalize("الكتاب 7 الجديد 42 على 1234", "apc") == "الكتاب سبعة الجديد تنين وأربعين على ألف وميتين وأربعة وتلاتين"
 
 
 def test_the_retired_south_levantine_code_reads_as_levantine():
@@ -219,9 +223,6 @@ def test_the_base_install_holds_no_number_parser():
     assert "ovos-number-parser" not in names
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/672: apc reads the Standard "
-                          "feminine اثنتي عشرة")
 @pytest.mark.parametrize("number", ["12", "13"])
 def test_a_levantine_number_above_three_has_no_gender(number):
     """Wikipedia, "Levantine Arabic grammar" (oldid 1368977674), silver: "Numbers larger than 3 do not have gender"."""
