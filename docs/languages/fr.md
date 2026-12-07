@@ -57,6 +57,7 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Le prix monte de 50 %.` | `fr-FR` | Le prix monte de cinquante pour cent. |
 | `Le taux est de 5 ‰.` | `fr-FR` | Le taux est de cinq pour mille. |
 | `Il prend 1/2 heure.` | `fr-FR` | Il prend une demi heure. |
+| `Il y a 12 1/2.` | `fr-FR` | Il y a douze et demi. |
 | `Il mange 3/4 du gâteau.` | `fr-FR` | Il mange trois quarts du gâteau. |
 | `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilogrammes. |
 | `Appelez le 06 12 34 56 78.` | `fr-FR` | Appelez le zéro six douze trente-quatre cinquante-six soixante-dix-huit. |
@@ -240,7 +241,7 @@ Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say
 
 A number that ends in 1 says "un" or "une" with its noun: "vingt et un kilos", "vingt et une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
 
-The gender of a noun comes from the noun list `data/wiktionary/fr_noun_genders.json`, which `scripts/extract_noun_genders.py fr` makes from the categories "French masculine nouns", "French feminine nouns" and "French nouns with multiple genders" of the English Wiktionary (CC BY-SA 4.0), corrected by `scripts/fr_noun_gender_corrections.json` where the French Wiktionary gives the opposite single gender, as for "bobsleigh". The list holds the singular, so a plural reads through the singulars that `_singulars` gives it: `21 tonnes` reads "vingt et une tonnes". A noun of both categories or of several genders, as "élève", "enfant" and "livre", takes no gender from the list, so `1 livre` reads "un livre", and the table `feminine_nouns` names the few of them that count things only as feminine nouns, as "page". An adjective of `preposed_adjectives` between the number and its noun agrees with the noun, so a form that marks a gender gives it: `1 belle maison` reads "une belle maison"; "jeune" marks none and passes to the noun. A function word gives no gender (`_noun_after`), and a number that names a numeral or a numéro takes none (`_named`).
+The gender of a noun comes from the noun list `data/wiktionary/fr_noun_genders.json`, which `scripts/extract_noun_genders.py fr` makes from the categories "French masculine nouns", "French feminine nouns" and "French nouns with multiple genders" of the English Wiktionary (CC BY-SA 4.0), corrected by `scripts/fr_noun_gender_corrections.json` where the French Wiktionary gives the opposite single gender, as for "bobsleigh". The list holds the singular, so a plural reads through the singulars that `_singulars` gives it, as the example table shows for "tonnes". A noun of both categories or of several genders, as "élève", "enfant" and "livre", takes no gender from the list, as the example table shows for "livre", and the table `feminine_nouns` names the few of them that count things only as feminine nouns, as "page". An adjective of `preposed_adjectives` between the number and its noun agrees with the noun, so a form that marks a gender gives it, as the example table shows for "belle maison"; "jeune" marks none and passes to the noun. A function word gives no gender (`_noun_after`), and a number that names a numeral or a numéro takes none (`_named`).
 
 ### Street types
 
@@ -256,7 +257,7 @@ Cardinals, the agreement of "cent", "vingt" and "mille", and years: Académie fr
 
 ### Mixed number of a half
 
-A mixed number of a half: Dictionnaire de l'Académie française, 9th edition, "demi", II.1: "La moitié d'une unité", "Douze et demi ou 12,5". So `12 1/2` reads "douze et demi". Before a noun, "demi" follows the noun and agrees with it, I.1: "Coordonné par et à un nom précédé d'un numéral, s'accorde en genre", "Il va bientôt être trois heures et demie". So with no noun the whole part and the half take the gender of `default_gender`, and `2 1/2 heures` stays as written. No source gives the reading of a mixed number of another fraction, so it stays as written.
+A mixed number of a half: Dictionnaire de l'Académie française, 9th edition, "demi", II.1: "La moitié d'une unité", "Douze et demi ou 12,5". So a whole number and a half read as the whole number, "et" and "demi", as the example table shows. Before a noun, "demi" follows the noun and agrees with it, I.1: "Coordonné par et à un nom précédé d'un numéral, s'accorde en genre", "Il va bientôt être trois heures et demie". So with no noun the whole part and the half take the gender of `default_gender`, and `2 1/2 heures` stays as written. No source gives the reading of a mixed number of another fraction, so it stays as written.
 
 ### A noun after a round million or milliard
 
