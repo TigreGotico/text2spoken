@@ -10,7 +10,7 @@ import unicodedata
 import numtag
 import pytest
 
-from text2spoken import NormalizationParams, UnreadFormError, normalize
+from text2spoken import NormalizationParams, UnsupportedParameterError, normalize
 from text2spoken.core import language
 
 SIGNS = ("€", "¥", "₹", "£")
@@ -38,7 +38,7 @@ def test_a_sign_reads_or_its_amount_stays_as_written(tag, sign, text):
 def test_a_kept_amount_logs_the_unread_warning_and_raises_in_strict_mode(tag, sign, text, caplog):
     assert normalize(f"x {text} y", tag) == f"x {text} y"
     assert f"unread written form {text.split()[0]!r}" in caplog.text
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         normalize(text, tag, NormalizationParams(strict=True))
 
 

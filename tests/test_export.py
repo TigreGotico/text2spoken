@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from text2spoken import InvalidLanguageTagError, normalize, supports
+from text2spoken import InvalidParameterError, normalize, supports
 from text2spoken.core.language import language_file
 
 
@@ -38,7 +38,7 @@ def test_a_valid_tag_with_no_language_file_is_one_error_line(tag):
 
 @pytest.mark.parametrize("tag", ["not a tag!", "en--GB", ""])
 def test_an_invalid_tag_is_one_error_line(tag):
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         normalize("1", tag)
     result = run(tag)
     assert (result.returncode, result.stdout) == (1, "")

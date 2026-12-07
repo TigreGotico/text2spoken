@@ -16,7 +16,7 @@ from unicode_rbnf import RbnfEngine
 from unicode_rbnf.engine import NoRuleForNumberError
 
 from text2spoken import (Form, FrozenMap, GrammaticalGender, NormalizationParams, ParameterNotHonouredWarning, SayAs,
-                         UndefinedGrammaticalGender, UnreadFormError, UnsupportedParameterError, normalize, supports)
+                         UnsupportedParameterError, normalize, supports)
 
 TAGS = ["en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", "eu-ES", "el-GR", "ar", "ca-ES",
         "gl-ES", "pl-PL", "tr-TR", "uk-UA", "sv-SE", "da-DK", "fi-FI", "hu-HU", "cs-CZ", "ro-RO", "zh-CN", "ja-JP",
@@ -196,7 +196,7 @@ def test_a_country_code_reads_without_a_plus_that_the_language_has_no_word_for(c
     records = [record for record in caplog.records if "+" in record.getMessage()]
     assert len(records) == 1 and records[0].levelno == logging.WARNING
     assert f"country code {country_code};" in records[0].getMessage()
-    with pytest.raises(UnreadFormError):
+    with pytest.raises(UnsupportedParameterError):
         say(text, tag, "telephone", NormalizationParams(strict=True))
 
 
@@ -286,7 +286,7 @@ def test_a_language_whose_writer_reads_genders_declares_them():
                                          GrammaticalGender.NEUTER}
     assert supports("gl-ES").genders == {GrammaticalGender.MASCULINE, GrammaticalGender.FEMININE}
     assert supports("tr-TR").genders == frozenset()
-    with pytest.raises(UndefinedGrammaticalGender):
+    with pytest.raises(UnsupportedParameterError):
         say("3", "gl-ES", "ordinal", NormalizationParams(default_gender=FrozenMap({"gl": GrammaticalGender.NEUTER})))
 
 
