@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a300](https://github.com/TigreGotico/text2spoken/tree/0.0.2a300) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a299...0.0.2a300)
+
+**Merged pull requests:**
+
+- fix\(ar\): Levantine tags read numbers in Levantine through numtag 4.2 [\#1131](https://github.com/TigreGotico/text2spoken/pull/1131) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a299](https://github.com/TigreGotico/text2spoken/tree/0.0.2a299) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a298...0.0.2a299)
+
 ## [0.0.2a298](https://github.com/TigreGotico/text2spoken/tree/0.0.2a298) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a297...0.0.2a298)
@@ -340,10 +352,6 @@
 ## [0.0.2a256](https://github.com/TigreGotico/text2spoken/tree/0.0.2a256) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a255...0.0.2a256)
-
-**Merged pull requests:**
-
-- refactor\(ru\): read every number through numtag [\#997](https://github.com/TigreGotico/text2spoken/pull/997) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a255](https://github.com/TigreGotico/text2spoken/tree/0.0.2a255) (2026-12-03)
 
