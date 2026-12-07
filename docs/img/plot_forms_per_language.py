@@ -1,4 +1,4 @@
-"""docs/img/forms-per-language.svg: the forms that each language file reads.
+"""docs/img/forms-per-language.png: the forms that each language file reads.
 
     python docs/img/plot_forms_per_language.py
 
