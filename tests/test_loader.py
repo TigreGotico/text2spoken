@@ -519,4 +519,4 @@ def test_a_call_imports_only_the_language_file_that_it_reads():
     probe = ("import sys; from text2spoken import normalize; normalize('12 euros', 'pt-PT'); normalize('3', 'xx'); "
              "print(sorted(m for m in sys.modules if m.startswith('text2spoken.lang.')))")
     out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
-    assert out.strip() == "['text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"
+    assert out.strip() == "['text2spoken.lang._pt_data', 'text2spoken.lang._pt_electronic', 'text2spoken.lang.pt']"
