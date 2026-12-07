@@ -58,7 +58,7 @@ A lexicon entry matches a whole written form, with its case. The character befor
 ## 2.3 A parameter that a language cannot honour
 
 Each language file declares the values that it can produce for each option. The core checks `params` against that declaration before it reads any text, and the result follows `strict`.
-A language with no grammatical gender gives `default_gender` and a gender in a hint no effect. A gender that a gendered language does not declare raises `UndefinedGrammaticalGender` in both modes.
+A language with no grammatical gender gives `default_gender` and a gender in a hint no effect. A gender that a gendered language does not declare raises `UnsupportedParameterError` in both modes.
 
 <a id="design-4-2"></a>
 
@@ -182,7 +182,7 @@ A regular expression in language data uses a portable subset: no lookbehind, no 
 ## 10. Failure policy and errors
 
 A recognizer declines a span when the written form allows more than one reading and the context does not choose one. A declined span stays as written.
-When a speller or a verbalizer declines a claimed span, the text stays as written and one log warning names the form, the span and the reason. In strict mode the call raises `UnreadFormError`.
+When a speller or a verbalizer declines a claimed span, the text stays as written and one log warning names the form, the span and the reason. In strict mode the call raises `UnsupportedParameterError`.
 
 <a id="design-11"></a>
 

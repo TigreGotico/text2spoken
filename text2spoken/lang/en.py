@@ -1,199 +1,12 @@
 """English: en-GB, the default variety, and en-US.
 
-Number words come from CLDR RBNF. American English writes no "and" in the whole part of a number, and
-British English writes "one hundred and one" (Wikipedia, "English numerals"), so each variety names its rule
-set. The design page, design.md#design-5-4, gives the measured reason for each speller.
+The module reads cardinals, ordinals, decimals, fractions, ranges, dates, clock times, money, units,
+Roman numerals, e-mail and web addresses, runs of capital letters, addresses and symbols. Number words
+come from CLDR RBNF, and unit, currency and symbol names come from CLDR 49. American English writes no
+"and" in the whole part of a number, and British English writes "one hundred and one", so each variety
+names its rule set.
 
-A mixed number reads its whole part, "and", and its fraction: Wikipedia, "Fraction", Mixed numbers: "The mixed number
-2+3/4 is spoken two and three quarters or two and three fourths", "with the integer and fraction portions connected by
-the word and". A numerator 1 over 2 or 4 reads "a": Wikipedia, "English numerals", Fractions and decimals: "Fractions
-together with an integer are read as follows": "one and a half", "six and a quarter", "seven and five eighths". Every
-other fraction reads as a fraction alone reads, as "two and one-third".
-
-Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB and en). A symbol that cannot be a
-plain word, such as `km/h`, `°C` or `µm`, reads with no list. `unit_symbols` names the symbols made only of
-letters that read as units: the SI symbols `kg`, `g`, `mg`, `km`, `m`, `cm`, `mm` and `ml`, and `mph`, `MHz`,
-`GHz` and `MB`. Other CLDR symbols are also words or letters of running text, so `1 in 3`, `Plan 2 A` and
-`29 GB golds` read no unit. `GB` names Great Britain as often as gigabytes (design.md#design-4-7), and `ft.` names
-"featuring" in a music credit, as in `Maroon 5 ft. Cardi B`.
-
-Currency names and currency symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of en-GB, en-001
-and en), and a symbol with a currency sign reads with no list: `R$ 500` reads "five hundred Brazilian reals" and
-`₹50` "fifty Indian rupees". `currency_symbols` names the ISO 4217 codes that read, as in `CHF 20` and `20 EUR`.
-The `currencies` table replaces a CLDR name that carries the country. CLDR names USD "US dollar", GBP "British
-pound" and JPY "Japanese yen", and the CLDR 49 en annotations name the signs `$` "dollar", `£` "pound" and `¥`
-"yen", so these currencies read "dollar", "pound" and "yen". The table also assigns a shared sign. CLDR 49 en gives
-USD the symbol `$` and JPY the symbol `¥`, but en-001, the parent of en-GB, writes `US$` and `JP¥`, and en-GB
-shares the narrow `$` and `¥` between currencies. The en symbol and the en annotation name keep `$` for the dollar
-and `¥` for the yen in en-GB. en-US reads `US$`, the symbol of USD in CLDR en-001 and root, as the dollar too.
-
-`Prof.` reads "Professor" also where no name follows it, as in `The Prof. arrived.`: Wiktionary, "Prof.", gives an
-English noun, with the plural `Profs.`, that abbreviates Professor (after the Collins English Dictionary). A decimal
-comma before or after `€`, as in `23,88 €`, reads in both varieties, because CLDR 49 writes the euro with that comma in
-de, es, fr and it, and an en group has three digits.
-
-Under the say-as `address`, a street suffix reads as its primary name, a direction as its word, and a secondary unit
-as its word, all from USPS Publication 28 (July 2006): Appendix C1 "Street Suffix Abbreviations", Appendix B
-"Geographic Directional" and Appendix C2 "Secondary Unit Designators". The Publication has no rule for "St" as a saint,
-so `St` reads "Saint" before a capitalised word of the street name and "Street" at its end. A form in capitals that
-Appendix B lists as a state code stays as written after a comma or before a ZIP code.
-
-A character that no other form claims reads by its CLDR 49 annotation name (`cldr-annotations-full` and
-`cldr-annotations-derived-full`): `©` reads "copyright", `→` "right-pointing arrow" and `¶` "paragraph mark".
-
-An e-mail or web address reads the name of each symbol. Wiktionary gives each name: "@" is "at" ("@", sense 2:
-the separator in an e-mail address, "at" the domain name), "." is "dot" ("dot", usage note: "In email addresses
-and URLs, it is conventionally read aloud as 'dot'"), "-" is "dash" ("dash", sense 1.1: "A hyphen or minus
-sign"), and "_", "/", ":", "~", "#", "?", "=", "&" and "+" are "underscore", "slash", "colon", "tilde", "hash",
-"question mark", "equals", "ampersand" and "plus" (the entries of the same names, and "hash", sense 3: "The #
-symbol"). The Wiktionary example "en.wiktionary.org", read aloud "E-N-dot-wiktionary-dot-org", spells the
-two-letter label and reads the longer labels as words. A letter reads by the name that Wikipedia, "English
-alphabet", Letter names, gives from the Oxford English Dictionary, with "zed" in British and "zee" in American
-English. C reads "see", another spelling of its name, because misaki, an English phonemizer, has no "cee" in its
-American lexicon (Wiktionary, "see", Etymology 3, Noun: "Alternative form of cee; the name of the Latin script
-letter C/c."). A keeps "a". English phonemizers read "a" inside a phrase as the article, but espeak-ng and misaki read
-it as the letter name before a full stop, as in "u ess a.". The other spelling "ay" reads as /aɪ/, the name of
-I, in espeak-ng.
-
-A run of capital letters reads by the `LETTERS` form (design.md#design-4-6) when the caller turns the form on. A run
-that splits into English syllables stays as written, and any other run reads letter by letter. The syllable sets are
-the spellings of the clusters in Wikipedia, "English phonology", Phonotactics, a secondary source: it gives English
-"clusters of up to three consonants in the syllable onset and up to four consonants in the syllable coda" (citing
-Hansen 2004, p. 91), and its onset and coda tables carry a "Citation needed" mark. An onset is one of "All
-single-consonant phonemes except /ŋ/", or a cluster of the onset table, spelled as in its example words: play, blood,
-clean, glove, prize, bring, tree, dream, crowd, green, twin, dwarf, quick, floor, sleep, friend, three, shrimp, what,
-swoon, thwart, speak, stop, skill, smile, snow, sphere, split, sclera, spring, street, scream and square. The /sk/ of
-"sclera" and "scream" is spelled sc, so sc is an onset too. The letter x spells /ks/, which is no onset ("xylophone"
-begins with /z/), so x is no onset. A coda is one of "The single consonant phonemes except /h/, /w/, /j/", or a
-cluster of the coda table, spelled as in help, bulb, belt, hold, milk, belch, harp, orb, fort, beard, mark, morgue,
-arch, golf, solve, wealth, else, Welsh, dwarf, carve, north, Mars, marsh, film, kiln, arm, born, snarl, jump, tent,
-end, lunch, pink, sing, triumph, month, bronze, left, crisp, lost, ask, opt, act, fifth, depth, lapse, klutz, width,
-box, next and horst. The section above the coda table says: "Most (in theory, all) of the following except those that
-end with the sibilants /s/, /z/, /ʃ/, /ʒ/, /tʃ/ or /dʒ/ can be extended with /s/ or /z/ representing the morpheme
--s/-z." So each coda that does not end in s, z, x, sh or ch also takes an s, as in the ds of AIDS, the rts of SPORTS
-and the nts of EVENTS. The tables give r and its clusters "in rhotic varieties" only, but en-GB writes the r that it
-does not say, so r stays a coda letter. ch, sh, th and ng spell one consonant each (Wikipedia, "English orthography":
-"chin", "shin", "thing", "strength"). The vowels are a, e, i, o and u, and the spellings with w and y in the table
-"Combinations of vowel letters" of Wikipedia, "English orthography", which "includes ⟨h, w, y⟩ when they represent
-vowel sounds": y as in myth and sky, aw as in flaw, ew as in dew, and ow as in owl. The rule reads CIA, IRS, USA, IBS
-and IDS as words, and Wiktionary spells them letter by letter: CIA /ˌsiːˌaɪˈeɪ/, IRS /ˈaɪ.ɑɹ.ɛs/, USA /juː ɛs ˈeɪ/,
-IBS /aɪ.biːˈɛs/ and IDS /aɪ diː ɛs/. So `letter_runs` holds them.
-
-A Roman numeral reads only where a rule below gives its reading, and every other numeral stays as written: a
-capitalised word alone does not tell a title of a work, a product or a council from a name, so `Apollo XIII`,
-`Vatican II`, `Rocky II` and `Start IV fluids` keep the numeral. On every path but a noun of `roman_nouns`, the
-value is at most 30.
-
-A regnal number reads "the" and the ordinal: `Henry VIII` reads "Henry the Eighth". Wikipedia, "Roman numerals", Modern
-use: "Names of monarchs and popes, e.g. Elizabeth II of the United Kingdom, Pope Leo XIV. These are referred to as
-regnal numbers and are usually read as ordinals; e.g. II is pronounced "the second"." The BBC News style guide,
-"royalty", writes the numeral: "We use Roman numerals with names (eg: Henry VIII, Charles III)". A regnal number follows
-a regnal title and a name, as in `King Charles III`, or a name of `regnal_names`. Only spaces part the title, the name
-and the numeral, or one mark of `apposition_marks` parts the title from a name of `regnal_names`, as an apposition does
-in `the Holy Roman Emperor, Henry V`, `our king [Charles I]` and `Kaiser (Emperor) Wilhelm I`. The marks are the comma,
-the parentheses, the square brackets, the straight and curly quotes, and the guillemets `«` and `»`, which Wikipedia,
-"Guillemet", calls "Double chevrons used as quotation marks". A single quote, `'` or `’`, parts them only when it opens
-a quote, with a space before it and the name after it, as in `the emperor 'Pedro I'`. Wikipedia, "Quotation mark": "The
-closing or right single quotation mark is identical in form to the apostrophe", and Wikipedia, "English possessive",
-says that a singular noun ending in -s is "also spelled by adding only an apostrophe". So in `the princess' Charles I
-danced with` the apostrophe parts nothing, and the pronoun stays. The pronoun stays in `the title of king, Which I
-conceive` and `a queen / Best I've` too, and a colon, a slash, a dash, two marks or a mark before a name outside
-`regnal_names` leave the numeral as written. `Coretta Scott King, Malcolm X` reads "Malcolm the Tenth", because the
-surname King is also a title and Malcolm is the name of four kings of Scotland. The regnal titles are those that
-Wikipedia, "Regnal number", names: "kings, queens regnant, popes, and rarely princes and princesses", with Saint,
-Emperor, Empress, Tsar and Tsarina. `regnal_names` holds the names that carry a regnal number in the Wikipedia lists of
-English monarchs, Scottish monarchs, French monarchs, Frankish kings, Spanish monarchs, popes, Holy Roman emperors,
-Russian emperors and Byzantine emperors, in their English form, such as Adrian, the name of six popes (Wikipedia, "List
-of popes": "Adrian I" to "Adrian VI"), so `Adrian IV` reads "Adrian the Fourth". It also holds the Spanish forms of the
-Spanish list, such as Isabel ("Isabel II, la de los Tristes Destinos"), the German forms of the German and Austrian
-emperors (Wilhelm, Franz and Karl), Konrad, the German form of four German kings (German Wikipedia, "Liste der
-römisch-deutschen Herrscher": "Konrad I" to "Konrad IV"), and Valentinian, the name of two Roman emperors of the West
-(Wikipedia, "Valentinian II" and "Valentinian III"). It holds the names as they stand in the Wikipedia lists of Polish
-(Jan, Władysław, Stanisław), Hungarian (Béla, also written Bela, and Ladislaus), Bosnian (Tvrtko), Portuguese (João,
-Maria, Pedro), Swedish (Gustav, Carl), Danish (Christian), Armenian (Tiridates, Tigranes), Mercian (Ceolwulf), Spartan
-(Cleomenes), Sri Lankan (Parakramabahu) and Jordanian (Abdullah) monarchs, of the pharaohs (Amenhotep) and of the rulers
-of Bavaria (Welf), and in the Wikipedia articles on the monarchs of Jerusalem (Baldwin) and Cambodia (Jayavarman), the
-Kabakas of Buganda (Mutesa), the Grand Princes of Kiev (Vladimir), the tlatoque (Moctezuma), the Duchy of Masovia
-(Siemowit), Lazica (Tzath), Huahine (Tehaapapa), the Chalukya and Pallava dynasties (Kirtivarman, Vikramaditya,
-Narasimhavarman), the Achaemenid Empire (Darius, Artaxerxes) and the Indo-Greek Kingdom (Menander).
-
-A generational suffix from II to IV reads the ordinal too: `Hank Williams III` reads "Hank Williams the Third".
-Wikipedia, "Name suffix": "he can use the II suffix, which is pronounced "the second"". The suffix follows exactly two
-words, a given name of `text2spoken/data/en/given_names.json` and a surname of `text2spoken/data/en/surnames.json`, and
-no capitalised word comes before them in the clause, so `Mary Jane Smith III` and `Grace Hopper Building II` stay as
-written. The given-name file holds 6,515 names: the union of the 1,000 names of each sex with the most births in each
-year from 1900 to 2020, in the baby-name data of the US Social Security Administration. The surname file holds the 1,000
-most frequent surnames of the 2010 US census, in capitals. Both are public-domain records, and
-`scripts/extract_names.py` writes the two files. Many given names are also words, such as Star, Golden and Major, so a
-title of a work can start with one. The surname check keeps the numeral of such a title: `Star Trek II`, `Golden Axe
-III` and `Peter Pan II` stay as written. A title of a work, a company, a product or a place can also be built from a
-given name and a surname of the two lists, and such a name reads as a person: `Harry Potter IV`, `Morgan Stanley
-III` and `Forest Hill III` read "the Fourth" and "the Third". The text alone does not tell this class from a person.
-
-After a noun of `roman_nouns`, which names a series, a numeral reads as a cardinal: `World War II` reads "World War
-Two", `Super Bowl LVII` "Super Bowl Fifty-Seven" and `chapter IV` "chapter four". The BBC News style guide, "World
-War": "write out World War One and World War Two". Wikipedia, "Roman numerals", Modern use, lists "Book volume and
-chapter numbers, as well as the several acts within a play", "The Super Bowl, the annual championship game of the
-National Football League (e.g. Super Bowl XLII; Super Bowl 50 was a one-time exception", and says that "grade IX" is
-"sometimes seen for grade 9". Wikipedia, "Star Wars (film)", gives the subtitle "Episode IV – A New Hope" and the
-draft title "Adventures of the Starkiller, Episode One: The Star Wars", and the citations of Wikipedia, "Roman
-numerals", number the parts of a book of Caesar as "Book II, Section 4". So `roman_nouns` holds chapter, volume,
-book, act, grade, episode and section, the names "World War" and "Super Bowl", and, by a ruling of the maintainer,
-part, phase, class, level, stage, type and war. The cardinal takes a capital on each word after a capitalised noun,
-as the BBC writes "World War Two".
-
-A numeral of one letter reads only after a regnal title and a name, as in `King Henry V`, and after a noun of two
-words, as in `World War I`. So `the book I read` keeps its pronoun, and `Malcolm X` stays as written: Malcolm is
-also the name of four kings of Scotland. The word before the numeral reads it only when spaces alone part them. A
-word of `function_words` in any case, such as the `The` that starts a sentence, reads no numeral.
-
-`roman_words` holds the numerals that are also an initialism or a word, from the same measurement as `pt.py` (FLORES+
-devtest and "meio milhão de frases", judged in
-`knowledge/wiki/audits/text2spoken-langs/letters-limits/evidence/roman-runs.tsv`) and from Wiktionary, which gives each
-one an English sense: CC ("init of carbon copy"), CD ("initialism of compact disc"), CDI ("capacitor discharge
-ignition"), CDL ("commercial driver's licence"), CI ("cochlear implant"), CL ("light cruiser"), CM ("chief minister"),
-CML ("capital market line"), CV ("curriculum vitae"), DC ("District of Columbia"), DIV ("div": "A section"), DL
-("download"), MC ("master of ceremonies"), MCI ("mild cognitive impairment"), MD ("Maryland"), MDC ("Metropolitan
-Detention Center"), MI ("Michigan"), MIX ("mix": "To stir together"), ML (Wikipedia, "Mercedes-Benz M-Class": "ML"
-badging, "e.g. ML 320"), MM ("Master of Music"), MV ("motor vehicle"), MX ("mail exchanger") and XL ("extra large").
-After a noun of `roman_nouns`, a numeral of `roman_words` reads only after a noun of `roman_letter_nouns`, and only when
-no word in lowercase follows it, because the word that follows a size or an initialism names the thing it qualifies:
-`Chapter XL.` and `Super Bowl XL Champions` read the numeral, and `chapter XL now`, `Grade XL size`, `type MX record`
-and `class MV Tacoma` stay as written. `roman_letter_nouns` holds the nouns of `roman_nouns` whose members take numbers
-and never letters, as in `pt.py`: chapter, volume, book, act and episode, the parts of a work that Wikipedia, "Roman
-numerals", and Wikipedia, "Star Wars (film)", number, and war, "World War" and "Super Bowl". The other nouns label their
-members with letters too, so after them a numeral of `roman_words` is a label as often as a number, and it stays as
-written, as in `He drove a Class CL.` and `See Section DIV.`. A count over the 1.8 million lines of wikitext-103 found a
-capital letter alone (B, E, F, G or H) as a label after class (76 times), type (39), part (12), phase (9), grade (6),
-section (5) and stage (3), as in `Class B`, `Type B service areas` and `Section B`, and the ruling for `nível` in
-`pt.py` gives levels. It found volume once (`Volume F` of the International Tables for Crystallography), and chapter,
-book, act and episode never (the count is in
-`knowledge/wiki/audits/text2spoken-langs/letters-limits/followup-r3/letter-labels.txt`). Any other numeral after a noun
-of `roman_nouns` reads with no cap, as `Super Bowl LVII`.
-
-In a clause in capitals, a two-letter run of `letter_words` reads as a word, so `DO NOT ENTER` keeps `DO`, and `IF
-IT IS` keeps each word. A clause in capitals is the text between two marks of a clause, a full stop, a comma, a
-semicolon, a colon, a bracket, a quote or the edge of the text, where every word with a letter is in capitals, and
-that holds two words or more. A word is a run that reads as a word, so a code that reads letter by letter, such as
-`AGR` in `AO 1334 AGR`, does not count. English has no word lexicon in the stack of this library, so `letter_words`
-is its only word check. Wiktionary gives each word a part of speech of its English section: "do", "is", "be", "go"
-and "am" are verbs, "no" and "my" determiners, "to", "in", "on", "at", "of", "up" and "by" prepositions, "it", "we",
-"me" and "he" pronouns, "so", "or", "as" and "if" conjunctions, and "an" an article. "us" is a pronoun too, and it
-stays out of the set, because `US` names the United States in a text in capitals as often as the pronoun. The
-capitals alone "I", a pronoun, and "A", an article, are words of `letter_words` too, so `I DO` and `I AM ON IT` keep
-each word. Outside a text in capitals, a run of two letters reads letter by letter, so `TV` and `PC` are spelled. A
-Roman numeral right after a word of `letter_words` does not read, because a numeral follows a name or a noun, so `IF
-XIV` keeps `XIV` as a run.
-
-The digits of a run read as a cardinal when the letters read as a word, as in `COVID19` ("COVID nineteen"), or when
-they are one to three digits with no leading zero, as in `B52` ("bee fifty-two") and `M25` ("em twenty-five"). No
-usage source gives the reading of a road name such as `M25`, so this reading is a ruling of the maintainer.
-
-Digits joined to a CLDR unit symbol of two capital letters or more read as a measure, as in `10GB` ("ten
-gigabytes"), because a run of capitals that touches digits is no word of running text. `unjoined_symbols` holds
-`CD`, the CLDR en symbol of the carat, because a `2CD` set holds two compact discs (Wiktionary, "CD": "initialism of
-compact disc"). It holds `ML`, the CLDR symbol of the megalitre, because CLDR also names `mL` the millilitre, so
-`ML` in capitals may be either unit, and `2ML` stays as written.
+The rules and their sources are in docs/languages/en.md.
 """
 from __future__ import annotations
 
@@ -226,6 +39,8 @@ from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, one_digit_set
 from text2spoken.core.units import unit_reading, unit_table
+from text2spoken.lang._en_data import (_CODAS, COLORS, FUNCTION_WORDS, LETTER_ONSETS, REGNAL_NAMES, STATE_CODES,
+                                       STREET_SUFFIXES)
 from text2spoken.params import FrozenMap, Form, READING_OPTIONS, freeze
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -233,38 +48,6 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 _MONTH = "(" + "|".join(MONTHS + [month.lower() for month in MONTHS]) + ")"
 _ORDINAL_MARK = "(?:st|nd|rd|th)"
 
-COLORS = {
-    "000000": "black", "0000cd": "medium blue", "0000ff": "blue", "006400": "dark green", "008000": "green",
-    "008080": "teal", "008b8b": "dark cyan", "00bfff": "deep sky blue", "00ced1": "dark turquoise",
-    "00fa9a": "medium spring green", "00ff00": "lime", "00ff7f": "spring green", "00ffff": "cyan",
-    "191970": "midnight blue", "1e90ff": "dodger blue", "20b2aa": "light sea green", "228b22": "forest green",
-    "2e8b57": "sea green", "2f4f4f": "dark slate gray", "32cd32": "lime green", "3cb371": "medium sea green",
-    "40e0d0": "turquoise", "4169e1": "royal blue", "4682b4": "steel blue", "483d8b": "dark slate blue",
-    "48d1cc": "medium turquoise", "4b0082": "indigo", "556b2f": "dark olive green", "5f9ea0": "cadet blue",
-    "6495ed": "cornflower blue", "66cdaa": "medium aquamarine", "696969": "dim gray", "6a5acd": "slate blue",
-    "6b8e23": "olive drab", "708090": "slate gray", "778899": "light slate gray", "7b68ee": "medium slate blue",
-    "7cfc00": "lawn green", "7fff00": "chartreuse", "7fffd4": "aquamarine", "800000": "maroon", "800080": "purple",
-    "808000": "olive", "808080": "gray", "87ceeb": "sky blue", "87cefa": "light sky blue", "8a2be2": "blue-violet",
-    "8b0000": "dark red", "8b008b": "dark magenta", "8b4513": "saddle brown", "8fbc8b": "dark sea green",
-    "90ee90": "light green", "9370db": "medium purple", "9400d3": "dark violet", "9932cc": "dark orchid",
-    "9acd32": "yellow-green", "a0522d": "sienna", "a52a2a": "brown", "add8e6": "light blue",
-    "b0c4de": "light steel blue", "b0e0e6": "powder blue", "b22222": "firebrick", "b8860b": "dark goldenrod",
-    "ba55d3": "medium orchid", "bc8f8f": "rosy brown", "bdb76b": "dark khaki", "c0c0c0": "silver",
-    "cd5c5c": "indian red", "d2691e": "chocolate", "d2b48c": "tan", "d3d3d3": "light gray", "d8bfd8": "thistle",
-    "da70d6": "orchid", "daa520": "goldenrod", "dc143c": "crimson", "dcdcdc": "gainsboro", "dda0dd": "plum",
-    "deb887": "burlywood", "e0ffff": "light cyan", "e6e6fa": "lavender", "e9967a": "dark salmon", "ee82ee": "violet",
-    "f08080": "light coral", "f0e68c": "khaki", "f0f8ff": "alice blue", "f0ffff": "azure", "f4a460": "sandy brown",
-    "f5deb3": "wheat", "f5f5dc": "beige", "f5fffa": "mint cream", "f8f8ff": "ghost white", "fa8072": "salmon",
-    "faebd7": "antique white", "faf0e6": "linen", "fafad2": "light goldenrod yellow", "fdf5e6": "old lace",
-    "ff0000": "red", "ff00ff": "magenta", "ff1493": "deep pink", "ff6347": "tomato", "ff69b4": "hot pink",
-    "ff7f50": "coral", "ff8c00": "dark orange", "ffa07a": "light salmon", "ffa500": "orange", "ffb6c1": "light pink",
-    "ffc0cb": "pink", "ffd700": "gold", "ffdab9": "peach puff", "ffdead": "navajo white", "ffe4b5": "moccasin",
-    "ffe4c4": "bisque", "ffe4e1": "misty rose", "ffebcd": "blanched almond", "ffefd5": "papaya whip",
-    "fff0f5": "lavender blush", "fff5ee": "seashell", "fff8dc": "cornsilk", "fffacd": "lemon chiffon",
-    "fffaf0": "floral white", "fffafa": "snow", "ffff00": "yellow", "ffffe0": "light yellow", "fffff0": "ivory",
-    "ffffff": "white",
-}
-"""Seeded by `scripts/seed_colors.py en` from the ovos-color-parser palette `en-US/dot-net-colors.json`."""
 
 
 @cache
@@ -274,72 +57,7 @@ def _names(file: str) -> frozenset[str]:
     return frozenset(json.loads((files("text2spoken") / "data" / "en" / file).read_text(encoding="utf-8"))["names"])
 
 
-_CODAS = [*"bcdfgklmnprstvxz", "ch", "sh", "th", "ng", "lp", "lb", "lt", "ld", "lk", "lch", "rp", "rb",
-          "rt", "rd", "rk", "rg", "rch", "lf", "lv", "lth", "ls", "lsh", "rf", "rv", "rth", "rs", "rsh",
-          "lm", "ln", "rm", "rn", "rl", "mp", "nt", "nd", "nch", "nk", "mph", "nth", "nz", "ft", "sp",
-          "st", "sk", "pt", "ct", "fth", "pth", "ps", "tz", "dth", "xt", "rst"]
 
-# USPS Publication 28 (July 2006), Appendix C1: the primary name, the common forms and the standard abbreviation of
-# each street suffix. A form that two primary names share (MDW, PKWY), a form that is a whole word (Express), a
-# plural form of a primary name (Tracks) and a form equal to its primary name carry no entry.
-STREET_SUFFIXES = {
-    "allee": "Alley", "ally": "Alley", "aly": "Alley", "anex": "Annex", "annx": "Annex", "anx": "Annex",
-    "arc": "Arcade", "av": "Avenue", "ave": "Avenue", "aven": "Avenue", "avenu": "Avenue", "avn": "Avenue",
-    "avnue": "Avenue", "bayoo": "Bayou", "bch": "Beach", "bg": "Burg", "bgs": "Burgs", "blf": "Bluff",
-    "blfs": "Bluffs", "bluf": "Bluff", "blvd": "Boulevard", "bnd": "Bend", "bot": "Bottom", "bottm": "Bottom",
-    "boul": "Boulevard", "boulv": "Boulevard", "br": "Branch", "brdge": "Bridge", "brg": "Bridge", "brk": "Brook",
-    "brks": "Brooks", "brnch": "Branch", "btm": "Bottom", "byp": "Bypass", "bypa": "Bypass", "bypas": "Bypass",
-    "byps": "Bypass", "byu": "Bayou", "canyn": "Canyon", "causway": "Causeway", "cen": "Center", "cent": "Center",
-    "centr": "Center", "centre": "Center", "cir": "Circle", "circ": "Circle", "circl": "Circle", "cirs": "Circles",
-    "clb": "Club", "clf": "Cliff", "clfs": "Cliffs", "cmn": "Common", "cmns": "Commons", "cmp": "Camp",
-    "cnter": "Center", "cntr": "Center", "cnyn": "Canyon", "cor": "Corner", "cors": "Corners", "cp": "Camp",
-    "cpe": "Cape", "crcl": "Circle", "crcle": "Circle", "cres": "Crescent", "crk": "Creek", "crse": "Course",
-    "crsent": "Crescent", "crsnt": "Crescent", "crssng": "Crossing", "crst": "Crest", "cswy": "Causeway",
-    "ct": "Court", "ctr": "Center", "ctrs": "Centers", "cts": "Courts", "curv": "Curve", "cv": "Cove", "cvs": "Coves",
-    "cyn": "Canyon", "div": "Divide", "dl": "Dale", "dm": "Dam", "dr": "Drive", "driv": "Drive", "drs": "Drives",
-    "drv": "Drive", "dv": "Divide", "dvd": "Divide", "est": "Estate", "ests": "Estates", "exp": "Expressway",
-    "expr": "Expressway", "expw": "Expressway", "expy": "Expressway", "ext": "Extension", "extn": "Extension",
-    "extnsn": "Extension", "exts": "Extensions", "fld": "Field", "flds": "Fields", "fls": "Falls", "flt": "Flat",
-    "flts": "Flats", "forg": "Forge", "frd": "Ford", "frds": "Fords", "freewy": "Freeway", "frg": "Forge",
-    "frgs": "Forges", "frk": "Fork", "frks": "Forks", "frry": "Ferry", "frst": "Forest", "frt": "Fort",
-    "frway": "Freeway", "frwy": "Freeway", "fry": "Ferry", "ft": "Fort", "fwy": "Freeway", "gardn": "Garden",
-    "gatewy": "Gateway", "gatway": "Gateway", "gdn": "Garden", "gdns": "Gardens", "gln": "Glen", "glns": "Glens",
-    "grden": "Garden", "grdn": "Garden", "grdns": "Gardens", "grn": "Green", "grns": "Greens", "grov": "Grove",
-    "grv": "Grove", "grvs": "Groves", "gtway": "Gateway", "gtwy": "Gateway", "harb": "Harbor", "harbr": "Harbor",
-    "hbr": "Harbor", "hbrs": "Harbors", "highwy": "Highway", "hiway": "Highway", "hiwy": "Highway", "hl": "Hill",
-    "hllw": "Hollow", "hls": "Hills", "holw": "Hollow", "holws": "Hollow", "hrbor": "Harbor", "ht": "Heights",
-    "hts": "Heights", "hvn": "Haven", "hway": "Highway", "hwy": "Highway", "inlt": "Inlet", "is": "Island",
-    "islnd": "Island", "islnds": "Islands", "iss": "Islands", "jct": "Junction", "jction": "Junction",
-    "jctn": "Junction", "jctns": "Junctions", "jcts": "Junctions", "junctn": "Junction", "juncton": "Junction",
-    "knl": "Knoll", "knls": "Knolls", "knol": "Knoll", "ky": "Key", "kys": "Keys", "lck": "Lock", "lcks": "Locks",
-    "ldg": "Lodge", "ldge": "Lodge", "lf": "Loaf", "lgt": "Light", "lgts": "Lights", "lk": "Lake", "lks": "Lakes",
-    "ln": "Lane", "lndg": "Landing", "lndng": "Landing", "lodg": "Lodge", "mdws": "Meadows", "medows": "Meadows",
-    "missn": "Mission", "ml": "Mill", "mls": "Mills", "mnr": "Manor", "mnrs": "Manors", "mnt": "Mount",
-    "mntain": "Mountain", "mntn": "Mountain", "mntns": "Mountains", "mountin": "Mountain", "msn": "Mission",
-    "mssn": "Mission", "mt": "Mount", "mtin": "Mountain", "mtn": "Mountain", "mtns": "Mountains", "mtwy": "Motorway",
-    "nck": "Neck", "opas": "Overpass", "orch": "Orchard", "orchrd": "Orchard", "ovl": "Oval", "parkwy": "Parkway",
-    "pkway": "Parkway", "pkwys": "Parkways", "pky": "Parkway", "pl": "Place", "pln": "Plain", "plns": "Plains",
-    "plz": "Plaza", "plza": "Plaza", "pne": "Pine", "pnes": "Pines", "pr": "Prairie", "prk": "Park", "prr": "Prairie",
-    "prt": "Port", "prts": "Ports", "psge": "Passage", "pt": "Point", "pts": "Points", "rad": "Radial",
-    "radiel": "Radial", "radl": "Radial", "ranches": "Ranch", "rd": "Road", "rdg": "Ridge", "rdge": "Ridge",
-    "rdgs": "Ridges", "rds": "Roads", "riv": "River", "rivr": "River", "rnch": "Ranch", "rnchs": "Ranch",
-    "rpd": "Rapid", "rpds": "Rapids", "rst": "Rest", "rte": "Route", "rvr": "River", "shl": "Shoal", "shls": "Shoals",
-    "shoar": "Shore", "shoars": "Shores", "shr": "Shore", "shrs": "Shores", "skwy": "Skyway", "smt": "Summit",
-    "spg": "Spring", "spgs": "Springs", "spng": "Spring", "spngs": "Springs", "sprng": "Spring", "sprngs": "Springs",
-    "sq": "Square", "sqr": "Square", "sqre": "Square", "sqrs": "Squares", "sqs": "Squares", "squ": "Square",
-    "st": "Street", "sta": "Station", "statn": "Station", "stn": "Station", "str": "Street", "stra": "Stravenue",
-    "strav": "Stravenue", "straven": "Stravenue", "stravn": "Stravenue", "streme": "Stream", "strm": "Stream",
-    "strt": "Street", "strvn": "Stravenue", "strvnue": "Stravenue", "sts": "Streets", "sumit": "Summit",
-    "sumitt": "Summit", "ter": "Terrace", "terr": "Terrace", "tpke": "Turnpike", "trak": "Track", "trce": "Trace",
-    "trfy": "Trafficway", "trk": "Track", "trks": "Track", "trl": "Trail", "trlr": "Trailer", "trlrs": "Trailer",
-    "trls": "Trail", "trnpk": "Turnpike", "trwy": "Throughway", "tunel": "Tunnel", "tunl": "Tunnel",
-    "tunls": "Tunnel", "tunnl": "Tunnel", "turnpk": "Turnpike", "un": "Union", "uns": "Unions", "upas": "Underpass",
-    "vally": "Valley", "vdct": "Viaduct", "via": "Viaduct", "viadct": "Viaduct", "vill": "Village",
-    "villag": "Village", "villg": "Village", "villiage": "Village", "vis": "Vista", "vist": "Vista", "vl": "Ville",
-    "vlg": "Village", "vlgs": "Villages", "vlly": "Valley", "vly": "Valley", "vlys": "Valleys", "vst": "Vista",
-    "vsta": "Vista", "vw": "View", "vws": "Views", "wl": "Well", "wls": "Wells", "wy": "Way", "xing": "Crossing",
-    "xrd": "Crossroad", "xrds": "Crossroads",
-}
 
 # USPS Publication 28, Appendix B, "Geographic Directional".
 DIRECTIONALS = {"n": "North", "e": "East", "s": "South", "w": "West", "ne": "Northeast", "se": "Southeast",
@@ -349,12 +67,6 @@ DIRECTIONALS = {"n": "North", "e": "East", "s": "South", "w": "West", "ne": "Nor
 SECONDARY_UNITS = {"apt": "Apartment", "bldg": "Building", "dept": "Department", "fl": "Floor", "hngr": "Hanger",
                    "rm": "Room", "spc": "Space", "ste": "Suite", "trlr": "Trailer"}
 
-# USPS Publication 28, Appendix B, "Two-Letter State and Possession Abbreviations", with the military "states".
-STATE_CODES = (
-    "AL", "AK", "AS", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "GU", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
-    "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "MP", "OH", "OK",
-    "OR", "PW", "PA", "PR", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VI", "VA", "WA", "WV", "WI", "WY", "AE", "AP", "AA",
-)
 
 
 DATA = freeze({
@@ -378,11 +90,7 @@ DATA = freeze({
     "time_words": ["at", "from", "until", "till", "since", "before", "after", "around"],
     "year_words": ["in", "since", "until", "till", "during", "circa", "year"],
     "year_links": ["and", "or", "to"],
-    "function_words": ["a", "an", "the", "and", "or", "but", "so", "then", "to", "in", "on", "at", "by",
-                       "for", "from", "with", "as", "after", "before", "until", "since", "when", "while", "where",
-                       "he", "she", "it", "we", "they", "you", "me", "us", "his", "her", "its", "our", "their", "this",
-                       "that", "there", "was", "were", "is", "are", "had", "has", "have", "many", "some", "all",
-                       "now", "immediately", "today", "tonight"],
+    "function_words": FUNCTION_WORDS,
     "day_periods": {"am": ["am", "a.m.", "AM", "A.M."], "pm": ["pm", "p.m.", "PM", "P.M."]},
     "spoken_periods": {"am": "AM", "pm": "PM"},
     "minute_phrases": {"0": "{hour} o'clock", "15": "quarter past {hour}", "30": "half past {hour}",
@@ -435,31 +143,12 @@ DATA = freeze({
     "electronic_schemes": {"http": "drop", "https": "drop", "ftp": "read"},
     "electronic_tlds": ["com", "org", "net", "edu", "gov", "uk"],
     "letter_vowels": ["a", "e", "i", "o", "u", "y", "aw", "ew", "ow"],
-    "letter_onsets": [*"bcdfghjklmnprstvwyz", "ch", "sh", "th", "ph", "wh", "qu", "pl", "bl", "cl", "gl", "pr", "br",
-                      "tr", "dr", "cr", "gr", "tw", "dw", "fl", "sl", "fr", "thr", "shr", "sw", "thw", "sp", "st",
-                      "sk", "sm", "sn", "sph", "spl", "sc", "scl", "spr", "str", "scr", "squ"],
+    "letter_onsets": LETTER_ONSETS,
     "letter_codas": [*_CODAS, *(coda + "s" for coda in _CODAS if not coda.endswith(("s", "z", "x", "sh", "ch")))],
     "regnal_titles": ["King", "Queen", "Pope", "Prince", "Princess", "Saint", "Emperor", "Empress", "Tsar", "Tsarina",
                       "king", "queen", "pope", "prince", "princess", "saint", "emperor", "empress", "tsar", "tsarina"],
     "apposition_marks": [",", "(", "[", '"', "“", "‘", "'", "«", ")", "]", "”", "’", "»"],
-    "regnal_names": ["Abdullah", "Adrian", "Agapetus", "Albert", "Alexander", "Alexios", "Alfonso", "Amadeo",
-                    "Amenhotep", "Anastasius", "Andronikos", "Artaxerxes", "Baldwin", "Basil", "Bela", "Béla",
-                    "Benedict", "Boniface", "Callixtus", "Carl", "Carloman", "Carlos", "Catherine", "Celestine",
-                    "Ceolwulf", "Charibert", "Charles", "Childebert", "Childeric", "Chilperic", "Chlothar", "Christian",
-                    "Clement", "Cleomenes", "Clovis", "Conrad", "Constans", "Constantine", "Constantius", "Dagobert",
-                    "Damasus", "Darius", "David", "Donald", "Duncan", "Edmund", "Edward", "Elizabeth", "Eugene",
-                    "Felipe", "Felix", "Ferdinand", "Fernando", "Francis", "Franz", "Frederick", "Gelasius", "George",
-                    "Gregory", "Gustav", "Hadrian", "Harold", "Henry", "Honorius", "Innocent", "Isaac", "Isabel",
-                    "Isabella", "Ivan", "James", "Jan", "Jayavarman", "João", "John", "Joseph", "Julius", "Justin",
-                    "Justinian", "Karl", "Kenneth", "Kirtivarman", "Konrad", "Ladislaus", "Leo", "Leopold", "Lothair",
-                    "Louis", "Lucius", "Luis", "Malcolm", "Manuel", "Marcellus", "Maria", "Marinus", "Martin", "Mary",
-                    "Matthias", "Maximilian", "Menander", "Michael", "Moctezuma", "Mutesa", "Napoleon",
-                    "Narasimhavarman", "Nicholas", "Nikephoros", "Otto", "Parakramabahu", "Paschal", "Paul", "Pedro",
-                    "Pelagius", "Peter", "Philip", "Pius", "Richard", "Robert", "Romanos", "Rudolf", "Sergius",
-                    "Siemowit", "Sigebert", "Sigismund", "Sixtus", "Stanisław", "Stephen", "Sylvester", "Tehaapapa",
-                    "Theodore", "Theodosius", "Theudebert", "Theuderic", "Tiberius", "Tigranes", "Tiridates", "Tvrtko",
-                    "Tzath", "Urban", "Valentinian", "Victor", "Vikramaditya", "Vladimir", "Władysław", "Welf",
-                    "Wilhelm", "William"],
+    "regnal_names": REGNAL_NAMES,
     "roman_words": ["CC", "CD", "CDI", "CDL", "CI", "CL", "CM", "CML", "CV", "DC", "DIV", "DL", "MC", "MCI", "MD",
                     "MDC", "MI", "MIX", "ML", "MM", "MV", "MX", "XL"],
     "roman_nouns": ["chapter", "volume", "book", "act", "grade", "episode", "section", "part", "phase", "class",

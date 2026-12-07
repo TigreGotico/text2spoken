@@ -12,10 +12,9 @@ from text2spoken.core.punctuation import punct2words, words2punct
 from text2spoken.core.say_as import SayAs
 from text2spoken.core.spans import Analysis, Features, Span, UnreadRun, render
 from text2spoken.core.tokens import Token, Tokenizer, default_tokenizer
-from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning, InvalidHintError,
-                                InvalidLanguageTagError, InvalidLexiconError, InvalidParameterError,
+from text2spoken.errors import (ArgumentTypeError, HintWarning, InvalidLexiconError, InvalidParameterError,
                                 ParameterNotHonouredWarning, Text2SpokenError, Text2SpokenWarning, TokenizerError,
-                                UndefinedGrammaticalGender, UnreadFormError, UnsupportedParameterError)
+                                UnsupportedParameterError)
 from text2spoken.params import Animacy, Form, FrozenMap, GrammaticalGender, NormalizationParams
 
 __all__ = [
@@ -23,9 +22,8 @@ __all__ = [
     "distributions",
     "Form", "GrammaticalGender", "Animacy", "NormalizationParams", "FrozenMap", "Features", "Span", "UnreadRun", "Analysis",
     "SayAs", "Support", "Token", "Tokenizer", "default_tokenizer",
-    "Text2SpokenError", "ArgumentTypeError", "InvalidParameterError", "InvalidLanguageTagError", "TokenizerError",
-    "InvalidHintError", "UnsupportedParameterError",
-    "InvalidLexiconError", "UndefinedGrammaticalGender", "UnreadFormError", "DeclinedReading", "Text2SpokenWarning",
+    "Text2SpokenError", "ArgumentTypeError", "InvalidParameterError", "TokenizerError",
+    "UnsupportedParameterError", "InvalidLexiconError", "Text2SpokenWarning",
     "ParameterNotHonouredWarning", "HintWarning",
 ]
 

@@ -15,7 +15,7 @@ import pytest
 from tests.conftest import EMOJI_ON, rows
 from tests.known_limits import known_limit
 from tests.test_cldr_currencies_symbols import Files, data, extractor
-from text2spoken import (Form, FrozenMap, InvalidLexiconError, NormalizationParams, UnreadFormError, analyze,
+from text2spoken import (Form, FrozenMap, InvalidLexiconError, NormalizationParams, UnsupportedParameterError, analyze,
                          normalize)
 from text2spoken.core.emoji import emoji_view, sequence_at
 from text2spoken.core.tokens import STAND_IN, is_mark, is_word_char
@@ -227,7 +227,7 @@ def test_an_emoji_that_a_word_joins_on_the_left_stays_as_written(tag, text, para
     assert normalize(text, tag, params) == text
     strict = replace(params or NormalizationParams(), strict=True)
     if "$" in text:
-        with pytest.raises(UnreadFormError) as raised:
+        with pytest.raises(UnsupportedParameterError) as raised:
             normalize(text, tag, strict)
         assert raised.value.unread == ("$51️⃣",)
     else:

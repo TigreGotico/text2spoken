@@ -4,7 +4,7 @@ import importlib.metadata
 
 import pytest
 
-from text2spoken import ArgumentTypeError, InvalidLanguageTagError, distributions, revision
+from text2spoken import ArgumentTypeError, InvalidParameterError, distributions, revision
 
 CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
 
@@ -72,7 +72,7 @@ def test_a_new_version_of_a_listed_distribution_changes_the_revision(monkeypatch
 def test_lang_must_be_a_tag():
     with pytest.raises(ArgumentTypeError):
         revision(5)
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         revision("not a tag")
     with pytest.raises(ArgumentTypeError):
         distributions(5)

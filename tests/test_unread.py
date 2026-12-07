@@ -4,8 +4,8 @@ import unicodedata
 
 import pytest
 
-from text2spoken import (ArgumentTypeError, FrozenMap, InvalidLanguageTagError, NormalizationParams, UnreadFormError,
-                         UnreadRun, normalize, unread)
+from text2spoken import (ArgumentTypeError, FrozenMap, InvalidParameterError, NormalizationParams,
+                         UnsupportedParameterError, UnreadRun, normalize, unread)
 
 LOG_NAME = "text2spoken"
 
@@ -76,14 +76,14 @@ STRICT_INPUTS = [text for text, lang in OFFSET_INPUTS if lang == "it-IT" and unr
 
 @pytest.mark.parametrize("text", STRICT_INPUTS)
 def test_the_runs_are_the_ones_that_strict_mode_reports(text):
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize(text, "it-IT", NormalizationParams(strict=True))
     assert tuple(run.text for run in unread(text, "it-IT")) == raised.value.unread
 
 
 @pytest.mark.parametrize(("text", "lang"), [("Room B12 and 3 cats", "en-US"), ("你好 A4", "zh")])
 def test_the_runs_are_the_ones_that_strict_mode_reports_in_other_languages(text, lang):
-    with pytest.raises(UnreadFormError) as raised:
+    with pytest.raises(UnsupportedParameterError) as raised:
         normalize(text, lang, NormalizationParams(strict=True))
     assert tuple(run.text for run in unread(text, lang)) == raised.value.unread
 
@@ -120,5 +120,5 @@ def test_the_arguments_are_checked_as_normalize_checks_them():
         unread("A4", 3)
     with pytest.raises(ArgumentTypeError):
         unread("A4", "it-IT", {"strict": True})
-    with pytest.raises(InvalidLanguageTagError):
+    with pytest.raises(InvalidParameterError):
         unread("A4", "zzzz-")

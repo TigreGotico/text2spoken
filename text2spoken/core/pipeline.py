@@ -11,14 +11,14 @@ from text2spoken.core.say_as import SayAs
 from text2spoken.core.spans import LOG, Analysis, UnreadRun, classify, find_unread, render
 from text2spoken.core.tokens import (Tokenizer, check_tokens, cut_tokens, default_tokenizer, join_split_words,
                                      protect_blocks)
-from text2spoken.errors import ArgumentTypeError, UnreadFormError, require_type
+from text2spoken.errors import ArgumentTypeError, require_type, unread_form
 from text2spoken.params import SCRIPT_NAMES, FrozenMap, NormalizationParams
 
 
 def analyze(text: str, lang: str, params: NormalizationParams | None = None,
             tokenizer: Tokenizer | None = None, *, say_as: SayAs | None = None) -> Analysis:
     """The spans of the text. With `say_as`, the form that it names reads first (design.md#design-17). When no span of
-    that form reads, the call gives the analysis with no say-as, and logs a warning, or raises `UnreadFormError`
+    that form reads, the call gives the analysis with no say-as, and logs a warning, or raises `UnsupportedParameterError`
     in strict mode."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
@@ -37,7 +37,7 @@ def analyze(text: str, lang: str, params: NormalizationParams | None = None,
     if request.say_as is not None and not request.say_as.read_in(spans, request):
         reason = f"the say-as {request.say_as.value!r} finds no reading in {text!r} for {request.tag}"
         if request.params.strict:
-            raise UnreadFormError((text,), reason)
+            raise unread_form((text,), reason)
         LOG.warning("%s; the text reads as if no say-as were given", reason)
         return analyze(text, lang, params, tokenizer)
     return Analysis(text=text, blocks=blocks, tokens=tokens, spans=spans, request=request)
