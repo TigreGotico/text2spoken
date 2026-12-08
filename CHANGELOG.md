@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a306](https://github.com/TigreGotico/text2spoken/tree/0.0.2a306) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a305...0.0.2a306)
+
+**Merged pull requests:**
+
+- fix\(it\): read 1 before a conjunction by the noun after the next number [\#1146](https://github.com/TigreGotico/text2spoken/pull/1146) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a305](https://github.com/TigreGotico/text2spoken/tree/0.0.2a305) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a304...0.0.2a305)
