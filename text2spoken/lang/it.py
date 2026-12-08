@@ -96,6 +96,8 @@ DATA = freeze({
     "operators": {"+": "più", "−": "meno", "×": "per", "=": "è uguale a"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
     "noun_ordinal_marks": ["°"],
+    "glued_ordinal_suffixes": ["esimo", "esima", "esimi", "esime"],
+    "age_suffixes": ["enne", "enni"],
     "ordinal_nouns": ["anniversario", "anno", "capitolo", "edizione", "giorno", "grado", "piano", "posto", "secolo",
                       "volume"],
     "lo_onsets": ["gli", "gn", "ps", "pn", "x", "z"],
@@ -585,9 +587,14 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
 
 def speak_ordinal(span: Span, context: SpanContext) -> str:
     """The marker gives the gender of the ordinal. After a mark of `noun_ordinal_marks` the ordinal agrees with the
-    noun that follows: "3° piano" reads "terzo piano"."""
+    noun that follows: "3° piano" reads "terzo piano". A glued suffix replaces the `-esimo` of the ordinal, as in
+    "trentanovesima", or follows the cardinal less its last vowel, as in "venticinquenne" (Treccani)."""
     request = context.request
     marker, word = span.fields["marker"], context.after[0] if context.after else ""
+    if marker in request.data["glued_ordinal_suffixes"]:
+        return SPELLER.ordinal(span.fields["digits"], Features(gender=M), request)[:-5] + marker
+    if marker in request.data["age_suffixes"]:
+        return SPELLER.cardinal(span.fields["digits"], Features(), request)[:-1] + marker
     gender = request.data["ordinal_marks"].get(marker) or counted_noun(word, request) or M.value
     return SPELLER.ordinal(span.fields["digits"], Features(gender=GrammaticalGender(gender)), request)
 
@@ -1415,8 +1422,15 @@ class ZeroPadded:
 def ordinal_fits(text: str, number: Number, mark: str, request: Request) -> bool:
     """`1º`, `2ª`: a mark of the `ordinal_marks` table. A mark of `noun_ordinal_marks` makes an ordinal only before
     one space and a noun of `ordinal_nouns`, as in `3° piano` and `21° secolo`: in other places it is the degree sign
-    of an angle or a coordinate, as in `46° nord`."""
+    of an angle or a coordinate, as in `46° nord`. A suffix of `glued_ordinal_suffixes` makes an ordinal from 11 on,
+    as in `26esimo`. A suffix of `age_suffixes` makes an age adjective from 11 to 99, as in `25enne`; a number that
+    ends in 3, as `23enne`, stays as written, because no source gives its form."""
     data = request.data
+    value = bounded_integer(number.integer) or 0
+    if mark in data["glued_ordinal_suffixes"]:
+        return value > 10
+    if mark in data["age_suffixes"]:
+        return 10 < value < 100 and value % 10 != 3
     if mark not in data["noun_ordinal_marks"]:
         return True
     word = "".join(takewhile(str.isalpha, text[number.end + 2:]))
@@ -1433,7 +1447,7 @@ LANGUAGE = LanguageSpec(
                  SHARED["measure"],
                  SHARED["word_measure"], UnitFirstMeasure(stop=True),
                  KeptPair(), PairOperand(), SHARED["expression"], DimensionMark(), GluedDimension(), SHARED["fraction"],
-                 OrdinalMark(accept=ordinal_fits, tables=("ordinal_marks", "noun_ordinal_marks")), SHARED["roman"],
+                 OrdinalMark(accept=ordinal_fits, tables=("ordinal_marks", "noun_ordinal_marks", "glued_ordinal_suffixes", "age_suffixes")), SHARED["roman"],
                  Abbreviation(), LetterCode(), KeptDecimal(name="kept_clock", clock=True),
                  KeptCommaTime(),
                  DotDecimal(), SHARED["decimal"], BeforeWord(), ZeroPadded(), SHARED["cardinal"], SHARED["emoji"], KeptApostrophe(),
