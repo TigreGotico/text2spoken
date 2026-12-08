@@ -511,3 +511,5 @@ it-559	it-IT	measure	Mancano 1-2 settimane.	Mancano uno due settimane.	policy: t
 it-560	it-IT	measure	Un tubo di 2-3 millimetri.	Un tubo di due tre millimetri.	policy: two numbers that a hyphen or an en dash joins with no space, before a word of time or measure and one space, read one after the other, and the word stays as written	unchecked
 it-561	it-IT	measure	Gira di 20-30 gradi.	Gira di venti trenta gradi.	policy: two numbers that a hyphen or an en dash joins with no space, before a word of time or measure and one space, read one after the other, and the word stays as written	unchecked
 it-562	it-IT	none	Ha comprato 2-3 mele.	Ha comprato 2-3 mele.	policy: a range before a word that is no word of time or measure stays as written	unchecked
+it-563	it-IT	ordinal	È arrivata 39esima.	È arrivata trentanovesima.	Treccani Enciclopedia dell'Italiano, numerali, Ordinali: grafie miste come 75esimo, 400esima	unchecked
+it-564	it-IT	ordinal	Un 25enne ha vinto la gara.	Un venticinquenne ha vinto la gara.	Vocabolario Treccani, -enne: quindicenne, ventenne, ventiseènne	unchecked
