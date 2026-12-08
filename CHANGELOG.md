@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a307](https://github.com/TigreGotico/text2spoken/tree/0.0.2a307) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a306...0.0.2a307)
+
+**Merged pull requests:**
+
+- fix\(it\): read a suffix glued to digits as one word [\#1144](https://github.com/TigreGotico/text2spoken/pull/1144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a306](https://github.com/TigreGotico/text2spoken/tree/0.0.2a306) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a305...0.0.2a306)
@@ -343,10 +351,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a263...0.0.2a264)
 
-**Merged pull requests:**
-
-- fix\(it\): read mcg as microgrammi and mL, cL, dL as units [\#1020](https://github.com/TigreGotico/text2spoken/pull/1020) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a263](https://github.com/TigreGotico/text2spoken/tree/0.0.2a263) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a262...0.0.2a263)
@@ -354,10 +358,6 @@
 ## [0.0.2a262](https://github.com/TigreGotico/text2spoken/tree/0.0.2a262) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a261...0.0.2a262)
-
-**Merged pull requests:**
-
-- feat\(it\): letter names, so Italian spells letter by letter [\#1021](https://github.com/TigreGotico/text2spoken/pull/1021) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a261](https://github.com/TigreGotico/text2spoken/tree/0.0.2a261) (2026-12-04)
 
