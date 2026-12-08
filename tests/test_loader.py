@@ -300,12 +300,19 @@ def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag
     assert normalize(text, tag) == expected
 
 
-def test_slovak_reads_decimals_through_rbnf():
-    from text2spoken.core.language import select
-    from text2spoken.core.spellers import RbnfSpeller
+# Slovak reads through the numtag writer `sk`. The words are the CLDR sk.xml rules of unicode-rbnf 2.5.0, read by
+# hand: `-x: mínus →→;`, `x.x: ←← čiarka →→;`, 0 nula, 3 tri, 5 päť, 12 dvanásť.
+SK_DECIMALS = [
+    ("-5", "mínus päť"),
+    ("3,5", "tri čiarka päť"),
+    ("-3,5", "mínus tri čiarka päť"),
+    ("x -12,05 y", "x mínus dvanásť čiarka nula päť y"),
+]
 
-    spellers = select("sk")[1].spellers
-    assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
+
+@pytest.mark.parametrize(("written", "spoken"), SK_DECIMALS)
+def test_slovak_reads_a_minus_and_a_decimal_through_numtag(written, spoken):
+    assert normalize(written, "sk-SK") == spoken
 
 
 # A say-as `cardinal` reads a decimal in the CLDR mark of the locale, as a text with no say-as does. The mark of sw

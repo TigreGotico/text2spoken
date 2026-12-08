@@ -59,6 +59,7 @@ DATES = {
     "id-ID": ("{d} {MMMM} {y}", "November", "Februari", numtag_writer("id-ID")),
     "cy-GB": ("{d} {MMMM} {y}", "Tachwedd", "Chwefror", rule_set("cy-GB", "spellout-cardinal-masculine")),
     "ta-IN": ("{d} {MMMM}, {y}", "நவம்பர்", "பிப்ரவரி", rule_set("ta-IN", "spellout-cardinal")),
+    "sk-SK": ("{d.} {MMMM} {y}", "novembra", "februára", numtag_writer("sk-SK")),
 }
 """Each tag that reads the CLDR `long` date pattern: the pattern as a template, where `{d.}` is the ordinal day of
 `d.`, the November and the February names, and the cardinal of the language, by which the file of the language reads
@@ -71,6 +72,7 @@ reads `y. MMMM d.` with a cardinal year and day (e-nyelv.hu, "március 15.": "Ak
 ORDINAL_DAYS = {
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
     "fi-FI": rule_set("fi-FI", "spellout-ordinal"),
+    "sk-SK": lambda number: spell(str(number), "sk-SK", form="ordinal")[0].text,
 }
 """The ordinal of a day that the pattern writes `d.`, through the ordinal speller of the language."""
 
@@ -101,8 +103,8 @@ Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнад
 "першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
 першого". The rows write the apostrophe as U+02BC, the modifier letter that numtag writes; the source prints U+2019."""
 
-NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "sk-SK"})
-"""Tags with no reading of a say-as date. `is` and `sk` write `d.`, an ordinal day, and have no ordinal. The
+NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN"})
+"""Tags with no reading of a say-as date. `is` writes `d.`, an ordinal day, and has no ordinal. The
 other tags read no numbers."""
 
 FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU", "eu-ES", "el-GR", "ar", "apc",
