@@ -217,7 +217,7 @@ ENTRIES = {
         "roman_names": "Paolo", "roman_ordinal_limit": DELETE,
         "score_words": "a", "label_counted_nouns": "punto", "title_adjectives": "egregia",
         "adverb_verbs": "fa parte", "preposition_units": "secondo", "masculine_determiners": "lo",
-        "kept_day_months": "24/7", "kept_links": "e", "partitive_words": "di", "time_words": "alle",
+        "kept_day_months": "24/7", "kept_links": "e", "pair_links": "e", "partitive_words": "di", "time_words": "alle",
         "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}),
         "time_articles": "alle", "date_words": "il", "of_words": "del", "titles": "Dr.", "feminine_titles": "prof.",
         "feminine_determiners": "la", "possessives": "loro", "abbreviations": "ecc.", "abbreviation_guards": "fig.",
