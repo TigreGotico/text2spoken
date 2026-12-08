@@ -16,6 +16,10 @@ CASES = [
     ("Costa 1 euro e basta.", "Costa un euro e basta."),
     ("Ne ho una e basta.", "Ne ho una e basta."),
     ("Ha tra 1 e 2 follower.", "Ha tra 1 e due follower."),
+    ("Ne ho visto 1 o 2 specie.", "Ne ho visto una o due specie."),
+    ("Ho visto 1 e 2 specie di uccelli.", "Ho visto una e due specie di uccelli."),
+    ("Ci vediamo alle ore 1 e 15.", "Ci vediamo alle ore 1 e quindici."),
+    ("Prendi 1/2 oppure 3/4.", "Prendi 1/2 oppure tre quarti."),
     ("Scegli tra il 1 e il 2 di marzo.", "Scegli tra il 1 e il due di marzo."),
 ]
 

@@ -114,6 +114,7 @@ DATA = freeze({
     "adverb_verbs": ["è", "sono", "era", "erano", "sarà", "saranno", "fa parte", "fanno parte"],
     "preposition_units": ["secondo"],
     "kept_links": ["e", "o", "oppure", "né"],
+    "pair_links": ["e", "o"],
     "partitive_words": {"di": "masculine", "del": "masculine", "dello": "masculine", "dei": "masculine",
                         "degli": "masculine", "della": "feminine", "delle": "feminine", "tra": "masculine",
                         "fra": "masculine"},
@@ -432,17 +433,18 @@ def scale_link(word: str) -> str | None:
 def linked_gender(rest: str, request: Request) -> str | None:
     """The gender of 1 before a word of `kept_links`, with `rest` the text after that word. A number and a noun after
     the link give the gender of the noun, in the singular or a regular plural: `tra 1 e 2 ore` gives feminine. A
-    number before a function word or no word, or no number, gives "", the gender of a 1 with no noun. A number before
+    noun that is also a function word, as "specie", is a noun. A number before another function word or no word, or no
+    number, gives "", the gender of a 1 with no noun. A number before
     another word gives None, because that word may be a noun that the list does not hold."""
     found = re.match(r" (\d+)(?: ([^\W\d_]+)\b)?", rest)
-    if not found or not found[2] or found[2] in function_words():
+    if not found or not found[2]:
         return ""
     word = found[2].lower()
     stems = {"i": [word[:-1] + end for end in "oea"], "e": [word[:-1] + "a"]}.get(word[-1:], [])
     for form in (word, *stems):
         if (gender := counted_noun(form, request)) is not None:
             return gender
-    return None
+    return "" if word in function_words() else None
 
 
 def word_before(text: str, start: int) -> str:
@@ -560,7 +562,7 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     if bounded_integer(fields["numerator"]) == 0:
         raise DeclinedReading("a pair with the numerator 0 counts no part of a whole")
     if (not (after and after[0][:1].isalpha()) and len(context.before) > 1
-            and context.before[-1] in context.request.data["kept_links"] and PAIR.fullmatch(context.before[-2])):
+            and context.before[-1] in context.request.data["pair_links"] and PAIR.fullmatch(context.before[-2])):
         raise DeclinedReading(f"a pair after {context.before[-2]!r} and {context.before[-1]!r} has the same form")
     if not half and after and after[0][:1].isalpha():
         link = re.split(r"(?<=['’])", after[0])[0]
@@ -853,7 +855,8 @@ class BeforeWord:
                 role = "capital"
             elif word in data["kept_links"]:
                 gender = linked_gender(rest, request)
-                if gender is None or word_before(text, number.start).lower() in data["label_determiners"]:
+                before = word_before(text, number.start).lower()
+                if gender is None or before in data["label_determiners"] or before in data["time_words"]:
                     role, keep = "label", True
                 else:
                     role = f"linked_{gender}"
