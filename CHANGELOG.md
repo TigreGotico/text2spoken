@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a309](https://github.com/TigreGotico/text2spoken/tree/0.0.2a309) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a308...0.0.2a309)
+
+**Merged pull requests:**
+
+- fix\(pt\): the double quote after a prime marks seconds, and Apto. before a lowercase word is the adjective [\#1154](https://github.com/TigreGotico/text2spoken/pull/1154) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a308](https://github.com/TigreGotico/text2spoken/tree/0.0.2a308) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a307...0.0.2a308)
@@ -346,10 +354,6 @@
 ## [0.0.2a266](https://github.com/TigreGotico/text2spoken/tree/0.0.2a266) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a265...0.0.2a266)
-
-**Merged pull requests:**
-
-- fix\(ru\): no confident wrong readings of cardinal suffixes, ordinal nouns, units and addresses [\#1024](https://github.com/TigreGotico/text2spoken/pull/1024) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a265](https://github.com/TigreGotico/text2spoken/tree/0.0.2a265) (2026-12-04)
 
