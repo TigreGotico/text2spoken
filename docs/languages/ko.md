@@ -95,4 +95,4 @@ Korean leaves these forms as written:
 | `구간 5 -10` | `ko-KR` | stays as written | A minus after a number can mark a range, so both numbers stay as written. |
 
 ---
-[← Japanese](ja.md) · [Home](../index.md) · [Russian →](ru.md)
+[← Japanese](ja.md) · [Home](../index.md) · [Mirandese →](mwl.md)
