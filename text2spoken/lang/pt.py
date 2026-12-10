@@ -1184,19 +1184,21 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
     return True
 
 
-_FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
-_FLAT_PARTS = frozenset({"fundos"})
+_VERDICT_LABELS = frozenset("resultado situação parecer status laudo conclusão avaliação exame".split())
+_VERDICT_PARTICIPLES = frozenset("considerado considerada declarado declarada julgado julgada".split())
+_TIME_SPANS = frozenset("dias semanas meses anos horas minutos".split())
+_TIME_SPAN_ENDS = frozenset("depois antes após atrás".split())
 
 
 def _is_adjective_apto(previous: str, after: Sequence[str]) -> bool:
-    """Whether `Apto.` at the head of `after` is the adjective and a full stop. It is when its label is a number
-    with no punctuation mark after it and a plural word follows, which the number counts, as in `Apto. 12
-    candidatos aguardam`. A word of `_FLAT_OWNERS` before `Apto.` makes it a flat, as in `no Apto. 45 dias
-    depois`, and a word of `_FLAT_PARTS` is a part of an address."""
-    if len(after) < 3 or previous in _FLAT_OWNERS:
-        return False
-    label, following = after[1], after[2].strip(string.punctuation + "«»“”‘’")
-    return label.isdigit() and following.islower() and following.endswith("s") and following not in _FLAT_PARTS
+    """Whether `Apto.` at the head of `after` is the adjective and a full stop. It is a flat unless a sign of the
+    adjective stands next to it: a word of `_VERDICT_LABELS` and a colon or a word of `_VERDICT_PARTICIPLES`
+    before it, as in `Resultado: Apto. 12 candidatos aguardam`, or a time span that starts a sentence after it,
+    as in `Apto. 3 dias depois voltou`."""
+    if previous in _VERDICT_PARTICIPLES or (previous.endswith(":") and previous[:-1] in _VERDICT_LABELS):
+        return True
+    return len(after) > 3 and after[1].isdigit() and after[2] in _TIME_SPANS \
+        and after[3].strip(string.punctuation) in _TIME_SPAN_ENDS
 
 
 def _closes_quotation(text: str, at: int) -> bool:
@@ -1842,14 +1844,14 @@ class Abbreviation(CoreAbbreviation):
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
-        """`Apto.` before a number and a plural word is the adjective, as in `Apto. 3 dias depois voltou`.
+        """`Apto.` after a verdict word or before a time span is the adjective, as in `Apto. 3 dias depois voltou`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
-            return _is_adjective_apto(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+            return _is_adjective_apto(words[-1].lower() if words else "", text[position:].split(maxsplit=4))
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
