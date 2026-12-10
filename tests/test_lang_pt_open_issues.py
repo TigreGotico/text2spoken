@@ -54,7 +54,7 @@ CASES = [
     pytest.param('Almoçamos as 1:00.', 'pt-PT', 'Almoçamos à uma hora.',
                  id="538-1", marks=known("538", "as before 1:00 keeps a plural article before uma hora")),
     pytest.param('São 1:00.', 'pt-PT', 'É uma hora.',
-                 id="537-1", marks=known("537", "São before 1:00 keeps the plural verb")),
+                 id="537-1"),
     pytest.param('telefone 5,(21) 872 523 454 €', 'pt-PT', 'telefone cinco,dois um oito sete dois cinco dois três quatro cinco quatro €',
                  id="519-1", marks=known("519", "a bracketed area code and a euro sign leave the phone number unread")),
     pytest.param('O Fundo Oxy Capital II visa investir.', 'pt-PT', 'O Fundo Oxy Capital Segundo visa investir.',
