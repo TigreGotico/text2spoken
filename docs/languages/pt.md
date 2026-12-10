@@ -235,7 +235,11 @@ Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the
 
 `extra_units` holds the units that CLDR does not list. Each name joins words that CLDR lists: `Wh` reads `watt-hora`, `mAh` reads `miliampere-hora`, and `kbps`, `Mbps` and `Gbps` read `kilobit`, `megabit` and `gigabit` with `por segundo`. The hour keeps its singular form, as in the CLDR name `quilowatts-hora`, so `50 Wh` reads `cinquenta watts-hora`. No dictionary lists these names, so each one is a ruling that builds on the CLDR names. The symbol `B` stays as written, because CLDR gives it to the Beaufort scale.
 
-A one-letter symbol (`A`, `V` or `W`) reads as a unit after a number, spaced or glued, unless a noun of `unit_letter_labels` stands before the number; the symbol `A` also stays when a capital letter or a digit follows it, because a text in capitals writes the word "a" as `A`. So `Tem 12 V e 3 A.` reads `Tem doze volts e três amperes.`, `nota 5 A` reads `nota cinco A`, and `DE 3 A 5 ANOS` reads `DE três A cinco ANOS`. The symbol `A` also stays when a word of `street_words`, as `rua` or `av.`, stands earlier in the sentence, because it is then a door letter, as in `Rua das Flores, 12 A, Porto.`. A house number with no street word and no label noun before it reads as amperes.
+A one-letter symbol (`A`, `V` or `W`) is also a letter, a label or a word, so it reads as a unit only with evidence. The symbol `W` reads as a unit after a number, spaced or glued. The symbols `A` and `V` read as a unit only when the sentence shows an electrical quantity, which is one of these: the number has a decimal part (`0,5 A`, `3.3 V`); `V` touches the number (`12V`); the sentence holds another number with `W`, `kW`, `MW`, `mW`, `Wh`, `kWh`, `mA`, `mAh`, `Ah`, `VA`, `kVA`, `Hz`, `kHz`, `MHz`, `GHz` or `Ω`; the sentence holds a number with `V` and a number with `A`; or the sentence holds a word of `electric_words`, as `carregador`, `bateria` or `cabo`. A sentence with no such evidence keeps the letter, so `Marque 3 A.` reads `Marque três A.`, and `Tem 12 V e 3 A.` reads `Tem doze volts e três amperes.`
+
+Three guards keep the letter whatever the evidence. A noun of `unit_letter_labels` right before the number (`nota 5 A`, `opção 2 A`, `tamanho 38 A`). A full stop and a letter right after the symbol (`9 A.M.`); a full stop, a space and a capital letter keep the letter too, unless another quantity or a word of `electric_words` shows the unit. For `A` only: a capital letter or a digit after it, because a text in capitals writes the word "a" as `A` (`DE 3 A 5 ANOS`), and a word of `street_words`, as `rua` or `av.`, anywhere in the sentence, because the letter is then a door letter (`Rua das Flores, 12 A, Porto.`).
+
+Known limits: a bare `12 V` with no electrical word, no other quantity and no decimal part stays a letter. A house number such as `12A` stays a letter, because a glued `A` is no evidence.
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
@@ -244,18 +248,21 @@ A one-letter symbol (`A`, `V` or `W`) reads as a unit after a number, spaced or 
 | `A tela tem 15,6 pol.` | `pt-BR` | A tela tem quinze vírgula seis polegadas. | The full stop of `pol.` ends the sentence. |
 | `A TV tem 55".` | `pt-PT` | A TV tem cinquenta e cinco polegadas. | The inch sign. |
 | `DE 3 A 5 ANOS` | `pt-PT` | DE três A cinco ANOS | The symbol `A` stays before a digit. |
+| `Marque 3 A.` | `pt-PT` | Marque três A. | No evidence of an electrical quantity. |
+| `Bateria de 3 A.` | `pt-PT` | Bateria de três amperes. | The word `bateria` is evidence. |
 
 ### Company abbreviations and digit labels
 
 `Lda.` (Portugal) and `Ltda.` (Brazil) read `limitada` in both varieties, and `S.A.` reads by the letter names `ésse á`. `tel.` before a number reads `telefone`. No source in the file gives these readings, so each one is a ruling. These keys keep their full stop as the end of a sentence, as `etc.` does. In pt-BR only, `Apto.` reads `apartamento` before a number or a capital letter, and `Profa.` reads `Professora`. A lowercase `apto.` stays as written, because it is also an adjective.
 
-`2D`, `3D`, `4D`, `3G`, `4G`, `5G`, `4K` and `8K` read the number and the letter name of `letter_names`: `dê`, `gê` and `capa`. A label inside a longer code, as `A3D2`, stays as written.
+`2D`, `3D`, `4D`, `3G`, `4G`, `5G`, `4K` and `8K` read the number and the letter name of the variety: `dê`, `gê` and `capa` in pt-PT, and `cá` for `K` in pt-BR. A label inside a longer code, as `A3D2`, stays as written, and a label before the word `de` is a quantity, so `Junte 5G de açúcar.` stays as written. Known limit: a label reads in any other place, so `O carro custa 4K.` reads `O carro custa quatro capa.`
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
 | `Contrato com a Silva Ltda.` | `pt-PT` | Contrato com a Silva limitada. | The full stop ends the sentence. |
 | `A empresa é uma S.A.` | `pt-BR` | A empresa é uma ésse á. | The letter names. |
 | `Um ecrã 4K com 5G.` | `pt-PT` | Um ecrã quatro capa com cinco gê. | Digit labels. |
+| `Um ecrã 4K com 5G.` | `pt-BR` | Um ecrã quatro cá com cinco gê. | The letter `K` in pt-BR. |
 | `Mora no Apto. 12.` | `pt-BR` | Mora no apartamento doze. | Only in pt-BR. |
 
 ### Currencies

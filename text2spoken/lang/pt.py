@@ -146,7 +146,16 @@ DATA = freeze({
                            "cabine", "grupo", "classe", "tipo", "categoria", "nível", "fase", "módulo", "zona",
                            "secção", "seção", "setor", "sector", "vitamina", "série", "voo", "linha", "via", "versão",
                            "modelo", "edifício", "torre", "entrada", "plataforma", "cais", "loja", "banca", "mesa",
-                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto"],
+                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto", "tamanho", "exame", "opção", "resposta",
+                           "respostas", "item"],
+    "electric_words": ["carregador", "carregadores", "bateria", "baterias", "pilha", "pilhas", "fonte", "fontes",
+                       "adaptador", "adaptadores", "transformador", "transformadores", "tensão", "tensões",
+                       "voltagem", "corrente", "correntes", "amperagem", "potência", "potências", "alimentação",
+                       "saída", "saídas", "entrada", "entradas", "tomada", "tomadas", "fusível", "fusíveis",
+                       "disjuntor", "disjuntores", "cabo", "cabos", "motor", "motores", "lâmpada", "lâmpadas",
+                       "led", "leds", "painel", "painéis", "inversor", "inversores", "circuito", "circuitos",
+                       "consumo", "energia", "elétrico", "elétrica", "elétricos", "elétricas", "eletricidade",
+                       "usb", "powerbank", "alternador", "gerador", "geradores", "resistência", "resistências"],
     "street_words": ["rua", "r.", "avenida", "av.", "travessa", "tv.", "praça", "praceta", "estrada",
                      "alameda", "calçada", "beco", "rodovia", "rod.", "viela"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
@@ -172,9 +181,9 @@ DATA = freeze({
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
     "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
-                      "Ltda.": "limitada", "S.A.": "ésse á", "2D": "dois dê", "3D": "três dê", "4D": "quatro dê",
-                      "3G": "três gê", "4G": "quatro gê", "5G": "cinco gê", "4K": "quatro capa",
-                      "8K": "oito capa"},
+                      "Ltda.": "limitada", "S.A.": "ésse á"},
+    "digit_labels": {"2D": "dois dê", "3D": "três dê", "4D": "quatro dê", "3G": "três gê", "4G": "quatro gê",
+                     "5G": "cinco gê", "4K": "quatro capa", "8K": "oito capa"},
     "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A."],
     "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
@@ -235,6 +244,7 @@ VARIETIES = (
         "roman_noun_ordinal_limits": {"artigo": 9},
         "titles": {"Profa.": "Professora"},
         "label_abbreviations": {"Apto.": "apartamento"},
+        "digit_labels": {"4K": "quatro cá", "8K": "oito cá"},
         "colors": {"808080": "cinza"},
         "currencies": {"USD": {"minor": {"one": "centavo", "other": "centavos"}}},
     })),
@@ -745,7 +755,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
                          or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
-    for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {})):
+    for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {}),
+                  data["digit_labels"]):
         if table.get(key) is not None:
             return table[key]
     raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
@@ -1099,24 +1110,58 @@ class Measure(CoreMeasure):
             yield span
 
 
+_SENTENCE_STOP = re.compile(r"([^\s.!?]+)([.!?]+)(?=\s|$)")
+_WORD = re.compile(r"[\w\u00c0-\u00ff]+")
+_OTHER_QUANTITY = re.compile(r"[0-9][0-9.,]*\s?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)(?![A-Za-z\u03a9])")
+_NUMBER_V = re.compile(r"[0-9]\s?V(?![A-Za-z])")
+_NUMBER_A = re.compile(r"[0-9]\s?A(?![A-Za-z])")
+_DECIMAL_END = re.compile(r"[0-9](?:,[0-9]+|\.[0-9]{1,2})\s*$")
+
+
+def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
+    """The sentence around the span. A full stop after an abbreviation of `street_words`, or after one letter other
+    than the symbol itself, ends no sentence."""
+    start, end = 0, len(text)
+    for stop in _SENTENCE_STOP.finditer(text):
+        word = stop[1]
+        ends = (len(word) > 1 and (word + ".").lower() not in street_words) or stop.end(1) == span.end
+        if not ends:
+            continue
+        if stop.end() <= span.start:
+            start = stop.end()
+        elif stop.start(2) >= span.end:
+            end = stop.start(2)
+            break
+    return text[start:end]
+
+
 def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> bool:
+    """The rule of the one-letter symbols is in docs/languages/pt.md."""
     before = text[:span.start].split()
     if before and before[-1].lower().strip(",;:") in data["unit_letter_labels"]:
         return False
-    after = text[span.end:span.end + 2].lstrip()[:1] if text[span.end:span.end + 1] == " " else ""
-    if unit not in data["single_letter_word_units"]:
+    after = text[span.end:]
+    if after[:1] == "." and after[1:2].isalpha():
+        return False
+    if unit == "W":
         return True
-    return not (after.isupper() or after.isdigit() or _after_street_word(before, data["street_words"]))
-
-
-def _after_street_word(before: list[str], street_words: Sequence[str]) -> bool:
-    """Whether a word of `street_words` stands earlier in the sentence, so that the letter is a door letter."""
-    for word in reversed(before):
-        if word.lower().strip(",;:") in street_words:
-            return True
-        if word[-1] in ".!?":
-            return False
-    return False
+    sentence = _sentence(text, span, data["street_words"])
+    words = [word.lower() for word in _WORD.findall(sentence)]
+    evidence = (_DECIMAL_END.search(text[span.start:span.end - 1]) is not None
+                or (unit == "V" and text[span.end - 2].isdigit())
+                or _OTHER_QUANTITY.search(sentence) is not None
+                or (_NUMBER_V.search(sentence) is not None and _NUMBER_A.search(sentence) is not None)
+                or any(word in data["electric_words"] for word in words))
+    if not evidence:
+        return False
+    if after[:1] == "." and after[1:3].strip()[:1].isupper() and not _OTHER_QUANTITY.search(sentence) \
+            and not any(word in data["electric_words"] for word in words):
+        return False
+    if unit in data["single_letter_word_units"]:
+        following = after[1:2] if after[:1] == " " else ""
+        return not (following.isupper() or following.isdigit()
+                    or any(word.lower().strip(",;:") in data["street_words"] for word in sentence.split()))
+    return True
 
 
 def _closes_quotation(text: str, at: int) -> bool:
@@ -1764,7 +1809,9 @@ class Abbreviation(CoreAbbreviation):
     def refuses(self, text: str, position: int, table: str, data) -> bool:
         """`D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
-        vantagens`, because no name follows."""
+        vantagens`, because no name follows. A digit label before `de`, as in `5G de açúcar`, is a quantity."""
+        if table == "digit_labels":
+            return text[position + 2:].lower().startswith(" de ")
         if table != "honorific_before_name":
             return False
         head = text[:position]
@@ -1778,6 +1825,7 @@ class Abbreviation(CoreAbbreviation):
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
                 ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
+                ("digit_labels", data["digit_labels"], lambda _: True),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 

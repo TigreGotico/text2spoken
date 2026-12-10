@@ -116,7 +116,7 @@ PT_ENTRIES = {
     "scales": "milhões",
     "percent": "word",
     "unit_symbols": "kg", "unit_aliases": "pol", "extra_units": "Wh", "single_letter_units": "A",
-    "single_letter_word_units": "A", "unit_letter_labels": "nota", "street_words": "rua", "line_power_symbols": "m", "phone_words": "ligue", "short_codes": "112", "list_links": "ou",
+    "single_letter_word_units": "A", "unit_letter_labels": "opção", "street_words": "rua", "electric_words": "carregador", "digit_labels": "4K", "line_power_symbols": "m", "phone_words": "ligue", "short_codes": "112", "list_links": "ou",
     "phone_unit_shapes": "[29][0-9]{2} [0-9]{3} [0-9]{3}", "phone_kept_shapes": "[1-9][0-9]{0,2}(?: [0-9]{3})+",
     "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})", "function_words": "agora",
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
@@ -338,7 +338,7 @@ def test_dropping_a_symbol_hides_it_from_the_unread_check(monkeypatch):
 PT = import_module("text2spoken.lang.pt").LANGUAGE
 PT_VARIETY_ENTRIES = {("pt-PT", "electronic_symbols"): "_", ("pt-BR", "electronic_symbols"): "#",
                       ("pt-PT", "letter_names"): "w", ("pt-BR", "letter_names"): "w",
-                      ("pt-BR", "titles"): "Profa.", ("pt-BR", "label_abbreviations"): "Apto."}
+                      ("pt-BR", "titles"): "Profa.", ("pt-BR", "label_abbreviations"): "Apto.", ("pt-BR", "digit_labels"): "4K"}
 """One entry of each address table that a Portuguese variety holds."""
 
 
