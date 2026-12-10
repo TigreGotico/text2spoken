@@ -83,6 +83,7 @@ DATA = freeze({
     "plural_time_verbs": {"são": "é"},
     "singular_time_verbs": {"é": "são"},
     "time_verb_adverbs": ["já", "agora", "ainda"],
+    "plural_verb_openers": ["já", "agora", "ainda", "não", "hoje", "então", "que"],
     "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
                            "sai"],
     "time_suffixes": ["h"],
@@ -873,8 +874,9 @@ class Clock(TimeClock):
                 continue
             if hour_word:
                 fields = span.fields
-                one_hour = fields["minute"] == 0 and day_hour(fields["hour"], fields["period"]) == 1
-                if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or one_hour):
+                hour_unit = fields["minute"] == 0 and not fields["second"] \
+                    and (fields["suffix"] or day_hour(fields["hour"], fields["period"]) not in (0, 12))
+                if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or hour_unit):
                     span = replace(span, end=words[after].end)
                 elif words[after].text.lower() == "horas":
                     span = replace(span, end=words[after].end, fields=FrozenMap({**fields, "suffix": "horas"}))
@@ -898,7 +900,7 @@ class Clock(TimeClock):
             if plural and hour == 1:  # the verb agrees with "uma", which is singular (Ciberdúvidas 37265)
                 previous = words[index - 2] if index > 1 else None
                 if previous is not None and text[previous.end:word.start].isspace() \
-                        and previous.text.lower() not in request.data["time_verb_adverbs"]:
+                        and previous.text.lower() not in request.data["plural_verb_openers"]:
                     out.append(span)  # a subject before the verb: the verb agrees with it
                     continue
                 out.append(replace(span, start=word.start,
@@ -925,7 +927,7 @@ class Clock(TimeClock):
             free = len(edge) < 2 or edge[0].isspace() or edge[1].isspace()
             needed = request.data["time_article_prepositions"].get(word.text.lower())
             previous = words[index - 2] if index > 1 else None
-            governed = needed is None or (previous is not None and previous.text.lower() in needed
+            governed = needed is None or hour == 1 or (previous is not None and previous.text.lower() in needed
                                           and text[previous.end:word.start].isspace())
             if free and governed and text[word.end:span.start].isspace():
                 out.append(replace(span, start=word.start,
