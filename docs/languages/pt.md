@@ -247,13 +247,14 @@ Known limits: a bare `12 V` with no electrical word, no other quantity and no de
 | `A bateria é de 5000 mAh.` | `pt-PT` | A bateria é de cinco mil miliamperes-hora. | `extra_units`. |
 | `A tela tem 15,6 pol.` | `pt-BR` | A tela tem quinze vírgula seis polegadas. | The full stop of `pol.` ends the sentence. |
 | `A TV tem 55".` | `pt-PT` | A TV tem cinquenta e cinco polegadas. | The inch sign. |
+| `Um tempo de 1' 30".` | `pt-PT` | Um tempo de um' trinta". | After a number with a prime, the sign stays: it can mark seconds, and the library cannot tell them from feet and inches. |
 | `DE 3 A 5 ANOS` | `pt-PT` | DE três A cinco ANOS | The symbol `A` stays before a digit. |
 | `Marque 3 A.` | `pt-PT` | Marque três A. | No evidence of an electrical quantity. |
 | `Bateria de 3 A.` | `pt-PT` | Bateria de três amperes. | The word `bateria` is evidence. |
 
 ### Company abbreviations and digit labels
 
-`Lda.` (Portugal) and `Ltda.` (Brazil) read `limitada` in both varieties, and `S.A.` reads by the letter names `ésse á`. `tel.` before a number reads `telefone`. No source in the file gives these readings, so each one is a ruling. These keys keep their full stop as the end of a sentence, as `etc.` does. In pt-BR only, `Apto.` reads `apartamento` before a number or a capital letter, and `Profa.` reads `Professora`. A lowercase `apto.` stays as written, because it is also an adjective.
+`Lda.` (Portugal) and `Ltda.` (Brazil) read `limitada` in both varieties, and `S.A.` reads by the letter names `ésse á`. `tel.` before a number reads `telefone`. No source in the file gives these readings, so each one is a ruling. These keys keep their full stop as the end of a sentence, as `etc.` does. In pt-BR only, `Apto.` reads `apartamento` before a number or a capital letter, and `Profa.` reads `Professora`. A number, `nº`, or one capital letter with or without digits labels a flat: `Apto. 12`, `Apto. B`, `Apto. B2`. So does a word of a listing: `Mobiliado`, `Cobertura`, `Térreo`, `Frente`, `Fundos`, `Duplex`, `Triplex`, `Bloco`, `Torre`, `Edifício`, `Condomínio`, `Reformado` or `Decorado`. `Apto.` before any other capitalised word stays as written, because it is then the adjective and a full stop, as in `Resultado: Apto. Parabéns!` The letter `A`, `O` or `E` before a lowercase word also starts a sentence, as in `Situação: Apto. A carteira será emitida.`, unless `no`, `do`, `ao` or a like word stands before `Apto.` Known limits: the adjective before a number reads as a flat, so `Apto. 12 candidatos aguardam.` reads `apartamento doze candidatos aguardam.`; a flat before a capitalised word that is not in that list, as in the title `Apto. Lindo no Centro`, keeps `Apto.`; and so does the flat `A` before a lowercase word, as in `Rua A, Apto. A fundos`. A lowercase `apto.` stays as written, because it is also an adjective.
 
 `2D`, `3D`, `4D`, `3G`, `4G`, `5G`, `4K` and `8K` read the number and the letter name of the variety: `dê`, `gê` and `capa` in pt-PT, and `cá` for `K` in pt-BR. A label inside a longer code, as `A3D2`, stays as written. Known limit: a label reads in every other place, so `O carro custa 4K.` reads `O carro custa quatro capa.`, and `Junte 5G de açúcar.` reads `cinco gê`.
 
@@ -264,6 +265,7 @@ Known limits: a bare `12 V` with no electrical word, no other quantity and no de
 | `Um ecrã 4K com 5G.` | `pt-PT` | Um ecrã quatro capa com cinco gê. | Digit labels. |
 | `Um ecrã 4K com 5G.` | `pt-BR` | Um ecrã quatro cá com cinco gê. | The letter `K` in pt-BR. |
 | `Mora no Apto. 12.` | `pt-BR` | Mora no apartamento doze. | Only in pt-BR. |
+| `Resultado: Apto. Parabéns!` | `pt-BR` | Resultado: Apto. Parabéns! | The adjective and a full stop. |
 
 ### Currencies
 
