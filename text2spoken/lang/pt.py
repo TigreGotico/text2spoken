@@ -896,6 +896,11 @@ class Clock(TimeClock):
             # Any time in the hour 1 reads "uma", which is singular.
             hour = 1 if day_hour(span.fields["hour"], span.fields["period"]) == 1 else _day_point(span.fields)
             if plural and hour == 1:  # the verb agrees with "uma", which is singular (Ciberdúvidas 37265)
+                previous = words[index - 2] if index > 1 else None
+                if previous is not None and text[previous.end:word.start].isspace() \
+                        and previous.text.lower() not in request.data["time_verb_adverbs"]:
+                    out.append(span)  # a subject before the verb: the verb agrees with it
+                    continue
                 out.append(replace(span, start=word.start,
                                    fields=FrozenMap({**span.fields, "prefix": text[word.start:span.start]})))
                 continue
