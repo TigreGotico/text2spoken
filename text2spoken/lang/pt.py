@@ -144,7 +144,11 @@ DATA = freeze({
     "unit_letter_labels": ["nota", "turma", "bloco", "sala", "página", "pág.", "folha", "quarto", "apartamento",
                            "apto.", "andar", "piso", "lote", "casa", "porta", "número", "n.º", "nº", "fila", "lugar",
                            "cabine", "grupo", "classe", "tipo", "categoria", "nível", "fase", "módulo", "zona",
-                           "secção", "seção", "setor", "sector", "vitamina"],
+                           "secção", "seção", "setor", "sector", "vitamina", "série", "voo", "linha", "via", "versão",
+                           "modelo", "edifício", "torre", "entrada", "plataforma", "cais", "loja", "banca", "mesa",
+                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto"],
+    "street_words": ["rua", "r.", "avenida", "av.", "travessa", "tv.", "largo", "praça", "praceta", "estrada",
+                     "alameda", "calçada", "beco", "rodovia", "rod.", "viela", "quinta", "urbanização", "bairro"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
     "spaced_unit_symbols": ["s"],
@@ -1075,7 +1079,8 @@ class Measure(CoreMeasure):
     """The measures of the core, and a unit of `line_power_symbols` with its exponent on the line right after the
     number, as `80 m2` and `5cm3`, which read as `80 m²` and `5cm³`. A one-letter symbol of `single_letter_units`
     reads after a number unless a noun of `unit_letter_labels` stands before the number, as in `nota 5 A`; a symbol
-    of `single_letter_word_units` also stays when a capital letter or a digit follows it, as in `DE 3 A 5`. The inch
+    of `single_letter_word_units` also stays when a capital letter or a digit follows it, as in `DE 3 A 5`, or a word
+    of `street_words` stands earlier in the sentence, as in `Rua das Flores, 12 A`. The inch
     sign `"` stays when it closes a quotation. A `pol.` that ends a sentence keeps its full stop."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
@@ -1099,7 +1104,19 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
     if before and before[-1].lower().strip(",;:") in data["unit_letter_labels"]:
         return False
     after = text[span.end:span.end + 2].lstrip()[:1] if text[span.end:span.end + 1] == " " else ""
-    return not (unit in data["single_letter_word_units"] and (after.isupper() or after.isdigit()))
+    if unit not in data["single_letter_word_units"]:
+        return True
+    return not (after.isupper() or after.isdigit() or _after_street_word(before, data["street_words"]))
+
+
+def _after_street_word(before: list[str], street_words: Sequence[str]) -> bool:
+    """Whether a word of `street_words` stands earlier in the sentence, so that the letter is a door letter."""
+    for word in reversed(before):
+        if word.lower().strip(",;:") in street_words:
+            return True
+        if word[-1] in ".!?":
+            return False
+    return False
 
 
 def _closes_quotation(text: str, at: int) -> bool:
