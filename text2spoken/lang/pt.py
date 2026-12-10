@@ -1105,7 +1105,7 @@ class Measure(CoreMeasure):
                 continue
             if unit == '"' and _closes_quotation(text, span.end - 1):
                 continue
-            if unit in ('"', "\u2033") and text[:span.start].rstrip().endswith(_PRIMES):
+            if unit in ('"', "\u2033") and _follows_a_primed_number(text[:span.start]):
                 continue
             if unit == "pol." and ((following := text[span.end:].lstrip()[:1]) == "" or following.isupper()):
                 span = replace(span, trail=".")
@@ -1120,6 +1120,13 @@ _OTHER_QUANTITY = re.compile(f"[0-9][0-9.,]*[{_BLANKS}]?(?:kW|MW|mW|Wh|kWh|mAh|m
 _NUMBER_V = re.compile(f"[0-9][{_BLANKS}]?V(?:[^A-Za-z]|$)")
 _NUMBER_A = re.compile(f"[0-9][{_BLANKS}]?A(?:[^A-Za-z]|$)")
 _DECIMAL_END = re.compile(f"[0-9](?:,[0-9]+|[.][0-9]{{1,2}})[{_BLANKS}]*$")
+
+
+def _follows_a_primed_number(head: str) -> bool:
+    """Whether `head` ends in a digit and a prime, as `15'` does. A closing quotation mark after a letter is no
+    prime."""
+    head = head.rstrip()
+    return head.endswith(_PRIMES) and head[:-1].rstrip()[-1:].isdigit()
 
 
 def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
@@ -1178,17 +1185,18 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
 
 
 _FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
+_FLAT_PARTS = frozenset({"fundos"})
 
 
 def _is_adjective_apto(previous: str, after: Sequence[str]) -> bool:
-    """Whether `Apto.` at the head of `after` is the adjective and a full stop: a lowercase word follows its label,
-    the label has no punctuation mark after it, and no word of `_FLAT_OWNERS` with a number makes it a flat, as it
-    does in `no Apto. 45 do bloco 2`."""
-    if len(after) < 3:
+    """Whether `Apto.` at the head of `after` is the adjective and a full stop. It is when its label is a number
+    with no punctuation mark after it and a plural word follows, which the number counts, as in `Apto. 12
+    candidatos aguardam`. A word of `_FLAT_OWNERS` before `Apto.` makes it a flat, as in `no Apto. 45 dias
+    depois`, and a word of `_FLAT_PARTS` is a part of an address."""
+    if len(after) < 3 or previous in _FLAT_OWNERS:
         return False
-    label, following = after[1], after[2].lstrip(string.punctuation + "«“‘")
-    owned = previous in _FLAT_OWNERS and label[:1].isdigit()
-    return following[:1].islower() and label[-1:].isalnum() and not owned
+    label, following = after[1], after[2].strip(string.punctuation + "«»“”‘’")
+    return label.isdigit() and following.islower() and following.endswith("s") and following not in _FLAT_PARTS
 
 
 def _closes_quotation(text: str, at: int) -> bool:
@@ -1834,7 +1842,7 @@ class Abbreviation(CoreAbbreviation):
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
-        """`Apto.` before a label and a lowercase word is the adjective, as in `Apto. 3 dias depois voltou`.
+        """`Apto.` before a number and a plural word is the adjective, as in `Apto. 3 dias depois voltou`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows."""
