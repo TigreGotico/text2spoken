@@ -80,7 +80,7 @@ DATA = freeze({
     "point_one_words": ["à"],
     "point_article_prepositions": {"as": ["até", "desde", "após", "para", "entre"]},
     "amount_words": ["vezes", "valores", "pp.", "p.p."],
-    "plural_time_verbs": ["são"],
+    "plural_time_verbs": {"são": "é"},
     "singular_time_verbs": {"é": "são"},
     "time_verb_adverbs": ["já", "agora", "ainda"],
     "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
@@ -645,6 +645,10 @@ def speak_time(span: Span, context: SpanContext) -> str:
     if verb.lower() in request.data["article_time_verbs"]:
         contracted = hour == 1 or _day_point(fields) is not None
         return prefix + (request.data["time_contractions"]["às"][str(hour)] if contracted else "às") + " " + reading
+    singular = request.data["plural_time_verbs"].get(verb.lower())
+    if singular is not None:
+        singular = singular.capitalize() if verb[0].isupper() else singular
+        return singular + prefix[len(verb):] + reading
     plural = request.data["singular_time_verbs"].get(verb.lower())
     if plural is not None:
         if hour != 1 and _day_point(fields) is None:
@@ -891,6 +895,15 @@ class Clock(TimeClock):
                 continue
             # Any time in the hour 1 reads "uma", which is singular.
             hour = 1 if day_hour(span.fields["hour"], span.fields["period"]) == 1 else _day_point(span.fields)
+            if plural and hour == 1:  # the verb agrees with "uma", which is singular (Ciberdúvidas 37265)
+                previous = words[index - 2] if index > 1 else None
+                if previous is not None and text[previous.end:word.start].isspace() \
+                        and previous.text.lower() not in request.data["time_verb_adverbs"]:
+                    out.append(span)  # a subject before the verb: the verb agrees with it
+                    continue
+                out.append(replace(span, start=word.start,
+                                   fields=FrozenMap({**span.fields, "prefix": text[word.start:span.start]})))
+                continue
             if hour is None:
                 out.append(span)
                 continue
