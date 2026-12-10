@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a308](https://github.com/TigreGotico/text2spoken/tree/0.0.2a308) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a307...0.0.2a308)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a unit symbol after a spaced number, company abbreviations and digit labels [\#1152](https://github.com/TigreGotico/text2spoken/pull/1152) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a307](https://github.com/TigreGotico/text2spoken/tree/0.0.2a307) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a306...0.0.2a307)
