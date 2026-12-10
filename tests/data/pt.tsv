@@ -1382,3 +1382,5 @@ pt-2501	pt-BR	measure	A TV 'Pro 2' 55" é barata.	A TV 'Pro dois' cinquenta e ci
 pt-2502	pt-BR	abbreviation	Comprei o Apto. 12 anos atrás.	Comprei o apartamento doze anos atrás.	policy: Apto. labels a flat before a number, or before one capital letter with or without digits	unchecked
 pt-2503	pt-BR	abbreviation	Mora no Apto. B2.	Mora no apartamento B2.	policy: Apto. labels a flat before a number, or before one capital letter with or without digits	unchecked
 pt-2504	pt-BR	abbreviation	Mora no Apto. Nº 5.	Mora no apartamento Nº cinco.	policy: Apto. labels a flat before Nº and a number	unchecked
+pt-2505	pt-BR	measure	A TV ‘Pro 2’ 55" é barata.	A TV ‘Pro dois’ cinquenta e cinco polegadas é barata.	policy: a mark that closes a quotation is no prime, so the sign after the next number is the inch mark	unchecked
+pt-2506	pt-BR	abbreviation	Vendo Apto. Mobiliado no Centro.	Vendo apartamento Mobiliado no Centro.	policy: Apto. labels a flat before a capitalised word of a listing, as Mobiliado, Cobertura or Térreo	unchecked

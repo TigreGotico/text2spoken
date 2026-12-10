@@ -1186,17 +1186,19 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
 
 
 _FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
+_FLAT_WORDS = frozenset("""mobiliado cobertura térreo frente fundos duplex triplex bloco torre edifício condomínio
+    reformado decorado""".split())
 
 
 def _labels_a_flat(previous: str, after: Sequence[str]) -> bool:
     """Whether the word after `Apto.`, the head of `after`, labels a flat: a number, `nº`, or one capital letter
-    with or without digits, as `12`, `B` and `B2`. Any other capitalised word starts a sentence after the
-    adjective `Apto.`, and so does `A`, `O` or `E` before a lowercase word, as in `Apto. A prova foi fácil`,
-    unless a word of `_FLAT_OWNERS` stands before `Apto.`."""
+    with or without digits, as `12`, `B` and `B2`, or a word of `_FLAT_WORDS`, as in the title `Apto. Mobiliado`.
+    Any other capitalised word starts a sentence after the adjective `Apto.`, and so does `A`, `O` or `E` before
+    a lowercase word, as in `Apto. A prova foi fácil`, unless a word of `_FLAT_OWNERS` stands before `Apto.`."""
     if len(after) < 2:
         return False
     label = after[1].strip(string.punctuation + "«»“”‘’")
-    if label[:1].isdigit() or label.lower() in ("nº", "n.º"):
+    if label[:1].isdigit() or label.lower() in ("nº", "n.º") or label.lower() in _FLAT_WORDS:
         return True
     if not (label[:1].isupper() and (len(label) == 1 or label[1:].isdigit())):
         return False
