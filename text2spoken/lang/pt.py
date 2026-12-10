@@ -1109,11 +1109,13 @@ class Measure(CoreMeasure):
             yield span
 
 
-_SENTENCE_STOP = re.compile(r"([^\s.!?]+)([.!?]+)(?=\s|$)")
-_OTHER_QUANTITY = re.compile(r"[0-9][0-9.,]*\s?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)(?![A-Za-z\u03a9])")
-_NUMBER_V = re.compile(r"[0-9]\s?V(?![A-Za-z])")
-_NUMBER_A = re.compile(r"[0-9]\s?A(?![A-Za-z])")
-_DECIMAL_END = re.compile(r"[0-9](?:,[0-9]+|\.[0-9]{1,2})\s*$")
+_BLANKS = " \t\n\r\u00a0\u2009\u202f"
+_SENTENCE_STOP = re.compile(f"([^{_BLANKS}.!?]+)([.!?]+)(?:[{_BLANKS}]|$)")
+_OTHER_QUANTITY = re.compile(f"[0-9][0-9.,]*[{_BLANKS}]?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)"
+                             "(?:[^A-Za-z\u03a9]|$)")
+_NUMBER_V = re.compile(f"[0-9][{_BLANKS}]?V(?:[^A-Za-z]|$)")
+_NUMBER_A = re.compile(f"[0-9][{_BLANKS}]?A(?:[^A-Za-z]|$)")
+_DECIMAL_END = re.compile(f"[0-9](?:,[0-9]+|[.][0-9]{{1,2}})[{_BLANKS}]*$")
 
 
 def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
@@ -1125,8 +1127,8 @@ def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
         ends = (len(word) > 1 and (word + ".").lower() not in street_words) or stop.end(1) == span.end
         if not ends:
             continue
-        if stop.end() <= span.start:
-            start = stop.end()
+        if stop.end(2) <= span.start:
+            start = stop.end(2)
         elif stop.start(2) >= span.end:
             end = stop.start(2)
             break
