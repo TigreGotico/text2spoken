@@ -51,7 +51,7 @@ One leader language has no language file. `mwr` reads `cardinal`, `decimal`, `le
 One row for each leader tag, then one row for each other language file. The Forms column lists the forms that `supports(tag).forms` gives, with their number. The row columns come from `tests/data/<code>.tsv` and count the whole file of the tag: a row is a policy row when its `source` column is `policy` or starts with `policy:`, a row is silver when its `source` column holds the word `silver`, a row is checked when its `checked_by` column says anything but `unchecked`, and every other row is cited. A policy row pins a decision of the library, not a fact of the language. The column "Rows of the tag" counts the rows that carry the regional tag. Tags with no region, such as `kab`, have no count of their own. A regional tag reads with the data of the file in the File column, so `pt-PT` and `pt-BR` share one file.
 
 <!-- support-table -->
-The 22 files hold 5,633 test rows. 324 rows are policy rows. 113 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 9 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `mwl`, `zh`. 22 of 5,633 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
+The 22 files hold 5,635 test rows. 325 rows are policy rows. 113 rows are silver, in 13 files: `bn`, `da`, `de`, `es`, `eu`, `fr`, `hi`, `it`, `kab`, `nl`, `pt`, `ru`, `tdt`. The other 9 files hold only cited rows: `ar`, `ca`, `el`, `en`, `gl`, `ja`, `ko`, `mwl`, `zh`. 22 of 5,635 rows (0.4 %) have a `checked_by` value other than `unchecked`; every other row says `unchecked`.
 
 | Language | Tag | File | Forms | Rows | Rows of the tag | Cited | Policy | Silver | Checked |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -75,7 +75,7 @@ The 22 files hold 5,633 test rows. 324 rows are policy rows. 113 rows are silver
 | [Galician](languages/gl.md) | `gl` | `gl.tsv` | 11: `abbreviation`, `cardinal`, `decimal`, `emoji`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `symbol` | 117 | - | 117 | 0 | 0 | 0 (0.0 %) |
 | [Japanese](languages/ja.md) | `ja` | `ja.tsv` | 4: `cardinal`, `date`, `decimal`, `lexicon` | 39 | - | 39 | 0 | 0 | 0 (0.0 %) |
 | [Korean](languages/ko.md) | `ko` | `ko.tsv` | 3: `cardinal`, `decimal`, `lexicon` | 60 | - | 60 | 0 | 0 | 0 (0.0 %) |
-| [Mirandese](languages/mwl.md) | `mwl` | `mwl.tsv` | 2: `cardinal`, `lexicon` | 24 | - | 21 | 3 | 0 | 0 (0.0 %) |
+| [Mirandese](languages/mwl.md) | `mwl` | `mwl.tsv` | 2: `cardinal`, `lexicon` | 26 | - | 22 | 4 | 0 | 0 (0.0 %) |
 | [Russian](languages/ru.md) | `ru` | `ru.tsv` | 12: `abbreviation`, `cardinal`, `date`, `decimal`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `time`, `year` | 247 | - | 220 | 24 | 3 | 0 (0.0 %) |
 | [Tetun Dili](languages/tdt.md) | `tdt` | `tdt.tsv` | 7: `date`, `lexicon`, `measure`, `money`, `percent`, `telephone`, `time` | 68 | - | 62 | 0 | 6 | 0 (0.0 %) |
 | [Chinese](languages/zh.md) | `zh` | `zh.tsv` | 11: `cardinal`, `date`, `decimal`, `emoji`, `fraction`, `lexicon`, `measure`, `money`, `ordinal`, `percent`, `year` | 76 | - | 76 | 0 | 0 | 0 (0.0 %) |

@@ -23,10 +23,11 @@ The file reads cardinals and lexicon entries. Only 1, 2 and the hundreds from 20
 | `Ten 1 die.` | `mwl-PT` | Ten un die. |
 | `Ten 21 horas.` | `mwl-PT` | Ten bint'i ũa horas. |
 | `Passórun 22 dies.` | `mwl-PT` | Passórun bint'i dous dies. |
-| `Ten 300 horas.` | `mwl-PT` | Ten trés ciêntas horas. |
-| `Ten 200 dies.` | `mwl-PT` | Ten duziêntos dies. |
+| `Ten 2 dies.` | `mwl-PT` | Ten dous dies. |
 | `Ten 5 horas.` | `mwl-PT` | Ten cinco horas. |
 | `Ten -2 horas.` | `mwl-PT` | Ten menos dues horas. |
+
+The feminine hundreds wait for numtag#765: numtag writes them in two words, and Vasconcellos (1900), vol. 1, p.348 writes one word, «duzientas» and «trezientas». The file does not change the forms of numtag.
 
 ## Gender
 
@@ -76,6 +77,7 @@ The gender of `hora`, `beç`, `delor` and `die` was agreed with the Mirandese ow
 | `Ten 5 € oije.` | `mwl-PT` | stays as written | An amount stays as written, as in a language with no file. |
 | `Ten 20% de ganho.` | `mwl-PT` | stays as written | A percentage stays as written. |
 | `Pesa 5 kg.` | `mwl-PT` | stays as written | A measure stays as written. |
+| `Ten 1 bela hora.` | `mwl-PT` | Ten un bela hora. | The gender comes from the word right after the number only, so a noun after an adjective reads in the masculine. |
 
 ---
 [← Korean](ko.md) · [Home](../index.md) · [Russian →](ru.md)
