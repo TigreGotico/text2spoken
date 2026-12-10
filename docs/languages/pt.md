@@ -255,7 +255,7 @@ Known limits: a bare `12 V` with no electrical word, no other quantity and no de
 
 `Lda.` (Portugal) and `Ltda.` (Brazil) read `limitada` in both varieties, and `S.A.` reads by the letter names `ésse á`. `tel.` before a number reads `telefone`. No source in the file gives these readings, so each one is a ruling. These keys keep their full stop as the end of a sentence, as `etc.` does. In pt-BR only, `Apto.` reads `apartamento` before a number or a capital letter, and `Profa.` reads `Professora`. A lowercase `apto.` stays as written, because it is also an adjective.
 
-`2D`, `3D`, `4D`, `3G`, `4G`, `5G`, `4K` and `8K` read the number and the letter name of the variety: `dê`, `gê` and `capa` in pt-PT, and `cá` for `K` in pt-BR. A label inside a longer code, as `A3D2`, stays as written, and a label before the word `de` is a quantity, so `Junte 5G de açúcar.` stays as written. Known limit: a label reads in any other place, so `O carro custa 4K.` reads `O carro custa quatro capa.`
+`2D`, `3D`, `4D`, `3G`, `4G`, `5G`, `4K` and `8K` read the number and the letter name of the variety: `dê`, `gê` and `capa` in pt-PT, and `cá` for `K` in pt-BR. A label inside a longer code, as `A3D2`, stays as written. Known limit: a label reads in every other place, so `O carro custa 4K.` reads `O carro custa quatro capa.`, and `Junte 5G de açúcar.` reads `cinco gê`.
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |

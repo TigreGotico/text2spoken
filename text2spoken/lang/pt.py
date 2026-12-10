@@ -1809,9 +1809,7 @@ class Abbreviation(CoreAbbreviation):
     def refuses(self, text: str, position: int, table: str, data) -> bool:
         """`D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
-        vantagens`, because no name follows. A digit label before `de`, as in `5G de açúcar`, is a quantity."""
-        if table == "digit_labels":
-            return text[position + 2:].lower().startswith(" de ")
+        vantagens`, because no name follows."""
         if table != "honorific_before_name":
             return False
         head = text[:position]
