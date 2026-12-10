@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.0.2a311](https://github.com/TigreGotico/text2spoken/tree/0.0.2a311) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a310...0.0.2a311)
+
+**Merged pull requests:**
+
+- fix\(gl\): a decimal with a word before it reads coma [\#1159](https://github.com/TigreGotico/text2spoken/pull/1159) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a310](https://github.com/TigreGotico/text2spoken/tree/0.0.2a310) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a309...0.0.2a310)
+
+**Merged pull requests:**
+
+- fix\(pt\): síndrome is feminine, and noun gender exceptions from UD [\#1132](https://github.com/TigreGotico/text2spoken/pull/1132) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a309](https://github.com/TigreGotico/text2spoken/tree/0.0.2a309) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a308...0.0.2a309)
@@ -346,10 +362,6 @@
 ## [0.0.2a267](https://github.com/TigreGotico/text2spoken/tree/0.0.2a267) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a266...0.0.2a267)
-
-**Merged pull requests:**
-
-- feat\(it\): reading options for zero-padded numbers, numeric dates, letter codes and decimal fractions [\#1029](https://github.com/TigreGotico/text2spoken/pull/1029) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a266](https://github.com/TigreGotico/text2spoken/tree/0.0.2a266) (2026-12-04)
 
