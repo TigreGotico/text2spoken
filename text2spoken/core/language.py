@@ -141,7 +141,7 @@ def primary_subtag(tag: str) -> str:
 
 LANGUAGE_MODULES = {
     **{code: code for code in ("ar", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fr", "gl", "hi", "it", "ja",
-                               "kab", "ko", "nl", "pt", "ru", "tdt", "zh")},
+                               "kab", "ko", "mwl", "nl", "pt", "ru", "tdt", "zh")},
     **dict.fromkeys(("aao", "abh", "abv", "acm", "acq", "acw", "acx", "adf", "aeb", "aec", "afb", "apc", "apd", "arb",
                      "arq", "ars", "ary", "arz", "auz", "avl", "ayh", "ayl", "ayn", "ayp", "shu", "ssh"), "ar"),
     "cmn": "zh",

@@ -1,5 +1,6 @@
 {
  "order": [
+  "mwl",
   "ko",
   "ja",
   "el",
@@ -238,6 +239,10 @@
   "ko": [
    "cardinal",
    "decimal",
+   "lexicon"
+  ],
+  "mwl": [
+   "cardinal",
    "lexicon"
   ],
   "nl": [
