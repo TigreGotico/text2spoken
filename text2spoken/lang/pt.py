@@ -1134,12 +1134,12 @@ def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
 
 
 def _electric_word_before(before: Sequence[str], electric_words: Sequence[str]) -> bool:
-    """Whether one of the three words before the number is an electric word, with no comma, semicolon or sentence
-    end between it and the number: `carregador de 12 V`, and not `Com muita energia, o 9 A venceu`."""
+    """Whether one of the three words before the number is an electric word of the same sentence: `carregador de
+    12 V`, `Carregador original, 12 V`, and not `Comprei um cabo. O 9 A venceu`."""
     for token in reversed(before[-3:]):
-        if token[-1:] in ",;.!?":
+        if token[-1:] in ".!?":
             return False
-        if any(part in electric_words for part in token.lower().strip(":()").split("-")):
+        if any(part in electric_words for part in token.lower().strip(",;:()").split("-")):
             return True
     return False
 
