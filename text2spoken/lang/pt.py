@@ -146,16 +146,15 @@ DATA = freeze({
                            "cabine", "grupo", "classe", "tipo", "categoria", "nível", "fase", "módulo", "zona",
                            "secção", "seção", "setor", "sector", "vitamina", "série", "voo", "linha", "via", "versão",
                            "modelo", "edifício", "torre", "entrada", "plataforma", "cais", "loja", "banca", "mesa",
-                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto", "tamanho", "exame", "opção", "resposta",
-                           "respostas", "item"],
+                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto", "tamanho", "exame", "opção",
+                           "resposta", "respostas", "item", "terminal", "portão"],
     "electric_words": ["carregador", "carregadores", "bateria", "baterias", "pilha", "pilhas", "fonte", "fontes",
                        "adaptador", "adaptadores", "transformador", "transformadores", "tensão", "tensões",
-                       "voltagem", "corrente", "correntes", "amperagem", "potência", "potências", "alimentação",
-                       "saída", "saídas", "entrada", "entradas", "tomada", "tomadas", "fusível", "fusíveis",
-                       "disjuntor", "disjuntores", "cabo", "cabos", "motor", "motores", "lâmpada", "lâmpadas",
-                       "led", "leds", "painel", "painéis", "inversor", "inversores", "circuito", "circuitos",
-                       "consumo", "energia", "elétrico", "elétrica", "elétricos", "elétricas", "eletricidade",
-                       "usb", "powerbank", "alternador", "gerador", "geradores", "resistência", "resistências"],
+                       "voltagem", "corrente", "correntes", "amperagem", "alimentação", "tomada", "tomadas",
+                       "fusível", "fusíveis", "disjuntor", "disjuntores", "cabo", "cabos", "motor", "motores",
+                       "lâmpada", "lâmpadas", "led", "leds", "inversor", "inversores", "circuito", "circuitos",
+                       "consumo", "elétrico", "elétrica", "elétricos", "elétricas", "usb", "powerbank",
+                       "alternador", "gerador", "geradores"],
     "street_words": ["rua", "r.", "avenida", "av.", "travessa", "tv.", "praça", "praceta", "estrada",
                      "alameda", "calçada", "beco", "rodovia", "rod.", "viela"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
@@ -1111,7 +1110,6 @@ class Measure(CoreMeasure):
 
 
 _SENTENCE_STOP = re.compile(r"([^\s.!?]+)([.!?]+)(?=\s|$)")
-_WORD = re.compile(r"[\w\u00c0-\u00ff]+")
 _OTHER_QUANTITY = re.compile(r"[0-9][0-9.,]*\s?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)(?![A-Za-z\u03a9])")
 _NUMBER_V = re.compile(r"[0-9]\s?V(?![A-Za-z])")
 _NUMBER_A = re.compile(r"[0-9]\s?A(?![A-Za-z])")
@@ -1135,6 +1133,17 @@ def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
     return text[start:end]
 
 
+def _electric_word_before(before: Sequence[str], electric_words: Sequence[str]) -> bool:
+    """Whether one of the three words before the number is an electric word, with no comma, semicolon or sentence
+    end between it and the number: `carregador de 12 V`, and not `Com muita energia, o 9 A venceu`."""
+    for token in reversed(before[-3:]):
+        if token[-1:] in ",;.!?":
+            return False
+        if any(part in electric_words for part in token.lower().strip(":()").split("-")):
+            return True
+    return False
+
+
 def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> bool:
     """The rule of the one-letter symbols is in docs/languages/pt.md."""
     before = text[:span.start].split()
@@ -1146,16 +1155,14 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
     if unit == "W":
         return True
     sentence = _sentence(text, span, data["street_words"])
-    words = [word.lower() for word in _WORD.findall(sentence)]
+    named = _electric_word_before(before, data["electric_words"])
     evidence = (_DECIMAL_END.search(text[span.start:span.end - 1]) is not None
-                or (unit == "V" and text[span.end - 2].isdigit())
                 or _OTHER_QUANTITY.search(sentence) is not None
                 or (_NUMBER_V.search(sentence) is not None and _NUMBER_A.search(sentence) is not None)
-                or any(word in data["electric_words"] for word in words))
+                or named)
     if not evidence:
         return False
-    if after[:1] == "." and after[1:3].strip()[:1].isupper() and not _OTHER_QUANTITY.search(sentence) \
-            and not any(word in data["electric_words"] for word in words):
+    if after[:1] == "." and after[1:3].strip()[:1].isupper() and not _OTHER_QUANTITY.search(sentence) and not named:
         return False
     if unit in data["single_letter_word_units"]:
         following = after[1:2] if after[:1] == " " else ""
