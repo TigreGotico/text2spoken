@@ -126,7 +126,25 @@ DATA = freeze({
     "mixed_half": {"feminine": "meia", "other": "meio"},
     "half_noun": "metade",
     "half_of_words": ["de", "do", "da", "dos", "das"],
-    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s",
+                     "W", "V", "A", "Hz", "MHz", "GHz", "MB", "GB", "TB", "kbps", "Mbps", "Gbps", "pol."],
+    "unit_aliases": {"KB": "kB", "pol": "pol.", '"': "pol.", "″": "pol."},
+    "extra_units": {
+        "Wh": {"names": {"one": "{0} watt-hora", "other": "{0} watts-hora"}, "gender": "masculine"},
+        "mAh": {"names": {"one": "{0} miliampere-hora", "other": "{0} miliamperes-hora"}, "gender": "masculine"},
+        "kbps": {"names": {"one": "{0} kilobit por segundo", "other": "{0} kilobits por segundo"},
+                 "gender": "masculine"},
+        "Mbps": {"names": {"one": "{0} megabit por segundo", "other": "{0} megabits por segundo"},
+                 "gender": "masculine"},
+        "Gbps": {"names": {"one": "{0} gigabit por segundo", "other": "{0} gigabits por segundo"},
+                 "gender": "masculine"},
+    },
+    "single_letter_units": ["A", "V", "W"],
+    "single_letter_word_units": ["A"],
+    "unit_letter_labels": ["nota", "turma", "bloco", "sala", "página", "pág.", "folha", "quarto", "apartamento",
+                           "apto.", "andar", "piso", "lote", "casa", "porta", "número", "n.º", "nº", "fila", "lugar",
+                           "cabine", "grupo", "classe", "tipo", "categoria", "nível", "fase", "módulo", "zona",
+                           "secção", "seção", "setor", "sector", "vitamina"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
     "spaced_unit_symbols": ["s"],
@@ -149,9 +167,12 @@ DATA = freeze({
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
-    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
-    "sentence_final": ["etc."],
-    "number_abbreviations": {"n.º": "número", "N.º": "Número"},
+    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
+                      "Ltda.": "limitada", "S.A.": "ésse á", "2D": "dois dê", "3D": "três dê", "4D": "quatro dê",
+                      "3G": "três gê", "4G": "quatro gê", "5G": "cinco gê", "4K": "quatro capa",
+                      "8K": "oito capa"},
+    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A."],
+    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
     "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
     "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
@@ -208,6 +229,8 @@ VARIETIES = (
         "space_group_money": True,
         **_pt_electronic.VARIETIES["pt-BR"],
         "roman_noun_ordinal_limits": {"artigo": 9},
+        "titles": {"Profa.": "Professora"},
+        "label_abbreviations": {"Apto.": "apartamento"},
         "colors": {"808080": "cinza"},
         "currencies": {"USD": {"minor": {"one": "centavo", "other": "centavos"}}},
     })),
@@ -718,7 +741,7 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
                          or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
-    for table in (titles, data["abbreviations"], data["number_abbreviations"]):
+    for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {})):
         if table.get(key) is not None:
             return table[key]
     raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
@@ -1050,13 +1073,43 @@ _SUPERSCRIPTS = {"2": "²", "3": "³"}
 @dataclass(frozen=True)
 class Measure(CoreMeasure):
     """The measures of the core, and a unit of `line_power_symbols` with its exponent on the line right after the
-    number, as `80 m2` and `5cm3`, which read as `80 m²` and `5cm³`."""
+    number, as `80 m2` and `5cm3`, which read as `80 m²` and `5cm³`. A one-letter symbol of `single_letter_units`
+    reads after a number unless a noun of `unit_letter_labels` stands before the number, as in `nota 5 A`; a symbol
+    of `single_letter_word_units` also stays when a capital letter or a digit follows it, as in `DE 3 A 5`. The inch
+    sign `"` stays when it closes a quotation. A `pol.` that ends a sentence keeps its full stop."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        lined = _line_powers(request.data["line_power_symbols"]).sub(
+        data = request.data
+        lined = _line_powers(data["line_power_symbols"]).sub(
             lambda match: match.group() if text[match.end():match.end() + 1].isalnum()
             else match.group(1) + _SUPERSCRIPTS[match.group(2)], text)
-        return super().find(lined, tokens, request)
+        for span in super().find(lined, tokens, request):
+            unit = span.fields["unit"]
+            if unit in data["single_letter_units"] and not _reads_letter_unit(text, span, unit, data):
+                continue
+            if unit == '"' and _closes_quotation(text, span.end - 1):
+                continue
+            if unit == "pol." and ((following := text[span.end:].lstrip()[:1]) == "" or following.isupper()):
+                span = replace(span, trail=".")
+            yield span
+
+
+def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> bool:
+    before = text[:span.start].split()
+    if before and before[-1].lower().strip(",;:") in data["unit_letter_labels"]:
+        return False
+    after = text[span.end:span.end + 2].lstrip()[:1] if text[span.end:span.end + 1] == " " else ""
+    return not (unit in data["single_letter_word_units"] and (after.isupper() or after.isdigit()))
+
+
+def _closes_quotation(text: str, at: int) -> bool:
+    """Whether the `"` at `at` closes a quotation: an opening `"` stands at the start or after a space or a bracket,
+    and no `"` closed it since."""
+    opened = False
+    for index, char in enumerate(text[:at]):
+        if char == '"':
+            opened = index == 0 or text[index - 1].isspace() or text[index - 1] in "(["
+    return opened
 
 
 @cache
@@ -1707,6 +1760,7 @@ class Abbreviation(CoreAbbreviation):
         return (("titles", data["titles"], str.isupper),
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
+                ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 
