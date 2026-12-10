@@ -101,8 +101,8 @@ Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнад
 "першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
 першого". The rows write the apostrophe as U+02BC, the modifier letter that numtag writes; the source prints U+2019."""
 
-NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "sk-SK"})
-"""Tags with no reading of a say-as date. `is` and `sk` write `d.`, an ordinal day, and have no ordinal. The
+NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "et-EE"})
+"""Tags with no reading of a say-as date. `is` and `et` write `d.`, an ordinal day, and have no ordinal. The
 other tags read no numbers."""
 
 FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU", "eu-ES", "el-GR", "ar", "apc",

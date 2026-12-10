@@ -300,11 +300,11 @@ def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag
     assert normalize(text, tag) == expected
 
 
-def test_slovak_reads_decimals_through_rbnf():
+def test_estonian_reads_decimals_through_rbnf():
     from text2spoken.core.language import select
     from text2spoken.core.spellers import RbnfSpeller
 
-    spellers = select("sk")[1].spellers
+    spellers = select("et")[1].spellers
     assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
 
 
