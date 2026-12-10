@@ -1091,7 +1091,8 @@ class Measure(CoreMeasure):
     reads after a number unless a noun of `unit_letter_labels` stands before the number, as in `nota 5 A`; a symbol
     of `single_letter_word_units` also stays when a capital letter or a digit follows it, as in `DE 3 A 5`, or a word
     of `street_words` stands earlier in the sentence, as in `Rua das Flores, 12 A`. The inch
-    sign `"` stays when it closes a quotation. A `pol.` that ends a sentence keeps its full stop."""
+    sign `"` stays when it closes a quotation, and after a number with a prime, where it marks seconds, as in
+    `15' 20"`. A `pol.` that ends a sentence keeps its full stop."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
@@ -1104,11 +1105,14 @@ class Measure(CoreMeasure):
                 continue
             if unit == '"' and _closes_quotation(text, span.end - 1):
                 continue
+            if unit in ('"', "\u2033") and text[:span.start].rstrip().endswith(_PRIMES):
+                continue
             if unit == "pol." and ((following := text[span.end:].lstrip()[:1]) == "" or following.isupper()):
                 span = replace(span, trail=".")
             yield span
 
 
+_PRIMES = ("'", "\u2019", "\u2032")
 _BLANKS = " \t\n\r\u00a0\u2009\u202f"
 _SENTENCE_STOP = re.compile(f"([^{_BLANKS}.!?]+)([.!?]+)(?:[{_BLANKS}]|$)")
 _OTHER_QUANTITY = re.compile(f"[0-9][0-9.,]*[{_BLANKS}]?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)"
@@ -1171,6 +1175,20 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
         return not (following.isupper() or following.isdigit()
                     or any(word.lower().strip(",;:") in data["street_words"] for word in sentence.split()))
     return True
+
+
+_FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
+
+
+def _is_adjective_apto(previous: str, after: Sequence[str]) -> bool:
+    """Whether `Apto.` at the head of `after` is the adjective and a full stop: a lowercase word follows its label,
+    the label has no punctuation mark after it, and no word of `_FLAT_OWNERS` with a number makes it a flat, as it
+    does in `no Apto. 45 do bloco 2`."""
+    if len(after) < 3:
+        return False
+    label, following = after[1], after[2].lstrip(string.punctuation + "«“‘")
+    owned = previous in _FLAT_OWNERS and label[:1].isdigit()
+    return following[:1].islower() and label[-1:].isalnum() and not owned
 
 
 def _closes_quotation(text: str, at: int) -> bool:
@@ -1816,13 +1834,16 @@ class Abbreviation(CoreAbbreviation):
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
-        """`D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
+        """`Apto.` before a label and a lowercase word is the adjective, as in `Apto. 3 dias depois voltou`.
+        `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows."""
-        if table != "honorific_before_name":
-            return False
         head = text[:position]
         words = head.split()
+        if table == "label_abbreviations":
+            return _is_adjective_apto(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+        if table != "honorific_before_name":
+            return False
         after = text[position:].split(maxsplit=2)
         return (head[-1:].isspace() and bool(words) and words[-1].lower() in data["letter_label_nouns"]) \
             or (len(after) > 1 and after[1].strip(string.punctuation + "«»“”‘’").lower() in data["honorific_refusing_next"])
