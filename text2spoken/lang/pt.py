@@ -1105,7 +1105,7 @@ class Measure(CoreMeasure):
                 continue
             if unit == '"' and _closes_quotation(text, span.end - 1):
                 continue
-            if unit in ('"', "\u2033") and _follows_a_primed_number(text[:span.start]):
+            if unit in ('"', "\u2033") and _follows_a_primed_number(text, span.start):
                 continue
             if unit == "pol." and ((following := text[span.end:].lstrip()[:1]) == "" or following.isupper()):
                 span = replace(span, trail=".")
@@ -1122,11 +1122,12 @@ _NUMBER_A = re.compile(f"[0-9][{_BLANKS}]?A(?:[^A-Za-z]|$)")
 _DECIMAL_END = re.compile(f"[0-9](?:,[0-9]+|[.][0-9]{{1,2}})[{_BLANKS}]*$")
 
 
-def _follows_a_primed_number(head: str) -> bool:
-    """Whether `head` ends in a digit and a prime, as `15'` does. A closing quotation mark after a letter is no
+def _follows_a_primed_number(text: str, start: int) -> bool:
+    """Whether a digit and a prime stand before `start`, as in `15' 20`. A mark that closes a quotation is no
     prime."""
-    head = head.rstrip()
-    return head.endswith(_PRIMES) and head[:-1].rstrip()[-1:].isdigit()
+    head = text[:start].rstrip()
+    return head.endswith(_PRIMES) and head[:-1].rstrip()[-1:].isdigit() \
+        and not _closes_quotation(text, len(head) - 1, head[-1])
 
 
 def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
@@ -1184,30 +1185,35 @@ def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> boo
     return True
 
 
-_VERDICT_LABELS = frozenset("resultado situação parecer status laudo conclusão avaliação exame".split())
-_VERDICT_PARTICIPLES = frozenset("considerado considerada declarado declarada julgado julgada".split())
-_TIME_SPANS = frozenset("dias semanas meses anos horas minutos".split())
-_TIME_SPAN_ENDS = frozenset("depois antes após atrás".split())
+_FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
 
 
-def _is_adjective_apto(previous: str, after: Sequence[str]) -> bool:
-    """Whether `Apto.` at the head of `after` is the adjective and a full stop. It is a flat unless a sign of the
-    adjective stands next to it: a word of `_VERDICT_LABELS` and a colon or a word of `_VERDICT_PARTICIPLES`
-    before it, as in `Resultado: Apto. 12 candidatos aguardam`, or a time span that starts a sentence after it,
-    as in `Apto. 3 dias depois voltou`."""
-    if previous in _VERDICT_PARTICIPLES or (previous.endswith(":") and previous[:-1] in _VERDICT_LABELS):
+def _labels_a_flat(previous: str, after: Sequence[str]) -> bool:
+    """Whether the word after `Apto.`, the head of `after`, labels a flat: a number, `nº`, or one capital letter
+    with or without digits, as `12`, `B` and `B2`. Any other capitalised word starts a sentence after the
+    adjective `Apto.`, and so does `A`, `O` or `E` before a lowercase word, as in `Apto. A prova foi fácil`,
+    unless a word of `_FLAT_OWNERS` stands before `Apto.`."""
+    if len(after) < 2:
+        return False
+    label = after[1].strip(string.punctuation + "«»“”‘’")
+    if label[:1].isdigit() or label.lower() in ("nº", "n.º"):
         return True
-    return len(after) > 3 and after[1].isdigit() and after[2] in _TIME_SPANS \
-        and after[3].strip(string.punctuation) in _TIME_SPAN_ENDS
+    if not (label[:1].isupper() and (len(label) == 1 or label[1:].isdigit())):
+        return False
+    starts_a_sentence = label in ("A", "O", "E") and len(after) > 2 and after[1] == label and after[2][:1].islower()
+    return previous in _FLAT_OWNERS or not starts_a_sentence
 
 
-def _closes_quotation(text: str, at: int) -> bool:
-    """Whether the `"` at `at` closes a quotation: an opening `"` stands at the start or after a space or a bracket,
-    and no `"` closed it since."""
+def _closes_quotation(text: str, at: int, mark: str = '"') -> bool:
+    """Whether the `mark` at `at` closes a quotation: its opening mark stands before it, and no `mark` closed it
+    since. A straight mark opens a quotation at the start or after a space or a bracket."""
+    opener = "\u2018" if mark == "\u2019" else mark
     opened = False
     for index, char in enumerate(text[:at]):
-        if char == '"':
-            opened = index == 0 or text[index - 1].isspace() or text[index - 1] in "(["
+        if char == opener and (opener != mark or index == 0 or text[index - 1].isspace() or text[index - 1] in "(["):
+            opened = True
+        elif char == mark:
+            opened = False
     return opened
 
 
@@ -1844,14 +1850,14 @@ class Abbreviation(CoreAbbreviation):
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
-        """`Apto.` after a verdict word or before a time span is the adjective, as in `Apto. 3 dias depois voltou`.
+        """`Apto.` before a word that labels no flat is the adjective, as in `Resultado: Apto. Parabéns!`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
-            return _is_adjective_apto(words[-1].lower() if words else "", text[position:].split(maxsplit=4))
+            return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
