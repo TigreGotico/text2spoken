@@ -874,9 +874,13 @@ class Clock(TimeClock):
                 continue
             if hour_word:
                 fields = span.fields
+                one_hour = fields["minute"] == 0 and day_hour(fields["hour"], fields["period"]) == 1
+                rest = text[words[after].end:].lstrip(" \t")
                 hour_unit = fields["minute"] == 0 and not fields["second"] \
-                    and (fields["suffix"] or day_hour(fields["hour"], fields["period"]) not in (0, 12))
-                if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or hour_unit):
+                    and (fields["suffix"] or day_hour(fields["hour"], fields["period"]) not in (0, 12)) \
+                    and not rest[:1].isalnum()  # a word after «hora» names a time zone, which keeps it
+                if (fields["suffix"] or fields["minute"] == 0) \
+                        and (words[after].text.lower() != "hora" or one_hour or hour_unit):
                     span = replace(span, end=words[after].end)
                 elif words[after].text.lower() == "horas":
                     span = replace(span, end=words[after].end, fields=FrozenMap({**fields, "suffix": "horas"}))
