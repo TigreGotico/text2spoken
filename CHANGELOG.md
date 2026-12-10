@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a312](https://github.com/TigreGotico/text2spoken/tree/0.0.2a312) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a311...0.0.2a312)
+
+**Merged pull requests:**
+
+- fix\(pt\): São before a time in the hour 1 reads É [\#1160](https://github.com/TigreGotico/text2spoken/pull/1160) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a311](https://github.com/TigreGotico/text2spoken/tree/0.0.2a311) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a310...0.0.2a311)
