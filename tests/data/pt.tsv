@@ -1380,3 +1380,5 @@ pt-2499	pt-BR	abbreviation	Vendo Apto. 3 quartos no centro.	Vendo apartamento tr
 pt-2500	pt-BR	abbreviation	Foi considerado Apto. Depois saiu.	Foi considerado Apto. Depois saiu.	policy: Apto. before a word that labels no flat is the adjective and a full stop; a number, or one capital letter with or without digits, labels a flat	unchecked
 pt-2501	pt-BR	measure	A TV 'Pro 2' 55" é barata.	A TV 'Pro dois' cinquenta e cinco polegadas é barata.	policy: a mark that closes a quotation is no prime, so the sign after the next number is the inch mark	unchecked
 pt-2502	pt-BR	abbreviation	Comprei o Apto. 12 anos atrás.	Comprei o apartamento doze anos atrás.	policy: Apto. labels a flat before a number, or before one capital letter with or without digits	unchecked
+pt-2503	pt-BR	abbreviation	Mora no Apto. B2.	Mora no apartamento B2.	policy: Apto. labels a flat before a number, or before one capital letter with or without digits	unchecked
+pt-2504	pt-BR	abbreviation	Mora no Apto. Nº 5.	Mora no apartamento Nº cinco.	policy: Apto. labels a flat before Nº and a number	unchecked
