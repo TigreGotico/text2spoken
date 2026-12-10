@@ -21,15 +21,15 @@ from text2spoken import (Form, FrozenMap, GrammaticalGender, NormalizationParams
 TAGS = ["en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", "eu-ES", "el-GR", "ar", "ca-ES",
         "gl-ES", "pl-PL", "tr-TR", "uk-UA", "sv-SE", "da-DK", "fi-FI", "hu-HU", "cs-CZ", "ro-RO", "zh-CN", "ja-JP",
         "ko-KR", "hi-IN", "fa-IR", "he-IL", "sw-KE", "yo-NG", "ha-NG", "tw", "apc", "oc-FR", "vi-VN", "id-ID",
-        "cy-GB", "is-IS", "bn-IN", "ta-IN", "sk-SK"]
+        "cy-GB", "is-IS", "bn-IN", "ta-IN", "et-EE"]
 """Forty-one language tags: the languages with a file, and others with and without a CLDR RBNF locale."""
 
 NO_NUMBERS = frozenset({"yo-NG", "ha-NG", "tw"})
 """Tags with no writer of numtag and no RBNF locale: no word for a digit, so `digits`, `telephone` and
 `characters` decline to the plain reading."""
 
-NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN", "fa-IR", "sk-SK"}
-"""Tags whose say-as `ordinal` declines. RBNF `cy`, `is`, `uk`, `fa` and `sk` have no ordinal rule set, and no writer
+NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN", "fa-IR", "et-EE"}
+"""Tags whose say-as `ordinal` declines. RBNF `cy`, `is`, `uk`, `fa` and `et` have no ordinal rule set, and no writer
 reads them. The `bn` file reads no ordinal."""
 
 LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
