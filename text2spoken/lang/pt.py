@@ -127,7 +127,7 @@ DATA = freeze({
     "half_noun": "metade",
     "half_of_words": ["de", "do", "da", "dos", "das"],
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s",
-                     "W", "V", "A", "Hz", "MHz", "GHz", "MB", "GB", "TB", "kbps", "Mbps", "Gbps", "pol."],
+                     "W", "V", "A", "Hz", "MHz", "GHz", "MB", "GB", "TB", "pol."],
     "unit_aliases": {"KB": "kB", "pol": "pol.", '"': "pol.", "″": "pol."},
     "extra_units": {
         "Wh": {"names": {"one": "{0} watt-hora", "other": "{0} watts-hora"}, "gender": "masculine"},
