@@ -83,7 +83,7 @@ DATA = freeze({
     "plural_time_verbs": {"são": "é"},
     "singular_time_verbs": {"é": "são"},
     "time_verb_adverbs": ["já", "agora", "ainda"],
-    "plural_verb_openers": ["já", "agora", "ainda", "não", "hoje", "então", "que"],
+    "plural_verb_openers": ["já", "agora", "ainda", "não", "hoje", "então"],
     "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
                            "sai"],
     "time_suffixes": ["h"],
@@ -902,9 +902,11 @@ class Clock(TimeClock):
             # Any time in the hour 1 reads "uma", which is singular.
             hour = 1 if day_hour(span.fields["hour"], span.fields["period"]) == 1 else _day_point(span.fields)
             if plural and hour == 1:  # the verb agrees with "uma", which is singular (Ciberdúvidas 37265)
-                previous = words[index - 2] if index > 1 else None
-                if previous is not None and text[previous.end:word.start].isspace() \
-                        and previous.text.lower() not in request.data["plural_verb_openers"]:
+                head = index - 1  # the first word of the chain of openers before the verb
+                while head > 0 and text[words[head - 1].end:words[head].start].isspace() \
+                        and words[head - 1].text.lower() in request.data["plural_verb_openers"]:
+                    head -= 1
+                if head > 0 and text[words[head - 1].end:words[head].start].isspace():
                     out.append(span)  # a subject before the verb: the verb agrees with it
                     continue
                 out.append(replace(span, start=word.start,

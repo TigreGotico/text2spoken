@@ -52,6 +52,8 @@ CASES = [
     pytest.param('tem 3.5 anos', 'pt-PT', 'tem três vírgula cinco anos',
                  id="542-5", marks=known("542", "a dot number before an amount word stays as written")),
     pytest.param('Almoçamos as 1:00.', 'pt-PT', 'Almoçamos a uma hora.', id="538-1"),
+    pytest.param('Eles disseram que são 1:00.', 'pt-PT', 'Eles disseram que é uma hora.',
+                 id="537-3", marks=known("537", "São after que keeps the plural verb: one word cannot tell a clause from a relative")),
     pytest.param('São 1:00.', 'pt-PT', 'É uma hora.',
                  id="537-1"),
     pytest.param('São 1h.', 'pt-PT', 'É uma hora.',
