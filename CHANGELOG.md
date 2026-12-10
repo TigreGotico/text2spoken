@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a313](https://github.com/TigreGotico/text2spoken/tree/0.0.2a313) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a312...0.0.2a313)
+
+**Merged pull requests:**
+
+- feat\(mwl\): a number agrees in gender with a listed noun [\#1162](https://github.com/TigreGotico/text2spoken/pull/1162) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a312](https://github.com/TigreGotico/text2spoken/tree/0.0.2a312) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a311...0.0.2a312)
@@ -362,10 +370,6 @@
 ## [0.0.2a268](https://github.com/TigreGotico/text2spoken/tree/0.0.2a268) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a267...0.0.2a268)
-
-**Merged pull requests:**
-
-- feat\(it\): punctuation option reads the marks aloud [\#1037](https://github.com/TigreGotico/text2spoken/pull/1037) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a267](https://github.com/TigreGotico/text2spoken/tree/0.0.2a267) (2026-12-04)
 
