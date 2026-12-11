@@ -136,7 +136,7 @@ def say(text: str, tag: str, params: NormalizationParams | None = None, **fields
 
 
 HU_YEAR_XFAIL = pytest.mark.xfail(strict=True, reason="numtag: hu writes a year with a hyphen, «kétezer-huszonhat»; "
-                                  "AkH 12 point 291 a) writes «kétezerhuszonhat» (issue not filed yet)")
+                                  "AkH 12 point 291 a) writes «kétezerhuszonhat» (numtag#768)")
 
 
 @pytest.mark.parametrize("tag", sorted(DATES))
