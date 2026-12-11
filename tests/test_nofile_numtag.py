@@ -24,7 +24,14 @@ READINGS = [
     ("pl", "21", "dwadzieścia jeden"),
     ("pl", "3,50", "trzy przecinek pięć zero"),
     ("sv", "3,500", "tre komma fem noll noll"),
+    ("hu", "1772", "ezerhétszázhetvenkettő"),
+    ("hu", "2001", "kétezer-egy"),
+    ("hu", "3016", "háromezer-tizenhat"),
+    ("hu", "47563", "negyvenhétezer-ötszázhatvanhárom"),
+    ("hu", "7490530", "hétmillió-négyszázkilencvenezer-ötszázharminc"),
 ]
+"""The Hungarian rows are the examples of AkH 12 point 291 a): one word up to 2000, then a hyphen between the groups
+of three digits."""
 
 
 @pytest.mark.parametrize(("lang", "text", "spoken"), READINGS)
@@ -36,7 +43,7 @@ def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spok
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})
-    assert {"cs", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
+    assert {"cs", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
@@ -44,10 +51,10 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
 
 
 def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
-    assert "hu" not in numtag.writer_languages()
-    assert language_file("hu") is None
-    assert distributions("hu") == CORE
-    assert normalize("1999", "hu") == "ezerkilencszázkilencvenkilenc"
+    assert "vi" not in numtag.writer_languages()
+    assert language_file("vi") is None
+    assert distributions("vi") == CORE
+    assert normalize("1999", "vi") == "một nghìn chín trăm chín mươi chín"
 
 
 def test_a_number_above_the_maximum_of_numtag_stays_as_written():

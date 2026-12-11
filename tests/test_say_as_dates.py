@@ -37,6 +37,12 @@ def numtag_writer(tag: str):
     return lambda number: spell(str(number), tag)[0].text
 
 
+def hu_writer(number: int) -> str:
+    """AkH 12 point 291 a) writes a year as one word, "kétezertizennégy májusában", where a number over 2000 takes a
+    hyphen between its groups. The writer of numtag has no year form, so this drops its hyphens."""
+    return numtag_writer("hu-HU")(number).replace("-", "")
+
+
 def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
@@ -47,7 +53,7 @@ DATES = {
     "tr-TR": ("{d} {MMMM} {y}", "Kasım", "Şubat", numtag_writer("tr-TR")),
     "da-DK": ("{d.} {MMMM} {y}", "november", "februar", rule_set("da-DK", "spellout-numbering")),
     "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", rule_set("fi-FI", "spellout-cardinal")),
-    "hu-HU": ("{y} {MMMM} {d}", "november", "február", rule_set("hu-HU", "spellout-cardinal")),
+    "hu-HU": ("{y} {MMMM} {d}", "november", "február", hu_writer),
     "ja-JP": ("{y}年{M}月{d}日", "11月", "2月", rule_set("ja-JP", "spellout-cardinal")),
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
@@ -129,13 +135,19 @@ def say(text: str, tag: str, params: NormalizationParams | None = None, **fields
     return normalize(text, tag, params, say_as=SayAs(interpret_as="date", **fields))
 
 
+HU_YEAR_XFAIL = pytest.mark.xfail(strict=True, reason="numtag: hu writes a year with a hyphen, «kétezer-huszonhat»; "
+                                  "AkH 12 point 291 a) writes «kétezerhuszonhat» (numtag#768)")
+
+
 @pytest.mark.parametrize("tag", sorted(DATES))
 @pytest.mark.parametrize("text,fields,day,month,year", [("2026-11-09", {}, 9, 11, 2026),
                                                          ("01/02/2000", {"format": "dmy"}, 1, 2, 2000),
                                                          ("02/01/2000", {"format": "mdy"}, 1, 2, 2000)])
-def test_a_date_reads_the_cldr_long_pattern(tag, text, fields, day, month, year):
+def test_a_date_reads_the_cldr_long_pattern(request, tag, text, fields, day, month, year):
     """W3C Note, section 3.1: the date reads in the order of the format. The `long` pattern names the month, as a
     speaker does, and writes no day of the week, which the text does not hold."""
+    if tag == "hu-HU" and year == 2026:
+        request.applymarker(HU_YEAR_XFAIL)
     spoken = say(text, tag, **fields)
     assert spoken == " ".join(expected(tag, day, month, year).split())
     assert normalize(spoken, tag) == spoken
@@ -161,11 +173,14 @@ def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):
     assert say(text, "pl-PL").startswith(spoken + " ")
 
 
-@pytest.mark.parametrize("text,spoken", [("2026-03-15", "kétezerhuszonhat március tizenöt"),
-                                         ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
+@pytest.mark.parametrize("text,spoken", [
+    pytest.param("2026-03-15", "kétezerhuszonhat március tizenöt", marks=HU_YEAR_XFAIL),
+    ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
 def test_a_hungarian_date_reads_the_year_and_the_day_as_cardinals(text, spoken):
     """e-nyelv.hu, "március 15.": "március tizenöt". English Wikipedia, "Date and time notation in Hungary", of
-    "1999. augusztus 1.": "unless a suffix is added, they are said as cardinal numbers"."""
+    "1999. augusztus 1.": "unless a suffix is added, they are said as cardinal numbers". A magyar helyesírás szabályai,
+    12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...] kötőjelet teszünk" and, of a year,
+    "kétezertizennégy májusában"."""
     assert say(text, "hu-HU") == spoken
 
 

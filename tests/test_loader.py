@@ -245,7 +245,6 @@ NO_FILE_RBNF_DECIMALS = [
     ("fa-IR", "fa", "spellout-cardinal", "."),
     ("he-IL", "he", "spellout-cardinal-masculine", "."),
     ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
-    ("hu-HU", "hu", "spellout-cardinal", ","),
 ]
 
 
