@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a315](https://github.com/TigreGotico/text2spoken/tree/0.0.2a315) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a314...0.0.2a315)
+
+**Merged pull requests:**
+
+- fix\(hu\): read Hungarian numbers through numtag [\#1168](https://github.com/TigreGotico/text2spoken/pull/1168) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a314](https://github.com/TigreGotico/text2spoken/tree/0.0.2a314) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a313...0.0.2a314)
@@ -362,10 +370,6 @@
 ## [0.0.2a270](https://github.com/TigreGotico/text2spoken/tree/0.0.2a270) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a269...0.0.2a270)
-
-**Merged pull requests:**
-
-- fix\(it\): read a tight range before a unit, and a point decimal under decimal\_fraction=number [\#1042](https://github.com/TigreGotico/text2spoken/pull/1042) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a269](https://github.com/TigreGotico/text2spoken/tree/0.0.2a269) (2026-12-04)
 
