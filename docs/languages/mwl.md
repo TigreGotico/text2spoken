@@ -36,12 +36,11 @@ A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `Cumeço a las 6:30 oije.` | `mwl-PT` | Cumeço a las seis i meia oije. |
-| `Ye 6:30 oije.` | `mwl-PT` | Ye seis i meia oije. |
 | `Cumeço a las 1:30 oije.` | `mwl-PT` | Cumeço a las ũa i meia oije. |
 | `Cumeço a las 2:00 oije.` | `mwl-PT` | Cumeço a las dues oije. |
 | `Stou ende a las 12:20 oije.` | `mwl-PT` | Stou ende a las meidie i binte oije. |
 
-A time with minutes other than 30 reads only after `las`. A bare `H:30` reads. The quarters (`:15`, `:45`) and the hours 0 and 24 stay as written, because no source reads them. The sources are the Froles Mirandesas blog: «a las seis i meia de la tarde», «a las nuobe i meia de la nuite» and «a meidie i binte». The minutes above 20 follow the pattern of «meidie i binte». numtag writes the hour 9 as `nuôbe`, and the blog writes `nuobe`.
+A time reads only with a time word: `las`, `dende`, `até`, `antes de` or `apuis de` before it, `a` before the hour 12, or `horas` or `h` after it. A time with no time word, as `6:30` in `Ye 6:30 oije.`, stays as written. The hours 13 to 23 read as 24-hour numbers. The quarters (`:15`, `:45`) and the hours 0 and 24 stay as written, because no source reads them. The sources are the Froles Mirandesas blog: «a las seis i meia de la tarde», «a las nuobe i meia de la nuite» and «a meidie i binte». The minutes above 20 follow the pattern of «meidie i binte». The standard form of the hour 9 is `nuobe`, the form of the Adenda and of current native text (Ferreira 2003, p.341: the Adenda drops iê and uô). `nuôbe` is the variant of the Convenção 1999, and numtag writes it (numtag#766).
 
 ## Gender
 

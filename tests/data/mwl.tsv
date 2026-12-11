@@ -27,7 +27,7 @@ mwl-025	mwl-PT	cardinal	Ten 200 horas.	Ten duzientas horas.	Vasconcellos (1900),
 mwl-026	mwl-PT	cardinal	Ten 1 bela hora.	Ten un bela hora.	policy: the lookup reads only the word right after the number, so a noun after an adjective reads in the masculine	unchecked
 mwl-027	mwl-PT	time	Stou ende a las 9:00 oije.	Stou ende a las nuobe oije.	Froles Mirandesas, 2015/07 cuontas-andrento: «a las nuobe de la manhana … a meidie i binte»	unchecked
 mwl-028	mwl-PT	time	Cumeço a las 6:30 oije.	Cumeço a las seis i meia oije.	Froles Mirandesas, 2019/06 antrega-diplomas: «arrimado a las seis i meia de la tarde»; Froles Mirandesas, 2014/09 bien-hais-ana-sofie: «a las nuobe i meia de la nuite»	unchecked
-mwl-029	mwl-PT	time	Ye 6:30 oije.	Ye seis i meia oije.	bare form: the article belongs to the surrounding syntax (ruling of the mirandese domain session); Froles Mirandesas, 2019/06 antrega-diplomas: «arrimado a las seis i meia de la tarde»	unchecked
+mwl-029	mwl-PT	none	Ye 6:30 oije.	Ye 6:30 oije.	policy: no source reads a time with no time word before it, so the text stays as written	unchecked
 mwl-030	mwl-PT	time	Stou ende a las 12:20 oije.	Stou ende a las meidie i binte oije.	Froles Mirandesas, 2015/07 cuontas-andrento: «a las nuobe de la manhana … a meidie i binte»	unchecked
 mwl-031	mwl-PT	time	Stou ende a las 12:00 oije.	Stou ende a las meidie oije.	Froles Mirandesas, 2015/07 cuontas-andrento: «a las nuobe de la manhana … a meidie i binte»	unchecked
 mwl-032	mwl-PT	time	Cumeço a las 1:30 oije.	Cumeço a las ũa i meia oije.	the hours are feminine (numtag ũa, dues); the minutes after «i» follow «meidie i binte» in the masculine	unchecked
@@ -36,3 +36,12 @@ mwl-034	mwl-PT	time	Stou ende a las 9:20 oije.	Stou ende a las nuobe i binte oij
 mwl-035	mwl-PT	none	Stou ende a las 9:15 oije.	Stou ende a las 9:15 oije.	policy: no source reads the quarters or the hours 0 and 24 in Mirandese, so the time stays as written	unchecked
 mwl-036	mwl-PT	none	Stou ende a las 9:45 oije.	Stou ende a las 9:45 oije.	policy: no source reads the quarters or the hours 0 and 24 in Mirandese, so the time stays as written	unchecked
 mwl-037	mwl-PT	none	Stou ende a las 0:30 oije.	Stou ende a las 0:30 oije.	policy: no source reads the quarters or the hours 0 and 24 in Mirandese, so the time stays as written	unchecked
+mwl-038	mwl-PT	none	Ver Mateus 5:30 adonde.	Ver Mateus 5:30 adonde.	policy: no source reads a time with no time word before it, so the text stays as written	unchecked
+mwl-039	mwl-PT	none	O resultado fui 2:30 pa l Porto.	O resultado fui 2:30 pa l Porto.	policy: no source reads a time with no time word before it, so the text stays as written	unchecked
+mwl-040	mwl-PT	none	A proporçon ye 1:30.	A proporçon ye 1:30.	policy: no source reads a time with no time word before it, so the text stays as written	unchecked
+mwl-041	mwl-PT	time	Ye 6:30 horas oije.	Ye seis i meia horas oije.	mirandese domain ruling: context words mark a clock time	unchecked
+mwl-042	mwl-PT	time	Fico até 6:30 oije.	Fico até seis i meia oije.	mirandese domain ruling: context words mark a clock time	unchecked
+mwl-043	mwl-PT	time	Ficaba dende 6:30 oije.	Ficaba dende seis i meia oije.	mirandese domain ruling: context words mark a clock time	unchecked
+mwl-044	mwl-PT	time	Benió antes de 6:30 oije.	Benió antes de seis i meia oije.	mirandese domain ruling: context words mark a clock time	unchecked
+mwl-045	mwl-PT	time	Benió apuis de 6:30 oije.	Benió apuis de seis i meia oije.	mirandese domain ruling: context words mark a clock time	unchecked
+mwl-046	mwl-PT	time	Ye 6:30 h oije.	Ye seis i meia h oije.	mirandese domain ruling: context words mark a clock time	unchecked

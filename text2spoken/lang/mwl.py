@@ -16,8 +16,10 @@ DATA = freeze({
     "number_marks": {},
     "sign_words": {"-": "menos"},
     "leads": {},
-    "clock_marks": [{"mark": ":", "seconds": False, "needs": "none"}],
-    "time_words": ["las"],
+    "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"}],
+    "time_words": ["las", "a", "dende", "até"],
+    "time_leads": ["antes de", "apuis de"],
+    "time_after_words": ["horas", "h"],
     "noun_gender": {"hora": "feminine", "horas": "feminine", "beç": "feminine", "beçs": "feminine",
                     "delor": "masculine", "delores": "masculine", "die": "masculine", "dies": "masculine"},
 })
@@ -45,11 +47,11 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
 
 def speak_time(span: Span, context: SpanContext) -> str:
     """`H:MM` as the hour (feminine), `i`, and the minutes: `nuobe i binte`, `seis i meia`. 12:00 is `meidie`.
-    The hours 0 and 24 and the quarters stay as written, as does a time with other minutes and no `las` before it."""
+    A time reads after a time word of the data, or a time word follows it; `a` marks only the hour 12. The hours 0 and 24 and the quarters stay as written."""
     hour, minute = span.fields["hour"], span.fields["minute"]
-    marked = bool(context.before) and context.before[-1].lower() in context.request.data["time_words"]
-    if hour == 0 or minute in (15, 45) or not (marked or minute == 30):
-        raise DeclinedReading(f"no source reads {hour}:{minute:02} in Mirandese")
+    word = context.before[-1].lower() if context.before else ""
+    if hour == 0 or minute in (15, 45) or (word == "a" and hour != 12):
+        raise DeclinedReading(f"no source reads {hour}:{minute:02} after {word!r} in Mirandese")
     words = "meidie" if hour == 12 else SPELLER.cardinal(str(hour), Features(gender=F), context.request)
     if minute == 0:
         return words
