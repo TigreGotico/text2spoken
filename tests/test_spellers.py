@@ -53,8 +53,8 @@ from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import Request, Variety, core_language
 from text2spoken.params import Form
 
-language = core_language("hu")
-request = Request(tag="hu", variety=Variety("hu"), language=language, params=NormalizationParams())
+language = core_language("vi")
+request = Request(tag="vi", variety=Variety("vi"), language=language, params=NormalizationParams())
 for integer, fraction in (("9" * 4301, "5"), ("9" * 309, "5"), ("9" * 308, "5"), ("1", "9" * 5000), ("2", "5")):
     try:
         print(language.spellers[Form.DECIMAL].decimal(integer, fraction, Features(), request))
@@ -74,7 +74,7 @@ def test_a_long_decimal_reads_the_same_whatever_the_integer_string_limit_of_pyth
         "declined: 309 digits pass the bound of 308 digits that a speller reads\n",
         "declined: RBNF reads the decimal 308.1 digits as an integer\n",
         "declined: 5000 fraction digits pass the bound of 308 digits that a speller reads\n",
-        "kettő egész öt\n"])
+        "hai phẩy năm\n"])
 
 
 LEADING_ZEROS_PROBE = """
