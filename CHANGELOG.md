@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a316](https://github.com/TigreGotico/text2spoken/tree/0.0.2a316) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a315...0.0.2a316)
+
+**Merged pull requests:**
+
+- feat\(mwl\): read clock times attested in Mirandese text [\#1167](https://github.com/TigreGotico/text2spoken/pull/1167) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a315](https://github.com/TigreGotico/text2spoken/tree/0.0.2a315) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a314...0.0.2a315)
@@ -354,10 +362,6 @@
 ## [0.0.2a272](https://github.com/TigreGotico/text2spoken/tree/0.0.2a272) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a271...0.0.2a272)
-
-**Merged pull requests:**
-
-- feat: a language with no file reads its numbers through numtag where numtag writes it [\#1047](https://github.com/TigreGotico/text2spoken/pull/1047) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a271](https://github.com/TigreGotico/text2spoken/tree/0.0.2a271) (2026-12-04)
 
