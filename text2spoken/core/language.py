@@ -391,6 +391,8 @@ def core_language(code: str) -> LanguageSpec:
         spellers[Form.DECIMAL] = decimal_speller
     if ordinal_speller:
         spellers[Form.ORDINAL] = ordinal_speller
+    if forms is not None and "year" in forms:
+        spellers[Form.YEAR] = speller
     return replace(bare, varieties=varieties, data=FrozenMap(data),
                    recognizers=(recognizers.LEXICON, *map(recognizers.Written, shapes), *numbers),
                    verbalizers=verbalizers, spellers=spellers, writers=tuple(writers),

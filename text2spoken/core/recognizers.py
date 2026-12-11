@@ -1450,9 +1450,9 @@ def speak_cldr_date(span: Span, context: SpanContext) -> str:
     """A date of a language with no file, by the parts of its CLDR `long` date pattern (`long_date`): the literal
     text as CLDR writes it, the month name of CLDR with each number in it read as a cardinal, as `11월` in
     Korean, an ordinal day or year through the ordinal speller with the endings of its form, and the day, a month
-    number and the year through the cardinal speller (section 17.5). The year reads as a cardinal where no form makes
-    it an ordinal: unicode_rbnf drops the zeros of the RBNF `zh` and `ja` rule set `spellout-numbering-year`, which
-    reads 2026 "二二六"."""
+    number through the cardinal speller (section 17.5). The year reads through the year form of numtag where the
+    language has one, as hu "kétezerhuszonhat", else as a cardinal where no form makes it an ordinal: unicode_rbnf
+    drops the zeros of the RBNF `zh` and `ja` rule set `spellout-numbering-year`, which reads 2026 "二二六"."""
     fields, request = span.fields, context.request
     spellers = request.language.spellers
     parts, months, forms = long_date(cldr_locale(request.tag, date_locales(), request.language))
@@ -1479,7 +1479,8 @@ def speak_cldr_date(span: Span, context: SpanContext) -> str:
         "month": lambda: cardinal(fields["month"]),
         "month_name": lambda: _DIGIT_RUN.sub(lambda number: cardinal(number.group()),
                                              months[fields["month"] - 1]),
-        "year": lambda: cardinal(fields["year"]),
+        "year": lambda: (spellers[Form.YEAR].year(str(fields["year"]), Features(), request)
+                         if Form.YEAR in spellers else cardinal(fields["year"])),
         "ordinal_year": lambda: ordinal("year"),
     }
     return "".join(literal if name == "text" else readings[name]() for name, literal in parts)
