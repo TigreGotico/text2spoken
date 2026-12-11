@@ -1,7 +1,7 @@
 {
  "order": [
-  "mwl",
   "ko",
+  "mwl",
   "ja",
   "el",
   "tdt",
@@ -243,7 +243,8 @@
   ],
   "mwl": [
    "cardinal",
-   "lexicon"
+   "lexicon",
+   "time"
   ],
   "nl": [
    "abbreviation",
