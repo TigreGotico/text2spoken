@@ -332,7 +332,7 @@ def check_coverage(page: str, text: str):
     if not re.search(rf"^English reads all {len(read)} forms that any file reads\.", text, re.M) or top != ["en"]:
         fail(page, f"the files that read all {len(read)} forms are {top}")
     least = sorted(code for code, count in forms.items() if count == min(forms.values()))
-    if least != ["kab", "mwl"] or "Kabyle and Mirandese read two" not in text or min(forms.values()) != 2:
+    if least != ["kab"] or "Kabyle reads two" not in text or min(forms.values()) != 2:
         fail(page, f"the files with the fewest forms are {least}, with {min(forms.values())}")
     counts = rows_by_language()
     biggest = sorted(counts, key=lambda code: -counts[code][0])[:3]
