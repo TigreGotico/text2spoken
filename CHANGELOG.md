@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a314](https://github.com/TigreGotico/text2spoken/tree/0.0.2a314) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a313...0.0.2a314)
+
+**Merged pull requests:**
+
+- fix\(pt\): singular article before uma hora, one hora word, são with no subject [\#1164](https://github.com/TigreGotico/text2spoken/pull/1164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a313](https://github.com/TigreGotico/text2spoken/tree/0.0.2a313) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a312...0.0.2a313)
@@ -362,10 +370,6 @@
 ## [0.0.2a269](https://github.com/TigreGotico/text2spoken/tree/0.0.2a269) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a268...0.0.2a269)
-
-**Merged pull requests:**
-
-- feat: punct2words and words2punct change only the punctuation of a text [\#1040](https://github.com/TigreGotico/text2spoken/pull/1040) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a268](https://github.com/TigreGotico/text2spoken/tree/0.0.2a268) (2026-12-04)
 
