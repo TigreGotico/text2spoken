@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a317](https://github.com/TigreGotico/text2spoken/tree/0.0.2a317) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a316...0.0.2a317)
+
+**Merged pull requests:**
+
+- fix\(hu\): write years as one word through numtag's year form [\#1171](https://github.com/TigreGotico/text2spoken/pull/1171) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a316](https://github.com/TigreGotico/text2spoken/tree/0.0.2a316) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a315...0.0.2a316)
@@ -366,10 +374,6 @@
 ## [0.0.2a271](https://github.com/TigreGotico/text2spoken/tree/0.0.2a271) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a270...0.0.2a271)
-
-**Merged pull requests:**
-
-- feat: Italian letter\_code reads mixed letter and digit tokens, and unread\(\) gives the runs left as written [\#1048](https://github.com/TigreGotico/text2spoken/pull/1048) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a270](https://github.com/TigreGotico/text2spoken/tree/0.0.2a270) (2026-12-04)
 
