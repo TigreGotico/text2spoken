@@ -39,8 +39,8 @@ def numtag_writer(tag: str):
 
 def hu_writer(number: int) -> str:
     """AkH 12 point 291 a) writes a year as one word, "kétezertizennégy májusában", where a number over 2000 takes a
-    hyphen between its groups. The writer of numtag has no year form, so this drops its hyphens."""
-    return numtag_writer("hu-HU")(number).replace("-", "")
+    hyphen between its groups. The year form of numtag writes that word."""
+    return spell(str(number), "hu-HU", form="year")[0].text
 
 
 def rule_set(tag: str, name: str):
@@ -135,19 +135,13 @@ def say(text: str, tag: str, params: NormalizationParams | None = None, **fields
     return normalize(text, tag, params, say_as=SayAs(interpret_as="date", **fields))
 
 
-HU_YEAR_XFAIL = pytest.mark.xfail(strict=True, reason="numtag: hu writes a year with a hyphen, «kétezer-huszonhat»; "
-                                  "AkH 12 point 291 a) writes «kétezerhuszonhat» (numtag#768)")
-
-
 @pytest.mark.parametrize("tag", sorted(DATES))
 @pytest.mark.parametrize("text,fields,day,month,year", [("2026-11-09", {}, 9, 11, 2026),
                                                          ("01/02/2000", {"format": "dmy"}, 1, 2, 2000),
                                                          ("02/01/2000", {"format": "mdy"}, 1, 2, 2000)])
-def test_a_date_reads_the_cldr_long_pattern(request, tag, text, fields, day, month, year):
+def test_a_date_reads_the_cldr_long_pattern(tag, text, fields, day, month, year):
     """W3C Note, section 3.1: the date reads in the order of the format. The `long` pattern names the month, as a
     speaker does, and writes no day of the week, which the text does not hold."""
-    if tag == "hu-HU" and year == 2026:
-        request.applymarker(HU_YEAR_XFAIL)
     spoken = say(text, tag, **fields)
     assert spoken == " ".join(expected(tag, day, month, year).split())
     assert normalize(spoken, tag) == spoken
@@ -174,7 +168,7 @@ def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):
 
 
 @pytest.mark.parametrize("text,spoken", [
-    pytest.param("2026-03-15", "kétezerhuszonhat március tizenöt", marks=HU_YEAR_XFAIL),
+    ("2026-03-15", "kétezerhuszonhat március tizenöt"),
     ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
 def test_a_hungarian_date_reads_the_year_and_the_day_as_cardinals(text, spoken):
     """e-nyelv.hu, "március 15.": "március tizenöt". English Wikipedia, "Date and time notation in Hungary", of
@@ -245,3 +239,9 @@ def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
 def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings):
     readings["uk"]["day"] = {"reading": "cardinal"}
     assert say("2026-11-09", "uk-UA").startswith(f"{rule_set('uk-UA', 'spellout-cardinal-neuter')(9)} листопада ")
+
+
+def test_a_hungarian_number_over_2000_that_is_no_year_keeps_its_hyphen():
+    """A magyar helyesírás szabályai, 12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...]
+    kötőjelet teszünk", so the cardinal 2026 reads "kétezer-huszonhat" while the year reads "kétezerhuszonhat"."""
+    assert normalize("2026", "hu-HU") == "kétezer-huszonhat"

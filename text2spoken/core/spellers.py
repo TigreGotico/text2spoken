@@ -136,6 +136,10 @@ class CoreNumtagSpeller(NumtagSpeller):
     """numtag for a language with no file. A number above the maximum of numtag declines. A decimal reads its digits
     one by one, with the zeros at its end."""
 
+    def year(self, digits: str, features: Features, request: Request) -> str:
+        """The `year` form of numtag, which a language gives in `numtag.capabilities`."""
+        return self._spell(str(_integer(digits)), features, request, "year")
+
     def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
         """The cardinal of minus the number. Zero declines, and so does a reading with no word more than the reading
         of the number, because then the sign is not read."""
