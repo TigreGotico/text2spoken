@@ -106,7 +106,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
-    "spaced_unit_symbols": "s",
+    "spaced_unit_symbols": "s", "plural_verb_openers": "já",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",
