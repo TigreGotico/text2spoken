@@ -27,7 +27,7 @@ The file reads cardinals, clock times and lexicon entries. Only 1, 2 and the hun
 | `Ten 5 horas.` | `mwl-PT` | Ten cinco horas. |
 | `Ten -2 horas.` | `mwl-PT` | Ten menos dues horas. |
 
-The feminine hundreds wait for numtag#765: numtag writes them in two words, and Vasconcellos (1900), vol. 1, p.348 writes one word, «duzientas» and «trezientas». The file does not change the forms of numtag.
+The feminine hundreds are one word, «duzientas» and «trezientas», as in Vasconcellos (1900), vol. 1, p.348: `Ten 200 horas.` reads `Ten duzientas horas.`
 
 ## Clock times
 
