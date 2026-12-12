@@ -11,6 +11,7 @@ from tests.conftest import DATA, row_params, rows
 from text2spoken import (ArgumentTypeError, Form, FrozenMap, GrammaticalGender, NormalizationParams,
                          ParameterNotHonouredWarning, SayAs, UnsupportedParameterError, analyze, normalize)
 from text2spoken.core import say_as as module
+from text2spoken.core.spellers import CLDR_ONLY
 
 with open(DATA / "say_as" / "rows.tsv", encoding="utf-8") as f:
     ROWS = list(csv.DictReader(f, delimiter="\t"))
@@ -275,10 +276,10 @@ ROUND_NUMBERS = [100, 200, 300, 1000, 2000, 10000, 1000000, 1000000000]
 """Round numbers, for which a writer may return the cardinal as the ordinal."""
 
 
-WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()}
-                          | {"az", "bg", "et", "fa", "fi", "hr", "hu", "sk", "sl", "uk"})
-"""The languages that numtag writes, and the languages with no numtag writer that read through RBNF. RBNF `he` writes
-the ordinals of 100 and 1000 as the cardinals."""
+WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()} - CLDR_ONLY
+                          | {"bg", "hr", "sk", "sl", "uk"})
+"""The languages that numtag writes and that read through it, and the languages with no numtag writer that read
+through RBNF. Hebrew reads through RBNF, which writes the ordinals of 100 and 1000 as the cardinals."""
 
 
 @pytest.mark.parametrize("lang", WRITER_LANGUAGES)

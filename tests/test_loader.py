@@ -242,7 +242,6 @@ NO_FILE_RBNF_DECIMALS = [
     ("lt-LT", "lt", "spellout-cardinal-masculine", ","),
     ("am-ET", "am", "spellout-cardinal", "."),
     ("af-ZA", "af", "spellout-cardinal", ","),
-    ("fa-IR", "fa", "spellout-cardinal", "."),
     ("he-IL", "he", "spellout-cardinal-masculine", "."),
     ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
 ]
@@ -299,11 +298,11 @@ def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag
     assert normalize(text, tag) == expected
 
 
-def test_estonian_reads_decimals_through_rbnf():
+def test_vietnamese_reads_decimals_through_rbnf():
     from text2spoken.core.language import select
     from text2spoken.core.spellers import RbnfSpeller
 
-    spellers = select("et")[1].spellers
+    spellers = select("vi")[1].spellers
     assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
 
 
@@ -436,13 +435,13 @@ def test_the_languages_without_the_rules_are_listed():
 
 
 @pytest.mark.parametrize("code", [code for code in NO_MINUS_RULE if language_file(code) is None]
-                         + ["fy", "kab"])
+                         + ["kab"])
 def test_a_language_with_no_minus_word_keeps_the_minus(code):
     for text in ("-5", "x -5 y", "-3.5", "-3,5"):
         assert normalize(text, code) == text
 
 
-@pytest.mark.parametrize("code", NO_DECIMAL_RULE + ("fy", "kab"))
+@pytest.mark.parametrize("code", NO_DECIMAL_RULE + ("kab",))
 def test_a_language_with_no_decimal_rule_or_marks_keeps_the_decimal(code):
     for text in ("3.5", "3,5", "-3.5", "-3,5"):
         assert normalize(text, code) == text
