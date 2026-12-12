@@ -6,7 +6,6 @@ import pytest
 
 from text2spoken import SayAs, distributions, normalize, revision
 from text2spoken.core.language import language_file
-from text2spoken.core.spellers import CLDR_ONLY
 
 CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
 
@@ -53,8 +52,8 @@ def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spok
 
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
-                    if language_file(code.split("-")[0]) is None} - CLDR_ONLY)
-    assert {"az", "cs", "et", "fa", "fi", "fy", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
+                    if language_file(code.split("-")[0]) is None})
+    assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
@@ -109,9 +108,18 @@ def test_a_decimal_of_a_fraction_of_zeros_stays_as_written_in_a_language_with_no
     assert normalize(text, lang) == text
 
 
-@pytest.mark.parametrize(("number", "ordinal"), [("11", "אחד עשר"), ("21", "עשרים ואחד"), ("100", "מאה")])
-def test_hebrew_reads_an_ordinal_above_ten_through_rbnf(number, ordinal):
+HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקודה חמש"), ("2024", "אלפיים עשרים וארבע")]
+"""The feminine words of numtag, which Hebrew counts with when no noun follows."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), HEBREW)
+def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
+    assert distributions("he-IL") == (*CORE, "numtag")
+    assert normalize(text, "he") == spoken
+
+
+@pytest.mark.parametrize(("number", "ordinal"), [("3", "שלישי"), ("11", "אחד עשר"), ("21", "עשרים ואחד"),
+                                                 ("100", "מאה")])
+def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
     """numtag writes the Hebrew ordinals 1 to 10 only; the words are RBNF `spellout-ordinal-masculine` of CLDR he."""
-    assert "he" in numtag.writer_languages()
-    assert distributions("he-IL") == CORE
     assert normalize(number, "he", say_as=SayAs(interpret_as="ordinal")) == ordinal

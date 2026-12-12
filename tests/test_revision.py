@@ -42,7 +42,7 @@ def test_a_language_with_no_file_reads_through_its_number_writer():
     assert distributions("hu-HU") == (*CORE, "numtag")
     assert distributions("fi-FI") == (*CORE, "numtag")
     assert distributions("fy-NL") == (*CORE, "numtag")
-    assert distributions("he-IL") == CORE
+    assert distributions("he-IL") == (*CORE, "numtag")
     assert distributions("vi-VN") == CORE
     assert distributions("th-TH") == CORE
 

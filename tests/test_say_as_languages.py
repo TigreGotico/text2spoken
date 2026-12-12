@@ -15,7 +15,6 @@ from unicode_rbnf import RbnfEngine
 
 from unicode_rbnf.engine import NoRuleForNumberError
 
-from text2spoken.core.spellers import CLDR_ONLY
 from text2spoken import (Form, FrozenMap, GrammaticalGender, NormalizationParams, ParameterNotHonouredWarning, SayAs,
                          UnsupportedParameterError, normalize, supports)
 
@@ -36,8 +35,8 @@ reads them. The `bn` file reads no ordinal."""
 LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
 """Tags whose language file has a `letter_names` table."""
 
-WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages()) - CLDR_ONLY
-"""The languages that read through numtag."""
+WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages())
+"""The languages with a numtag writer."""
 
 LEVANTINE_DIGITS = ("صفر", "واحد", "تنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة")
 """The Levantine words of 0 to 9, which numtag writes for `apc`."""

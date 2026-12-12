@@ -242,7 +242,6 @@ NO_FILE_RBNF_DECIMALS = [
     ("lt-LT", "lt", "spellout-cardinal-masculine", ","),
     ("am-ET", "am", "spellout-cardinal", "."),
     ("af-ZA", "af", "spellout-cardinal", ","),
-    ("he-IL", "he", "spellout-cardinal-masculine", "."),
     ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
 ]
 

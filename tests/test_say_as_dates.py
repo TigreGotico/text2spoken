@@ -59,7 +59,7 @@ DATES = {
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
     "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", numtag_writer("fa-IR")),
-    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", rule_set("he-IL", "spellout-cardinal-masculine")),
+    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", numtag_writer("he-IL")),
     "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", rule_set("sw-KE", "spellout-cardinal")),
     "oc-FR": ("{d} {MMMM} de {y}", "de novembre", "de febrièr", numtag_writer("oc-FR")),
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
