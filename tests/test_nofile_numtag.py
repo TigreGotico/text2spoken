@@ -1,0 +1,125 @@
+"""A language with no file reads cardinals through numtag where `numtag.writer_languages()` lists it."""
+import importlib.metadata
+
+import numtag
+import pytest
+
+from text2spoken import SayAs, distributions, normalize, revision
+from text2spoken.core.language import language_file
+
+CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
+
+# The words of `numtag.spell` for the same value, written out. The parser reads sv "etthundra", ms "kosong" and
+# cs "milion", and reads no mwr number.
+READINGS = [
+    ("sv", "100", "hundra"),
+    ("sv", "1000", "tusen"),
+    ("ms", "0", "sifar"),
+    ("ms", "-5", "minus lima"),
+    ("cs", "1000000", "jeden milion"),
+    ("cs", "-5", "minus pět"),
+    ("mwr", "7", "सात"),
+    ("mwr", "-5", "ऋण पाच"),
+    ("ne", "7", "सात"),
+    ("pl", "21", "dwadzieścia jeden"),
+    ("pl", "3,50", "trzy przecinek pięć zero"),
+    ("sv", "3,500", "tre komma fem noll noll"),
+    ("hu", "1772", "ezerhétszázhetvenkettő"),
+    ("hu", "2001", "kétezer-egy"),
+    ("hu", "3016", "háromezer-tizenhat"),
+    ("hu", "47563", "negyvenhétezer-ötszázhatvanhárom"),
+    ("hu", "7490530", "hétmillió-négyszázkilencvenezer-ötszázharminc"),
+    ("az", "1000000000000", "bir trilyon"),
+    ("fi", "1000000", "miljoona"),
+    ("fi", "21", "kaksikymmentäyksi"),
+    ("et", "100", "sada"),
+    ("et", "1000", "tuhat"),
+    ("fa", "1000", "هزار"),
+    ("fa", "21", "بیست و یک"),
+    ("fy", "21", "ienentweintich"),
+    ("fy", "-5", "min fiif"),
+    ("fy", "3,5", "trije komma fiif"),
+]
+"""The Hungarian rows are the examples of AkH 12 point 291 a): one word up to 2000, then a hyphen between the groups
+of three digits."""
+
+
+@pytest.mark.parametrize(("lang", "text", "spoken"), READINGS)
+def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spoken):
+    assert language_file(lang) is None
+    assert normalize(text, lang) == spoken
+
+
+def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
+    codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
+                    if language_file(code.split("-")[0]) is None})
+    assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
+    for code in codes:
+        assert "numtag" in distributions(code)
+    assert revision("ms") == "t2s2:" + ";".join(
+        f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag", "chronologia"))
+
+
+def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
+    assert "vi" not in numtag.writer_languages()
+    assert language_file("vi") is None
+    assert distributions("vi") == CORE
+    assert normalize("1999", "vi") == "một nghìn chín trăm chín mươi chín"
+
+
+def test_a_number_above_the_maximum_of_numtag_stays_as_written():
+    above = "12345678901234567890"
+    assert int(above) > int(numtag.capabilities("cs")["forms"]["cardinal"]["maximum"])
+    assert normalize(above, "cs") == above
+    assert distributions("cs") == (*CORE, "numtag", "chronologia")
+
+
+def test_a_number_above_the_maximum_without_a_parser_stays_as_written():
+    maximum = numtag.capabilities("mwr")["forms"]["cardinal"]["maximum"]
+    assert normalize(maximum + "0", "mwr") == maximum + "0"
+
+
+def test_a_say_as_ordinal_reads_through_numtag():
+    """The ordinal of numtag, where the parser reads 101 as "al sutălea primul"."""
+    assert normalize("101", "ro", say_as=SayAs(interpret_as="ordinal")) == "al o sută unulea"
+
+
+DECIMALS_WITH_ZEROS = [
+    ("sv", "1,50", "ett komma fem noll"),
+    ("sv", "0,05", "noll komma noll fem"),
+    ("sv", "-1,50", "minus ett komma fem noll"),
+    ("pl", "2,10", "dwa przecinek jeden zero"),
+    ("tr", "3,10", "üç virgül bir sıfır"),
+    ("tr", "1,05", "bir virgül sıfır beş"),
+    ("it", "1,80", "uno virgola otto zero"),
+    ("it", "2,00", "due virgola zero zero"),
+]
+
+
+@pytest.mark.parametrize(("lang", "text", "spoken"), DECIMALS_WITH_ZEROS)
+def test_a_decimal_reads_the_zeros_that_are_written(lang, text, spoken):
+    assert normalize(text, lang) == spoken
+
+
+@pytest.mark.parametrize(("lang", "text"), [("sv", "2,00"), ("pl", "2,00"), ("tr", "3,00"), ("sv", "-2,00"),
+                                            ("tr", "-3,00")])
+def test_a_decimal_of_a_fraction_of_zeros_stays_as_written_in_a_language_with_no_file(lang, text):
+    assert language_file(lang) is None
+    assert normalize(text, lang) == text
+
+
+HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקודה חמש"), ("2024", "אלפיים עשרים וארבע")]
+"""The feminine words of numtag, which Hebrew counts with when no noun follows."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), HEBREW)
+def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
+    assert distributions("he-IL") == (*CORE, "numtag")
+    assert normalize(text, "he") == spoken
+
+
+@pytest.mark.parametrize(("number", "ordinal"), [("3", "שלישי"), ("11", "אחד עשר"), ("21", "עשרים ואחד"),
+                                                 ("100", "מאה")])
+def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
+    """numtag writes the Hebrew ordinals 1 to 10 only; the words are RBNF `spellout-ordinal-masculine` of CLDR he."""
+    assert normalize(number, "he", say_as=SayAs(interpret_as="ordinal")) == ordinal

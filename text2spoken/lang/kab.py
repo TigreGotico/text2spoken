@@ -1,0 +1,53 @@
+"""Kabyle: kab-DZ.
+
+Cardinals come from numtag. Its words agree with the French Wiktionary, "Modèle:cardinaux/kab" (oldid 39522335):
+"1 yiwen", "2 sin", "7 sebɛa", "10 ɛecṛa", "21 waḥed u ɛecrin", "99 tesɛa u tesɛin", "100 mya", "200 mitin",
+"1 000 alef", "3 000 telt-alaf", "amelyun". For the hundreds from 400 and for 2000, numtag follows the Kabyle native
+reviewer, Mokraoui (2026), answers on Kabyle numbers: "8. 80: tmanyin | 13: telṭac | 90: tesɛin | 400: ṛebɛ-mya | 3,000:
+telt-alaf", "For 400 and 900 I write "ṛebɛ-mya" and "tesɛ-mya", without the final "a" that the PR has.", and Dallet
+(1982), Dictionnaire kabyle-français, p. 446: "alfin (wa) ‖ Deux mille." The English Wikipedia, "Kabyle
+grammar" (oldid 1383353682), section Numerotation: "Only the first two numbers are Berber; for higher numbers,
+Arabic is used. They are yiwen (f. yiwet) "one", sin (f. snat) "two"."
+
+The file reads no noun, so 1 and 2 read in the masculine, "yiwen" and "sin", before a noun of each gender.
+
+`digit_words` holds the Wiktionary words of 0 to 9, "ilem" to "tesɛa". The group mark is the no-break space of
+CLDR `kab`.
+
+numtag reads no Kabyle decimal and no minus sign, and the file adds no word that no source gives, so `3,5` and `-5`
+stay as written. Money, percentages, measures, numeric dates, fractions and ordinals stay as written, as for a
+language with no file (design.md#design-6-1).
+"""
+from __future__ import annotations
+
+
+from text2spoken.core.language import LanguageSpec, Variety
+from text2spoken.core.recognizers import (CARDINAL, LEXICON, SHARED, OrdinalStop, KeptCardinal, speak_cardinal,
+                                          speak_lexicon, written_shapes)
+from text2spoken.core.spellers import NumtagSpeller
+from text2spoken.params import OPTIONS, Form, freeze
+
+DATA = freeze({
+    **written_shapes(),
+    "number_marks": {"Latn": [{"decimal": ",", "group": " "}]},
+    "sign_words": {},
+    "digit_words": ["ilem", "yiwen", "sin", "tlata", "ṛebɛa", "xemsa", "setta", "sebɛa", "tmanya", "tesɛa"],
+    "leads": {},
+})
+
+LANGUAGE = LanguageSpec(
+    code="kab",
+    varieties=(Variety("kab-DZ"),),
+    data=DATA,
+    recognizers=(LEXICON, *map(KeptCardinal, (SHARED["money"], SHARED["percent"], SHARED["measure"], SHARED["date_numeric"],
+                                       SHARED["fraction"], OrdinalStop(bare_stop=True))),
+                 CARDINAL),
+    verbalizers={Form.LEXICON: speak_lexicon, Form.CARDINAL: speak_cardinal},
+    spellers={Form.CARDINAL: NumtagSpeller({})},
+    writers=("numtag",),
+    genders=frozenset(),
+    default_gender=None,
+    context_words=False,
+    options={},
+    not_applicable=frozenset(OPTIONS),
+)
