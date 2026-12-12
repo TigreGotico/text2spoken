@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a318](https://github.com/TigreGotico/text2spoken/tree/0.0.2a318) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a317...0.0.2a318)
+
+**Merged pull requests:**
+
+- feat: read az, fi, et, fa and fy numbers through numtag [\#1174](https://github.com/TigreGotico/text2spoken/pull/1174) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a317](https://github.com/TigreGotico/text2spoken/tree/0.0.2a317) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a316...0.0.2a317)
@@ -355,17 +363,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a273...0.0.2a274)
 
-**Merged pull requests:**
-
-- fix: say-as address reads street abbreviations in English and French [\#1051](https://github.com/TigreGotico/text2spoken/pull/1051) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a273](https://github.com/TigreGotico/text2spoken/tree/0.0.2a273) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a272...0.0.2a273)
-
-**Merged pull requests:**
-
-- fix\(it\): read sourced general abbreviations and a glued dimension pair [\#1050](https://github.com/TigreGotico/text2spoken/pull/1050) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a272](https://github.com/TigreGotico/text2spoken/tree/0.0.2a272) (2026-12-05)
 
