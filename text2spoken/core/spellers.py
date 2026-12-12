@@ -166,15 +166,21 @@ class CoreNumtagSpeller(NumtagSpeller):
         return spoken
 
 
+RBNF_FORMS = {"he": frozenset({"ordinal"})}
+"""The forms that CLDR RBNF reads though numtag writes the language: numtag writes the Hebrew ordinals 1 to 10
+only, and RBNF reads them all."""
+
+
 @cache
 def numtag_forms(code: str) -> Mapping[str, Mapping] | None:
-    """The forms that numtag writes for a language code, from `numtag.capabilities`, or None when numtag has no
-    writer for the language."""
+    """The forms that numtag writes for a language code and that numtag reads, from `numtag.capabilities`, or None
+    when numtag has no writer for the language."""
     import numtag
 
     if code not in numtag.writer_languages():
         return None
-    return numtag.capabilities(code)["forms"]
+    return {name: form for name, form in numtag.capabilities(code)["forms"].items()
+            if name not in RBNF_FORMS.get(code, ())}
 
 
 @lru_cache(maxsize=None)

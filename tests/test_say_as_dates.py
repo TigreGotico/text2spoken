@@ -52,13 +52,14 @@ DATES = {
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
     "tr-TR": ("{d} {MMMM} {y}", "Kasım", "Şubat", numtag_writer("tr-TR")),
     "da-DK": ("{d.} {MMMM} {y}", "november", "februar", rule_set("da-DK", "spellout-numbering")),
-    "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", rule_set("fi-FI", "spellout-cardinal")),
+    "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", numtag_writer("fi-FI")),
+    "et-EE": ("{d.} {MMMM} {y}", "november", "veebruar", numtag_writer("et-EE")),
     "hu-HU": ("{y} {MMMM} {d}", "november", "február", hu_writer),
     "ja-JP": ("{y}年{M}月{d}日", "11月", "2月", rule_set("ja-JP", "spellout-cardinal")),
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
-    "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", rule_set("fa-IR", "spellout-cardinal")),
-    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", rule_set("he-IL", "spellout-cardinal-masculine")),
+    "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", numtag_writer("fa-IR")),
+    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", numtag_writer("he-IL")),
     "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", rule_set("sw-KE", "spellout-cardinal")),
     "oc-FR": ("{d} {MMMM} de {y}", "de novembre", "de febrièr", numtag_writer("oc-FR")),
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
@@ -76,7 +77,8 @@ reads `y. MMMM d.` with a cardinal year and day (e-nyelv.hu, "március 15.": "Ak
 
 ORDINAL_DAYS = {
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
-    "fi-FI": rule_set("fi-FI", "spellout-ordinal"),
+    "fi-FI": lambda number: spell(str(number), "fi-FI", form="ordinal")[0].text,
+    "et-EE": lambda number: spell(str(number), "et-EE", form="ordinal")[0].text,
 }
 """The ordinal of a day that the pattern writes `d.`, through the ordinal speller of the language."""
 
@@ -107,8 +109,8 @@ Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнад
 "першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
 першого". The rows write the apostrophe as U+02BC, the modifier letter that numtag writes; the source prints U+2019."""
 
-NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN", "et-EE"})
-"""Tags with no reading of a say-as date. `is` and `et` write `d.`, an ordinal day, and have no ordinal. The
+NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN"})
+"""Tags with no reading of a say-as date. `is` writes `d.`, an ordinal day, and has no ordinal. The
 other tags read no numbers."""
 
 FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU", "eu-ES", "el-GR", "ar", "apc",

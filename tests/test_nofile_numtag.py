@@ -29,6 +29,16 @@ READINGS = [
     ("hu", "3016", "háromezer-tizenhat"),
     ("hu", "47563", "negyvenhétezer-ötszázhatvanhárom"),
     ("hu", "7490530", "hétmillió-négyszázkilencvenezer-ötszázharminc"),
+    ("az", "1000000000000", "bir trilyon"),
+    ("fi", "1000000", "miljoona"),
+    ("fi", "21", "kaksikymmentäyksi"),
+    ("et", "100", "sada"),
+    ("et", "1000", "tuhat"),
+    ("fa", "1000", "هزار"),
+    ("fa", "21", "بیست و یک"),
+    ("fy", "21", "ienentweintich"),
+    ("fy", "-5", "min fiif"),
+    ("fy", "3,5", "trije komma fiif"),
 ]
 """The Hungarian rows are the examples of AkH 12 point 291 a): one word up to 2000, then a hyphen between the groups
 of three digits."""
@@ -43,7 +53,7 @@ def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spok
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})
-    assert {"cs", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
+    assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
@@ -96,3 +106,20 @@ def test_a_decimal_reads_the_zeros_that_are_written(lang, text, spoken):
 def test_a_decimal_of_a_fraction_of_zeros_stays_as_written_in_a_language_with_no_file(lang, text):
     assert language_file(lang) is None
     assert normalize(text, lang) == text
+
+
+HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקודה חמש"), ("2024", "אלפיים עשרים וארבע")]
+"""The feminine words of numtag, which Hebrew counts with when no noun follows."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), HEBREW)
+def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
+    assert distributions("he-IL") == (*CORE, "numtag")
+    assert normalize(text, "he") == spoken
+
+
+@pytest.mark.parametrize(("number", "ordinal"), [("3", "שלישי"), ("11", "אחד עשר"), ("21", "עשרים ואחד"),
+                                                 ("100", "מאה")])
+def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
+    """numtag writes the Hebrew ordinals 1 to 10 only; the words are RBNF `spellout-ordinal-masculine` of CLDR he."""
+    assert normalize(number, "he", say_as=SayAs(interpret_as="ordinal")) == ordinal

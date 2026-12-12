@@ -54,8 +54,6 @@ def stubs(monkeypatch):
 
 KNOWN_ISSUES = {
     "pt-340": "issue #864: the pronoun TI in a clause in capitals reads as the initialism",
-    "mwl-008": "numtag#765: numtag writes the feminine hundreds in two words with a circumflex",
-    "mwl-025": "numtag#765: numtag writes the feminine hundreds in two words with a circumflex",
     "ar-014": "issue #1109: the Egyptian lect reads Modern Standard Arabic number words",
 }
 """The rows that fail on a known open issue, by the issue."""
