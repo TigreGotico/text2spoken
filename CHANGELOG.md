@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a319](https://github.com/TigreGotico/text2spoken/tree/0.0.2a319) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a318...0.0.2a319)
+
+**Merged pull requests:**
+
+- fix\(fr\): 101e reads «cent unième», numtag's first form [\#1176](https://github.com/TigreGotico/text2spoken/pull/1176) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a318](https://github.com/TigreGotico/text2spoken/tree/0.0.2a318) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a317...0.0.2a318)
