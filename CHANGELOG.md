@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a321](https://github.com/TigreGotico/text2spoken/tree/0.0.2a321) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a320...0.0.2a321)
+
+**Merged pull requests:**
+
+- feat\(mwl\): read the quarter to the hour, midnight and noon [\#1178](https://github.com/TigreGotico/text2spoken/pull/1178) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a320](https://github.com/TigreGotico/text2spoken/tree/0.0.2a320) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a319...0.0.2a320)
@@ -355,17 +363,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a276...0.0.2a277)
 
-**Merged pull requests:**
-
-- docs: remove the false warning-filter section of the threads page [\#1059](https://github.com/TigreGotico/text2spoken/pull/1059) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a276](https://github.com/TigreGotico/text2spoken/tree/0.0.2a276) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a275...0.0.2a276)
-
-**Merged pull requests:**
-
-- fix\(it\): a tight range before a word of time or measure reads its two numbers [\#1058](https://github.com/TigreGotico/text2spoken/pull/1058) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a275](https://github.com/TigreGotico/text2spoken/tree/0.0.2a275) (2026-12-05)
 
