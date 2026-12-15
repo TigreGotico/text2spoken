@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a324](https://github.com/TigreGotico/text2spoken/tree/0.0.2a324) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a323...0.0.2a324)
+
+**Merged pull requests:**
+
+- fix: read the minus that numtag joins with a zero-width space [\#1186](https://github.com/TigreGotico/text2spoken/pull/1186) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a323](https://github.com/TigreGotico/text2spoken/tree/0.0.2a323) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a322...0.0.2a323)
@@ -367,11 +375,6 @@
 ## [0.0.2a278](https://github.com/TigreGotico/text2spoken/tree/0.0.2a278) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a277...0.0.2a278)
-
-**Merged pull requests:**
-
-- refactor: LanguageSpec defaults and one kept-cardinal recognizer [\#1067](https://github.com/TigreGotico/text2spoken/pull/1067) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: a strict xfail for each open de, en, es, fr, nl, da, ca and gl issue [\#1066](https://github.com/TigreGotico/text2spoken/pull/1066) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a277](https://github.com/TigreGotico/text2spoken/tree/0.0.2a277) (2026-12-05)
 
