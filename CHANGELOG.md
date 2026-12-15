@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a327](https://github.com/TigreGotico/text2spoken/tree/0.0.2a327) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a326...0.0.2a327)
+
+**Merged pull requests:**
+
+- fix: read Maltese and Latin-script Serbian through the numtag writers [\#1191](https://github.com/TigreGotico/text2spoken/pull/1191) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a326](https://github.com/TigreGotico/text2spoken/tree/0.0.2a326) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a325...0.0.2a326)
