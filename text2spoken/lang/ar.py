@@ -108,13 +108,12 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Wright 1896, vol. I,
+The cardinals come from numtag up to 10^18-1, with the hundreds joined to their unit (Wright 1896, vol. I,
 section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (design.md#design-17-5)
 reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
-accusative reads as the genitive in unvowelled script. An ordinal from 100 stays as written, because numtag
-writes none.
+accusative reads as the genitive in unvowelled script. An ordinal from 100 stays as written.
 
 Ryding 2005 is Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic*, Cambridge University Press. Wright
 1896 is W. Wright, *A Grammar of the Arabic Language*, 3rd edition, volume 1.
@@ -429,7 +428,7 @@ class ArabicSpeller:
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         number = bounded_integer(digits)
         if number is None or not 1 <= number <= 99:
-            raise DeclinedReading("numtag writes no Arabic ordinal from 100")
+            raise DeclinedReading("the file reads no Arabic ordinal from 100")
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         gender = features.gender or MASCULINE
         return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), replace(request, tag="ar"))
