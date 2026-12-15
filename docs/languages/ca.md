@@ -28,6 +28,9 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `El 40% de la població activa.` | `ca-ES-valencia` | El quaranta per cent de la població activa. |
 | `Ho vol 3/4 de la població.` | `ca-ES` | Ho vol tres quarts de la població. |
 | `Va obtenir 1/3 dels vots.` | `ca-ES` | Va obtenir un terç dels vots. |
+| `Comencen l'1 de juny.` | `ca-ES` | Comencen l'u de juny. |
+| `Va arribar el 21 de juny.` | `ca-ES` | Va arribar el vint-i-u de juny. |
+| `L'any 2001.` | `ca-ES` | L'any dos mil u. |
 | `Costa 21 €.` | `ca-ES` | Costa vint-i-un euros. |
 | `Costa 20 milions €.` | `ca-ES` | Costa vint milions d'euros. |
 | `Costa 37,05 €.` | `ca-ES` | Costa trenta-set euros amb cinc cèntims. |
@@ -47,6 +50,8 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 | `Vegeu els §§ 3 i 4.` | `ca-ES` | Vegeu els paràgrafs tres i quatre. |
 
 A hyphen joins the tens and the units, and the units and the hundreds, as the Ortografia catalana of the IEC writes them. An ordinal is the number and the last letter of its word: `r`, `n`, `t` and `è` give the masculine, and `a` gives the feminine. In `ca-ES-valencia`, `é` also gives the masculine, and `5è` reads in the Valencian form. A full stop after the letter belongs to the ordinal when a lowercase word follows.
+
+A day or a year of a date takes "u", as "vint-i-u" and "dos mil u", not "un", because it shows order and not quantity (CPNL, [Els numerals](https://www.cpnl.cat/gramatica/24/6-els-numerals); IEC, Manual d'estil, chapter XII, sections 2.2.1.3 and 4.2.1). A number is a day before `de` or `d'` and the name of a month, and after `el dia`, `al dia` or `del dia`. A number from 1000 to 2999 is a year after `l'any` and after the name of a month. Another year, as in `Va néixer el 1931.`, reads as a quantity, with "un". A say-as `date` reads its day and its year in the same way.
 
 Each digit after the decimal comma reads alone, so the zero of `2,50` stays. The digit 1 then reads "u", the name of the number. A fraction reads as a cardinal and the name of the part. From 5 the part is the ordinal (GIEC 17.2.2), and `ca-ES-valencia` takes the part names of the AVL dictionary. A fraction reads before `de`, `del`, `dels` or `d'`, or at the end of a clause.
 

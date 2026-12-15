@@ -100,6 +100,13 @@ sis del matí" (5.15). A numeric date stays as written: chronologia has no Catal
 say-as `date` reads the CLDR 49 `ca` long date pattern `d MMMM 'del' y`, as on a tag with no file
 (design.md#design-17-5).
 
+A day or a year of a date is a cardinal that shows order, so it takes u and not un, and never the feminine: CPNL,
+"6. Els numerals" (https://www.cpnl.cat/gramatica/24/6-els-numerals), "Quan fem servir els cardinals per indicar l’ordre, no
+prenen mai la forma femenina i diem u i no un", "Comencen l’u de juny", "Va arribar el dia vint-i-u". Its table names
+31 "trenta-u". IEC, Manual d'estil, chapter XII, section 2.2.1.3: "quan emprem aquest numeral amb valor ordinal pren
+també aquesta forma", u; section 4.2.1 a) lists "Els dies i els anys en les datacions" as order numbers. No source
+writes such a year in words, so "dos mil u" is the rule applied.
+
 The DNV gives the Valencian forms first and the forms of the OIEC as variants: "cinqué -ena (o cinquè)", "vuit",
 "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag writes the Valencian forms for ca-ES-valencia ("huit",
 "dèsset", "cinqué") and the forms of the OIEC for the other varieties ("vuit", "disset", "cinquè").
@@ -137,6 +144,8 @@ DATA = freeze({
     "leads": {},
     "ordinal_marks": {"r": "masculine", "n": "masculine", "t": "masculine", "è": "masculine", "a": "feminine"},
     "of_words": ["de", "del", "dels"],
+    "months": ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre",
+               "novembre", "desembre"],
     "date_words": ["el", "l'", "l’", "del", "al", "pel", "dia"],
     "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
     "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
@@ -328,9 +337,40 @@ def counted_gender(digits: str, after: str, data: FrozenMap) -> GrammaticalGende
     return noun_gender(after, data)
 
 
+def order_words(words: str) -> str:
+    """The words of a cardinal that shows order, as a day or a year: "u", "vint-i-u", "dos mil u"."""
+    return words[:-1] if words.endswith("un") else words
+
+
+def is_date_number(digits: str, context: SpanContext) -> bool:
+    """Whether a number with no counted noun after it is a day or a year of a date. A day is 1 to 31 before de and a
+    month, as "21 de juny" and "1 d'abril", or after "el dia", "al dia" or "del dia". A year is 1000 to 2999 after
+    "l'any", or after a month with or without de or del, as "juliol del 1991"."""
+    number, months = bounded_integer(digits), context.request.data["months"]
+    # The tokens split at ’ and not at ', so d’octubre comes as "d octubre".
+    before = " ".join(context.before[-2:]).lower()
+    after = " ".join(context.after[:2]).lower()
+    if number != 1 and context.after and counted_gender(digits, context.after[0], context.request.data):
+        return False
+    if 1 <= number <= 31:
+        month = re.match(r"(?:de |d['’ ])(\w+)", after)
+        return before in ("el dia", "al dia", "del dia") or (month is not None and month[1] in months)
+    if 1000 <= number <= 2999:
+        month = re.search(r"(\w+)(?: del?)?$", before)
+        return re.search(r"\bl['’ ]any$", before) is not None or (month is not None and month[1] in months)
+    return False
+
+
+def speak_date(span: Span, context: SpanContext) -> str:
+    """The CLDR long date, which starts with the day and ends with the year, each with `order_words`."""
+    day = SPELLER.cardinal(str(span.fields["day"]), Features(), context.request)
+    return order_words(day) + order_words(speak_cldr_date(span, context).removeprefix(day))
+
+
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A cardinal in the gender of the noun after it, else of `default_gender`, through the core verbalizer for the
-    masculine. A feminine number before "mil" stays as written."""
+    """A day or a year of a date by `order_words`. Another cardinal in the gender of the noun after it, else of
+    `default_gender`, through the core verbalizer for the masculine. A feminine number before "mil" stays as
+    written."""
     fields, request = span.fields, context.request
     digits = fields["digits"]
     if span.recognizer == ScaleNoun.name:
@@ -338,6 +378,8 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
         return f"{words} {of(fields['suffix'])[:-len(fields['suffix'])]}"
     if fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
         return core_speak_cardinal(span, context)
+    if not fields["sign"] and is_date_number(digits, context):
+        return order_words(SPELLER.cardinal(digits, Features(), request))
     gender = counted_gender(digits, context.after[0] if context.after else "", request.data) \
         or request.params.default_gender.get(LANGUAGE.code)
     if gender != F:
@@ -590,7 +632,7 @@ LANGUAGE = LanguageSpec(
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal,
         Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal, Form.CARDINAL: speak_cardinal,
-        Form.DATE: speak_cldr_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.DATE: speak_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
     },
     writers=("numtag",),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER},
