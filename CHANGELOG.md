@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a325](https://github.com/TigreGotico/text2spoken/tree/0.0.2a325) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a324...0.0.2a325)
+
+**Merged pull requests:**
+
+- test: check the numtag readings of th, km and my against CLDR words [\#1188](https://github.com/TigreGotico/text2spoken/pull/1188) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a324](https://github.com/TigreGotico/text2spoken/tree/0.0.2a324) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a323...0.0.2a324)
@@ -367,10 +375,6 @@
 ## [0.0.2a279](https://github.com/TigreGotico/text2spoken/tree/0.0.2a279) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a278...0.0.2a279)
-
-**Merged pull requests:**
-
-- refactor: one Year recognizer for en and fr, and the shared number code of ca and gl [\#1069](https://github.com/TigreGotico/text2spoken/pull/1069) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a278](https://github.com/TigreGotico/text2spoken/tree/0.0.2a278) (2026-12-05)
 
