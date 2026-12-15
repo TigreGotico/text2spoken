@@ -45,14 +45,34 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return signed(SPELLER.cardinal(digits, Features(gender=F), context.request), fields["sign"], context.request)
 
 
+ARTICLES = frozenset({"las", "la", "à", "às"})
+
+
 def speak_time(span: Span, context: SpanContext) -> str:
-    """`H:MM` as the hour (feminine), `i`, and the minutes: `nuobe i binte`, `seis i meia`. 12:00 is `meidie`.
-    A time reads after a time word of the data, or a time word follows it; `a` marks only the hour 12. The hours 0 and 24 and the quarters stay as written."""
+    """`H:MM` as the hour (feminine), `i`, and the minutes: `nuobe i binte`, `seis i meia`.
+
+    Ferreira, Gramática mirandesa, the article: «Para andicar la hora usa-se siempre l artigo … Que horas son? Son
+    las dues menos un quarto.» and «Eiceçones: nun s'usa l artigo culas spressones meidie i meia nuite».
+    So `las H:45` reads `H+1 menos un quarto` for H+1 from 2 to 12, and `meidie` (12:00) and `meia nuite` (0:00)
+    read only with no article right before the time and no `horas` or `h` after it. A time reads after a time word of the data, or a time word
+    follows it; `a` marks only the hours 12 and 0. Every other quarter, the hour 24 and every 0:MM with MM above
+    0 stay as written."""
     hour, minute = span.fields["hour"], span.fields["minute"]
-    word = context.before[-1].lower() if context.before else ""
+    before = [w.lower() for w in context.before[-1:]]
+    word = before[0] if before else ""
+    feminine = Features(gender=F)
+    named = word not in ARTICLES and not (context.after and context.after[0].lower() in ("horas", "h"))
+    if minute == 45 and word == "las" and 1 <= hour <= 11:
+        return f"{SPELLER.cardinal(str(hour + 1), feminine, context.request)} menos un quarto"
+    if hour == 0 and minute == 0 and named:
+        return "meia nuite"
     if hour == 0 or minute in (15, 45) or (word == "a" and hour != 12):
         raise DeclinedReading(f"no source reads {hour}:{minute:02} after {word!r} in Mirandese")
-    words = "meidie" if hour == 12 else SPELLER.cardinal(str(hour), Features(gender=F), context.request)
+    if hour == 12 and minute == 0:
+        if not named:
+            raise DeclinedReading("meidie takes no article and no «horas»")
+        return "meidie"
+    words = "meidie" if hour == 12 else SPELLER.cardinal(str(hour), feminine, context.request)
     if minute == 0:
         return words
     rest = "meia" if minute == 30 else SPELLER.cardinal(str(minute), Features(gender=M), context.request)

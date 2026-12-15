@@ -31,7 +31,7 @@ The feminine hundreds are one word, «duzientas» and «trezientas», as in Vasc
 
 ## Clock times
 
-A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa`, `dues`. The minutes are masculine. `H:00` reads as the hour alone, and `H:30` reads `i meia`. The hour 12 reads `meidie`. The file adds no article and no verb: the words around the time stay as written.
+A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa`, `dues`. The minutes are masculine. `H:00` reads as the hour alone, and `H:30` reads `i meia`. The hour 12 reads `meidie`, and the time 0:00 reads `meia nuite`, when no article stands right before the time and no `horas` or `h` follows it. The file adds no article and no verb: the words around the time stay as written.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -39,8 +39,19 @@ A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa
 | `Cumeço a las 1:30 oije.` | `mwl-PT` | Cumeço a las ũa i meia oije. |
 | `Cumeço a las 2:00 oije.` | `mwl-PT` | Cumeço a las dues oije. |
 | `Stou ende a las 12:20 oije.` | `mwl-PT` | Stou ende a las meidie i binte oije. |
+| `Stou ende a las 9:45 oije.` | `mwl-PT` | Stou ende a las dieç menos un quarto oije. |
+| `Stou ende a las 1:45 oije.` | `mwl-PT` | Stou ende a las dues menos un quarto oije. |
+| `Benió dende 0:00 oije.` | `mwl-PT` | Benió dende meia nuite oije. |
+| `Benió dende 12:00 oije.` | `mwl-PT` | Benió dende meidie oije. |
+| `Stou ende a las 12:00 oije.` | `mwl-PT` | stays as written |
 
-A time reads only with a time word: `las`, `dende`, `até`, `antes de` or `apuis de` before it, `a` before the hour 12, or `horas` or `h` after it. A time with no time word, as `6:30` in `Ye 6:30 oije.`, stays as written. The hours 13 to 23 read as 24-hour numbers. The quarters (`:15`, `:45`) and the hours 0 and 24 stay as written, because no source reads them. The sources are the Froles Mirandesas blog: «a las seis i meia de la tarde», «a las nuobe i meia de la nuite» and «a meidie i binte». The minutes above 20 follow the pattern of «meidie i binte». The standard form of the hour 9 is `nuobe`, the form of the Adenda and of current native text (Ferreira 2003, p.341: the Adenda drops iê and uô). `nuôbe` is the variant of the Convenção 1999.
+A time reads only with a time word: `las`, `dende`, `até`, `antes de` or `apuis de` before it, `a` before the hours 12 and 0, or `horas` or `h` after it. A time with no time word, as `6:30` in `Ye 6:30 oije.`, stays as written. The hours 13 to 23 read as 24-hour numbers.
+
+The quarter to the hour reads `H+1 menos un quarto` when `las` stands right before the time and H+1 is from 2 to 12. Only the hour 2 has a feminine form (`dues`); `trés` to `doze` have one form. So `las 1:45` reads `las dues menos un quarto` and `las 11:45` reads `las doze menos un quarto`. The times 12:45, 0:45 and 13:45 to 23:45 stay as written: H+1 would be `ũa` or a 24-hour number. The quarter past the hour (`:15`), the hour 24 and every 0:MM with MM above 0 stay as written, because no source reads them.
+
+The words `meidie` and `meia nuite` take no article. Ferreira (Gramática mirandesa, section on the article, https://sendim.net/gramatica): «Para andicar la hora usa-se siempre l artigo … Que horas son? Son las dues menos un quarto.» and «Eiceçones: nun s'usa l artigo culas spressones meidie i meia nuite». So 12:00 and 0:00 read as `meidie` and `meia nuite` only when no article (`las`, `la`, `à`, `às`) stands right before the time and no `horas` or `h` follows it. Otherwise the time stays as written. The minutes of 12:MM after an article, as in `las 12:20`, keep the reading `meidie i binte` of the Froles Mirandesas blog.
+
+The sources of the other readings are the Froles Mirandesas blog: «a las seis i meia de la tarde», «a las nuobe i meia de la nuite» and «a meidie i binte». The minutes above 20 follow the pattern of «meidie i binte». The standard form of the hour 9 is `nuobe`, the form of the Adenda and of current native text (Ferreira 2003, p.341: the Adenda drops iê and uô). `nuôbe` is the variant of the Convenção 1999.
 
 ## Gender
 
@@ -78,6 +89,7 @@ The file knows the gender of four nouns and of their plurals. `hora` and `beç` 
 | --- | --- |
 | Convenção Ortográfica da Língua Mirandesa (1999), "Numerais", PDF p.55 | «1 - Un, Ũa», «2 - Dous, Dues», «21 - Bint'i un, Bint'i ũa» |
 | Vasconcellos (1900), *Estudos de philologia mirandesa*, vol. 1, §189, p.348 and p.350 Obs. 2.ª | "só são declinaveis os dois primeiros cardinaes, e os comprehendidos entre ciê e mil": the hundreds decline |
+| Ferreira, *Gramática mirandesa*, the article (sendim.net/gramatica) | «Son las dues menos un quarto»; «nun s'usa l artigo culas spressones meidie i meia nuite» |
 | Froles Mirandesas (2014/09, 2015/07, 2019/06) | The clock times `seis i meia`, `nuobe i meia` and `meidie i binte` |
 | numtag | The words of each cardinal, in the masculine and in the feminine |
 
