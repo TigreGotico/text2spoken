@@ -58,7 +58,9 @@ A day or a year of a date takes "u", as "vint-i-u" and "dos mil u", not "un", be
 - a number from 1000 to 2999 after `l'any` or after the name of a month;
 - the day and the year of a say-as `date`.
 
-After `el dia`, `l'any` or a month, a number keeps "un" when the next word may be what it counts, as in `El dia 21 alumnes van venir`. That word is a lowercase word in -s, or any lowercase word after 1, so `El dia 1 comença` takes no "u". Another year, as in `Va néixer el 1931` or `els anys 2001 i 2021`, also takes "un".
+After `el dia`, `l'any` or a month, a number keeps "un" when the next word may be what it counts, as in `El dia 21 alumnes van venir`. That word is `mil` or a word in -s, and after 1 any word, so `El dia 1 comença` takes no "u". A capitalized word, a function word such as `a` or `és`, and `de`, `del` or `d'` count as no noun.
+
+These numbers also take "un": another year, as in `Va néixer el 1931` or `els anys 2001 i 2021`, and a day before a dash, as in `1 - 21 de juny`. A number with no noun before a date reads as a range of days, so `En quedaven 21 al 31 de desembre` takes "vint-i-u".
 
 Each digit after the decimal comma reads alone, so the zero of `2,50` stays. The digit 1 then reads "u", the name of the number. A fraction reads as a cardinal and the name of the part. From 5 the part is the ordinal (GIEC 17.2.2), and `ca-ES-valencia` takes the part names of the AVL dictionary. A fraction reads before `de`, `del`, `dels` or `d'`, or at the end of a clause.
 

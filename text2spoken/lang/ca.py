@@ -145,8 +145,6 @@ DATA = freeze({
     "leads": {},
     "ordinal_marks": {"r": "masculine", "n": "masculine", "t": "masculine", "è": "masculine", "a": "feminine"},
     "of_words": ["de", "del", "dels"],
-    "months": ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre",
-               "novembre", "desembre"],
     "date_words": ["el", "l'", "l’", "del", "al", "pel", "dia"],
     "percent": {"signs": ["%"], "position": "after", "word": "per cent"},
     "clock_marks": [{"mark": ":", "seconds": False, "needs": "evidence"},
@@ -564,51 +562,53 @@ class ScaleNoun:
                                       "suffix": noun, "script": number.script}), recognizer=self.name)
 
 
-MONTH = "(?:" + "|".join(DATA["months"]) + ")"
+MONTH = "(?:gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre)"
+DAY = r"(?:el |l['’])?(?:3[01]|[12]\d|[1-9])(?!\d)"
 BEFORE_DAY = re.compile(r"\b(?:el|del) dia $", re.IGNORECASE)
 BEFORE_YEAR = re.compile(rf"\b(?:l['’]any|{MONTH}(?: del?)?) $", re.IGNORECASE)
-AFTER_DAY = re.compile(rf"(?:(?:, \d\d?)* (?:i|o|a|al|fins al) (?:el |l['’])?\d\d?)? (?:de |d['’]){MONTH}\b",
-                       re.IGNORECASE)
+AFTER_DAY = re.compile(rf"(?:(?:, {DAY})*,? (?:i|o|al?|fins al?) {DAY})? (?:de |d['’]){MONTH}\b", re.IGNORECASE)
 """The rest of a date after its day, with a list or a range of days: " de juny", " al 21 de juny", " i 21 de maig"."""
-CLAUSE_END = re.compile(r"\s*(?:$|[.,;:!?)»”\"…](?!\d))")
+CLAUSE_END = re.compile(r"\s*(?:$|[.,;:!?()»”\"…–—](?!\d))")
 WORD_AFTER = re.compile(r" ([^\W\d_]+)")
 
 
 def counts(digits: str, after: str, data: FrozenMap) -> bool:
-    """Whether the text after a number may name what it counts. A number other than 1 counts a plural in -s, and 1
-    counts any lowercase word. A word of `function_words` is no noun."""
+    """Whether the text after a number may name what it counts: "mil" or a plural in -s, and after 1 any word. A
+    capitalized word and a word of `function_words` or `of_words` are no noun."""
     word = WORD_AFTER.match(after)
     if word is None:
         return CLAUSE_END.match(after) is None
-    noun = word[1]
-    return noun[0].islower() and noun not in data["function_words"] and (digits == "1" or noun.endswith("s"))
+    noun = word[1].lower()
+    if word[1].istitle() or noun == "d" or noun in data["function_words"] or noun in data["of_words"]:
+        return False
+    return digits == "1" or noun == "mil" or noun.endswith("s")
 
 
 @dataclass(frozen=True)
 class DateNumber:
-    """The day or the year of a date in words. A day is 1 to 31 before de and a month, as `21 de juny`, also in a
-    list or a range of days, or after "el dia" or "del dia". A year is 1000 to 2999 after "l'any", or after a month
-    with or without de or del, as `juliol del 1991`. After "el dia", "l'any" or a month, a number that may count the
-    next word (`counts`) is no date number."""
+    """The cardinals that are the day or the year of a date in words. A day is 1 to 31 before de and a month, as
+    `21 de juny`, also in a list or a range of days (`AFTER_DAY`), or after "el dia" or "del dia". A year is 1000 to
+    2999 after "l'any", or after a month with or without de or del, as `juliol del 1991`. After "el dia", "l'any" or
+    a month, a number that may count the next word (`counts`) is no date number."""
     name: str = "date_number"
     form: Form = Form.CARDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for number in numbers_in(text, request):
-            if number.fraction is not None or number.sign or number.integer[0] == "0":
+        for span in SHARED["cardinal"].find(text, tokens, request):
+            digits = span.fields["digits"]
+            if span.fields["sign"] or digits[0] == "0":
                 continue
-            value, after = bounded_integer(number.integer), text[number.end:]
-            before = text[max(0, number.start - 16):number.start]
+            value, after = bounded_integer(digits), text[span.end - len(span.fields["suffix"]):]
+            start = span.start + len(span.fields["prefix"])
+            before = text[max(0, start - 16):start]
             if 1 <= value <= 31:
                 found = AFTER_DAY.match(after) or (BEFORE_DAY.search(before)
-                                                   and not counts(number.integer, after, request.data))
+                                                   and not counts(digits, after, request.data))
             else:
                 found = (1000 <= value <= 2999 and BEFORE_YEAR.search(before)
-                         and not counts(number.integer, after, request.data))
+                         and not counts(digits, after, request.data))
             if found:
-                yield Span(number.start, number.end, Form.CARDINAL,
-                           FrozenMap({"digits": number.integer, "sign": "", "lead": "", "script": number.script}),
-                           recognizer=self.name)
+                yield replace(span, recognizer=self.name)
 
 
 @dataclass(frozen=True)

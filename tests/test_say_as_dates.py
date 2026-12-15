@@ -219,6 +219,9 @@ def test_a_catalan_day_and_year_take_u(text, spoken):
 @pytest.mark.parametrize(("text", "spoken"), [
     ("De l'1 al 21 de juny.", "De l'u al vint-i-u de juny."),
     ("Els dies 1, 11 i 21 de maig.", "Els dies u, onze i vint-i-u de maig."),
+    ("De l'1 fins a l'11 de juny.", "De l'u fins a l'onze de juny."),
+    ("El dia 1 del mes.", "El dia u del mes."),
+    ("El dia 21 (dijous).", "El dia vint-i-u (dijous)."),
     ("El dia 21 va arribar.", "El dia vint-i-u va arribar."),
     ("L'any 2001 es van fundar.", "L'any dos mil u es van fundar."),
 ])
@@ -241,6 +244,11 @@ def test_a_catalan_day_or_year_in_a_sentence_takes_u(text, spoken):
     ("L'any 2001 alumnes es van matricular.", "L'any dos mil un alumnes es van matricular."),
     ("Va acabar al desembre. 1001 cotxes.", "Va acabar al desembre. mil un cotxes."),
     ("Va arribar el dia. 21 cotxes.", "Va arribar el dia. vint-i-un cotxes."),
+    ("El dia 21 mil persones van sortir.", "El dia vint-i-un mil persones van sortir."),
+    ("EL DIA 21 PERSONES", "EL DIA vint-i-un PERSONES"),
+    ("La COVID19 de març.", "La COVID19 de març."),
+    ("El vol DC10 de juny.", "El vol DC10 de juny."),
+    ("El hashtag #21 de juny.", "El hashtag #21 de juny."),
 ])
 def test_a_catalan_quantity_is_no_day(text, spoken):
     """The same page: "un, una" for quantity, "Hi ha trenta-una persones"."""
