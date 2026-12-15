@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a320](https://github.com/TigreGotico/text2spoken/tree/0.0.2a320) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a319...0.0.2a320)
+
+**Merged pull requests:**
+
+- fix: keep dev green on numtag 4.27 and the chronologia Ukrainian dates [\#1179](https://github.com/TigreGotico/text2spoken/pull/1179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a319](https://github.com/TigreGotico/text2spoken/tree/0.0.2a319) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a318...0.0.2a319)
@@ -362,10 +370,6 @@
 ## [0.0.2a275](https://github.com/TigreGotico/text2spoken/tree/0.0.2a275) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a274...0.0.2a275)
-
-**Merged pull requests:**
-
-- refactor: decimals with trailing zeros read through numtag [\#1057](https://github.com/TigreGotico/text2spoken/pull/1057) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a274](https://github.com/TigreGotico/text2spoken/tree/0.0.2a274) (2026-12-05)
 
