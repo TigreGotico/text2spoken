@@ -111,7 +111,7 @@ en-109	en-US	telephone	Phone: (555) 123-4567.	Phone: five five five one two thre
 en-110	en-GB	abbreviation	Team A vs. Team B.	Team A versus Team B.	only etc. ends a sentence with its period, from memory, not fetched	unchecked
 en-111	en-GB	abbreviation	See e.g. London.	See for example London.	only etc. ends a sentence with its period, from memory, not fetched	unchecked
 en-112	en-GB	none	2.5+3	2.5+3	design.md#design-4-2: an expression reads integers; a decimal operand stays as written	unchecked
-en-113	en-GB	ordinal	He was 1,000th.	He was one thousandth.	the group mark is part of the number; from memory, not fetched	unchecked
+en-113	en-GB	ordinal	He was 1,000th.	He was thousandth.	OALD, «hundredth»: "hundredth ordinal number", with no count, as numtag #874 writes it; SILVER for 1000: the same rule extended, no source prints «thousandth» alone; the group mark is part of the number	unchecked
 en-114	en-GB	color	Text color: #333.	Text color: three three three.	design.md#design-12: a colour with no name spells the digits that the text writes	unchecked
 en-115	en-GB	none	Set the aspect ratio to 16:10.	Set the aspect ratio to 16:10.	design.md#design-4-2: to is no time evidence, so 16:10 stays as written	unchecked
 en-116	en-GB	none	Code 007 opens.	Code 007 opens.	design.md#design-4-2: digits with a leading zero and no lead stay as written	unchecked

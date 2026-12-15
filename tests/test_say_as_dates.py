@@ -230,7 +230,26 @@ def readings(monkeypatch):
     long_date.cache_clear()
 
 
-def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
+@pytest.fixture
+def uk_cldr_date(monkeypatch):
+    """Ukrainian dates through the CLDR pattern and the endings of `date_readings.json`, as when chronologia has no
+    Ukrainian spoken date: the endings table has no other language that reaches it."""
+    from text2spoken.core import language, parsers
+
+    spoken = parsers.spoken_date
+
+    def no_uk(tag, **fields):
+        if tag.startswith("uk"):
+            raise parsers.UnsupportedForm(tag, "date", "no Ukrainian spoken date")
+        return spoken(tag, **fields)
+
+    monkeypatch.setattr(parsers, "spoken_date", no_uk)
+    language.core_language.cache_clear()
+    yield
+    language.core_language.cache_clear()
+
+
+def test_an_ordinal_with_no_date_form_stays_as_written(readings, uk_cldr_date, caplog):
     """Design section 10: a reading that cannot be made declines, leaves the written form and logs one WARNING."""
     readings["uk"]["day"]["endings"] = [["ий", "е"]]
     with caplog.at_level("WARNING"):
@@ -238,7 +257,7 @@ def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
     assert [r.levelname for r in caplog.records if "третій" in r.getMessage()] == ["WARNING"]
 
 
-def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings):
+def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings, uk_cldr_date):
     readings["uk"]["day"] = {"reading": "cardinal"}
     assert say("2026-11-09", "uk-UA").startswith(f"{rule_set('uk-UA', 'spellout-cardinal-neuter')(9)} листопада ")
 
