@@ -231,10 +231,10 @@ def test_a_levantine_number_above_three_has_no_gender(number):
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("العدد 1000000000000", "العدد 1000000000000"),
-    ("العدد 2000000000000", "العدد 2000000000000"),
+    ("العدد 1000000000000", "العدد ترليون"),
+    ("العدد 2000000000000", "العدد ترليونان"),
 ])
-def test_a_trillion_stays_as_written_when_numtag_declines(text, expected):
+def test_a_trillion_reads_through_numtag(text, expected):
     assert normalize(text, "ar") == expected
 
 

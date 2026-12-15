@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/languages/ar.md`
 see: ca.md, ../how-it-reads.md
 -->
 
-The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its cardinals and its ordinals from 1 to 99 come from `numtag`, in the nominative and the oblique form, with the hundreds joined to their unit ("خمسمئة"). Both packages are in the base install. `numtag` writes no cardinal from 10^12, so a larger number stays as written. It writes no ordinal from 100, so an ordinal from 100 stays as written, and a say-as ordinal of such a number gives the plain reading.
+The file `text2spoken/lang/ar.py` reads Modern Standard Arabic in Arabic script, with no diacritics. A diacritizer runs after it. Its cardinals and its ordinals from 1 to 99 come from `numtag`, in the nominative and the oblique form, with the hundreds joined to their unit ("خمسمئة"). Both packages are in the base install. `numtag` writes the cardinals up to 10^18-1: 10^12 reads "ترليون". The file reads no ordinal from 100, so an ordinal from 100 stays as written, and a say-as ordinal of such a number gives the plain reading.
 
 ## What it reads
 
