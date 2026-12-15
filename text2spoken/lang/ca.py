@@ -563,23 +563,38 @@ class ScaleNoun:
 
 
 MONTH = "(?:gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre)"
-DAY = r"(?:el |l['’])?(?:3[01]|[12]\d|[1-9])(?!\d)"
-BEFORE_DAY = re.compile(r"\b(?:el|del) dia $", re.IGNORECASE)
-BEFORE_YEAR = re.compile(rf"\b(?:l['’]any|{MONTH}(?: del?)?) $", re.IGNORECASE)
-AFTER_DAY = re.compile(rf"(?:(?:, {DAY})*,? (?:i|o|al?|fins al?) {DAY})? (?:de |d['’]){MONTH}\b", re.IGNORECASE)
+DAY = "(?:el |l['’])?(?:3[01]|[12][0-9]|[1-9])"
+BEFORE_DAY = re.compile("(?:el|del) dia $")
+BEFORE_YEAR = re.compile(f"(?:l['’]any|{MONTH}(?: del?)?) $")
+AFTER_DAY = re.compile(f"(?:(?:, {DAY})*,? (?:i|o|al?|fins al?) {DAY})? (?:de |d['’]){MONTH}")
 """The rest of a date after its day, with a list or a range of days: " de juny", " al 21 de juny", " i 21 de maig"."""
-CLAUSE_END = re.compile(r"\s*(?:$|[.,;:!?()»”\"…–—](?!\d))")
-WORD_AFTER = re.compile(r" ([^\W\d_]+)")
+CLAUSE_ENDS = ".,;:!?()»”\"…–—"
+
+
+def ends_with(pattern: re.Pattern, before: str) -> bool:
+    """Whether the text ends with the pattern, at the start of a word."""
+    found = pattern.search(before)
+    return found is not None and (found.start() == 0 or not is_word_char(before[found.start() - 1]))
+
+
+def names_month(after: str) -> bool:
+    """Whether the text after a day goes on with `AFTER_DAY`, to the end of the name of the month."""
+    found = AFTER_DAY.match(after)
+    return found is not None and not is_word_char(after[found.end():found.end() + 1] or " ")
 
 
 def counts(digits: str, after: str, data: FrozenMap) -> bool:
     """Whether the text after a number may name what it counts: "mil" or a plural in -s, and after 1 any word. A
     capitalized word and a word of `function_words` or `of_words` are no noun."""
-    word = WORD_AFTER.match(after)
-    if word is None:
-        return CLAUSE_END.match(after) is None
-    noun = word[1].lower()
-    if word[1].istitle() or noun == "d" or noun in data["function_words"] or noun in data["of_words"]:
+    end = 1
+    while after.startswith(" ") and end < len(after) and after[end].isalpha():
+        end += 1
+    word = after[1:end]
+    if not word:
+        rest = after.lstrip()
+        return bool(rest) and (rest[0] not in CLAUSE_ENDS or rest[1:2].isdecimal())
+    noun = word.lower()
+    if word.istitle() or noun == "d" or noun in data["function_words"] or noun in data["of_words"]:
         return False
     return digits == "1" or noun == "mil" or noun.endswith("s")
 
@@ -600,12 +615,12 @@ class DateNumber:
                 continue
             value, after = bounded_integer(digits), text[span.end - len(span.fields["suffix"]):]
             start = span.start + len(span.fields["prefix"])
-            before = text[max(0, start - 16):start]
+            before = text[max(0, start - 16):start].lower()
             if 1 <= value <= 31:
-                found = AFTER_DAY.match(after) or (BEFORE_DAY.search(before)
-                                                   and not counts(digits, after, request.data))
+                found = names_month(after.lower()) or (ends_with(BEFORE_DAY, before)
+                                                        and not counts(digits, after, request.data))
             else:
-                found = (1000 <= value <= 2999 and BEFORE_YEAR.search(before)
+                found = (1000 <= value <= 2999 and ends_with(BEFORE_YEAR, before)
                          and not counts(digits, after, request.data))
             if found:
                 yield replace(span, recognizer=self.name)
