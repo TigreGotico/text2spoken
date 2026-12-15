@@ -296,6 +296,13 @@ def test_a_say_as_ordinal_never_reads_the_cardinal(lang):
         assert spoken != normalize(str(number), lang), (lang, number)
 
 
+@pytest.mark.parametrize("number", range(1, 11))
+def test_a_burmese_say_as_ordinal_to_ten_is_no_cardinal(number):
+    """CLDR my.xml spellout-ordinal gives its own rules for 1 to 10, and the cardinal from 11."""
+    spoken = normalize(str(number), "my", say_as=SayAs(interpret_as="ordinal"))
+    assert spoken != normalize(str(number), "my")
+
+
 @pytest.mark.parametrize("lang", ["it-IT"])
 def test_a_say_as_ordinal_that_the_speller_declines_stays_as_written(caplog, lang):
     """The Italian ordinal speller declines above 999999 (design section 17.6). The digits stay as written, with an
