@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a326](https://github.com/TigreGotico/text2spoken/tree/0.0.2a326) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a325...0.0.2a326)
+
+**Merged pull requests:**
+
+- fix\(ca\): read u, not un, in the day and the year of a date [\#1190](https://github.com/TigreGotico/text2spoken/pull/1190) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a325](https://github.com/TigreGotico/text2spoken/tree/0.0.2a325) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a324...0.0.2a325)
@@ -367,10 +375,6 @@
 ## [0.0.2a280](https://github.com/TigreGotico/text2spoken/tree/0.0.2a280) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a279...0.0.2a280)
-
-**Merged pull requests:**
-
-- test: a guard on unfetched row sources, and strict xfails that name their issue [\#1070](https://github.com/TigreGotico/text2spoken/pull/1070) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a279](https://github.com/TigreGotico/text2spoken/tree/0.0.2a279) (2026-12-05)
 
