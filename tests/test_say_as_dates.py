@@ -37,6 +37,11 @@ def numtag_writer(tag: str):
     return lambda number: spell(str(number), tag)[0].text
 
 
+def ca_order(number: int) -> str:
+    """A Catalan day or year takes u, not un (the sources of `test_a_catalan_day_and_year_take_u`)."""
+    return re.sub("un$", "u", spell(str(number), "ca-ES")[0].text)
+
+
 def hu_writer(number: int) -> str:
     """AkH 12 point 291 a) writes a year as one word, "kétezertizennégy májusában", where a number over 2000 takes a
     hyphen between its groups. The year form of numtag writes that word."""
@@ -48,7 +53,7 @@ def rule_set(tag: str, name: str):
 
 
 DATES = {
-    "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", numtag_writer("ca-ES")),
+    "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", ca_order),
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
     "tr-TR": ("{d} {MMMM} {y}", "Kasım", "Şubat", numtag_writer("tr-TR")),
     "da-DK": ("{d.} {MMMM} {y}", "november", "februar", rule_set("da-DK", "spellout-numbering")),
@@ -194,6 +199,60 @@ def test_each_cited_reading_names_the_pattern_of_its_dates_file():
                                                          ("01/02/2000", {"format": "dmy"}, 1, 2, 2000)])
 def test_a_date_reads_through_chronologia(tag, text, fields, day, month, year):
     assert say(text, tag, **fields) == spoken_date(tag, day=day, month=month, year=year)
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("01/05/2024", "u de maig del dos mil vint-i-quatre"),
+    ("21/06/2024", "vint-i-u de juny del dos mil vint-i-quatre"),
+    ("31/12/2024", "trenta-u de desembre del dos mil vint-i-quatre"),
+    ("01/05/2001", "u de maig del dos mil u"),
+    ("12/05/1931", "dotze de maig del mil nou-cents trenta-u"),
+    ("11/05/2011", "onze de maig del dos mil onze"),
+])
+def test_a_catalan_day_and_year_take_u(text, spoken):
+    """CPNL, "6. Els numerals" (https://www.cpnl.cat/gramatica/24/6-els-numerals): "Quan fem servir els cardinals per
+    indicar l’ordre [...] diem u i no un", "Comencen l’u de juny". IEC, Manual d'estil, chapter XII, section 2.2.1.3: u
+    "amb valor ordinal"; section 4.2.1 a): "Els dies i els anys en les datacions" are order numbers."""
+    assert normalize(text, "ca-ES", say_as=SayAs(interpret_as="date", format="dmy")) == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("De l'1 al 21 de juny.", "De l'u al vint-i-u de juny."),
+    ("Els dies 1, 11 i 21 de maig.", "Els dies u, onze i vint-i-u de maig."),
+    ("De l'1 fins a l'11 de juny.", "De l'u fins a l'onze de juny."),
+    ("El dia 1 del mes.", "El dia u del mes."),
+    ("El dia 21 (dijous).", "El dia vint-i-u (dijous)."),
+    ("El dia 21 va arribar.", "El dia vint-i-u va arribar."),
+    ("L'any 2001 es van fundar.", "L'any dos mil u es van fundar."),
+])
+def test_a_catalan_day_or_year_in_a_sentence_takes_u(text, spoken):
+    """The sources of `test_a_catalan_day_and_year_take_u`."""
+    assert normalize(text, "ca-ES") == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Cada dia 21 persones.", "Cada dia vint-i-una persones."),
+    ("Tinc 21 llibres.", "Tinc vint-i-un llibres."),
+    ("En té 21 de vells.", "En té vint-i-un de vells."),
+    ("El dia 21 persones van venir.", "El dia vint-i-una persones van venir."),
+    ("Costa 2001 euros.", "Costa dos mil un euros."),
+    ("Pren al dia 1 pastilla.", "Pren al dia una pastilla."),
+    ("Fuma al dia 21 cigarrets.", "Fuma al dia vint-i-un cigarrets."),
+    ("El dia 21 alumnes van venir.", "El dia vint-i-un alumnes van venir."),
+    ("Al maig, 2001 alumnes van aprovar.", "Al maig, dos mil un alumnes van aprovar."),
+    ("El març 1001 soldats van morir.", "El març mil un soldats van morir."),
+    ("L'any 2001 alumnes es van matricular.", "L'any dos mil un alumnes es van matricular."),
+    ("Va acabar al desembre. 1001 cotxes.", "Va acabar al desembre. mil un cotxes."),
+    ("Va arribar el dia. 21 cotxes.", "Va arribar el dia. vint-i-un cotxes."),
+    ("El dia 21 mil persones van sortir.", "El dia vint-i-un mil persones van sortir."),
+    ("EL DIA 21 PERSONES", "EL DIA vint-i-un PERSONES"),
+    ("La COVID19 de març.", "La COVID19 de març."),
+    ("El vol DC10 de juny.", "El vol DC10 de juny."),
+    ("El hashtag #21 de juny.", "El hashtag #21 de juny."),
+])
+def test_a_catalan_quantity_is_no_day(text, spoken):
+    """The same page: "un, una" for quantity, "Hi ha trenta-una persones"."""
+    assert normalize(text, "ca-ES") == spoken
 
 
 def test_a_dutch_date_with_no_markup_stays_as_written():
