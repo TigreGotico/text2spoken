@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a323](https://github.com/TigreGotico/text2spoken/tree/0.0.2a323) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a322...0.0.2a323)
+
+**Merged pull requests:**
+
+- fix\(mwl\): no article before meidie, and no quarter before horas [\#1182](https://github.com/TigreGotico/text2spoken/pull/1182) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a322](https://github.com/TigreGotico/text2spoken/tree/0.0.2a322) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a321...0.0.2a322)
@@ -364,7 +372,6 @@
 
 - refactor: LanguageSpec defaults and one kept-cardinal recognizer [\#1067](https://github.com/TigreGotico/text2spoken/pull/1067) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: a strict xfail for each open de, en, es, fr, nl, da, ca and gl issue [\#1066](https://github.com/TigreGotico/text2spoken/pull/1066) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(it\): a strict xfail for each open Italian issue [\#1065](https://github.com/TigreGotico/text2spoken/pull/1065) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a277](https://github.com/TigreGotico/text2spoken/tree/0.0.2a277) (2026-12-05)
 
