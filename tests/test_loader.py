@@ -251,6 +251,17 @@ NUMTAG_WRITERS = {name.split("-")[0] for name in numtag.writer_languages()}
 """numtag writes the words of the CLDR rules, with its own joiners between them."""
 
 
+NUMTAG_COUNTING = {
+    ("mt", "-5"): "minus ħamsa", ("mt", "3.5"): "tlieta punt ħamsa", ("mt", "-3.5"): "minus tlieta punt ħamsa",
+    ("mt", "-12.05"): "minus tnax punt żero ħamsa",
+    ("lt", "-5"): "minus penki", ("lt", "-3.5"): "minus trys kablelis penki",
+    ("lt", "-12.05"): "minus dvylika kablelis nulis penki",
+}
+"""The readings that differ from the RBNF rule set. Maltese counts with the absolute forms: English Wiktionary,
+ħamsa, "The absolute form is used without a following noun"; CLDR mt.xml %spellout-numbering writes them. Lithuanian
+writes "minus", and the lt.xml of CLDR writes "mīnus", with a letter that Lithuanian does not have."""
+
+
 def _letters(text: str) -> str:
     """The text with no space and no U+200B: RBNF writes the digits after the mark with no joiner, numtag with a
     space."""
@@ -264,6 +275,8 @@ def test_a_language_with_no_file_reads_a_minus_and_a_decimal_through_rbnf(tag, l
     for written, number in (("-5", "-5"), (f"3{mark}5", "3.5"), (f"-3{mark}5", "-3.5"),
                             (f"x -12{mark}05 y", "-12.05")):
         expected = _rbnf_words(locale, rule_set, number)
+        if locale in NUMTAG_WRITERS:
+            expected = NUMTAG_COUNTING.get((locale, number), expected)
         if written.startswith("x "):
             expected = f"x {expected} y"
         spoken = normalize(written, tag)

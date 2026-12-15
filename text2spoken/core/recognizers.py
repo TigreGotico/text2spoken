@@ -28,7 +28,7 @@ from text2spoken.core.numbers import (GROUP_SPACES, SIGNS, SPACE_GROUPS, Number,
                                       group_spaces, number_marks)
 from text2spoken.core.spans import (FIELDS, Features, Recognizer, SpanContext, Span, Word, clause_breaks,
                                     clause_window, context_words)
-from text2spoken.core.spellers import bounded_integer, spell_digits
+from text2spoken.core.spellers import attributive_nouns, bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
 from text2spoken.core.times import clock_fields
 from text2spoken.core.tokens import past_dropped_scheme
@@ -315,6 +315,19 @@ def _rbnf_spans(text: str, tokens: Sequence[Token], request: Request) -> tuple[S
     return request.memo[key]
 
 
+ATTRIBUTIVE = "attributive_cardinal"
+
+
+def _noun_after(text: str, index: int) -> str:
+    """The word after one space at the index, in lowercase and composed letters, or "" with no such word."""
+    if text[index:index + 1] not in tuple(GROUP_SPACES):
+        return ""
+    end = index + 1
+    while end < len(text) and is_word_char(text[end]):
+        end += 1
+    return unicodedata.normalize("NFC", text[index + 1:end]).lower()
+
+
 @dataclass(frozen=True)
 class RbnfCardinal(Cardinal):
     """The cardinal of a language with no file (section 6.1), in the CLDR marks of the locale.
@@ -330,10 +343,19 @@ class RbnfCardinal(Cardinal):
     The number next to such a minus number stays as written too, so that a second pass finds the digit next to the
     minus again (section 11): `5` in `5 -10`, and `000` in `-1 000`. So does a number before a space, a minus and a
     digit that no number covers, as `5` in `5 -3.5` where the full stop groups. A dash is no digit, so `5` in
-    `5--10` reads."""
+    `5--10` reads.
+
+    2 to 19 and 100 with one space and a noun of `attributive_nouns` after them take the name `ATTRIBUTIVE`."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        return (span for span in _rbnf_spans(text, tokens, request) if span.form is self.form)
+        nouns = attributive_nouns(request.language.code)
+        for span in _rbnf_spans(text, tokens, request):
+            if span.form is not self.form:
+                continue
+            number = bounded_integer(span.fields["digits"]) if nouns else None
+            attributive = number is not None and (2 <= number <= 19 or number == 100) \
+                and _noun_after(text, span.end) in nouns
+            yield replace(span, recognizer=ATTRIBUTIVE) if attributive else span
 
 
 @dataclass(frozen=True)
@@ -1418,9 +1440,12 @@ def signed(words: str, sign: str, request: Request) -> str:
 
 def speak_rbnf_cardinal(span: Span, context: SpanContext) -> str:
     """The cardinal of a language with no file (section 6.1). A number with a minus reads through the `-x` rule of
-    the RBNF cardinal rule set, which writes the sign word before or after the number, with or without a space."""
-    if span.fields["sign"] == "-":
-        request = context.request
+    the RBNF cardinal rule set, which writes the sign word before or after the number, with or without a space. A
+    number that `RbnfCardinal` finds before a noun reads in the form that stands before a noun."""
+    fields, request = span.fields, context.request
+    if span.recognizer == ATTRIBUTIVE:
+        return request.language.spellers[Form.CARDINAL].attributive(fields["sign"], fields["digits"], request)
+    if fields["sign"] == "-":
         return request.language.spellers[Form.CARDINAL].negative_cardinal(span.fields["digits"], Features(), request)
     return speak_cardinal(span, context)
 
