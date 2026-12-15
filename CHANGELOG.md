@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a322](https://github.com/TigreGotico/text2spoken/tree/0.0.2a322) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a321...0.0.2a322)
+
+**Merged pull requests:**
+
+- fix\(ar\): numtag 4.29 reads the Arabic trillions [\#1183](https://github.com/TigreGotico/text2spoken/pull/1183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a321](https://github.com/TigreGotico/text2spoken/tree/0.0.2a321) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a320...0.0.2a321)
@@ -357,7 +365,6 @@
 - refactor: LanguageSpec defaults and one kept-cardinal recognizer [\#1067](https://github.com/TigreGotico/text2spoken/pull/1067) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: a strict xfail for each open de, en, es, fr, nl, da, ca and gl issue [\#1066](https://github.com/TigreGotico/text2spoken/pull/1066) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(it\): a strict xfail for each open Italian issue [\#1065](https://github.com/TigreGotico/text2spoken/pull/1065) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- perf: compute the context words once per call and skip three hot scans [\#1063](https://github.com/TigreGotico/text2spoken/pull/1063) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a277](https://github.com/TigreGotico/text2spoken/tree/0.0.2a277) (2026-12-05)
 
