@@ -59,7 +59,7 @@ def test_row_cites_a_source(row):
 
 UNFETCHED = re.compile(r"from memory|not fetched|was not opened", re.IGNORECASE)
 UNFETCHED_IDS = (DATA / "unfetched_sources.txt").read_text(encoding="utf-8").split()
-LIMIT = 142  # Rows whose source the author did not fetch. Only goes down.
+LIMIT = 141  # Rows whose source the author did not fetch. Only goes down.
 
 
 def test_unfetched_sources_only_shrink():
