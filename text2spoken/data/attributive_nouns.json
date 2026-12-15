@@ -2,7 +2,7 @@
  "source": "Nouns before which a number of a language with no file reads in the `attributive` variant of numtag, with the source of each noun. `CoreNumtagSpeller` uses it for 2 to 19 and 100.",
  "nouns": {
   "mt": {
-   "source": "English Wiktionary, ħamsa: \"The absolute form is used without a following noun\", ħames \"short attributive form\"; ħdax: \"ħdax-il\" \"attributive form\". Above 20 the absolute form stands before the noun: Laws of Malta, chapter 68, article 6, \"tmienja u erbgħin siegħa\". jiem and xhur are not in the table: no source here gives their form after 3 to 10.",
+   "source": "English Wiktionary, ħamsa: \"The absolute form is used without a following noun\", ħames \"short attributive form\"; ħdax: \"ħdax-il\" \"attributive form\". Above 20 the absolute form stands before the noun: Laws of Malta, chapter 68, article 6, \"tmienja u erbgħin siegħa\". jiem is not in the table: it takes the long form, \"ħamest\", which numtag does not write (ħamest: \"only select exceptional words such as jiem strictly warrant the long form\").",
    "words": {
     "sigħat": "English Wiktionary, siegħa: plural sigħat, \"sitt sigħat\"",
     "siegħa": "English Wiktionary, siegħa, the singular",

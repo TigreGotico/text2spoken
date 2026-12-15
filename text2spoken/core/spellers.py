@@ -379,7 +379,7 @@ def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | 
     if numtag_forms(language.code) is not None:
         from numtag import UnsupportedLanguageError, spell
         try:
-            spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
+            spoken = tuple(words(spell(str(digit), numtag_tag(tag))[0].text) for digit in range(10))
         except UnsupportedLanguageError:
             spoken = tuple(words(spell(str(digit), language.code)[0].text) for digit in range(10))
     else:

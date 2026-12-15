@@ -138,10 +138,14 @@ def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
     ("1 siegħa", "wieħed siegħa"),
     ("It-temp 7 illum", "It-temp sebgħa illum"),
     ("Hemm 5.", "Hemm ħamsa."),
+    ("14-il sena", "erbatax-il sena"),
+    ("Il-paragrafu 5, sena wara", "Il-paragrafu ħamsa, sena wara"),
+    ("5 - minuti", "ħamsa - minuti"),
+    ("5 g\u0307img\u0127at", "ħames g\u0307img\u0127at"),
 ])
 def test_a_maltese_number_before_a_noun_takes_the_attributive_form(text, spoken):
     """English Wiktionary: siegħa, "minn sitt sigħat" and "tmienja u erbgħin siegħa" (Laws of Malta, chapter 68,
-    article 6); sena, "l-erbatax il sena"; ħdax, "ħdax-il", the attributive form; ħamsa, "The absolute form is used
+    article 6); sena, "l’erbatax il sena"; ħdax, "ħdax-il", the attributive form; ħamsa, "The absolute form is used
     without a following noun". `mitt` is the form of CLDR mt.xml %spellout-cardinal-masculine. The row of 1 pins the
     masculine, because the core reads no gender."""
     assert normalize(text, "mt-MT") == spoken
@@ -153,3 +157,5 @@ def test_a_serbian_tag_in_latin_script_reads_latin_words(tag):
     """CLDR 49 likelySubtags.xml: sr_ME is sr_Latn_ME."""
     assert normalize("1999", tag) == "hiljadu devetsto devedeset i devet"
     assert normalize("1999", "sr-BA") == "хиљаду деветсто деведесет и девет"
+    assert normalize("2026", tag, say_as=SayAs(interpret_as="digits")) == "dva nula dva šest"
+    assert normalize("2026", tag, say_as=SayAs(interpret_as="characters")) == "dva nula dva šest"
