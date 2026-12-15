@@ -105,7 +105,8 @@ A day or a year of a date is a cardinal that shows order, so it takes u and not 
 prenen mai la forma femenina i diem u i no un", "Comencen l’u de juny", "Va arribar el dia vint-i-u". Its table names
 31 "trenta-u". IEC, Manual d'estil, chapter XII, section 2.2.1.3: "quan emprem aquest numeral amb valor ordinal pren
 també aquesta forma", u; section 4.2.1 a) lists "Els dies i els anys en les datacions" as order numbers. No source
-writes such a year in words, so "dos mil u" is the rule applied.
+writes such a year in words, so "dos mil u" is the rule applied. AVL, Gramàtica normativa valenciana, gives the same
+form: "El numeral funciona com un ordinal (v. § 18.4.2.d): la pàgina u, els capítols u i el dos, l’u de gener".
 
 The DNV gives the Valencian forms first and the forms of the OIEC as variants: "cinqué -ena (o cinquè)", "vuit",
 "adj. i m. i f. Huit", and "disset", "adj. i m. Dèsset". numtag writes the Valencian forms for ca-ES-valencia ("huit",
@@ -171,6 +172,7 @@ DATA = freeze({
     "symbol_names": {"§": "paràgraf"},
     "operators": {},
     "function_words": ["a", "de", "en", "amb", "per", "sense", "sobre", "sota", "contra", "cap", "fins", "entre",
+                       "després", "abans", "es", "ens", "us",
                        "i", "o", "ni", "que", "però", "la", "les", "el", "els", "una", "unes", "uns", "ja", "ara",
                        "encara", "fora", "gairebé", "cada", "més", "menys", "molt", "massa", "prou", "sí", "no",
                        "és", "són", "era", "eren", "fou", "foren", "serà", "seran", "ha", "han", "hi"],
@@ -342,25 +344,6 @@ def order_words(words: str) -> str:
     return words[:-1] if words.endswith("un") else words
 
 
-def is_date_number(digits: str, context: SpanContext) -> bool:
-    """Whether a number with no counted noun after it is a day or a year of a date. A day is 1 to 31 before de and a
-    month, as "21 de juny" and "1 d'abril", or after "el dia", "al dia" or "del dia". A year is 1000 to 2999 after
-    "l'any", or after a month with or without de or del, as "juliol del 1991"."""
-    number, months = bounded_integer(digits), context.request.data["months"]
-    # The tokens split at ’ and not at ', so d’octubre comes as "d octubre".
-    before = " ".join(context.before[-2:]).lower()
-    after = " ".join(context.after[:2]).lower()
-    if number != 1 and context.after and counted_gender(digits, context.after[0], context.request.data):
-        return False
-    if 1 <= number <= 31:
-        month = re.match(r"(?:de |d['’ ])(\w+)", after)
-        return before in ("el dia", "al dia", "del dia") or (month is not None and month[1] in months)
-    if 1000 <= number <= 2999:
-        month = re.search(r"(\w+)(?: del?)?$", before)
-        return re.search(r"\bl['’ ]any$", before) is not None or (month is not None and month[1] in months)
-    return False
-
-
 def speak_date(span: Span, context: SpanContext) -> str:
     """The CLDR long date, which starts with the day and ends with the year, each with `order_words`."""
     day = SPELLER.cardinal(str(span.fields["day"]), Features(), context.request)
@@ -368,7 +351,7 @@ def speak_date(span: Span, context: SpanContext) -> str:
 
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
-    """A day or a year of a date by `order_words`. Another cardinal in the gender of the noun after it, else of
+    """A number of `DateNumber` by `order_words`. Another cardinal in the gender of the noun after it, else of
     `default_gender`, through the core verbalizer for the masculine. A feminine number before "mil" stays as
     written."""
     fields, request = span.fields, context.request
@@ -378,7 +361,7 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
         return f"{words} {of(fields['suffix'])[:-len(fields['suffix'])]}"
     if fields["lead"] or (len(digits) > 1 and digits[0] == "0"):
         return core_speak_cardinal(span, context)
-    if not fields["sign"] and is_date_number(digits, context):
+    if span.recognizer == DateNumber.name:
         return order_words(SPELLER.cardinal(digits, Features(), request))
     gender = counted_gender(digits, context.after[0] if context.after else "", request.data) \
         or request.params.default_gender.get(LANGUAGE.code)
@@ -581,6 +564,53 @@ class ScaleNoun:
                                       "suffix": noun, "script": number.script}), recognizer=self.name)
 
 
+MONTH = "(?:" + "|".join(DATA["months"]) + ")"
+BEFORE_DAY = re.compile(r"\b(?:el|del) dia $", re.IGNORECASE)
+BEFORE_YEAR = re.compile(rf"\b(?:l['’]any|{MONTH}(?: del?)?) $", re.IGNORECASE)
+AFTER_DAY = re.compile(rf"(?:(?:, \d\d?)* (?:i|o|a|al|fins al) (?:el |l['’])?\d\d?)? (?:de |d['’]){MONTH}\b",
+                       re.IGNORECASE)
+"""The rest of a date after its day, with a list or a range of days: " de juny", " al 21 de juny", " i 21 de maig"."""
+CLAUSE_END = re.compile(r"\s*(?:$|[.,;:!?)»”\"…](?!\d))")
+WORD_AFTER = re.compile(r" ([^\W\d_]+)")
+
+
+def counts(digits: str, after: str, data: FrozenMap) -> bool:
+    """Whether the text after a number may name what it counts. A number other than 1 counts a plural in -s, and 1
+    counts any lowercase word. A word of `function_words` is no noun."""
+    word = WORD_AFTER.match(after)
+    if word is None:
+        return CLAUSE_END.match(after) is None
+    noun = word[1]
+    return noun[0].islower() and noun not in data["function_words"] and (digits == "1" or noun.endswith("s"))
+
+
+@dataclass(frozen=True)
+class DateNumber:
+    """The day or the year of a date in words. A day is 1 to 31 before de and a month, as `21 de juny`, also in a
+    list or a range of days, or after "el dia" or "del dia". A year is 1000 to 2999 after "l'any", or after a month
+    with or without de or del, as `juliol del 1991`. After "el dia", "l'any" or a month, a number that may count the
+    next word (`counts`) is no date number."""
+    name: str = "date_number"
+    form: Form = Form.CARDINAL
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for number in numbers_in(text, request):
+            if number.fraction is not None or number.sign or number.integer[0] == "0":
+                continue
+            value, after = bounded_integer(number.integer), text[number.end:]
+            before = text[max(0, number.start - 16):number.start]
+            if 1 <= value <= 31:
+                found = AFTER_DAY.match(after) or (BEFORE_DAY.search(before)
+                                                   and not counts(number.integer, after, request.data))
+            else:
+                found = (1000 <= value <= 2999 and BEFORE_YEAR.search(before)
+                         and not counts(number.integer, after, request.data))
+            if found:
+                yield Span(number.start, number.end, Form.CARDINAL,
+                           FrozenMap({"digits": number.integer, "sign": "", "lead": "", "script": number.script}),
+                           recognizer=self.name)
+
+
 @dataclass(frozen=True)
 class KeptGrouped:
     """A whole number with a group mark before a lowercase word, as in `2.000 pessetes`, stays as written when its
@@ -627,7 +657,7 @@ LANGUAGE = LanguageSpec(
                  SHARED["percent"], Clock(), SHARED["measure"], KeptMeasure(), SHARED["fraction"],
                  OrdinalMark(claim=ordinal_claim), OrdinalStop(), SHARED["abbreviation"], SHARED["space_groups"],
                  SHARED["decimal"],
-                 ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
+                 DateNumber(), ScaleNoun(), KeptGrouped(), SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.MONEY: speak_money, Form.PERCENT: speak_percent,
         Form.MEASURE: speak_measure, Form.FRACTION: speak_fraction, Form.ORDINAL: speak_ordinal,

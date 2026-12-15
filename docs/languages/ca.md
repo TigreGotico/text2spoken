@@ -51,7 +51,14 @@ The file reads cardinals, ordinals, decimals, fractions, money, measures, percen
 
 A hyphen joins the tens and the units, and the units and the hundreds, as the Ortografia catalana of the IEC writes them. An ordinal is the number and the last letter of its word: `r`, `n`, `t` and `è` give the masculine, and `a` gives the feminine. In `ca-ES-valencia`, `é` also gives the masculine, and `5è` reads in the Valencian form. A full stop after the letter belongs to the ordinal when a lowercase word follows.
 
-A day or a year of a date takes "u", as "vint-i-u" and "dos mil u", not "un", because it shows order and not quantity (CPNL, [Els numerals](https://www.cpnl.cat/gramatica/24/6-els-numerals); IEC, Manual d'estil, chapter XII, sections 2.2.1.3 and 4.2.1). A number is a day before `de` or `d'` and the name of a month, and after `el dia`, `al dia` or `del dia`. A number from 1000 to 2999 is a year after `l'any` and after the name of a month. Another year, as in `Va néixer el 1931.`, reads as a quantity, with "un". A say-as `date` reads its day and its year in the same way.
+A day or a year of a date takes "u", as "vint-i-u" and "dos mil u", not "un", because it shows order and not quantity (CPNL, [Els numerals](https://www.cpnl.cat/gramatica/24/6-els-numerals); IEC, Manual d'estil, chapter XII, sections 2.2.1.3 and 4.2.1; AVL, [Gramàtica normativa valenciana](https://www.upv.es/entidades/spnl/wp-content/uploads/2023/11/gramatica_normativa_valenciana.pdf)). The file reads these numbers as a day or a year:
+
+- a number from 1 to 31 before `de` or `d'` and the name of a month, also in a list or a range of days, as `de l'1 al 21 de juny`;
+- a number from 1 to 31 after `el dia` or `del dia`;
+- a number from 1000 to 2999 after `l'any` or after the name of a month;
+- the day and the year of a say-as `date`.
+
+After `el dia`, `l'any` or a month, a number keeps "un" when the next word may be what it counts, as in `El dia 21 alumnes van venir`. That word is a lowercase word in -s, or any lowercase word after 1, so `El dia 1 comença` takes no "u". Another year, as in `Va néixer el 1931` or `els anys 2001 i 2021`, also takes "un".
 
 Each digit after the decimal comma reads alone, so the zero of `2,50` stays. The digit 1 then reads "u", the name of the number. A fraction reads as a cardinal and the name of the part. From 5 the part is the ordinal (GIEC 17.2.2), and `ca-ES-valencia` takes the part names of the AVL dictionary. A fraction reads before `de`, `del`, `dels` or `d'`, or at the end of a clause.
 

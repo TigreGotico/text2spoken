@@ -217,11 +217,30 @@ def test_a_catalan_day_and_year_take_u(text, spoken):
 
 
 @pytest.mark.parametrize(("text", "spoken"), [
+    ("De l'1 al 21 de juny.", "De l'u al vint-i-u de juny."),
+    ("Els dies 1, 11 i 21 de maig.", "Els dies u, onze i vint-i-u de maig."),
+    ("El dia 21 va arribar.", "El dia vint-i-u va arribar."),
+    ("L'any 2001 es van fundar.", "L'any dos mil u es van fundar."),
+])
+def test_a_catalan_day_or_year_in_a_sentence_takes_u(text, spoken):
+    """The sources of `test_a_catalan_day_and_year_take_u`."""
+    assert normalize(text, "ca-ES") == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
     ("Cada dia 21 persones.", "Cada dia vint-i-una persones."),
     ("Tinc 21 llibres.", "Tinc vint-i-un llibres."),
     ("En té 21 de vells.", "En té vint-i-un de vells."),
     ("El dia 21 persones van venir.", "El dia vint-i-una persones van venir."),
     ("Costa 2001 euros.", "Costa dos mil un euros."),
+    ("Pren al dia 1 pastilla.", "Pren al dia una pastilla."),
+    ("Fuma al dia 21 cigarrets.", "Fuma al dia vint-i-un cigarrets."),
+    ("El dia 21 alumnes van venir.", "El dia vint-i-un alumnes van venir."),
+    ("Al maig, 2001 alumnes van aprovar.", "Al maig, dos mil un alumnes van aprovar."),
+    ("El març 1001 soldats van morir.", "El març mil un soldats van morir."),
+    ("L'any 2001 alumnes es van matricular.", "L'any dos mil un alumnes es van matricular."),
+    ("Va acabar al desembre. 1001 cotxes.", "Va acabar al desembre. mil un cotxes."),
+    ("Va arribar el dia. 21 cotxes.", "Va arribar el dia. vint-i-un cotxes."),
 ])
 def test_a_catalan_quantity_is_no_day(text, spoken):
     """The same page: "un, una" for quantity, "Hi ha trenta-una persones"."""
