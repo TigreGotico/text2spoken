@@ -276,10 +276,11 @@ ROUND_NUMBERS = [100, 200, 300, 1000, 2000, 10000, 1000000, 1000000000]
 """Round numbers, for which a writer may return the cardinal as the ordinal."""
 
 
-WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()} - set(RBNF_FORMS)
+WRITER_LANGUAGES = sorted({name.split("-")[0] for name in numtag.writer_languages()} - set(RBNF_FORMS) - {"my"}
                           | {"bg", "hr", "sk", "sl", "uk"})
 """The languages that numtag writes and that read through it, and the languages with no numtag writer that read
-through RBNF. Hebrew reads its ordinals through RBNF, which writes the ordinals of 100 and 1000 as the cardinals."""
+through RBNF. Hebrew reads its ordinals through RBNF, which writes the ordinals of 100 and 1000 as the cardinals. CLDR my.xml
+writes the Burmese ordinal above 10 as the cardinal ("11: =%spellout-cardinal="), and numtag follows it."""
 
 
 @pytest.mark.parametrize("lang", WRITER_LANGUAGES)

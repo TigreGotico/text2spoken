@@ -141,13 +141,14 @@ class CoreNumtagSpeller(NumtagSpeller):
         return self._spell(str(_integer(digits)), features, request, "year")
 
     def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """The cardinal of minus the number. Zero declines, and so does a reading with no word more than the reading
-        of the number, because then the sign is not read."""
+        """The cardinal of minus the number. Zero declines, and so does a reading equal to the reading of the number,
+        because then the sign is not read. CLDR joins the minus word with U+200B in th, lo, km and my, so a word
+        count does not show the sign."""
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
         spoken = self._spell(f"-{number}", features, request)
-        if len(spoken.split()) <= len(self.cardinal(digits, features, request).split()):
+        if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
 
@@ -161,7 +162,7 @@ class CoreNumtagSpeller(NumtagSpeller):
     def negative_decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """The decimal of minus the number, which declines when the sign is not read."""
         spoken = self._decimal("-", integer, fraction, features, request)
-        if len(spoken.split()) <= len(self.decimal(integer, fraction, features, request).split()):
+        if spoken == self.decimal(integer, fraction, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
 
