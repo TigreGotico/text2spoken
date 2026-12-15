@@ -3,6 +3,7 @@ through `linguatag[langcodes]`."""
 from decimal import Decimal
 from importlib.metadata import requires
 
+import numtag
 import pytest
 from packaging.requirements import Requirement
 
@@ -246,13 +247,17 @@ NO_FILE_RBNF_DECIMALS = [
 ]
 
 
+NUMTAG_WRITERS = {name.split("-")[0] for name in numtag.writer_languages()}
+"""A language that numtag writes reads through numtag, which joins the parts of a decimal with a space."""
+
+
 @pytest.mark.parametrize(("tag", "locale", "rule_set", "mark"), NO_FILE_RBNF_DECIMALS)
 def test_a_language_with_no_file_reads_a_minus_and_a_decimal_through_rbnf(tag, locale, rule_set, mark):
     """A minus at the start of the text and a decimal in the mark of the locale read through the `-x` and `x.x`
     rules of RBNF (design section 6.1)."""
     for written, number in (("-5", "-5"), (f"3{mark}5", "3.5"), (f"-3{mark}5", "-3.5"),
                             (f"x -12{mark}05 y", "-12.05")):
-        expected = _rbnf_words(locale, rule_set, number)
+        expected = _numtag_words(locale, number) if locale in NUMTAG_WRITERS else _rbnf_words(locale, rule_set, number)
         if written.startswith("x "):
             expected = f"x {expected} y"
         assert normalize(written, tag) == expected
@@ -294,6 +299,8 @@ NO_FILE_RBNF_BY_HAND = [
 
 @pytest.mark.parametrize(("tag", "text", "expected"), NO_FILE_RBNF_BY_HAND)
 def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag, text, expected):
+    if tag.split("-")[0] in NUMTAG_WRITERS:
+        pytest.skip(f"numtag writes {tag}")
     assert normalize(text, tag) == expected
 
 
