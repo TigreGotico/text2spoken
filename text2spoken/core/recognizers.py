@@ -28,7 +28,7 @@ from text2spoken.core.numbers import (GROUP_SPACES, SIGNS, SPACE_GROUPS, Number,
                                       group_spaces, number_marks)
 from text2spoken.core.spans import (FIELDS, Features, Recognizer, SpanContext, Span, Word, clause_breaks,
                                     clause_window, context_words)
-from text2spoken.core.spellers import bounded_integer, spell_digits
+from text2spoken.core.spellers import attributive_nouns, bounded_integer, spell_digits
 from text2spoken.core.symbols import EMOJI, SYMBOL, named_pieces, reads_symbol
 from text2spoken.core.times import clock_fields
 from text2spoken.core.tokens import past_dropped_scheme
@@ -1418,9 +1418,14 @@ def signed(words: str, sign: str, request: Request) -> str:
 
 def speak_rbnf_cardinal(span: Span, context: SpanContext) -> str:
     """The cardinal of a language with no file (section 6.1). A number with a minus reads through the `-x` rule of
-    the RBNF cardinal rule set, which writes the sign word before or after the number, with or without a space."""
-    if span.fields["sign"] == "-":
-        request = context.request
+    the RBNF cardinal rule set, which writes the sign word before or after the number, with or without a space. 2 to
+    19 and 100 before a noun of `attributive_nouns` read in the form that stands before a noun."""
+    fields, request = span.fields, context.request
+    number = bounded_integer(fields["digits"])
+    if number is not None and (2 <= number <= 19 or number == 100) and not fields["suffix"] and context.after \
+            and context.after[0].lower() in attributive_nouns(request.language.code):
+        return request.language.spellers[Form.CARDINAL].attributive(fields["sign"], fields["digits"], request)
+    if fields["sign"] == "-":
         return request.language.spellers[Form.CARDINAL].negative_cardinal(span.fields["digits"], Features(), request)
     return speak_cardinal(span, context)
 

@@ -123,3 +123,33 @@ def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
 def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
     """numtag writes the Hebrew ordinals 1 to 10 only; the words are RBNF `spellout-ordinal-masculine` of CLDR he."""
     assert normalize(number, "he", say_as=SayAs(interpret_as="ordinal")) == ordinal
+
+
+@pytest.mark.skipif("mt" not in numtag.writer_languages(), reason="numtag has no Maltese writer")
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("sitt sigħat: 6 sigħat", "sitt sigħat: sitt sigħat"),
+    ("5 minuti", "ħames minuti"),
+    ("-5 minuti", "minus ħames minuti"),
+    ("2 snin", "żewġ snin"),
+    ("14 sena", "erbatax-il sena"),
+    ("100 siegħa", "mitt siegħa"),
+    ("48 siegħa", "tmienja u erbgħin siegħa"),
+    ("22 sena", "tnejn u għoxrin sena"),
+    ("1 siegħa", "wieħed siegħa"),
+    ("It-temp 7 illum", "It-temp sebgħa illum"),
+    ("Hemm 5.", "Hemm ħamsa."),
+])
+def test_a_maltese_number_before_a_noun_takes_the_attributive_form(text, spoken):
+    """English Wiktionary: siegħa, "minn sitt sigħat" and "tmienja u erbgħin siegħa" (Laws of Malta, chapter 68,
+    article 6); sena, "l-erbatax il sena"; ħdax, "ħdax-il", the attributive form; ħamsa, "The absolute form is used
+    without a following noun". `mitt` is the form of CLDR mt.xml %spellout-cardinal-masculine. The row of 1 pins the
+    masculine, because the core reads no gender."""
+    assert normalize(text, "mt-MT") == spoken
+    assert normalize(spoken, "mt-MT") == spoken
+
+
+@pytest.mark.parametrize("tag", ["sr-Latn", "sr-Latn-RS", "sr-Latn-BA", "sr-Latn-ME", "sr-ME"])
+def test_a_serbian_tag_in_latin_script_reads_latin_words(tag):
+    """CLDR 49 likelySubtags.xml: sr_ME is sr_Latn_ME."""
+    assert normalize("1999", tag) == "hiljadu devetsto devedeset i devet"
+    assert normalize("1999", "sr-BA") == "хиљаду деветсто деведесет и девет"

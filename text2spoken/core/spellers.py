@@ -136,6 +136,13 @@ class CoreNumtagSpeller(NumtagSpeller):
     """numtag for a language with no file. A number above the maximum of numtag declines. A decimal reads its digits
     one by one, with the zeros at its end."""
 
+    def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
+        return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
+
+    def attributive(self, sign: str, digits: str, request: Request) -> str:
+        """The cardinal before a noun of `attributive_nouns`, as mt "ħames" for "ħamsa"."""
+        return self._spell(f"{sign}{_integer(digits)}", Features(), request, variant="attributive")
+
     def year(self, digits: str, features: Features, request: Request) -> str:
         """The `year` form of numtag, which a language gives in `numtag.capabilities`."""
         return self._spell(str(_integer(digits)), features, request, "year")
@@ -165,6 +172,28 @@ class CoreNumtagSpeller(NumtagSpeller):
         if spoken == self.decimal(integer, fraction, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
+
+
+@cache
+def numtag_tag(tag: str) -> str:
+    """The numtag lexicon of the language and its script, as `sr-Latn` for `sr-ME` and `sr-Latn-BA`, or the tag when
+    numtag has no lexicon for the script. A tag with no script takes `linguatag.likely_script`."""
+    import linguatag
+    import numtag
+
+    parsed = linguatag.parse_tag(tag)
+    name = f"{parsed.language}-{parsed.script or linguatag.likely_script(tag)}"
+    return name if name in numtag.writer_languages() else tag
+
+
+@cache
+def attributive_nouns(code: str) -> frozenset[str]:
+    """The nouns of `data/attributive_nouns.json` for a language code, when numtag writes its `attributive` variant."""
+    forms = numtag_forms(code)
+    if forms is None or "attributive" not in forms["cardinal"].get("names", ()):
+        return frozenset()
+    table = json.loads((files("text2spoken") / "data" / "attributive_nouns.json").read_text(encoding="utf-8"))
+    return frozenset(table["nouns"].get(code, {"words": ()})["words"])
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}
