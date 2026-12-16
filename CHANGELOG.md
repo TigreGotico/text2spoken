@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a329](https://github.com/TigreGotico/text2spoken/tree/0.0.2a329) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a328...0.0.2a329)
+
+**Merged pull requests:**
+
+- test: cite sources for the Arabic lect number rows [\#1196](https://github.com/TigreGotico/text2spoken/pull/1196) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a328](https://github.com/TigreGotico/text2spoken/tree/0.0.2a328) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a327...0.0.2a328)
@@ -378,7 +386,6 @@
 **Merged pull requests:**
 
 - fix: refuse an empty names value that is not a dict [\#1081](https://github.com/TigreGotico/text2spoken/pull/1081) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: a strict xfail for each open ar, eu, el, ko and core issue [\#1077](https://github.com/TigreGotico/text2spoken/pull/1077) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
 
