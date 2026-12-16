@@ -10,10 +10,9 @@ Glottolog lists among the countries of the lect, so `ary` reads the Moroccan mon
 Ryding writes that "colloquial forms of Arabic do not have case marking" (p. 166), so a lect reads in the colloquial
 register by default. Each code of `SERVES` but `arb` names a regional or ethnic variety in the ISO 639-3 code table,
 such as "Egyptian Arabic" or "Chadian Arabic"; `arb` is "Standard Arabic" and stays formal, as `ar` does. In the
-colloquial register, the number words of a lect are the number words of Modern Standard Arabic from numtag, and those
-of the Levantine tags `apc` and `ajp` are the Levantine words of numtag, in its phonetic spelling. ISO
-639-3 change request 2022-006 merged the retired South Levantine `ajp` into `apc`, and linguatag standardizes `ajp`
-to `apc`, so an `ajp` tag reads as `apc`.
+colloquial register, a lect that has a numtag lexicon reads the number words of that lexicon, and another lect reads
+the Modern Standard Arabic words of numtag in the oblique case. ISO 639-3 change request 2022-006 merged the retired
+South Levantine `ajp` into `apc`, and linguatag standardizes `ajp` to `apc`, so an `ajp` tag reads as `apc`.
 
 The rules and their sources:
 

@@ -66,7 +66,7 @@ Each spoken Arabic lect of ISO 639-3 that writes Arabic script reads as itself:
 
 - It reads the month names and the number marks of its region. A tag with no region, or with a region that is not the region below, reads the region below.
 - It reads in the colloquial register, because colloquial Arabic has no case marking (Ryding 2005, p. 166).
-- In the colloquial register, a lect that has a `numtag` lexicon (`arz`, `acw`, `afb`, `ars`, `ary`, `aeb`, `arq`, `apc`, `ajp`) reads the number words of that lexicon. Another lect reads the Modern Standard Arabic words of `numtag` in the oblique case, with no case ending.
+- In the colloquial register, a lect that has a `numtag` lexicon (`arz`, `acw`, `afb`, `ars`, `ary`, `aeb`, `arq`, `apc`) reads the number words of that lexicon, and `ajp` reads the lexicon of `apc`. Another lect reads the Modern Standard Arabic words of `numtag` in the oblique case, with no case ending.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
