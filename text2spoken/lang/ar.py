@@ -391,8 +391,6 @@ LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGI
 
 
 JOINED = frozenset({"joined"})
-PHONETIC = frozenset({"phonetic"})
-LEVANTINE = ("apc", "ajp")
 
 
 class ArabicSpeller:
@@ -402,27 +400,26 @@ class ArabicSpeller:
 
     def __init__(self):
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
-        self.levantine = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
+        # A lect lexicon of numtag writes the genitive by default; a nominative would give it MSA case endings.
+        self.lect = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=("genitive",))
         # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
         self.cardinals: dict[tuple, str] = {}
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         """numtag writes the cardinal of the tag `ar` up to its maximum and declines above it, with the hundreds
         joined to their unit ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often
-        united with مائة into one word"."""
-        levantine = request.params.register == "colloquial" and request.tag.split("-")[0] in LEVANTINE
-        writer = replace(request, tag="apc" if levantine else "ar")
+        united with مائة into one word". In the colloquial register numtag maps the tag to its lect lexicon."""
+        colloquial = request.params.register == "colloquial"
+        writer = replace(request, tag=request.tag if colloquial else "ar")
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
-        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale, levantine)
+        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale, writer.tag)
         text = self.cardinals.get(key)
         if text is None:
             if len(self.cardinals) >= 4096:
                 self.cardinals.clear()
             features = replace(features, gender=key[1], case=case)
-            speller = self.levantine if levantine else self.numtag
-            spellings = speller.spellings(str(key[0]), features, writer)
-            wanted = PHONETIC if levantine else JOINED
-            text = self.cardinals[key] = next((s.text for s in spellings if wanted <= s.names), spellings[0].text)
+            spellings = (self.lect if colloquial else self.numtag).spellings(str(key[0]), features, writer)
+            text = self.cardinals[key] = next((s.text for s in spellings if JOINED <= s.names), spellings[0].text)
         return text
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:

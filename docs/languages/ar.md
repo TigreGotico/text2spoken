@@ -66,15 +66,15 @@ Each spoken Arabic lect of ISO 639-3 that writes Arabic script reads as itself:
 
 - It reads the month names and the number marks of its region. A tag with no region, or with a region that is not the region below, reads the region below.
 - It reads in the colloquial register, because colloquial Arabic has no case marking (Ryding 2005, p. 166).
-- In the colloquial register, its number words are the Modern Standard Arabic words of `numtag`: the oblique case, with no case ending. No lect reads dialect number words.
+- In the colloquial register, a lect that has a `numtag` lexicon (`arz`, `acw`, `afb`, `ars`, `ary`, `aeb`, `arq`, `apc`, `ajp`) reads the number words of that lexicon. Another lect reads the Modern Standard Arabic words of `numtag` in the oblique case, with no case ending.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
 | `الطقس 13 جميل 250 جدا` | `ar` | الطقس ثلاثة عشر جميل مئتان وخمسون جدا |
-| `الطقس 13 جميل 250 جدا` | `arz` | الطقس ثلاثة عشر جميل مئتين وخمسين جدا |
-| `الطقس 13 جميل 250 جدا` | `ary` | الطقس ثلاثة عشر جميل مئتين وخمسين جدا |
-| `25/7/1930` | `ary` | الخامس والعشرين من يوليوز ألف وتسعمئة وثلاثين |
-| `الوزن 2,5` | `ary` | الوزن اثنين فاصلة خمسة |
+| `الطقس 13 جميل 250 جدا` | `arz` | الطقس تلتاشر جميل ميتين وخمسين جدا |
+| `الطقس 13 جميل 250 جدا` | `ary` | الطقس تلتاش جميل ميتين وخمسين جدا |
+| `25/7/1930` | `ary` | الخامس والعشرين من يوليوز ألف وتسعمية وتلاتين |
+| `الوزن 2,5` | `ary` | الوزن تنين فاصلة خمسة |
 | `الطقس 13 جميل 250 جدا` | `apc` | الطقس تلتعش جميل ميتين وخمسين جدا |
 
 | Lect | Region | Number words |
