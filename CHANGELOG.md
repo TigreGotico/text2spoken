@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a328](https://github.com/TigreGotico/text2spoken/tree/0.0.2a328) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a327...0.0.2a328)
+
+**Merged pull requests:**
+
+- fix: Arabic lects read their own number words [\#1194](https://github.com/TigreGotico/text2spoken/pull/1194) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a327](https://github.com/TigreGotico/text2spoken/tree/0.0.2a327) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a326...0.0.2a327)
@@ -375,10 +383,6 @@
 ## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a280...0.0.2a281)
-
-**Merged pull requests:**
-
-- test: a strict xfail for each open pt issue [\#1076](https://github.com/TigreGotico/text2spoken/pull/1076) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a280](https://github.com/TigreGotico/text2spoken/tree/0.0.2a280) (2026-12-05)
 
