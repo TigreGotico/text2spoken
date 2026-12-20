@@ -59,7 +59,6 @@ DATES = {
     "id-ID": ("{d} {MMMM} {y}", "November", "Februari", numtag_writer("id-ID")),
     "cy-GB": ("{d} {MMMM} {y}", "Tachwedd", "Chwefror", rule_set("cy-GB", "spellout-cardinal-masculine")),
     "ta-IN": ("{d} {MMMM}, {y}", "நவம்பர்", "பிப்ரவரி", rule_set("ta-IN", "spellout-cardinal")),
-    "sk-SK": ("{d.} {MMMM} {y}", "novembra", "februára", numtag_writer("sk-SK")),
 }
 """Each tag that reads the CLDR `long` date pattern: the pattern as a template, where `{d.}` is the ordinal day of
 `d.`, the November and the February names, and the cardinal of the language, by which the file of the language reads
@@ -72,7 +71,6 @@ reads `y. MMMM d.` with a cardinal year and day (e-nyelv.hu, "március 15.": "Ak
 ORDINAL_DAYS = {
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
     "fi-FI": rule_set("fi-FI", "spellout-ordinal"),
-    "sk-SK": lambda number: spell(str(number), "sk-SK", form="ordinal")[0].text,
 }
 """The ordinal of a day that the pattern writes `d.`, through the ordinal speller of the language."""
 
@@ -114,7 +112,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
 CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO"})
 """Tags that read through `chronologia.spoken`."""
 
-assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
+assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA", "sk-SK"} | NO_DATE | FILES | CHRONOLOGIA
 
 
 def expected(tag: str, day: int, month: int, year: int) -> str:
@@ -152,6 +150,23 @@ def test_a_date_reads_the_case_of_the_cited_source(tag, text, spoken):
 @pytest.mark.parametrize("text,spoken", CITED_UK)
 def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
     assert say(text, "uk-UA") == spoken
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/text2spoken/issues/1151: sk day in the nominative")
+@pytest.mark.parametrize("text,spoken", [("1967-03-07", "siedmeho marca"), ("2026-11-09", "deviateho novembra")])
+def test_a_slovak_date_reads_the_day_in_the_genitive(text, spoken):
+    """Pravidlá slovenského pravopisu, JÚĽŠ SAV, 3rd ed. 2000, the full stop, point 5: «1. januára 1993 (prvého
+    januára 1993), 1. január 1993 (prvý január 1993)». Dvonč et al., Morfológia slovenského jazyka (1966), p. 342:
+    «7. mája — siedmeho mája». The test checks the day and the month only: numtag writes the year as one word,
+    "tisícdeväťstošesťdesiatsedem", and CLDR sk.xml `spellout-numbering-year` writes "tisíc deväťsto šesťdesiatsedem"."""
+    assert say(text, "sk-SK").startswith(spoken + " ")
+
+
+def test_a_slovak_date_reads_the_genitive_month_of_cldr_and_the_year():
+    """CLDR 49 `sk` writes the long date `d. MMMM y` with the genitive month name "marca". The year is the cardinal of
+    numtag. The case of the day has no source yet."""
+    assert say("1967-03-07", "sk-SK").endswith(" marca " + spell("1967", "sk-SK")[0].text)
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
