@@ -14,3 +14,4 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/license-check.yml@feat/wheel-licences
     with:
       gh_automations_ref: feat/wheel-licences
+      wheel_licences: fail
