@@ -41,7 +41,7 @@ A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa
 | `Stou ende a las 12:20 oije.` | `mwl-PT` | Stou ende a las doze i binte oije. |
 | `Stou ende a 12:20 oije.` | `mwl-PT` | Stou ende a meidie i binte oije. |
 | `Stou ende a las 9:45 oije.` | `mwl-PT` | Stou ende a las dieç menos un quarto oije. |
-| `Stou ende a las 9:15 oije.` | `mwl-PT` | Stou ende a las nuôbe i quinze oije. |
+| `Stou ende a las 9:15 oije.` | `mwl-PT` | Stou ende a las nuobe i quinze oije. |
 | `Stou ende a las 1:45 oije.` | `mwl-PT` | Stou ende a las dues menos un quarto oije. |
 | `Benió dende 0:00 oije.` | `mwl-PT` | Benió dende meia nuite oije. |
 | `Benió dende 12:00 oije.` | `mwl-PT` | Benió dende meidie oije. |
@@ -93,6 +93,7 @@ The file knows the gender of four nouns and of their plurals. `hora` and `beç` 
 | Vasconcellos (1900), *Estudos de philologia mirandesa*, vol. 1, §189, p.348 and p.350 Obs. 2.ª | "só são declinaveis os dois primeiros cardinaes, e os comprehendidos entre ciê e mil": the hundreds decline |
 | Ferreira, *Gramática mirandesa* (s.d.), the article (sendim.net/gramatica) | «Son las dues menos un quarto»; «nun s’usa l artigo culas spressones meidie i meia nuite» |
 | Froles Mirandesas (2014/09, 2015/07, 2019/06) | The clock times `seis i meia`, `nuobe i meia` and `meidie i binte` |
+| Ferreira, «Ls numarales» (sendim.net/gramatica/numarales) | The cardinal words `siete`, `nuobe` and `quinze` |
 | numtag | The words of each cardinal, in the masculine and in the feminine |
 
 The gender of `hora`, `beç`, `delor` and `die` was agreed with the Mirandese owner session on issue 1156. Each row in `tests/data/mwl.tsv` cites a source. No native speaker has checked the rows.
