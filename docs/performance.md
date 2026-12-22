@@ -3,7 +3,7 @@
 <!-- agent-hint
 covers: what a normalize call costs in process time: the import, the first call, a later call, and a longer text.
 source: scripts/bench_performance.py, benchmarks/results/performance.json, text2spoken/core/language.py:_registry
-generated: the tables and docs/img/performance.svg, from benchmarks/results/performance.json, by scripts/docs_figures.py
+generated: the tables and docs/img/performance.png, from benchmarks/results/performance.json, by scripts/docs_figures.py
 verify: `python scripts/check_doc_page.py docs/performance.md`
 see: threads-and-servers.md, how-it-works.md
 -->
@@ -46,10 +46,7 @@ All numbers are process time: the CPU time of the Python process. Each first-cal
 The numbers come from 11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz, Python 3.14.6. A later call is the mean of 200 calls. A text of `en-GB` takes the mean of 5 calls.
 <!-- /performance-table -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/performance-dark.svg">
-  <img alt="Process time of one normalize call for en-GB text: 945 characters take 64.8 ms, 3,969 characters take 254.2 ms, 15,939 characters take 1,191.2 ms, on an Intel Core i9-11900H." src="img/performance.svg">
-</picture>
+![Process time of one normalize call for en-GB text: 945 characters take 64.8 ms, 3,969 characters take 254.2 ms, 15,939 characters take 1,191.2 ms, on an Intel Core i9-11900H.](img/performance.png)
 
 `img/plot_performance.py` makes this figure from `benchmarks/results/performance.json`.
 

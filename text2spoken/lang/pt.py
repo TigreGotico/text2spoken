@@ -80,9 +80,10 @@ DATA = freeze({
     "point_one_words": ["à"],
     "point_article_prepositions": {"as": ["até", "desde", "após", "para", "entre"]},
     "amount_words": ["vezes", "valores", "pp.", "p.p."],
-    "plural_time_verbs": ["são"],
+    "plural_time_verbs": {"são": "é"},
     "singular_time_verbs": {"é": "são"},
     "time_verb_adverbs": ["já", "agora", "ainda"],
+    "plural_verb_openers": ["já", "agora", "ainda", "não", "hoje", "então"],
     "article_time_verbs": ["começa", "começam", "termina", "terminam", "abre", "fecha", "parte", "chega", "chegam",
                            "sai"],
     "time_suffixes": ["h"],
@@ -126,7 +127,37 @@ DATA = freeze({
     "mixed_half": {"feminine": "meia", "other": "meio"},
     "half_noun": "metade",
     "half_of_words": ["de", "do", "da", "dos", "das"],
-    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s"],
+    "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "cl", "cL", "dl", "dL", "h", "min", "s",
+                     "W", "V", "A", "Hz", "MHz", "GHz", "MB", "GB", "TB", "pol."],
+    "unit_aliases": {"KB": "kB", "pol": "pol.", '"': "pol.", "″": "pol."},
+    "extra_units": {
+        "Wh": {"names": {"one": "{0} watt-hora", "other": "{0} watts-hora"}, "gender": "masculine"},
+        "mAh": {"names": {"one": "{0} miliampere-hora", "other": "{0} miliamperes-hora"}, "gender": "masculine"},
+        "kbps": {"names": {"one": "{0} kilobit por segundo", "other": "{0} kilobits por segundo"},
+                 "gender": "masculine"},
+        "Mbps": {"names": {"one": "{0} megabit por segundo", "other": "{0} megabits por segundo"},
+                 "gender": "masculine"},
+        "Gbps": {"names": {"one": "{0} gigabit por segundo", "other": "{0} gigabits por segundo"},
+                 "gender": "masculine"},
+    },
+    "single_letter_units": ["A", "V", "W"],
+    "single_letter_word_units": ["A"],
+    "unit_letter_labels": ["nota", "turma", "bloco", "sala", "página", "pág.", "folha", "quarto", "apartamento",
+                           "apto.", "andar", "piso", "lote", "casa", "porta", "número", "n.º", "nº", "fila", "lugar",
+                           "cabine", "grupo", "classe", "tipo", "categoria", "nível", "fase", "módulo", "zona",
+                           "secção", "seção", "setor", "sector", "vitamina", "série", "voo", "linha", "via", "versão",
+                           "modelo", "edifício", "torre", "entrada", "plataforma", "cais", "loja", "banca", "mesa",
+                           "questão", "pergunta", "alínea", "artigo", "anexo", "ponto", "tamanho", "exame", "opção",
+                           "resposta", "respostas", "item", "terminal", "portão"],
+    "electric_words": ["carregador", "carregadores", "bateria", "baterias", "pilha", "pilhas", "fonte", "fontes",
+                       "adaptador", "adaptadores", "transformador", "transformadores", "tensão", "tensões",
+                       "voltagem", "corrente", "correntes", "amperagem", "alimentação", "tomada", "tomadas",
+                       "fusível", "fusíveis", "disjuntor", "disjuntores", "cabo", "cabos", "motor", "motores",
+                       "lâmpada", "lâmpadas", "led", "leds", "inversor", "inversores", "circuito", "circuitos",
+                       "consumo", "elétrico", "elétrica", "elétricos", "elétricas", "usb", "powerbank",
+                       "alternador", "gerador", "geradores"],
+    "street_words": ["rua", "r.", "avenida", "av.", "travessa", "tv.", "praça", "praceta", "estrada",
+                     "alameda", "calçada", "beco", "rodovia", "rod.", "viela"],
     "line_power_symbols": ["km", "m", "cm", "mm"],
     "unjoined_symbols": ["ML"],
     "spaced_unit_symbols": ["s"],
@@ -149,9 +180,12 @@ DATA = freeze({
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
-    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera"},
-    "sentence_final": ["etc."],
-    "number_abbreviations": {"n.º": "número", "N.º": "Número"},
+    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
+                      "Ltda.": "limitada", "S.A.": "ésse á"},
+    "digit_labels": {"2D": "dois dê", "3D": "três dê", "4D": "quatro dê", "3G": "três gê", "4G": "quatro gê",
+                     "5G": "cinco gê", "4K": "quatro capa", "8K": "oito capa"},
+    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A."],
+    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
     "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
     "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
@@ -208,6 +242,9 @@ VARIETIES = (
         "space_group_money": True,
         **_pt_electronic.VARIETIES["pt-BR"],
         "roman_noun_ordinal_limits": {"artigo": 9},
+        "titles": {"Profa.": "Professora"},
+        "label_abbreviations": {"Apto.": "apartamento"},
+        "digit_labels": {"4K": "quatro cá", "8K": "oito cá"},
         "colors": {"808080": "cinza"},
         "currencies": {"USD": {"minor": {"one": "centavo", "other": "centavos"}}},
     })),
@@ -609,6 +646,10 @@ def speak_time(span: Span, context: SpanContext) -> str:
     if verb.lower() in request.data["article_time_verbs"]:
         contracted = hour == 1 or _day_point(fields) is not None
         return prefix + (request.data["time_contractions"]["às"][str(hour)] if contracted else "às") + " " + reading
+    singular = request.data["plural_time_verbs"].get(verb.lower())
+    if singular is not None:
+        singular = singular.capitalize() if verb[0].isupper() else singular
+        return singular + prefix[len(verb):] + reading
     plural = request.data["singular_time_verbs"].get(verb.lower())
     if plural is not None:
         if hour != 1 and _day_point(fields) is None:
@@ -718,7 +759,8 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
                          or str(_honorific_gender(name, context.request))]
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
-    for table in (titles, data["abbreviations"], data["number_abbreviations"]):
+    for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {}),
+                  data["digit_labels"]):
         if table.get(key) is not None:
             return table[key]
     raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
@@ -833,7 +875,12 @@ class Clock(TimeClock):
             if hour_word:
                 fields = span.fields
                 one_hour = fields["minute"] == 0 and day_hour(fields["hour"], fields["period"]) == 1
-                if (fields["suffix"] or fields["minute"] == 0) and (words[after].text.lower() != "hora" or one_hour):
+                rest = text[words[after].end:].lstrip(" \t")
+                hour_unit = fields["minute"] == 0 and not fields["second"] \
+                    and (fields["suffix"] or day_hour(fields["hour"], fields["period"]) not in (0, 12)) \
+                    and not rest[:1].isalnum()  # a word after «hora» names a time zone, which keeps it
+                if (fields["suffix"] or fields["minute"] == 0) \
+                        and (words[after].text.lower() != "hora" or one_hour or hour_unit):
                     span = replace(span, end=words[after].end)
                 elif words[after].text.lower() == "horas":
                     span = replace(span, end=words[after].end, fields=FrozenMap({**fields, "suffix": "horas"}))
@@ -854,6 +901,17 @@ class Clock(TimeClock):
                 continue
             # Any time in the hour 1 reads "uma", which is singular.
             hour = 1 if day_hour(span.fields["hour"], span.fields["period"]) == 1 else _day_point(span.fields)
+            if plural and hour == 1:  # the verb agrees with "uma", which is singular (Ciberdúvidas 37265)
+                head = index - 1  # the first word of the chain of openers before the verb
+                while head > 0 and text[words[head - 1].end:words[head].start].isspace() \
+                        and words[head - 1].text.lower() in request.data["plural_verb_openers"]:
+                    head -= 1
+                if head > 0 and text[words[head - 1].end:words[head].start].isspace():
+                    out.append(span)  # a subject before the verb: the verb agrees with it
+                    continue
+                out.append(replace(span, start=word.start,
+                                   fields=FrozenMap({**span.fields, "prefix": text[word.start:span.start]})))
+                continue
             if hour is None:
                 out.append(span)
                 continue
@@ -875,7 +933,7 @@ class Clock(TimeClock):
             free = len(edge) < 2 or edge[0].isspace() or edge[1].isspace()
             needed = request.data["time_article_prepositions"].get(word.text.lower())
             previous = words[index - 2] if index > 1 else None
-            governed = needed is None or (previous is not None and previous.text.lower() in needed
+            governed = needed is None or hour == 1 or (previous is not None and previous.text.lower() in needed
                                           and text[previous.end:word.start].isspace())
             if free and governed and text[word.end:span.start].isspace():
                 out.append(replace(span, start=word.start,
@@ -1050,13 +1108,136 @@ _SUPERSCRIPTS = {"2": "²", "3": "³"}
 @dataclass(frozen=True)
 class Measure(CoreMeasure):
     """The measures of the core, and a unit of `line_power_symbols` with its exponent on the line right after the
-    number, as `80 m2` and `5cm3`, which read as `80 m²` and `5cm³`."""
+    number, as `80 m2` and `5cm3`, which read as `80 m²` and `5cm³`. A one-letter symbol of `single_letter_units`
+    reads after a number unless a noun of `unit_letter_labels` stands before the number, as in `nota 5 A`; a symbol
+    of `single_letter_word_units` also stays when a capital letter or a digit follows it, as in `DE 3 A 5`, or a word
+    of `street_words` stands earlier in the sentence, as in `Rua das Flores, 12 A`. The inch
+    sign `"` stays when it closes a quotation, and after a number with a prime, where it marks seconds, as in
+    `15' 20"`. A `pol.` that ends a sentence keeps its full stop."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        lined = _line_powers(request.data["line_power_symbols"]).sub(
+        data = request.data
+        lined = _line_powers(data["line_power_symbols"]).sub(
             lambda match: match.group() if text[match.end():match.end() + 1].isalnum()
             else match.group(1) + _SUPERSCRIPTS[match.group(2)], text)
-        return super().find(lined, tokens, request)
+        for span in super().find(lined, tokens, request):
+            unit = span.fields["unit"]
+            if unit in data["single_letter_units"] and not _reads_letter_unit(text, span, unit, data):
+                continue
+            if unit == '"' and _closes_quotation(text, span.end - 1):
+                continue
+            if unit in ('"', "\u2033") and _follows_a_primed_number(text, span.start):
+                continue
+            if unit == "pol." and ((following := text[span.end:].lstrip()[:1]) == "" or following.isupper()):
+                span = replace(span, trail=".")
+            yield span
+
+
+_PRIMES = ("'", "\u2019", "\u2032")
+_BLANKS = " \t\n\r\u00a0\u2009\u202f"
+_SENTENCE_STOP = re.compile(f"([^{_BLANKS}.!?]+)([.!?]+)(?:[{_BLANKS}]|$)")
+_OTHER_QUANTITY = re.compile(f"[0-9][0-9.,]*[{_BLANKS}]?(?:kW|MW|mW|Wh|kWh|mAh|mA|Ah|kVA|VA|kHz|MHz|GHz|Hz|W|\u03a9)"
+                             "(?:[^A-Za-z\u03a9]|$)")
+_NUMBER_V = re.compile(f"[0-9][{_BLANKS}]?V(?:[^A-Za-z]|$)")
+_NUMBER_A = re.compile(f"[0-9][{_BLANKS}]?A(?:[^A-Za-z]|$)")
+_DECIMAL_END = re.compile(f"[0-9](?:,[0-9]+|[.][0-9]{{1,2}})[{_BLANKS}]*$")
+
+
+def _follows_a_primed_number(text: str, start: int) -> bool:
+    """Whether a digit and a prime stand before `start`, as in `15' 20`. A mark that closes a quotation is no
+    prime."""
+    head = text[:start].rstrip()
+    return head.endswith(_PRIMES) and head[:-1].rstrip()[-1:].isdigit() \
+        and not _closes_quotation(text, len(head) - 1, head[-1])
+
+
+def _sentence(text: str, span: Span, street_words: Sequence[str]) -> str:
+    """The sentence around the span. A full stop after an abbreviation of `street_words`, or after one letter other
+    than the symbol itself, ends no sentence."""
+    start, end = 0, len(text)
+    for stop in _SENTENCE_STOP.finditer(text):
+        word = stop[1]
+        ends = (len(word) > 1 and (word + ".").lower() not in street_words) or stop.end(1) == span.end
+        if not ends:
+            continue
+        if stop.end(2) <= span.start:
+            start = stop.end(2)
+        elif stop.start(2) >= span.end:
+            end = stop.start(2)
+            break
+    return text[start:end]
+
+
+def _electric_word_before(before: Sequence[str], electric_words: Sequence[str]) -> bool:
+    """Whether one of the three words before the number is an electric word of the same sentence: `carregador de
+    12 V`, `Carregador original, 12 V`, and not `Comprei um cabo. O 9 A venceu`."""
+    for token in reversed(before[-3:]):
+        if token[-1:] in ".!?":
+            return False
+        if any(part in electric_words for part in token.lower().strip(",;:()").split("-")):
+            return True
+    return False
+
+
+def _reads_letter_unit(text: str, span: Span, unit: str, data: FrozenMap) -> bool:
+    """The rule of the one-letter symbols is in docs/languages/pt.md."""
+    before = text[:span.start].split()
+    if before and before[-1].lower().strip(",;:") in data["unit_letter_labels"]:
+        return False
+    after = text[span.end:]
+    if after[:1] == "." and after[1:2].isalpha():
+        return False
+    if unit == "W":
+        return True
+    sentence = _sentence(text, span, data["street_words"])
+    named = _electric_word_before(before, data["electric_words"])
+    evidence = (_DECIMAL_END.search(text[span.start:span.end - 1]) is not None
+                or _OTHER_QUANTITY.search(sentence) is not None
+                or (_NUMBER_V.search(sentence) is not None and _NUMBER_A.search(sentence) is not None)
+                or named)
+    if not evidence:
+        return False
+    if after[:1] == "." and after[1:3].strip()[:1].isupper() and not _OTHER_QUANTITY.search(sentence) and not named:
+        return False
+    if unit in data["single_letter_word_units"]:
+        following = after[1:2] if after[:1] == " " else ""
+        return not (following.isupper() or following.isdigit()
+                    or any(word.lower().strip(",;:") in data["street_words"] for word in sentence.split()))
+    return True
+
+
+_FLAT_OWNERS = frozenset("no do ao pelo num neste nesse deste desse meu seu nosso".split())
+_FLAT_WORDS = frozenset("""mobiliado cobertura térreo frente fundos duplex triplex bloco torre edifício condomínio
+    reformado decorado""".split())
+
+
+def _labels_a_flat(previous: str, after: Sequence[str]) -> bool:
+    """Whether the word after `Apto.`, the head of `after`, labels a flat: a number, `nº`, or one capital letter
+    with or without digits, as `12`, `B` and `B2`, or a word of `_FLAT_WORDS`, as in the title `Apto. Mobiliado`.
+    Any other capitalised word starts a sentence after the adjective `Apto.`, and so does `A`, `O` or `E` before
+    a lowercase word, as in `Apto. A prova foi fácil`, unless a word of `_FLAT_OWNERS` stands before `Apto.`."""
+    if len(after) < 2:
+        return False
+    label = after[1].strip(string.punctuation + "«»“”‘’")
+    if label[:1].isdigit() or label.lower() in ("nº", "n.º") or label.lower() in _FLAT_WORDS:
+        return True
+    if not (label[:1].isupper() and (len(label) == 1 or label[1:].isdigit())):
+        return False
+    starts_a_sentence = label in ("A", "O", "E") and len(after) > 2 and after[1] == label and after[2][:1].islower()
+    return previous in _FLAT_OWNERS or not starts_a_sentence
+
+
+def _closes_quotation(text: str, at: int, mark: str = '"') -> bool:
+    """Whether the `mark` at `at` closes a quotation: its opening mark stands before it, and no `mark` closed it
+    since. A straight mark opens a quotation at the start or after a space or a bracket."""
+    opener = "\u2018" if mark == "\u2019" else mark
+    opened = False
+    for index, char in enumerate(text[:at]):
+        if char == opener and (opener != mark or index == 0 or text[index - 1].isspace() or text[index - 1] in "(["):
+            opened = True
+        elif char == mark:
+            opened = False
+    return opened
 
 
 @cache
@@ -1692,13 +1873,16 @@ class Abbreviation(CoreAbbreviation):
             yield span
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
-        """`D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
+        """`Apto.` before a word that labels no flat is the adjective, as in `Resultado: Apto. Parabéns!`.
+        `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows."""
-        if table != "honorific_before_name":
-            return False
         head = text[:position]
         words = head.split()
+        if table == "label_abbreviations":
+            return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+        if table != "honorific_before_name":
+            return False
         after = text[position:].split(maxsplit=2)
         return (head[-1:].isspace() and bool(words) and words[-1].lower() in data["letter_label_nouns"]) \
             or (len(after) > 1 and after[1].strip(string.punctuation + "«»“”‘’").lower() in data["honorific_refusing_next"])
@@ -1707,6 +1891,8 @@ class Abbreviation(CoreAbbreviation):
         return (("titles", data["titles"], str.isupper),
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
+                ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
+                ("digit_labels", data["digit_labels"], lambda _: True),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 

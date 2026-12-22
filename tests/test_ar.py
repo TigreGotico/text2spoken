@@ -95,24 +95,53 @@ def test_the_writer_reads_each_lect(code):
     assert not any(char.isdigit() for char in spoken), spoken
 
 
-# The rows of issue #166. A lect reads each number in the oblique case of Modern Standard Arabic: colloquial Arabic
-# has no case marking (Ryding 2005, p. 166), and the nominative endings -aan and -uun of اثنان, مئتان and ثلاثون
-# never appear. Ryding 2005, p. 343, note 11, gives the spoken tens in -iina; p. 350 gives the oblique mi'atayn.
+# The rows of issue #166. A lect has no case marking (Ryding 2005, p. 166): the nominative endings -aan and -uun of
+# اثنان, مئتان and ثلاثون never appear. Ryding 2005, p. 343, note 11, gives the spoken tens in -iina; p. 350 gives the
+# oblique mi'atayn. numtag has no lexicon for acm and ayl, so they read these oblique words of Modern Standard Arabic.
 LECTS_166 = ["acm", "acw", "aeb", "afb", "arq", "ars", "ary", "arz", "ayl"]
-READINGS_166 = [
-    ("الكتاب 7 الجديد 42 على 1234", "الكتاب سبعة الجديد اثنين وأربعين على ألف ومئتين وأربعة وثلاثين"),
-    ("mama 7 ana 42 sule 1234", "mama سبعة ana اثنين وأربعين sule ألف ومئتين وأربعة وثلاثين"),
-]
+TEXTS_166 = ["الكتاب 7 الجديد 42 على 1234", "mama 7 ana 42 sule 1234"]
+READINGS_166 = {
+    "الكتاب 7 الجديد 42 على 1234": "الكتاب سبعة الجديد اثنين وأربعين على ألف ومئتين وأربعة وثلاثين",
+    "mama 7 ana 42 sule 1234": "mama سبعة ana اثنين وأربعين sule ألف ومئتين وأربعة وثلاثين",
+}
 NOMINATIVE_ENDING = re.compile(r"(?:ان|ون)(?=\s|$)")
 
 
 @pytest.mark.parametrize("tag", LECTS_166)
-@pytest.mark.parametrize(("text", "expected"), READINGS_166)
-def test_a_lect_reads_its_numbers_without_case_endings(tag, text, expected):
+@pytest.mark.parametrize("text", TEXTS_166)
+def test_a_lect_reads_its_numbers_without_case_endings(tag, text):
     spoken = normalize(text, tag)
-    assert spoken == expected
     assert NOMINATIVE_ENDING.search(spoken) is None, spoken
-    assert normalize(expected, tag) == expected
+    assert normalize(spoken, tag) == spoken
+
+
+@pytest.mark.parametrize("tag", ["acm", "ayl"])
+@pytest.mark.parametrize("text", TEXTS_166)
+def test_a_lect_with_no_numtag_lexicon_reads_the_oblique_standard_words(tag, text):
+    assert normalize(text, tag) == READINGS_166[text]
+
+
+# Egyptian: Dirr 1904, pp. 24 and 26: etnén, mítén, telátín. Hijazi: Omar 1975, Saudi Arabic Basic Course, printed
+# p. 68, Arabic column: «ثلثعش» 13, «ميتين» 200, «خمسين» 50.
+EGYPTIAN_1234 = "ألف وميتين وأربعة وتلاتين"
+HIJAZI_13_250 = "الطقس ثلثعش جميل ميتين وخمسين جدا"
+
+
+def test_egyptian_reads_its_own_number_words():
+    assert normalize("على 1234", "arz-EG") == f"على {EGYPTIAN_1234}"
+
+
+def test_hijazi_reads_its_own_number_words():
+    assert normalize("الطقس 13 جميل 250 جدا", "acw-SA") == HIJAZI_13_250
+
+
+def test_one_lect_never_reads_the_cached_words_of_another():
+    assert normalize("على 1234", "arz-EG") == f"على {EGYPTIAN_1234}"
+    assert normalize("الطقس 13 جميل 250 جدا", "acw-SA") == HIJAZI_13_250
+    # Omar 1975, printed pp. 59 and 68: «أربعة» 4, «ميتين» 200, «ثلاثين» 30, where Egyptian has تلاتين.
+    assert normalize("على 1234", "acw-SA") == "على ألف وميتين وأربعة وثلاثين"
+    # Ryding 2005, p. 350: the oblique mi'atayn after a preposition.
+    assert normalize("على 1234", "ar") == "على ألف ومئتين وأربعة وثلاثين"
 
 
 # The words of the table of English Wikipedia, "Levantine Arabic grammar", Numerals (revision 1368977674) are
@@ -231,10 +260,10 @@ def test_a_levantine_number_above_three_has_no_gender(number):
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("العدد 1000000000000", "العدد 1000000000000"),
-    ("العدد 2000000000000", "العدد 2000000000000"),
+    ("العدد 1000000000000", "العدد ترليون"),
+    ("العدد 2000000000000", "العدد ترليونان"),
 ])
-def test_a_trillion_stays_as_written_when_numtag_declines(text, expected):
+def test_a_trillion_reads_through_numtag(text, expected):
     assert normalize(text, "ar") == expected
 
 

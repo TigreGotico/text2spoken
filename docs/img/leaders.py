@@ -5,7 +5,7 @@ NO_FILE_TAGS = ("mwr",)
 LANGUAGE_NAMES = {
     "ar": "Arabic", "bn": "Bengali", "ca": "Catalan", "da": "Danish", "de": "German", "el": "Greek", "en": "English",
     "es": "Spanish", "eu": "Basque", "fr": "French", "gl": "Galician", "hi": "Hindi", "it": "Italian", "ja": "Japanese",
-    "kab": "Kabyle", "ko": "Korean", "mwr": "Marwari", "nl": "Dutch", "pt": "Portuguese", "ru": "Russian",
+    "kab": "Kabyle", "ko": "Korean", "mwl": "Mirandese", "mwr": "Marwari", "nl": "Dutch", "pt": "Portuguese", "ru": "Russian",
     "tdt": "Tetun Dili", "zh": "Chinese",
 }
 

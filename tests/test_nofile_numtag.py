@@ -24,7 +24,24 @@ READINGS = [
     ("pl", "21", "dwadzieścia jeden"),
     ("pl", "3,50", "trzy przecinek pięć zero"),
     ("sv", "3,500", "tre komma fem noll noll"),
+    ("hu", "1772", "ezerhétszázhetvenkettő"),
+    ("hu", "2001", "kétezer-egy"),
+    ("hu", "3016", "háromezer-tizenhat"),
+    ("hu", "47563", "negyvenhétezer-ötszázhatvanhárom"),
+    ("hu", "7490530", "hétmillió-négyszázkilencvenezer-ötszázharminc"),
+    ("az", "1000000000000", "bir trilyon"),
+    ("fi", "1000000", "miljoona"),
+    ("fi", "21", "kaksikymmentäyksi"),
+    ("et", "100", "sada"),
+    ("et", "1000", "tuhat"),
+    ("fa", "1000", "هزار"),
+    ("fa", "21", "بیست و یک"),
+    ("fy", "21", "ienentweintich"),
+    ("fy", "-5", "min fiif"),
+    ("fy", "3,5", "trije komma fiif"),
 ]
+"""The Hungarian rows are the examples of AkH 12 point 291 a): one word up to 2000, then a hyphen between the groups
+of three digits."""
 
 
 @pytest.mark.parametrize(("lang", "text", "spoken"), READINGS)
@@ -36,7 +53,7 @@ def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spok
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})
-    assert {"cs", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
+    assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
     assert revision("ms") == "t2s2:" + ";".join(
@@ -44,10 +61,10 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
 
 
 def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
-    assert "hu" not in numtag.writer_languages()
-    assert language_file("hu") is None
-    assert distributions("hu") == CORE
-    assert normalize("1999", "hu") == "ezerkilencszázkilencvenkilenc"
+    assert "vi" not in numtag.writer_languages()
+    assert language_file("vi") is None
+    assert distributions("vi") == CORE
+    assert normalize("1999", "vi") == "một nghìn chín trăm chín mươi chín"
 
 
 def test_a_number_above_the_maximum_of_numtag_stays_as_written():
@@ -89,3 +106,56 @@ def test_a_decimal_reads_the_zeros_that_are_written(lang, text, spoken):
 def test_a_decimal_of_a_fraction_of_zeros_stays_as_written_in_a_language_with_no_file(lang, text):
     assert language_file(lang) is None
     assert normalize(text, lang) == text
+
+
+HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקודה חמש"), ("2024", "אלפיים עשרים וארבע")]
+"""The feminine words of numtag, which Hebrew counts with when no noun follows."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), HEBREW)
+def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
+    assert distributions("he-IL") == (*CORE, "numtag")
+    assert normalize(text, "he") == spoken
+
+
+@pytest.mark.parametrize(("number", "ordinal"), [("3", "שלישי"), ("11", "אחד עשר"), ("21", "עשרים ואחד"),
+                                                 ("100", "מאה")])
+def test_hebrew_reads_an_ordinal_through_rbnf(number, ordinal):
+    """numtag writes the Hebrew ordinals 1 to 10 only; the words are RBNF `spellout-ordinal-masculine` of CLDR he."""
+    assert normalize(number, "he", say_as=SayAs(interpret_as="ordinal")) == ordinal
+
+
+@pytest.mark.skipif("mt" not in numtag.writer_languages(), reason="numtag has no Maltese writer")
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("sitt sigħat: 6 sigħat", "sitt sigħat: sitt sigħat"),
+    ("5 minuti", "ħames minuti"),
+    ("-5 minuti", "minus ħames minuti"),
+    ("2 snin", "żewġ snin"),
+    ("14 sena", "erbatax-il sena"),
+    ("100 siegħa", "mitt siegħa"),
+    ("48 siegħa", "tmienja u erbgħin siegħa"),
+    ("22 sena", "tnejn u għoxrin sena"),
+    ("1 siegħa", "wieħed siegħa"),
+    ("It-temp 7 illum", "It-temp sebgħa illum"),
+    ("Hemm 5.", "Hemm ħamsa."),
+    ("14-il sena", "erbatax-il sena"),
+    ("Il-paragrafu 5, sena wara", "Il-paragrafu ħamsa, sena wara"),
+    ("5 - minuti", "ħamsa - minuti"),
+    ("5 g\u0307img\u0127at", "ħames g\u0307img\u0127at"),
+])
+def test_a_maltese_number_before_a_noun_takes_the_attributive_form(text, spoken):
+    """English Wiktionary: siegħa, "minn sitt sigħat" and "tmienja u erbgħin siegħa" (Laws of Malta, chapter 68,
+    article 6); sena, "l’erbatax il sena"; ħdax, "ħdax-il", the attributive form; ħamsa, "The absolute form is used
+    without a following noun". `mitt` is the form of CLDR mt.xml %spellout-cardinal-masculine. The row of 1 pins the
+    masculine, because the core reads no gender."""
+    assert normalize(text, "mt-MT") == spoken
+    assert normalize(spoken, "mt-MT") == spoken
+
+
+@pytest.mark.parametrize("tag", ["sr-Latn", "sr-Latn-RS", "sr-Latn-BA", "sr-Latn-ME", "sr-ME"])
+def test_a_serbian_tag_in_latin_script_reads_latin_words(tag):
+    """CLDR 49 likelySubtags.xml: sr_ME is sr_Latn_ME."""
+    assert normalize("1999", tag) == "hiljadu devetsto devedeset i devet"
+    assert normalize("1999", "sr-BA") == "хиљаду деветсто деведесет и девет"
+    assert normalize("2026", tag, say_as=SayAs(interpret_as="digits")) == "dva nula dva šest"
+    assert normalize("2026", tag, say_as=SayAs(interpret_as="characters")) == "dva nula dva šest"

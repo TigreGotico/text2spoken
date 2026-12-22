@@ -1,5 +1,265 @@
 # Changelog
 
+## [0.0.2a331](https://github.com/TigreGotico/text2spoken/tree/0.0.2a331) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a330...0.0.2a331)
+
+**Merged pull requests:**
+
+- feat\(mwl\): a number agrees with 10 more nouns from Ferreira's Gramática [\#1200](https://github.com/TigreGotico/text2spoken/pull/1200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a330](https://github.com/TigreGotico/text2spoken/tree/0.0.2a330) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a329...0.0.2a330)
+
+**Merged pull requests:**
+
+- test: pin the public contract of revision, distributions and Support [\#1198](https://github.com/TigreGotico/text2spoken/pull/1198) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a329](https://github.com/TigreGotico/text2spoken/tree/0.0.2a329) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a328...0.0.2a329)
+
+**Merged pull requests:**
+
+- test: cite sources for the Arabic lect number rows [\#1196](https://github.com/TigreGotico/text2spoken/pull/1196) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a328](https://github.com/TigreGotico/text2spoken/tree/0.0.2a328) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a327...0.0.2a328)
+
+**Merged pull requests:**
+
+- fix: Arabic lects read their own number words [\#1194](https://github.com/TigreGotico/text2spoken/pull/1194) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a327](https://github.com/TigreGotico/text2spoken/tree/0.0.2a327) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a326...0.0.2a327)
+
+**Merged pull requests:**
+
+- fix: read Maltese and Latin-script Serbian through the numtag writers [\#1191](https://github.com/TigreGotico/text2spoken/pull/1191) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a326](https://github.com/TigreGotico/text2spoken/tree/0.0.2a326) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a325...0.0.2a326)
+
+**Merged pull requests:**
+
+- fix\(ca\): read u, not un, in the day and the year of a date [\#1190](https://github.com/TigreGotico/text2spoken/pull/1190) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a325](https://github.com/TigreGotico/text2spoken/tree/0.0.2a325) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a324...0.0.2a325)
+
+**Merged pull requests:**
+
+- test: check the numtag readings of th, km and my against CLDR words [\#1188](https://github.com/TigreGotico/text2spoken/pull/1188) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a324](https://github.com/TigreGotico/text2spoken/tree/0.0.2a324) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a323...0.0.2a324)
+
+**Merged pull requests:**
+
+- fix: read the minus that numtag joins with a zero-width space [\#1186](https://github.com/TigreGotico/text2spoken/pull/1186) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a323](https://github.com/TigreGotico/text2spoken/tree/0.0.2a323) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a322...0.0.2a323)
+
+**Merged pull requests:**
+
+- fix\(mwl\): no article before meidie, and no quarter before horas [\#1182](https://github.com/TigreGotico/text2spoken/pull/1182) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a322](https://github.com/TigreGotico/text2spoken/tree/0.0.2a322) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a321...0.0.2a322)
+
+**Merged pull requests:**
+
+- fix\(ar\): numtag 4.29 reads the Arabic trillions [\#1183](https://github.com/TigreGotico/text2spoken/pull/1183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a321](https://github.com/TigreGotico/text2spoken/tree/0.0.2a321) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a320...0.0.2a321)
+
+**Merged pull requests:**
+
+- feat\(mwl\): read the quarter to the hour, midnight and noon [\#1178](https://github.com/TigreGotico/text2spoken/pull/1178) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a320](https://github.com/TigreGotico/text2spoken/tree/0.0.2a320) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a319...0.0.2a320)
+
+**Merged pull requests:**
+
+- fix: keep dev green on numtag 4.27 and the chronologia Ukrainian dates [\#1179](https://github.com/TigreGotico/text2spoken/pull/1179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a319](https://github.com/TigreGotico/text2spoken/tree/0.0.2a319) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a318...0.0.2a319)
+
+**Merged pull requests:**
+
+- fix\(fr\): 101e reads «cent unième», numtag's first form [\#1176](https://github.com/TigreGotico/text2spoken/pull/1176) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a318](https://github.com/TigreGotico/text2spoken/tree/0.0.2a318) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a317...0.0.2a318)
+
+**Merged pull requests:**
+
+- feat: read az, fi, et, fa and fy numbers through numtag [\#1174](https://github.com/TigreGotico/text2spoken/pull/1174) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a317](https://github.com/TigreGotico/text2spoken/tree/0.0.2a317) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a316...0.0.2a317)
+
+**Merged pull requests:**
+
+- fix\(hu\): write years as one word through numtag's year form [\#1171](https://github.com/TigreGotico/text2spoken/pull/1171) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a316](https://github.com/TigreGotico/text2spoken/tree/0.0.2a316) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a315...0.0.2a316)
+
+**Merged pull requests:**
+
+- feat\(mwl\): read clock times attested in Mirandese text [\#1167](https://github.com/TigreGotico/text2spoken/pull/1167) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a315](https://github.com/TigreGotico/text2spoken/tree/0.0.2a315) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a314...0.0.2a315)
+
+**Merged pull requests:**
+
+- fix\(hu\): read Hungarian numbers through numtag [\#1168](https://github.com/TigreGotico/text2spoken/pull/1168) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a314](https://github.com/TigreGotico/text2spoken/tree/0.0.2a314) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a313...0.0.2a314)
+
+**Merged pull requests:**
+
+- fix\(pt\): singular article before uma hora, one hora word, são with no subject [\#1164](https://github.com/TigreGotico/text2spoken/pull/1164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a313](https://github.com/TigreGotico/text2spoken/tree/0.0.2a313) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a312...0.0.2a313)
+
+**Merged pull requests:**
+
+- feat\(mwl\): a number agrees in gender with a listed noun [\#1162](https://github.com/TigreGotico/text2spoken/pull/1162) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a312](https://github.com/TigreGotico/text2spoken/tree/0.0.2a312) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a311...0.0.2a312)
+
+**Merged pull requests:**
+
+- fix\(pt\): São before a time in the hour 1 reads É [\#1160](https://github.com/TigreGotico/text2spoken/pull/1160) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a311](https://github.com/TigreGotico/text2spoken/tree/0.0.2a311) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a310...0.0.2a311)
+
+**Merged pull requests:**
+
+- fix\(gl\): a decimal with a word before it reads coma [\#1159](https://github.com/TigreGotico/text2spoken/pull/1159) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a310](https://github.com/TigreGotico/text2spoken/tree/0.0.2a310) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a309...0.0.2a310)
+
+**Merged pull requests:**
+
+- fix\(pt\): síndrome is feminine, and noun gender exceptions from UD [\#1132](https://github.com/TigreGotico/text2spoken/pull/1132) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a309](https://github.com/TigreGotico/text2spoken/tree/0.0.2a309) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a308...0.0.2a309)
+
+**Merged pull requests:**
+
+- fix\(pt\): the double quote after a prime marks seconds, and Apto. before a lowercase word is the adjective [\#1154](https://github.com/TigreGotico/text2spoken/pull/1154) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a308](https://github.com/TigreGotico/text2spoken/tree/0.0.2a308) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a307...0.0.2a308)
+
+**Merged pull requests:**
+
+- fix\(pt\): read a unit symbol after a spaced number, company abbreviations and digit labels [\#1152](https://github.com/TigreGotico/text2spoken/pull/1152) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a307](https://github.com/TigreGotico/text2spoken/tree/0.0.2a307) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a306...0.0.2a307)
+
+**Merged pull requests:**
+
+- fix\(it\): read a suffix glued to digits as one word [\#1144](https://github.com/TigreGotico/text2spoken/pull/1144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a306](https://github.com/TigreGotico/text2spoken/tree/0.0.2a306) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a305...0.0.2a306)
+
+**Merged pull requests:**
+
+- fix\(it\): read 1 before a conjunction by the noun after the next number [\#1146](https://github.com/TigreGotico/text2spoken/pull/1146) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a305](https://github.com/TigreGotico/text2spoken/tree/0.0.2a305) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a304...0.0.2a305)
+
+**Merged pull requests:**
+
+- docs: figures as one white PNG each [\#1136](https://github.com/TigreGotico/text2spoken/pull/1136) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a304](https://github.com/TigreGotico/text2spoken/tree/0.0.2a304) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a303...0.0.2a304)
+
+**Merged pull requests:**
+
+- docs\(fr\): the number words come from the numtag writer, not CLDR [\#1138](https://github.com/TigreGotico/text2spoken/pull/1138) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a303](https://github.com/TigreGotico/text2spoken/tree/0.0.2a303) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a302...0.0.2a303)
+
+**Merged pull requests:**
+
+- test\(uk\): read uk-UA dates and ordinals through the numtag writer [\#1140](https://github.com/TigreGotico/text2spoken/pull/1140) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a302](https://github.com/TigreGotico/text2spoken/tree/0.0.2a302) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a301...0.0.2a302)
+
+**Merged pull requests:**
+
+- docs\(fr\): the rules and their sources move to the language page [\#1134](https://github.com/TigreGotico/text2spoken/pull/1134) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a301](https://github.com/TigreGotico/text2spoken/tree/0.0.2a301) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a300...0.0.2a301)
+
+**Merged pull requests:**
+
+- test\(sl\): Slovenian decimals read through numtag, the agreement of "cel" waits for numtag\#742 [\#1135](https://github.com/TigreGotico/text2spoken/pull/1135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a300](https://github.com/TigreGotico/text2spoken/tree/0.0.2a300) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a299...0.0.2a300)
+
+**Merged pull requests:**
+
+- fix\(ar\): Levantine tags read numbers in Levantine through numtag 4.2 [\#1131](https://github.com/TigreGotico/text2spoken/pull/1131) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a299](https://github.com/TigreGotico/text2spoken/tree/0.0.2a299) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a298...0.0.2a299)
+
 ## [0.0.2a298](https://github.com/TigreGotico/text2spoken/tree/0.0.2a298) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a297...0.0.2a298)
@@ -110,10 +370,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a284...0.0.2a285)
 
-**Merged pull requests:**
-
-- test: mark the rows that pin a decision of the library as policy [\#1084](https://github.com/TigreGotico/text2spoken/pull/1084) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
@@ -132,180 +388,90 @@
 
 - docs: list each workflow and give every page its footer [\#1088](https://github.com/TigreGotico/text2spoken/pull/1088) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: span defaults and one ordinal-mark recognizer in the core [\#1080](https://github.com/TigreGotico/text2spoken/pull/1080) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a282](https://github.com/TigreGotico/text2spoken/tree/0.0.2a282) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a281...0.0.2a282)
 
-**Merged pull requests:**
-
-- fix: refuse an empty names value that is not a dict [\#1081](https://github.com/TigreGotico/text2spoken/pull/1081) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: a strict xfail for each open ar, eu, el, ko and core issue [\#1077](https://github.com/TigreGotico/text2spoken/pull/1077) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a280...0.0.2a281)
-
-**Merged pull requests:**
-
-- test: a strict xfail for each open pt issue [\#1076](https://github.com/TigreGotico/text2spoken/pull/1076) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a280](https://github.com/TigreGotico/text2spoken/tree/0.0.2a280) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a279...0.0.2a280)
 
-**Merged pull requests:**
-
-- test: a guard on unfetched row sources, and strict xfails that name their issue [\#1070](https://github.com/TigreGotico/text2spoken/pull/1070) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a279](https://github.com/TigreGotico/text2spoken/tree/0.0.2a279) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a278...0.0.2a279)
-
-**Merged pull requests:**
-
-- refactor: one Year recognizer for en and fr, and the shared number code of ca and gl [\#1069](https://github.com/TigreGotico/text2spoken/pull/1069) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a278](https://github.com/TigreGotico/text2spoken/tree/0.0.2a278) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a277...0.0.2a278)
 
-**Merged pull requests:**
-
-- refactor: LanguageSpec defaults and one kept-cardinal recognizer [\#1067](https://github.com/TigreGotico/text2spoken/pull/1067) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: a strict xfail for each open de, en, es, fr, nl, da, ca and gl issue [\#1066](https://github.com/TigreGotico/text2spoken/pull/1066) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(it\): a strict xfail for each open Italian issue [\#1065](https://github.com/TigreGotico/text2spoken/pull/1065) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- perf: compute the context words once per call and skip three hot scans [\#1063](https://github.com/TigreGotico/text2spoken/pull/1063) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a277](https://github.com/TigreGotico/text2spoken/tree/0.0.2a277) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a276...0.0.2a277)
-
-**Merged pull requests:**
-
-- docs: remove the false warning-filter section of the threads page [\#1059](https://github.com/TigreGotico/text2spoken/pull/1059) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a276](https://github.com/TigreGotico/text2spoken/tree/0.0.2a276) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a275...0.0.2a276)
 
-**Merged pull requests:**
-
-- fix\(it\): a tight range before a word of time or measure reads its two numbers [\#1058](https://github.com/TigreGotico/text2spoken/pull/1058) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a275](https://github.com/TigreGotico/text2spoken/tree/0.0.2a275) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a274...0.0.2a275)
-
-**Merged pull requests:**
-
-- refactor: decimals with trailing zeros read through numtag [\#1057](https://github.com/TigreGotico/text2spoken/pull/1057) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a274](https://github.com/TigreGotico/text2spoken/tree/0.0.2a274) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a273...0.0.2a274)
 
-**Merged pull requests:**
-
-- fix: say-as address reads street abbreviations in English and French [\#1051](https://github.com/TigreGotico/text2spoken/pull/1051) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a273](https://github.com/TigreGotico/text2spoken/tree/0.0.2a273) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a272...0.0.2a273)
-
-**Merged pull requests:**
-
-- fix\(it\): read sourced general abbreviations and a glued dimension pair [\#1050](https://github.com/TigreGotico/text2spoken/pull/1050) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a272](https://github.com/TigreGotico/text2spoken/tree/0.0.2a272) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a271...0.0.2a272)
 
-**Merged pull requests:**
-
-- feat: a language with no file reads its numbers through numtag where numtag writes it [\#1047](https://github.com/TigreGotico/text2spoken/pull/1047) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a271](https://github.com/TigreGotico/text2spoken/tree/0.0.2a271) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a270...0.0.2a271)
-
-**Merged pull requests:**
-
-- feat: Italian letter\_code reads mixed letter and digit tokens, and unread\(\) gives the runs left as written [\#1048](https://github.com/TigreGotico/text2spoken/pull/1048) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a270](https://github.com/TigreGotico/text2spoken/tree/0.0.2a270) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a269...0.0.2a270)
 
-**Merged pull requests:**
-
-- fix\(it\): read a tight range before a unit, and a point decimal under decimal\_fraction=number [\#1042](https://github.com/TigreGotico/text2spoken/pull/1042) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a269](https://github.com/TigreGotico/text2spoken/tree/0.0.2a269) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a268...0.0.2a269)
-
-**Merged pull requests:**
-
-- feat: punct2words and words2punct change only the punctuation of a text [\#1040](https://github.com/TigreGotico/text2spoken/pull/1040) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a268](https://github.com/TigreGotico/text2spoken/tree/0.0.2a268) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a267...0.0.2a268)
 
-**Merged pull requests:**
-
-- feat\(it\): punctuation option reads the marks aloud [\#1037](https://github.com/TigreGotico/text2spoken/pull/1037) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a267](https://github.com/TigreGotico/text2spoken/tree/0.0.2a267) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a266...0.0.2a267)
-
-**Merged pull requests:**
-
-- feat\(it\): reading options for zero-padded numbers, numeric dates, letter codes and decimal fractions [\#1029](https://github.com/TigreGotico/text2spoken/pull/1029) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a266](https://github.com/TigreGotico/text2spoken/tree/0.0.2a266) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a265...0.0.2a266)
 
-**Merged pull requests:**
-
-- fix\(ru\): no confident wrong readings of cardinal suffixes, ordinal nouns, units and addresses [\#1024](https://github.com/TigreGotico/text2spoken/pull/1024) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a265](https://github.com/TigreGotico/text2spoken/tree/0.0.2a265) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a264...0.0.2a265)
-
-**Merged pull requests:**
-
-- fix\(it\): a Roman numeral after a part or grade noun reads as an ordinal [\#1017](https://github.com/TigreGotico/text2spoken/pull/1017) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a264](https://github.com/TigreGotico/text2spoken/tree/0.0.2a264) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a263...0.0.2a264)
 
-**Merged pull requests:**
-
-- fix\(it\): read mcg as microgrammi and mL, cL, dL as units [\#1020](https://github.com/TigreGotico/text2spoken/pull/1020) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a263](https://github.com/TigreGotico/text2spoken/tree/0.0.2a263) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a262...0.0.2a263)
 
-**Merged pull requests:**
-
-- fix\(core\): a per-unit reading takes the CLDR per pattern of a typographic-apostrophe unit [\#1009](https://github.com/TigreGotico/text2spoken/pull/1009) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a262](https://github.com/TigreGotico/text2spoken/tree/0.0.2a262) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a261...0.0.2a262)
-
-**Merged pull requests:**
-
-- feat\(it\): letter names, so Italian spells letter by letter [\#1021](https://github.com/TigreGotico/text2spoken/pull/1021) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a261](https://github.com/TigreGotico/text2spoken/tree/0.0.2a261) (2026-12-04)
 
@@ -315,12 +481,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a259...0.0.2a260)
 
-**Merged pull requests:**
-
-- fix\(es,de,fr\): read millilitres, milligrams and per-unit doses [\#1008](https://github.com/TigreGotico/text2spoken/pull/1008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): read millilitres, milligrams and other volume and mass symbols [\#1007](https://github.com/TigreGotico/text2spoken/pull/1007) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(ar\): read ordinals 1-99 through numtag [\#1002](https://github.com/TigreGotico/text2spoken/pull/1002) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a259](https://github.com/TigreGotico/text2spoken/tree/0.0.2a259) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a258...0.0.2a259)
@@ -329,10 +489,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a257...0.0.2a258)
 
-**Merged pull requests:**
-
-- refactor\(it\): read dates and times through chronologia [\#1001](https://github.com/TigreGotico/text2spoken/pull/1001) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a257](https://github.com/TigreGotico/text2spoken/tree/0.0.2a257) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a256...0.0.2a257)
@@ -340,10 +496,6 @@
 ## [0.0.2a256](https://github.com/TigreGotico/text2spoken/tree/0.0.2a256) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a255...0.0.2a256)
-
-**Merged pull requests:**
-
-- refactor\(ru\): read every number through numtag [\#997](https://github.com/TigreGotico/text2spoken/pull/997) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a255](https://github.com/TigreGotico/text2spoken/tree/0.0.2a255) (2026-12-03)
 

@@ -49,7 +49,7 @@ CLDR 49 `gl` groups the digits of a number in threes (the pattern `#,##0.###`), 
 first group read alone would give a wrong amount. A decimal with one digit after the comma reads "coma": DRAG
 "coma", "Dous coma cinco puntos (2,5)". A bare decimal with two or more digits reads the Xunta way, Xunta de
 Galicia, Números racionais, unidade 8, sec. 1.1: "16,725 → dezaseis unidades e setecentas vinte e cinco milésimas".
-The source covers a bare number only: before a word, as a unit or a currency name, in a percentage and in an
+The source covers a bare number only: before or after a word, as a unit or a currency name, in a percentage and in an
 amount of money, a decimal reads "coma". A minus sign reads "menos": DRAG "menos", "Signo matemático que indica que un elemento
 se lle resta a outro. O signo menos represéntase cun trazo (-)".
 
@@ -288,10 +288,13 @@ def counted_gender(context: SpanContext) -> GrammaticalGender | None:
 
 
 def speak_decimal(span: Span, context: SpanContext) -> str:
-    """A bare decimal of two or more digits reads the Xunta way. One digit, or a word after the number, reads "coma"."""
+    """A bare decimal of two or more digits reads the Xunta way. One digit, or a word before or after the number, reads
+    "coma": the Xunta source covers a number with no word around it, so a range reads one way at both ends."""
     fields, request = span.fields, context.request
     check_sign(fields["sign"], request)
-    if len(fields["fraction"]) < 2 or (context.after and context.after[0][:1].isalpha()):
+    word_before = context.before and context.before[-1][:1].isalpha()
+    word_after = context.after and context.after[0][:1].isalpha()
+    if len(fields["fraction"]) < 2 or word_before or word_after:
         return core_speak_decimal(span, context)
     words = SPELLER.numtag.decimal_in_parts(fields["integer"], fields["fraction"], Features(), request)
     return signed(words, fields["sign"], request)

@@ -3,7 +3,7 @@
 <!-- agent-hint
 covers: the stages of a normalize call, how overlapping forms are resolved, and the cost of a call.
 source: text2spoken/core/pipeline.py:analyze, text2spoken/core/spans.py:classify, text2spoken/core/spans.py:render, text2spoken/core/language.py:_registry, docs/img/timing.json
-generated: no, except docs/img/time-by-length.svg, which docs/img/plot_time_by_length.py writes
+generated: no, except docs/img/time-by-length.png, which docs/img/plot_time_by_length.py writes
 verify: `python scripts/check_doc_page.py docs/how-it-works.md`
 see: api.md, adding-a-language.md, how-it-reads.md
 -->
@@ -133,10 +133,7 @@ The test rows check this for every row. [The second pass](second-pass.md) gives 
 
 The time of a call grows in proportion to the length of the text. The figure shows one machine and one text: a sentence with an abbreviation, a sum of money, a number, a date and a time, repeated up to 16,128 characters. The time per character stays the same from 1,000 characters to the largest text.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/time-by-length-dark.svg">
-  <img alt="A straight line from the origin: 63 characters take 2.9 ms, 1,008 characters take 34.8 ms, 16,128 characters take 525.7 ms, on an Intel Core i9-11900H." src="img/time-by-length.svg">
-</picture>
+![A straight line from the origin: 63 characters take 2.9 ms, 1,008 characters take 34.8 ms, 16,128 characters take 525.7 ms, on an Intel Core i9-11900H.](img/time-by-length.png)
 
 `img/plot_time_by_length.py` makes this figure from `img/timing.json`.
 
