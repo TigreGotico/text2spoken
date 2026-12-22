@@ -89,9 +89,10 @@ def _integer(digits: str) -> int:
 class NumtagSpeller:
     """numtag.spell. A value that numtag refuses declines the span. `cases` names the cases that numtag inflects
     in the language; a speller with no cases passes no case. `plural` is the numtag gender of a plural number, for a
-    language whose plural has one form for all genders."""
+    language whose plural has one form for all genders. The key None of `gender_arg` is the gender of a number whose
+    features give none."""
 
-    def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...] = (),
+    def __init__(self, gender_arg: Mapping[GrammaticalGender | None, str | None], cases: tuple[str, ...] = (),
                  plural: str | None = None):
         self.gender_arg = dict(gender_arg)
         self.cases = cases
@@ -194,6 +195,12 @@ def attributive_nouns(code: str) -> frozenset[str]:
         return frozenset()
     table = json.loads((files("text2spoken") / "data" / "attributive_nouns.json").read_text(encoding="utf-8"))
     return frozenset(table["nouns"].get(code, {"words": ()})["words"])
+
+
+COUNT_GENDER = {"bg": "masculine"}
+"""The numtag gender of a number whose noun gives no gender, for a language with no file where the default of numtag is
+the form that counts no noun. numtag writes the Bulgarian neuter by default ("две", CLDR bg.xml `%spellout-numbering`),
+and a masculine noun such as "лев" takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева"."""
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}
