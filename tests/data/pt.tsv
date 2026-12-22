@@ -1557,3 +1557,31 @@ pt-2678	pt-PT	abbreviation	Sr. presidente, peço a palavra.	Sr. presidente, peç
 pt-2679	pt-BR	abbreviation	Sr. presidente, peço a palavra.	Sr. presidente, peço a palavra.	silver: with no article, a title before a lowercase word stays as written	unchecked
 pt-2680	pt-PT	abbreviation	Vi a Srs. deputados.	Vi a Srs. deputados.	silver: an article that does not agree with the title is no evidence for it	unchecked
 pt-2681	pt-BR	abbreviation	Vi a Srs. deputados.	Vi a Srs. deputados.	silver: an article that does not agree with the title is no evidence for it	unchecked
+pt-2682	pt-PT	abbreviation	O Sr. 4 chegou.	O Senhor quatro chegou.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2683	pt-BR	abbreviation	O Sr. 4 chegou.	O Senhor quatro chegou.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2684	pt-PT	abbreviation	Os Srs. 2 chegaram.	Os Senhores dois chegaram.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2685	pt-BR	abbreviation	Os Srs. 2 chegaram.	Os Senhores dois chegaram.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2686	pt-PT	abbreviation	Vi o Sr. 4CIA.	Vi o Senhor 4CIA.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2687	pt-BR	abbreviation	Vi o Sr. 4CIA.	Vi o Senhor 4CIA.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2688	pt-PT	abbreviation	O Sr., por favor, entre.	O Senhor, por favor, entre.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2689	pt-BR	abbreviation	O Sr., por favor, entre.	O Senhor, por favor, entre.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2690	pt-PT	abbreviation	Chamei os Srs.	Chamei os Senhores.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2691	pt-BR	abbreviation	Chamei os Srs.	Chamei os Senhores.	Dicio, «Abreviaturas: lista de abreviações» (dicio.com.br): «senhor - Sr.», «senhores - Srs.»; after an article, the abbreviation is the title, also before a number	unchecked
+pt-2692	pt-PT	abbreviation	Vi o Sr...	Vi o Sr...	policy: a title before a second full stop stays as written	unchecked
+pt-2693	pt-BR	abbreviation	Vi o Sr...	Vi o Sr...	policy: a title before a second full stop stays as written	unchecked
+pt-2694	pt-PT	abbreviation	Sr. 4 chegou.	Sr. quatro chegou.	docs/languages/pt.md: with no agreeing article, a title before a number stays as written	unchecked
+pt-2695	pt-BR	abbreviation	Sr. 4 chegou.	Sr. quatro chegou.	docs/languages/pt.md: with no agreeing article, a title before a number stays as written	unchecked
+pt-2696	pt-PT	abbreviation	O Dr. 5 chegou.	O Dr. cinco chegou.	docs/languages/pt.md: Dr. reads only before a capital letter	unchecked
+pt-2697	pt-BR	abbreviation	O Dr. 5 chegou.	O Dr. cinco chegou.	docs/languages/pt.md: Dr. reads only before a capital letter	unchecked
+pt-2698	pt-PT	abbreviation	Vive na S. 2 agora.	Vive na S. dois agora.	policy: S. alone is no abbreviation of the list and stays as written	unchecked
+pt-2699	pt-BR	abbreviation	Vive na S. 2 agora.	Vive na S. dois agora.	policy: S. alone is no abbreviation of the list and stays as written	unchecked
+pt-2700	pt-PT	abbreviation	Mora na Av. 25 de Abril.	Mora na Avenida vinte e cinco de abril.	Priberam (dicionario.priberam.org, fetched 2026-11-12): av. = Abreviatura de avenida	unchecked
+pt-2701	pt-BR	abbreviation	Mora na Av. 25 de Abril.	Mora na Avenida vinte e cinco de abril.	Priberam (dicionario.priberam.org, fetched 2026-11-12): av. = Abreviatura de avenida	unchecked
+pt-2702	pt-PT	abbreviation	Morada: R. 25 de Abril.	Morada: Rua vinte e cinco de abril.	Priberam, «R.»: «1. Abreviatura de rua.»; an address label	unchecked
+pt-2703	pt-BR	abbreviation	Morada: R. 25 de Abril.	Morada: Rua vinte e cinco de abril.	Priberam, «R.»: «1. Abreviatura de rua.»; an address label	unchecked
+pt-2704	pt-PT	abbreviation	Morada: R. 4, Lisboa.	Morada: Rua quatro, Lisboa.	Priberam, «R.»: «1. Abreviatura de rua.»; an address label	unchecked
+pt-2705	pt-BR	abbreviation	Morada: R. 4, Lisboa.	Morada: Rua quatro, Lisboa.	Priberam, «R.»: «1. Abreviatura de rua.»; an address label	unchecked
+pt-2706	pt-PT	abbreviation	Moro na R. 25 de Abril.	Moro na R. vinte e cinco de abril.	Priberam, «R.» is «rua» or «resposta», and an initial can be R.: with no address label it stays as written	unchecked
+pt-2707	pt-BR	abbreviation	Moro na R. 25 de Abril.	Moro na R. vinte e cinco de abril.	Priberam, «R.» is «rua» or «resposta», and an initial can be R.: with no address label it stays as written	unchecked
+pt-2708	pt-PT	abbreviation	Brasil vs. 2 equipas.	Brasil vs. duas equipas.	docs/languages/pt.md: vs. before a number stays as written	unchecked
+pt-2709	pt-BR	abbreviation	Brasil vs. 2 equipas.	Brasil vs. duas equipas.	docs/languages/pt.md: vs. before a number stays as written	unchecked

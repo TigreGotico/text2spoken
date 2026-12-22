@@ -1905,19 +1905,24 @@ class Abbreviation(CoreAbbreviation):
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`
         and before no initial: it is otherwise the initial of a name or the abbreviation of `resposta`, and a
-        person's initial can follow `na`, `à` or `pela`. A title of `title_determiners` reads before a lowercase
-        word only after an article that agrees with it, as in `os Srs. deputados`."""
+        person's initial can follow `na`, `à` or `pela`. `vs.` stays before a digit. A title of
+        `title_determiners` after an article that agrees with it reads before any text, as in `os Srs. deputados`
+        and `o Sr. 4`: the first pass can turn what follows into a lowercase word, so what follows must not
+        decide. A second full stop, as in `o Sr...`, keeps the title as written."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
             return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
         if table == "capital_abbreviations":
-            return text.startswith("R.", position) and (
+            if not text.startswith("R.", position):
+                return text[position + len("vs."):].lstrip()[:1].isdigit()
+            return (
                 not words or words[-1].lower() not in data["road_leads"]
                 or _INITIAL.match(text[position + 2:].lstrip()) is not None)
         if table == "title_determiners":
             key = max((k for k in data[table] if text.startswith(k, position)), key=len)
-            return not words or words[-1].lstrip("(«\"“").lower() not in data[table][key]
+            return text.startswith("..", position + len(key) - 1) \
+                or not words or words[-1].lstrip("(«\"“").lower() not in data[table][key]
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
@@ -1926,13 +1931,13 @@ class Abbreviation(CoreAbbreviation):
 
     def tables(self, data) -> tuple[tuple[str, Iterable[str], Callable[[str], bool]], ...]:
         return (("titles", data["titles"], str.isupper),
-                ("title_determiners", data["title_determiners"], str.islower),
+                ("title_determiners", data["title_determiners"], lambda _: True),
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
                 ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
                 ("digit_labels", data["digit_labels"], lambda _: True),
                 ("address_forms", data["address_forms"], lambda _: True),
-                ("capital_abbreviations", data["capital_abbreviations"], str.isupper),
+                ("capital_abbreviations", data["capital_abbreviations"], lambda c: c.isupper() or c.isdigit()),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 

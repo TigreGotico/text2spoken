@@ -6,6 +6,7 @@ from chronologia import spoken as chronologia_spoken
 
 from text2spoken import (Features, Form, FrozenMap, GrammaticalGender, HintWarning, NormalizationParams, analyze,
                          normalize, render)
+from text2spoken.lang.pt import DATA
 
 
 def _refuse(error):
@@ -301,3 +302,18 @@ def test_an_address_form_that_ends_a_sentence_keeps_its_full_stop():
                           "address with no article, as in Srs. deputados, stays as written")
 def test_a_title_reads_in_an_address_with_no_article():
     assert normalize("Srs. deputados, bom dia.", "pt-PT") == "Senhores deputados, bom dia."
+
+
+_ABBREVIATIONS = sorted({key for table in ("titles", "title_determiners", "address_forms", "capital_abbreviations",
+                                           "abbreviations", "number_abbreviations") for key in DATA[table]})
+
+
+@pytest.mark.parametrize("key", _ABBREVIATIONS)
+def test_an_abbreviation_reads_the_same_on_a_second_pass(key):
+    """The first pass can write a number word or a symbol name after an abbreviation, so what follows the key must
+    not decide a different reading of it on the second pass."""
+    leads = ("", "o ", "a ", "os ", "as ", "Morada: ")
+    follows = ("4", "4CIA", "-5", "%", "(4)", "quatro", "Silva", "deputado", "")
+    for text in (f"{lead}{key} {follow}".rstrip() for lead in leads for follow in follows):
+        once = normalize(text, "pt-PT")
+        assert normalize(once, "pt-PT") == once, text
