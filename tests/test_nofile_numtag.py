@@ -77,6 +77,18 @@ def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
     assert set(genders) == {"masculine"}
 
 
+SLOVENE_COUNTS = [("2 stola", "dva stola"), ("102 stola", "sto dva stola"), ("-2", "minus dva"), ("3", "tri"),
+                  ("4", "štiri"), ("22", "dvaindvajset")]
+"""Lektorsko društvo Slovenije, "Količine in števniki" (https://www.lektorsko-drustvo.si/wp-content/uploads/2022/02/19-jp-Kolicine-in-stevniki1.pdf):
+"en stol, dva stola, trije stoli", and of a number with no noun "pogovorno štetje nič/nula, ena, dva, tri, štiri"."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), SLOVENE_COUNTS)
+def test_a_slovene_two_keeps_dva(text, spoken):
+    assert language_file("sl") is None
+    assert normalize(text, "sl-SI") == spoken
+
+
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})

@@ -140,6 +140,9 @@ class CoreNumtagSpeller(NumtagSpeller):
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
 
+    def cardinal(self, digits: str, features: Features, request: Request) -> str:
+        return self._spell(str(_integer(digits)), features, request, variant=count_variant(request.language.code))
+
     def attributive(self, sign: str, digits: str, request: Request) -> str:
         """The cardinal before a noun of `attributive_nouns`, as mt "ħames" for "ħamsa"."""
         return self._spell(f"{sign}{_integer(digits)}", Features(), request, variant="attributive")
@@ -155,7 +158,7 @@ class CoreNumtagSpeller(NumtagSpeller):
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
-        spoken = self._spell(f"-{number}", features, request)
+        spoken = self._spell(f"-{number}", features, request, variant=count_variant(request.language.code))
         if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
@@ -201,6 +204,19 @@ COUNT_GENDER = {"bg": "masculine"}
 """The numtag gender of a number whose noun gives no gender, for a language with no file where the default of numtag is
 the form that counts no noun. numtag writes the Bulgarian neuter by default ("две", CLDR bg.xml `%spellout-numbering`),
 and a masculine noun such as "лев" takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева"."""
+
+
+COUNT_VARIANT = {"sl": "dva"}
+"""The variant name of numtag for a whole number, for a language with no file where the default of numtag is the form that
+counts no noun and no gender gives the count. numtag writes the Slovene "dve" by default. A masculine noun takes "dva", as
+"dva stola", and the masculine of numtag also changes 3 and 4 ("trije", "štirje"), which is wrong for a bare number."""
+
+
+@cache
+def count_variant(code: str) -> str | None:
+    """The name in `COUNT_VARIANT`, when numtag writes that variant."""
+    name = COUNT_VARIANT.get(code)
+    return name if name and name in numtag_forms(code)["cardinal"].get("names", ()) else None
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}
