@@ -1585,3 +1585,15 @@ pt-2706	pt-PT	abbreviation	Moro na R. 25 de Abril.	Moro na R. vinte e cinco de a
 pt-2707	pt-BR	abbreviation	Moro na R. 25 de Abril.	Moro na R. vinte e cinco de abril.	Priberam, «R.» is «rua» or «resposta», and an initial can be R.: with no address label it stays as written	unchecked
 pt-2708	pt-PT	abbreviation	Brasil vs. 2 equipas.	Brasil vs. duas equipas.	docs/languages/pt.md: vs. before a number stays as written	unchecked
 pt-2709	pt-BR	abbreviation	Brasil vs. 2 equipas.	Brasil vs. duas equipas.	docs/languages/pt.md: vs. before a number stays as written	unchecked
+pt-2710	pt-PT	decimal	Vi o Sr. 3.5 hoje.	Vi o Senhor três ponto cinco hoje.	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2711	pt-BR	decimal	Vi o Sr. 3.5 hoje.	Vi o Senhor três ponto cinco hoje.	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2712	pt-PT	decimal	Os Srs. 3.5 chegaram.	Os Senhores três ponto cinco chegaram.	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2713	pt-BR	decimal	Os Srs. 3.5 chegaram.	Os Senhores três ponto cinco chegaram.	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2714	pt-PT	decimal	Local: R. 3.5	Local: Rua três ponto cinco	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2715	pt-BR	decimal	Local: R. 3.5	Local: Rua três ponto cinco	policy: an abbreviation reads as its written-out word, and a number after a capitalised name is a version	unchecked
+pt-2716	pt-PT	roman	Morada: R. XV de Novembro.	Morada: Rua Quinze de Novembro.	policy: an abbreviation reads as its written-out word, so a Roman numeral after R. reads as after Rua	unchecked
+pt-2717	pt-BR	roman	Morada: R. XV de Novembro.	Morada: Rua Quinze de Novembro.	policy: an abbreviation reads as its written-out word, so a Roman numeral after R. reads as after Rua	unchecked
+pt-2718	pt-PT	roman	Agradeço a V. Exa. II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
+pt-2719	pt-BR	roman	Agradeço a V. Exa. II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
+pt-2720	pt-PT	roman	Agradeço a Vossa Excelência II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
+pt-2721	pt-BR	roman	Agradeço a Vossa Excelência II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked

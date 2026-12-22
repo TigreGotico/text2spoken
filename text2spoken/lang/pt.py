@@ -777,13 +777,51 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
         name = context.after[0] if context.after else ""
         return honorific[context.request.memo.get("pt_honorific_agrees", {}).get(span.start)
                          or str(_honorific_gender(name, context.request))]
+    words = _abbreviation_words(key, data)
+    if words is None:
+        raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
+    return words
+
+
+def _abbreviation_words(key: str, data: FrozenMap) -> str | None:
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {}),
                   data["digit_labels"], data["address_forms"], data["capital_abbreviations"]):
         if table.get(key) is not None:
             return table[key]
-    raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
+    return None
+
+
+def _as_read(text: str, end: int, tokens: Sequence[Token], request: Request) -> str:
+    """`text[:end]` with the abbreviations near its end written as they read, so that a rule that looks at the word
+    before a number sees the same word on both passes, as `Rua` for the `R.` of `R. XV`."""
+    found = _read_abbreviations(text, tokens, request)
+    head = text[:end]
+    for start, stop, words in reversed(found[bisect_left(found, (end - 64,)):bisect_left(found, (end,))]):
+        if stop <= end:
+            head = head[:start] + words + head[stop:]
+    return head
+
+
+def _abbreviation_before(text: str, position: int, tokens: Sequence[Token], request: Request) -> str | None:
+    """The reading of the abbreviation that only white space parts from `position`, if one reads there."""
+    found = _read_abbreviations(text, tokens, request)
+    index = bisect_left(found, (position,)) - 1
+    if index < 0 or not text[found[index][1]:position].isspace():
+        return None
+    return found[index][2]
+
+
+def _read_abbreviations(text: str, tokens: Sequence[Token], request: Request) -> list[tuple[int, int, str]]:
+    """The start, the end and the reading of each abbreviation of the text that reads, in text order."""
+    found = request.memo.get("pt_read_abbreviations")
+    if found is None:
+        found = request.memo["pt_read_abbreviations"] = sorted(
+            (span.start, span.end, _abbreviation_words(span.fields["key"], request.data) + span.trail)
+            for span in Abbreviation().find(text, tokens, request)
+            if span.fields["key"] not in request.data["honorific_before_name"])
+    return found
 
 
 def speak_roman(span: Span, context: SpanContext) -> str:
@@ -1467,7 +1505,7 @@ class PointDecimal(CoreDecimal):
             if span.start + len(span.fields["prefix"]) not in points:
                 yield span
                 continue
-            before = text[:span.start]
+            before = _as_read(text, span.start, tokens, request)
             integer = span.fields["integer"]
             short = (integer == "0" or integer[:1] not in ("", "0")) and len(span.fields["fraction"]) <= 2 \
                 and not before.endswith((".", ","))
@@ -1519,15 +1557,8 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
                                                *KNOWN_WORDS) \
-        and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", _without_abbreviation(head, request.data)) \
+        and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
-
-
-def _without_abbreviation(head: str, data: FrozenMap) -> str:
-    """`head` with a final abbreviation that reads as a word, such as the `Av.` of `Av. `, cut to a plain word. Its
-    full stop ends no sentence, so what follows reads the same on a second pass."""
-    keys = {*data["abbreviations"], *data["capital_abbreviations"]} - set(data["sentence_final"])
-    return re.sub(f"(?<![\\w.])(?:{'|'.join(map(re.escape, keys))})\\s+$", "x ", head)
 
 
 KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
@@ -1781,7 +1812,8 @@ class Roman:
         data = request.data
         titles = frozenset(data["regnal_titles"])
         title_keys = {key.rstrip(".") for key in (*data["titles"], *data["honorific_before_name"])}
-        not_names = titles | title_keys | frozenset(data["titles"].values())
+        not_names = titles | title_keys | frozenset(data["titles"].values()) \
+            | {form.split()[-1] for form in data["address_forms"].values()}
         centuries = frozenset(data["century_words"])
         nouns = data["roman_nouns"]
         letter_words = frozenset(data["letter_words"])
@@ -1816,36 +1848,43 @@ class Roman:
             if index < 1:
                 continue
             previous = words[index - 1]
+            word, gap = previous.text, text[previous.end:start]
+            read = None if word in title_keys else _abbreviation_before(text, start, tokens, request)
+            if read is not None:
+                if read.endswith("."):
+                    continue
+                word, gap = read.split()[-1], " "
             if start in members:
                 request.memo.setdefault("pt_roman_series", {})[start] = members[start]
                 yield self._span(start, end, value, data, members[start])
                 continue
             key = None
             in_clause = any(first <= previous.start and end <= last for first, last in clauses)
-            function_word = previous.text.lower() in function_words
-            is_word = previous.text.upper() in letter_words and not in_clause and not function_word \
+            function_word = word.lower() in function_words
+            is_word = word.upper() in letter_words and not in_clause and not function_word \
                 or in_clause and numeral in letter_words
-            if previous.text in title_keys and text[previous.end:start] == ". ":
+            if word in title_keys and gap == ". ":
                 reads = len(numeral) >= 2 and not is_word and value <= 30
                 if reads:
-                    request.memo.setdefault("pt_roman_titles", {})[start] = previous.text + "."
+                    request.memo.setdefault("pt_roman_titles", {})[start] = word + "."
             else:
-                before = clause_window(text, words, start, end, -1, limit=2, breaks=breaks)
+                before = clause_window(text, words, start, end, -1, limit=2, breaks=breaks) if read is None \
+                    else tuple(read.split()[-2:])
                 if not before:
                     continue
                 title = index >= 2 and _regnal_title(text, words[index - 2], titles) \
                     and text[words[index - 2].end:previous.start] in (" ", ". ")
                 noun = _roman_noun(before, nouns)
-                if not text[previous.end:start].isspace():
-                    reads = previous.text not in not_names and before[-1][0].isupper() and value <= 30 \
+                if not gap.isspace():
+                    reads = word not in not_names and before[-1][0].isupper() and value <= 30 \
                         and (title or len(numeral) >= 2 and value >= 11)
                 elif before[-1].lower() in centuries or noun is not None:
                     key = before[-1].lower() if before[-1].lower() in centuries else noun
                     reads = in_series(numeral, value, key, end, first=True)
-                elif previous.text in not_names or not before[-1][0].isupper():
+                elif word in not_names or not before[-1][0].isupper():
                     reads = False
                 elif function_word and len(numeral) >= 2 and value <= 100 \
-                        and (noun_after := _noun_after(text, end, previous.text, request)) is not None:
+                        and (noun_after := _noun_after(text, end, word, request)) is not None:
                     reads = numeral not in numeral_words and not is_word
                     if reads:
                         request.memo.setdefault("pt_roman_before_noun", {})[start] = noun_after

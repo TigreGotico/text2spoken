@@ -308,12 +308,14 @@ _ABBREVIATIONS = sorted({key for table in ("titles", "title_determiners", "addre
                                            "abbreviations", "number_abbreviations") for key in DATA[table]})
 
 
+@pytest.mark.parametrize("tag", ["pt-PT", "pt-BR"])
 @pytest.mark.parametrize("key", _ABBREVIATIONS)
-def test_an_abbreviation_reads_the_same_on_a_second_pass(key):
+def test_an_abbreviation_reads_the_same_on_a_second_pass(key, tag):
     """The first pass can write a number word or a symbol name after an abbreviation, so what follows the key must
     not decide a different reading of it on the second pass."""
-    leads = ("", "o ", "a ", "os ", "as ", "Morada: ")
-    follows = ("4", "4CIA", "-5", "%", "(4)", "quatro", "Silva", "deputado", "")
+    leads = ("", "o ", "a ", "os ", "as ", "Morada: ", "Moro em ")
+    follows = ("4", "4CIA", "-5", "%", "(4)", "quatro", "Silva", "deputado", "", "3.5", "II", "XV de Novembro",
+               "XXI", "Android 6.0")
     for text in (f"{lead}{key} {follow}".rstrip() for lead in leads for follow in follows):
-        once = normalize(text, "pt-PT")
-        assert normalize(once, "pt-PT") == once, text
+        once = normalize(text, tag)
+        assert normalize(once, tag) == once, text
