@@ -12,7 +12,7 @@ The file `text2spoken/lang/nl.py` reads Dutch. Its cardinals and ordinals come f
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
+The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, runs of capital letters, lowercase initialisms, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -56,6 +56,35 @@ A number can have a full stop or a space between its groups of three digits. An 
 
 A four-digit year from 1000 to 2099 right after `in het jaar` or `anno`, with one space, one no-break space or one narrow no-break space between, reads as Dutch speakers say it. Taaladvies.net gives "negentienhonderdveertien" for 1914, a year from 1100 to 1999 reads as a count of hundreds, and Onze Taal gives "tweeduizend zesentwintig" for 2026. The file writes one form for a year before 2000, the count of hundreds, and does not write the short form "negentien veertien". Onze Taal (`onzetaal-hoe-spreek-je-jaartal-uit.html`) says of the short form: "Jaartallen tot 2000, zoals 1940 en 1998, spreek je vaak verkort uit [...] Die verkorte vormen zijn bij jaartallen de standaarduitspraak geworden". Taaladvies.net (`taaladvies-uitspraak-2020-twintig-twintig-of-tweeduizend-twintig.html`) says: "Jaartallen uit de twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal [...] Vaak wordt het woorddeel honderd in de uitspraak weggelaten. [...] 1914 als ‘negentien veertien’". Both pages accept the count of hundreds, so the file writes it. The short form is an accepted spoken variant that the file does not write. After `jaar` alone, after another preposition or after a mark, the number is often a count, as in `vorig jaar 1450 verkeersdoden`, `gedurende het jaar 1450 bezoekers` or `het jaar, 1450 mensen`. A line break or two spaces before the number also give a count. A number from 1100 to 2099 after the preposition `in` (`year_prepositions`) also reads as a year, as in `Dat was in 1914.`, unless a lowercase word that is not in `function_words`, or a word of `time_vetoes`, follows it, as in `in 1914 gevallen` or `in 2000 euro`. A count reads in full, as the same page gives it. The titles `dr.`, `drs.`, `ir.`, `prof.` and `mr.` read as their full words, and `ing.` only before a capital, because it also abbreviates "ingenaaid" and "ingeënt".
 
+## Runs of capital letters
+
+The `LETTERS` form is off by default. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use `NormalizationParams().plus(Form.LETTERS)`.
+
+| Written | Tag | Spoken, `LETTERS` on | Note |
+| --- | --- | --- | --- |
+| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met en es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
+| `De NAVO steunt UNICEF.` | `nl-NL` | stays as written | The runs split into syllables. |
+| `De NOS meldt het.` | `nl-NL` | De en oo es meldt het. | The table spells a run that the syllables read wrong. |
+| `Stuur het als pdf.` | `nl-NL` | Stuur het als pee dee ef. | A lowercase initialism of the list. |
+| `Tv kijken met je cd's.` | `nl-NL` | tee vee kijken met je cee dee's. | A capital at the start of a sentence is allowed. The names are in lowercase. |
+| `Print het op A4 in 3D.` | `nl-NL` | Print het op aa vier in drie dee. | One letter with digits. |
+| `De vzw betaalt de btw.` | `nl-BE` | De vee zet wee betaalt de bee tee wee. | The three varieties share the names. |
+
+The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety.
+
+The lowercase initialisms are adsl, btw, cao, cc, cd, cfk, cv, dvd, gps, gsm, hbo, html, http, ict, isdn, mbo, nv, pc, pdf, pvc, sms, tbc, tv, usb, vof, vwo, vzw, wc and zzp. A word in an address, as `site.nl/pc`, stays as written. The docstring of [`nl.py`](../../text2spoken/lang/nl.py) gives the source of each name and list.
+
+The say-as `characters` uses the same names, also with the form off.
+
+Limits of the form:
+
+| Written | Tag | Spoken, `LETTERS` on | Limit |
+| --- | --- | --- | --- |
+| `Werk bij ING of KRO.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
+| `Koning Willem III komt.` | `nl-NL` | stays as written | A Roman numeral from II to XXI keeps its letters, because Dutch reads it as an ordinal and the file reads no Roman numeral. A single I, V or X is no run. |
+| `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
+| `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
+
 ## Varieties
 
 | Tag | Notes |
@@ -94,7 +123,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ranges, dates, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through chronologia. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", as in `3/4` ("drie kwart"). `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no ranges, dates, identifiers, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through chronologia. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", as in `3/4` ("drie kwart"). `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |

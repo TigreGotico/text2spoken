@@ -180,6 +180,34 @@ te geven"). The article "de" ("bepaald lidwoord") and the preposition "naar" ("i
 a phone word and a short code, as in `Bel de 112.` and `Bel naar 112.` Two years that a dash or a space joins, a
 number of three digits before or after a year, and a number with full-stop groups, the group mark of the file, have no
 phone evidence. A run of spaced groups reads as one number, so `phone_kept_shapes` is empty.
+
+With the `LETTERS` form on, `letter_names` gives the name of each letter. The Dutch Wiktionary gives each name as the
+pronunciation of its letter ("b" is /be/), and the file writes that sound in Dutch spelling. These sources write the
+name itself: Onze Taal, "Spelling geregeld", 14 Afkortingen, "es-em-es" and "vee-ie-pee"; the Onze Taal advice on y,
+"‘bee’ voor de b" and "‘zet’ voor de z"; Taaladvies.net, "PDF / pdf", "[pee-dee-ef]", "CC / cc", "[cee-cee]", "N.V. /
+NV / nv", "[en-vee]" and "[dee-wee-zet]"; Onze Taal 1997, letter "Uitspraak letterwoorden", "[pee-gee-em]" and
+"[erreetee]"; Wiktionary, "letterwoord", "havo: haavoo". No page writes aa, jee, kaa, el, kuu, uu or iks. The letter
+y has the names "Griekse ij", "i-grec" and "ypsilon" (Taaladvies.net, "IJ - alfabetisering"). The file reads "Griekse
+ij", the first of that page, which Onze Taal gives for the Netherlands and which holds Dutch words only. Onze Taal
+adds that "ypsilon" is frequent in Belgium too. No source gives other names for nl-SR.
+
+A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO and UNICEF do. The
+onsets follow Wikipedia, "Dutch phonology", Phonotactics, a secondary source, in Dutch spelling: an obstruent before r
+or l, but no dl or tl, an obstruent before n, s before m, zw, the groups of three with s, and ts, tsj, pf, ps, ks and
+pt. sl, kw, tw and dw, as in slot, kwart, twee and dwaas, are not in its list. The page gives no table of codas. The
+codas are the file's own list of the letters that end a Dutch word, with no h, j, q, v, w or z. `letter_runs` holds
+the runs that the syllables read wrong. NOS: Wiktionary /ˌɛnoˈɛs/, and Onze Taal 1997 notes "[ennoowes]" next to
+"[nos]". CIA /ˌsiɑjˈe/, WAO /weaˈo/, CAO /sejaˈʔo/ and AEX /ˌaeˈʔɪks/: Wiktionary. VOF: Taaladvies.net, "N.V. / NV /
+n.v. / nv", an initialism as nv is. CEO: Team Taaladvies, "Spelling van initiaalwoorden". TIA: Onze Taal, "Spelling
+geregeld", in a list of initialisms. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon
+woord uitgesproken". A Roman numeral of two letters or more stays as written, because Taaladvies.net reads `Leopold
+II` as "Leopold de Tweede" and the file reads no Roman numeral. `letter_words` holds short words that a heading in
+capitals keeps, each a Dutch word of the Wiktionary.
+
+`letter_initialisms` holds the initialisms that Dutch writes in lowercase and says letter by letter: Onze Taal,
+"Spelling geregeld" ("cao, cd, cfk, mbo, pc, sms, tv, vwo, zzp", "cv, gsm, html, ict, pvc, tbc", hbo and wc in "hbo’s"
+and "wc’s"), Taaladvies.net (pdf, cc, nv, bv, vof, vzw, adsl, isdn, http), Team Taaladvies (btw) and Wiktionary (dvd,
+gps, usb). "bv" is not in the list, because "bv." is also "bijvoorbeeld". They read with the `LETTERS` form only.
 """
 from __future__ import annotations
 
@@ -190,6 +218,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words,
                                           digit_run_matches,
@@ -265,6 +294,27 @@ DATA = freeze({
     "phone_words": ["telefoon", "telefoonnummer", "tel", "gsm", "mobiel", "fax", "bel", "bellen", "opbellen",
                     "alarmnummer", "noodnummer"],
     "short_codes": ["101", "112"],
+    "letter_names": dict(zip("abcdefghijklmnopqrstuvwxyz", (
+        "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+        "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet"))),
+    "letter_vowels": [*"aeiouy", "ij", "uw"],
+    "letter_onsets": [*"bcdfghjklmnprstvwz",
+                      *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "chr", "chl",
+                      "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr", "spl",
+                      "str", "skr", "scr", "skl", "scl", "schr", "ts", "tsj", "pf", "ps", "ks", "pt", "kw", "tw", "dw"],
+    "letter_codas": [*"bcdfgklmnprstx", "ch", "ng", "nk", "nt", "nd", "rt", "rd", "rk", "rg", "rf", "rm", "rn", "rp",
+                     "rs", "lt", "ld", "lk", "lf", "lm", "lp", "ls", "ns", "ms", "mp", "ks", "ts", "ps", "fs", "gs",
+                     "ds", "ft", "kt", "pt", "gt", "st", "sk", "sp", "cht", "chts", "rst", "nst", "kst", "lst", "ngs",
+                     "nkt", "rkt", "mt", "ngt", "lpt", "mpt", "rpt", "rmt", "rnt", "lft", "lgt", "rft", "rts", "rds", "nds",
+                     "nts", "rks", "lks", "nks", "mst", "rfst", "rgst", "rkst", "ntst", "mbt", "ngst"],
+    "letter_runs": {**dict.fromkeys(("AEX", "CAO", "CEO", "CIA", "NOS", "TIA", "VOF", "WAO"), "letters"),
+                    **dict.fromkeys(("FAQ", "SERV", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII",
+                                     "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"), "word")},
+    "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
+                     "ME", "UW"],
+    "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
+                           "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
+                           "vzw", "wc", "zzp"],
     "list_links": ["en", "of"],
     "function_words": ["de", "naar"],
     "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
@@ -532,6 +582,29 @@ class Year:
                            recognizer=self.name)
 
 
+ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]")
+"""A stretch with no space that holds an address mark, as `site.nl/pc`."""
+
+
+@dataclass(frozen=True)
+class LowercaseInitialisms:
+    """A word of `letter_initialisms`, as `btw` or `Tv`, read letter by letter with the `LETTERS` form. The word
+    touches no letter or digit, and stands in no address."""
+    name: str = "lowercase_initialisms"
+    form: Form = Form.LETTERS
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        listed = request.data["letter_initialisms"]
+        for chunk in re.finditer("[^ \t\r\n]+", text):
+            if ADDRESS_CHUNK.search(chunk.group()):
+                continue
+            for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
+                word = match.group()
+                if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()):
+                    yield Span(*match.span(), Form.LETTERS,
+                               FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
+
+
 def ordinal_ending_fits(text: str, number: Number, mark: str, request: Request) -> bool:
     """`1e`, `3de`, `21ste`: an ending that agrees with the ordinal word of the number; `e` fits any number."""
     value = bounded_integer(number.integer)
@@ -691,7 +764,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
                  SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits),
-                 Year(), Abbreviation(),
+                 Year(), Abbreviation(), SHARED["letters"], LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,
@@ -699,6 +772,7 @@ LANGUAGE = LanguageSpec(
         Form.FRACTION: speak_fraction,
         Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal,
         Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.LETTERS: speak_letters,
     },
     writers=("numtag", "unicode-rbnf", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,

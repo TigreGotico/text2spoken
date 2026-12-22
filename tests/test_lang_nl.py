@@ -2,7 +2,9 @@
 cannot hold."""
 import pytest
 
-from text2spoken import SayAs, normalize
+from text2spoken import Form, NormalizationParams, SayAs, normalize
+
+LETTERS = NormalizationParams().plus(Form.LETTERS)
 
 
 @pytest.mark.parametrize("gap", ["\n", "\r\n", "\t"])
@@ -33,3 +35,42 @@ def test_an_amount_after_om_is_no_clock_time(text):
 
 def test_om_before_a_clock_time_still_reads_the_time():
     assert normalize("om 14.30 vertrekt de trein", "nl-NL") == "om veertien uur dertig vertrekt de trein"
+
+
+@pytest.mark.parametrize(("letter", "name"), [
+    ("A", "aa"), ("B", "bee"), ("C", "cee"), ("D", "dee"), ("E", "ee"), ("F", "ef"), ("G", "gee"), ("H", "haa"),
+    ("I", "ie"), ("J", "jee"), ("K", "kaa"), ("L", "el"), ("M", "em"), ("N", "en"), ("O", "oo"), ("P", "pee"),
+    ("Q", "kuu"), ("R", "er"), ("S", "es"), ("T", "tee"), ("U", "uu"), ("V", "vee"), ("W", "wee"), ("X", "iks"),
+    ("Y", "Griekse ij"), ("Z", "zet"),
+])
+def test_each_letter_reads_by_its_name(letter, name):
+    """The Dutch Wiktionary pronunciation of each letter, in Dutch spelling: /a/, /be/, /se/, /de/, /e/, /ɛf/, /ɣe/,
+    /ha/, /i/, /je/, /ka/, /ɛl/, /ɛm/, /ɛn/, /o/, /pe/, /ky/, /ɛr/, /ɛs/, /te/, /y/, /ve/, /we/, /ɪks/, "Griekse ij"
+    and /zɛt/."""
+    assert normalize(f"{letter}2", "nl-NL", LETTERS) == f"{name} twee"
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("de cao", "de cee aa oo"),
+    ("de CAO", "de cee aa oo"),
+    ("de VOF", "de vee oo ef"),
+    ("HET HERFSTFEEST IS IN DE TUIN", "HET HERFSTFEEST IS IN DE TUIN"),
+    ("de CIA", "de cee ie aa"),
+    ("de WAO", "de wee aa oo"),
+    ("de AEX", "de aa ee iks"),
+    ("de HAVO", "de HAVO"),
+    ("de SERV", "de SERV"),
+    ("de havo", "de havo"),
+    ("de cd's", "de cee dee's"),
+    ("een PDF-bestand", "een pee dee ef-bestand"),
+    ("mail info@pc.nl", "mail info@pc.nl"),
+])
+def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
+    """Wiktionary: cao /sejaˈʔo/, CIA /ˌsiɑjˈe/, WAO /weaˈo/, AEX /ˌaeˈʔɪks/, havo /ˈhavo/. Team Taaladvies lists
+    SERV as a letterwoord. Taaladvies.net gives vof as an initialism. A heading of ordinary words stays as written. An address stays as written."""
+    assert normalize(text, "nl-NL", LETTERS) == expected
+
+
+def test_the_default_params_keep_initialisms():
+    text = "De btw, de tv en de NS."
+    assert normalize(text, "nl-NL") == text

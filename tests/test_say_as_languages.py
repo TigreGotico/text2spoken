@@ -32,7 +32,7 @@ NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN"}
 """Tags whose say-as `ordinal` declines. RBNF `cy` and `is` have no ordinal rule set, and no writer
 reads them. The `bn` file reads no ordinal."""
 
-LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
+LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT", "nl-NL"})
 """Tags whose language file has a `letter_names` table."""
 
 WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages())
@@ -338,6 +338,12 @@ the alphabet."""
 def test_italian_characters_read_the_26_letter_names():
     assert say("abcdefghijklmnopqrstuvwxyz", "it-IT", "characters") == IT_LETTER_NAMES
     assert say("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "it-IT", "characters") == IT_LETTER_NAMES
+
+
+def test_dutch_characters_read_the_letter_names_of_the_file():
+    """Wiktionary nl "n" /ɛn/, "a" /a/, "s" /ɛs/, "x" /ɪks/ and "k" /ka/, in Dutch spelling."""
+    assert say("NASA", "nl-NL", "characters") == "en aa es aa"
+    assert say("XK7", "nl-NL", "spell-out", NormalizationParams(strict=True)) == "iks kaa zeven"
 
 
 @pytest.mark.parametrize("text,spoken", [
