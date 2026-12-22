@@ -161,7 +161,7 @@ A mark of `dimension_marks`, as `x`, with one space on each side reads "per" bet
 | `Il valore 0x1F resta.` | `it-IT` | Il valore 0x1F resta. |
 | `Il valore è 3,5x2.` | `it-IT` | Il valore è 3,5x2. |
 
-A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range before a word of `range_words` (`giorni`, `settimane`, `mesi`, `anni`, `gradi`) or before the plural name of a unit symbol (`minuti`, `ore`, `millimetri`) reads the same way, and the word stays as written. A range with no unit or word, a word that the lists leave out, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
+A range of two numbers that a hyphen or an en dash joins with no space, followed by one space and a unit, reads as the two numbers one after the other. The unit takes the plural name of the second number, and "un" for 1. A range before a word of `range_words` (`giorni`, `settimane`, `mesi`, `anni`, `gradi`) or before the plural name of a unit symbol (`minuti`, `ore`, `millimetri`) reads the same way, and the word stays as written. A range of two whole numbers with no unit, as `2012-2014`, `3-4` or the score `5-0`, reads the same way, with no word between the numbers. A range where a number has more than four digits or a leading zero, three numbers, a space around the dash, a sign before the range, a letter or a digit that touches it, or a month name after it stays as written or keeps its other reading:
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -170,8 +170,13 @@ A range of two numbers that a hyphen or an en dash joins with no space, followed
 | `Corri 3-4 km.` | `it-IT` | Corri tre quattro chilometri. |
 | `Dura 2-3 giorni.` | `it-IT` | Dura due tre giorni. |
 | `Aspetta 5-10 minuti.` | `it-IT` | Aspetta cinque dieci minuti. |
-| `Ha comprato 2-3 mele.` | `it-IT` | Ha comprato 2-3 mele. |
-| `Finì 2-3.` | `it-IT` | Finì 2-3. |
+| `Ha comprato 2-3 mele.` | `it-IT` | Ha comprato due tre mele. |
+| `Finì 2-3.` | `it-IT` | Finì due tre. |
+| `Dal 2012-2014 visse a Roma.` | `it-IT` | Dal duemiladodici duemilaquattordici visse a Roma. |
+| `Ne prendo 3-4, poi basta.` | `it-IT` | Ne prendo tre quattro, poi basta. |
+| `La partita finì 5-0.` | `it-IT` | La partita finì cinque zero. |
+| `Lo 05-10 resta.` | `it-IT` | Lo 05-10 resta. |
+| `Il 12-03-2020 piove.` | `it-IT` | Il dodici marzo duemilaventi piove. |
 | `Il tubo da 2-3-4 mm.` | `it-IT` | Il tubo da 2-3-4 mm. |
 | `Il 2-3 giugno piove.` | `it-IT` | Il 2-3 giugno piove. |
 
@@ -270,11 +275,11 @@ With the option on, three more shapes read as their numbers. The day loses its z
 | `il 3/12` | `it-IT` | stays as written | il tre dodici |
 | `dal 20-7 al 3/8` | `it-IT` | stays as written | dal venti sette al tre otto |
 | `01/06` | `it-IT` | un sesto | uno zero sei |
-| `2-3 volte` | `it-IT` | stays as written | stays as written |
+| `2-3 volte` | `it-IT` | due tre volte | due tre volte |
 | `3/4 di litro` | `it-IT` | tre quarti di litro | tre quarti di litro |
 | `il 3/4 di litro` | `it-IT` | stays as written | stays as written |
 | `del 5-6 volte` | `it-IT` | stays as written | stays as written |
-| `vinto 3-1` | `it-IT` | stays as written | stays as written |
+| `vinto 3-1` | `it-IT` | vinto tre uno | vinto tre uno |
 | `del 2-3 giugno` | `it-IT` | stays as written | stays as written |
 | `dose del 5-10 mg` | `it-IT` | dose del cinque dieci milligrammi | dose del cinque dieci milligrammi |
 | `il 10-12 per cento` | `it-IT` | stays as written | stays as written |
@@ -494,6 +499,10 @@ Unit words and the gender of each unit come from CLDR 49 (`cldr-units-full`, the
 
 `unit_aliases` reads two written forms as a CLDR unit. `mcg` reads as `µg`, the microgram: the Ministero della Salute, Raccomandazione n. 18, names "μg [...] come anche mcg" and asks for "microgrammi" in full. `mL` reads as `ml`, because the same text writes "ml o mL". `cc` stays as written: after a number it is also the Codice civile, as in `art. 2043 cc`.
 
+### Ranges
+
+A hyphen or an en dash between two whole numbers, with no space, writes a range, a span of years or a score. The source of this reading is a design rule for spoken input, not a grammar. A speaker who reads such a pair says the two numbers and no word between them, so the file puts no word there. It does not add "a" or "da ... a", because the written text does not show which of them the speaker uses. So `2012-2014` reads as "duemiladodici duemilaquattordici" and `5-0` as "cinque zero". A number with more than four digits or a leading zero, a pair after a word of `phone_words`, or a pair with a word of `code_words` (as `tel.`, `numero` or `ISBN`) in the two words before it, can be part of a code or a telephone number, so the pair stays as written. A month name after the pair, or a cue of `date_cues` or a weekday before a pair that can be a day and a month, can make a date, so the pair keeps its date reading or stays as written.
+
 ### Roman numerals
 
 A Roman numeral before `secolo`, or after a masculine name of `roman_names`, reads as an ordinal (Accademia della Crusca, consulenza 1077: "*XVII secolo* sta per *diciassettesimo secolo*"; "con nomi di re o papi [...] l'ordinale si pospone: *Enrico VIII*"). So `XXI secolo` reads as "ventunesimo secolo" and `Giovanni XXIII` "Giovanni ventitreesimo". No source gives a feminine name an ordinal, so `Elisabetta II` stays as written.
@@ -574,7 +583,6 @@ Italian leaves these forms as written, or reads them as shown:
 | `Peso KG 70.` | `it-IT` | Peso KG settanta. | Only a lowercase symbol reads before a number. |
 | `Lunghezza m 5.` | `it-IT` | Lunghezza m cinque. | A single-letter symbol reads before no number. |
 | `Ha 10.000.000 follower.` | `it-IT` | stays as written | A number that ends in a scale word reads before a noun of the noun list, its regular plural and a function word that is no noun. The loanword "follower" is in neither list, and a word that no list holds may be a verb. |
-| `Le pagine 5-10.` | `it-IT` | stays as written | A hyphen between two numbers writes a range, and a range reads only before a unit or a word of time or measure. The hyphen is no minus sign, so the text never reads "cinque meno dieci". |
 | `Il negozio apre alle ore 15,00.` | `it-IT` | stays as written | After a time word, an hour, a comma and two digits up to 59 may be a clock time, and the file reads a clock time only with `:` or `.`. |
 | `Ci sono onde alte 3/4 metri.` | `it-IT` | stays as written | A fraction is a noun, so the noun it counts follows "di", as in `I 3/4 della popolazione`. Before another word, as `metri`, `milioni` or `per cento`, two numbers with a slash write a range, a pair or a score, and the text does not show which. 1/2 before a noun reads "mezzo". |
 | `Più 6/7 di bonus.` | `it-IT` | stays as written | Before "di" with no article, a fraction reads only before a unit name, as in `3/4 di litro`. Another noun may count two amounts, here six or seven million. |
