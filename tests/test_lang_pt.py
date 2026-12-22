@@ -294,3 +294,10 @@ def test_a_noun_of_the_universal_dependencies_list_agrees():
                           "or a title can follow it, as in V. Exa. Senhor Presidente")
 def test_an_address_form_that_ends_a_sentence_keeps_its_full_stop():
     assert normalize("Agradeço a V. Exa. Falamos amanhã.", "pt-PT") == "Agradeço a Vossa Excelência. Falamos amanhã."
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="a title of senhor before a lowercase word reads only after an agreeing article, so a form of "
+                          "address with no article, as in Srs. deputados, stays as written")
+def test_a_title_reads_in_an_address_with_no_article():
+    assert normalize("Srs. deputados, bom dia.", "pt-PT") == "Senhores deputados, bom dia."
