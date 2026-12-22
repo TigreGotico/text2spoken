@@ -175,17 +175,28 @@ DATA = freeze({
     "colors": {"000000": "preto", "0000ff": "azul", "008000": "verde", "ff0000": "vermelho", "ffff00": "amarelo",
                "ffffff": "branco"},
     "titles": {"Sr.": "Senhor", "Sra.": "Senhora", "Sr.ª": "Senhora", "Dr.": "Doutor", "Dra.": "Doutora",
-               "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
+               "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro",
+               "Srs.": "Senhores", "Sras.": "Senhoras", "Sr.as": "Senhoras", "Eng.ª": "Engenheira",
+               "Prof.ª": "Professora", "Ex.mo": "Excelentíssimo", "Ex.ma": "Excelentíssima",
+               "Ex.mos": "Excelentíssimos", "Ex.mas": "Excelentíssimas", "Exmo.": "Excelentíssimo",
+               "Exma.": "Excelentíssima", "Exmos.": "Excelentíssimos", "Exmas.": "Excelentíssimas"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
-    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
+    "address_forms": {"V. Ex.ª": "Vossa Excelência", "V. Exa.": "Vossa Excelência",
+                      "VV. Ex.as": "Vossas Excelências", "V. Exas.": "Vossas Excelências",
+                      "S. Ex.ª": "Sua Excelência", "SS. Ex.as": "Suas Excelências", "SS. Exas.": "Suas Excelências"},
+    "capital_abbreviations": {"R.": "Rua", "vs.": "versus"},
+    "road_leads": ["endereço:", "end.:", "end:", "local:", "morada:", "localização:", "sede:", "logradouro:"],
+    "abbreviations": {"Lx.": "Lisboa", "Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
                       "Ltda.": "limitada", "S.A.": "ésse á"},
     "digit_labels": {"2D": "dois dê", "3D": "três dê", "4D": "quatro dê", "3G": "três gê", "4G": "quatro gê",
                      "5G": "cinco gê", "4K": "quatro capa", "8K": "oito capa"},
-    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A."],
-    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone"},
+    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A.", "Lx."],
+    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone",
+                             "n.os": "números", "N.os": "Números", "cap.": "capítulo", "Cap.": "capítulo",
+                             "pág.": "página", "Pág.": "página", "séc.": "século", "Séc.": "século"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
     "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
     "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
@@ -251,6 +262,7 @@ VARIETIES = (
 )
 
 _SCALE_WORD = re.compile("[a-z]+(?:ão|ões)")
+_INITIAL = re.compile("[A-ZÀ-Ý]\\.")
 
 
 def at_variety(request: Request) -> Request:
@@ -760,7 +772,7 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {}),
-                  data["digit_labels"]):
+                  data["digit_labels"], data["address_forms"], data["capital_abbreviations"]):
         if table.get(key) is not None:
             return table[key]
     raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
@@ -1499,8 +1511,15 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
                                                *KNOWN_WORDS) \
-        and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
+        and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", _without_abbreviation(head, request.data)) \
         and not re.search("[(\\[]\\s*$", head)
+
+
+def _without_abbreviation(head: str, data: FrozenMap) -> str:
+    """`head` with a final abbreviation that reads as a word, such as the `Av.` of `Av. `, cut to a plain word. Its
+    full stop ends no sentence, so what follows reads the same on a second pass."""
+    keys = {*data["abbreviations"], *data["capital_abbreviations"]} - set(data["sentence_final"])
+    return re.sub(f"(?<![\\w.])(?:{'|'.join(map(re.escape, keys))})\\s+$", "x ", head)
 
 
 KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
@@ -1861,7 +1880,7 @@ class Abbreviation(CoreAbbreviation):
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        titles = {*data["titles"], *data["abbreviations_any_case"]}
+        titles = {*data["titles"], *data["abbreviations_any_case"], *(k for k in data["address_forms"] if k[-1] == ".")}
         for span in super().find(text, tokens, request):
             if span.fields["key"] in titles and not text[span.end:].strip():
                 span = replace(span, trail=".")
@@ -1876,11 +1895,17 @@ class Abbreviation(CoreAbbreviation):
         """`Apto.` before a word that labels no flat is the adjective, as in `Resultado: Apto. Parabéns!`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
-        vantagens`, because no name follows."""
+        vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`
+        and before no initial: it is otherwise the initial of a name or the abbreviation of `resposta`, and a
+        person's initial can follow `na`, `à` or `pela`."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
             return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+        if table == "capital_abbreviations":
+            return text.startswith("R.", position) and (
+                not words or words[-1].lower() not in data["road_leads"]
+                or _INITIAL.match(text[position + 2:].lstrip()) is not None)
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
@@ -1893,6 +1918,8 @@ class Abbreviation(CoreAbbreviation):
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
                 ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
                 ("digit_labels", data["digit_labels"], lambda _: True),
+                ("address_forms", data["address_forms"], lambda _: True),
+                ("capital_abbreviations", data["capital_abbreviations"], str.isupper),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 
