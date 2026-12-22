@@ -21,7 +21,7 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
           "bn": {"leads", "sign_words", "digit_words"},
           "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
-          "ko": {"leads"}, "tdt": {"defaults"},
+          "ko": {"leads"}, "mwl": {"leads", "number_marks"}, "tdt": {"defaults"},
           "fr": {"address_position", "address_suffixes", "day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
@@ -106,7 +106,7 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
 }
 PT_ENTRIES = {
-    "spaced_unit_symbols": "s",
+    "spaced_unit_symbols": "s", "plural_verb_openers": "já",
     "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "leads": "#", "range_word": DELETE,
     "decimal_word": DELETE, "point_word": DELETE, "point_version_words": "versão",
     "point_section_words": "rcl", "bible_books": "gênesis",
@@ -115,7 +115,8 @@ PT_ENTRIES = {
     "operators": "+", "months": "março", "currencies": "EUR", "currency_symbols": "CHF", "symbol_names": DELETE,
     "scales": "milhões",
     "percent": "word",
-    "unit_symbols": "kg", "line_power_symbols": "m", "phone_words": "ligue", "short_codes": "112", "list_links": "ou",
+    "unit_symbols": "kg", "unit_aliases": "pol", "extra_units": "Wh", "single_letter_units": "A",
+    "single_letter_word_units": "A", "unit_letter_labels": "opção", "street_words": "rua", "electric_words": "carregador", "digit_labels": "4K", "line_power_symbols": "m", "phone_words": "ligue", "short_codes": "112", "list_links": "ou",
     "phone_unit_shapes": "[29][0-9]{2} [0-9]{3} [0-9]{3}", "phone_kept_shapes": "[1-9][0-9]{0,2}(?: [0-9]{3})+",
     "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})", "function_words": "agora",
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
@@ -190,6 +191,9 @@ ENTRIES = {
            "time_words": "klokken", "time_leads": "klokken er", "time_vetoes": "kr", "clock_readings": "15"},
     "hi": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "kab": {"number_marks": "Latn", "currencies": "Sc", "percent": "signs", "units": "kg"},
+    "mwl": {"sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg", "noun_gender": "hora",
+            "clock_marks": freeze({"mark": ":", "seconds": False, "needs": "evidence"}), "time_words": "las", "time_leads": "antes de",
+            "time_after_words": "horas"},
     "ja": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg"},
     "ko": {"number_marks": "Latn", "sign_words": "-", "currencies": "Sc", "percent": "signs", "units": "kg",
            "counters": "개", "counter_followers": "이", "months": "유월"},
@@ -336,7 +340,8 @@ def test_dropping_a_symbol_hides_it_from_the_unread_check(monkeypatch):
 
 PT = import_module("text2spoken.lang.pt").LANGUAGE
 PT_VARIETY_ENTRIES = {("pt-PT", "electronic_symbols"): "_", ("pt-BR", "electronic_symbols"): "#",
-                      ("pt-PT", "letter_names"): "w", ("pt-BR", "letter_names"): "w"}
+                      ("pt-PT", "letter_names"): "w", ("pt-BR", "letter_names"): "w",
+                      ("pt-BR", "titles"): "Profa.", ("pt-BR", "label_abbreviations"): "Apto.", ("pt-BR", "digit_labels"): "4K"}
 """One entry of each address table that a Portuguese variety holds."""
 
 

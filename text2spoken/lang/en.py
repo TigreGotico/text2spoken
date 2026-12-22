@@ -228,7 +228,10 @@ class EnglishSpeller:
         if names is not None:
             bottom = names[plural]
         else:
-            bottom = self.ordinal(denominator, features, request).replace(" ", "-") + ("s" if plural else "")
+            ordinal = self.ordinal(denominator, features, request)
+            if value >= 100 and str(value).strip("0") == "1" and " " not in ordinal:
+                ordinal = f"one {ordinal}"  # numtag reads 100th "hundredth"; the fraction keeps "one one-hundredth"
+            bottom = ordinal.replace(" ", "-") + ("s" if plural else "")
         simple = " " not in top and "-" not in top and "-" not in bottom
         return f"{top}-{bottom}" if simple else f"{top} {bottom}"
 

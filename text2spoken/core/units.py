@@ -94,20 +94,22 @@ def joined_table(request: Request) -> FrozenMap:
 
 
 @lru_cache(maxsize=64)
-def _aliased_table(tag: str, listed: tuple[str, ...], aliases: tuple[tuple[str, str], ...]) -> FrozenMap:
-    table = _cldr_table(tag, listed)
+def _aliased_table(tag: str, listed: tuple[str, ...], aliases: tuple[tuple[str, str], ...],
+                   extras: FrozenMap) -> FrozenMap:
+    table = {**_cldr_table(tag, listed), **extras}
     return FrozenMap({**table, **{alias: table[symbol] for alias, symbol in aliases}})
 
 
 def unit_table(request: Request) -> FrozenMap:
     """The units that the request reads, by written symbol. With `unit_symbols`, a CLDR symbol of the variety reads
     when it cannot be a plain word or when the list names it, and each symbol of `unit_aliases` reads as the CLDR
-    symbol it names. Without `unit_symbols`, the `units` table of the language."""
+    symbol it names. `extra_units` adds units that CLDR lacks, as `{symbol: {"names": {category: pattern}, "gender":
+    gender}}`, and an alias may name one. Without `unit_symbols`, the `units` table of the language."""
     data = request.data
     if "unit_symbols" not in data:
         return data.get("units", FrozenMap())
     aliases = tuple(data.get("unit_aliases", FrozenMap()).items())
-    return _aliased_table(request.variety.tag, tuple(data["unit_symbols"]), aliases)
+    return _aliased_table(request.variety.tag, tuple(data["unit_symbols"]), aliases, data.get("extra_units", FrozenMap()))
 
 
 def decimal_table(request: Request) -> FrozenMap:

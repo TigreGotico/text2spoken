@@ -141,7 +141,7 @@ def primary_subtag(tag: str) -> str:
 
 LANGUAGE_MODULES = {
     **{code: code for code in ("ar", "bn", "ca", "da", "de", "el", "en", "es", "eu", "fr", "gl", "hi", "it", "ja",
-                               "kab", "ko", "nl", "pt", "ru", "tdt", "zh")},
+                               "kab", "ko", "mwl", "nl", "pt", "ru", "tdt", "zh")},
     **dict.fromkeys(("aao", "abh", "abv", "acm", "acq", "acw", "acx", "adf", "aeb", "aec", "afb", "apc", "apd", "arb",
                      "arq", "ars", "ary", "arz", "auz", "avl", "ayh", "ayl", "ayn", "ayp", "shu", "ssh"), "ar"),
     "cmn": "zh",
@@ -315,7 +315,8 @@ def core_language(code: str) -> LanguageSpec:
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import CARDINAL_RULE_SETS, CoreNumtagSpeller, RbnfSpeller, numtag_forms, rbnf_engine
+    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, RBNF_FORMS, CoreNumtagSpeller, RbnfSpeller, numtag_forms,
+                                          rbnf_engine)
     import linguatag
 
     tag = linguatag.with_default_region(code)
@@ -338,6 +339,10 @@ def core_language(code: str) -> LanguageSpec:
             ordinal_speller = speller
             named = forms["ordinal"]["genders"]
             genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
+        elif "ordinal" in RBNF_FORMS.get(code, ()) and (ordinal_sets := rbnf_ordinals(locale)):
+            cardinal = next(name for name in CARDINAL_RULE_SETS if name in rbnf_engine(locale).rulesets)
+            ordinal_speller = RbnfSpeller(cardinal={Features(): cardinal}, ordinal=ordinal_sets)
+            genders = frozenset()
         else:
             ordinal_speller, genders = None, frozenset()
         one = spell("1", code)[0].text.split()
@@ -391,6 +396,8 @@ def core_language(code: str) -> LanguageSpec:
         spellers[Form.DECIMAL] = decimal_speller
     if ordinal_speller:
         spellers[Form.ORDINAL] = ordinal_speller
+    if forms is not None and "year" in forms:
+        spellers[Form.YEAR] = speller
     return replace(bare, varieties=varieties, data=FrozenMap(data),
                    recognizers=(recognizers.LEXICON, *map(recognizers.Written, shapes), *numbers),
                    verbalizers=verbalizers, spellers=spellers, writers=tuple(writers),

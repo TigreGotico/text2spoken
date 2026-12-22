@@ -182,6 +182,7 @@ SHAPES: dict[str, Shape] = {
     "symbols": map_of(word, one_of(*Form)),
     "symbol_names": map_of(character, word),
     "time_suffixes": WORDS,
+    "time_after_words": WORDS,
     "time_leads": list_of(lower),
     "time_symbols": WORDS,
     "time_vetoes": WORDS,
@@ -189,6 +190,7 @@ SHAPES: dict[str, Shape] = {
     "titles": map_of(word, reading),
     "unit_symbols": WORDS,
     "unit_aliases": map_of(word, word),
+    "extra_units": map_of(word, anything),
     "unjoined_symbols": list_of(capitals),
     "spaced_unit_symbols": WORDS,
     "number_word_units": WORDS,
@@ -202,7 +204,7 @@ SHAPES: dict[str, Shape] = {
 """Each key that the core reads, with its shape. A shape names only what the core reads: the value of a unit is
 for the verbalizers of the file, so the core reads the unit names only."""
 
-SYMBOL_KEYS = frozenset({"symbols", "units", "unit_symbols", "unit_aliases", "operators", "currencies",
+SYMBOL_KEYS = frozenset({"symbols", "units", "unit_symbols", "unit_aliases", "extra_units", "operators", "currencies",
                          "currency_symbols", "symbol_names", "leads"})
 """The keys that the `SYMBOL` form reads: the tables that give a character to another form, which the form then does
 not read, the names of the language file for a character, and the leads, before which a name takes a space. The
@@ -213,13 +215,13 @@ READERS: dict[str, frozenset[str]] = {
     "lexicon": frozenset(),
     "cardinal": frozenset({"number_marks", "leads", "sign_words", "symbols", "proclitics", "case_suffixes"}),
     "decimal": frozenset({"number_marks", "symbols", "proclitics", "case_suffixes"}),
-    "fraction": frozenset({"number_marks", "symbols", "units", "unit_symbols", "unit_aliases", "number_gaps",
+    "fraction": frozenset({"number_marks", "symbols", "units", "unit_symbols", "unit_aliases", "extra_units", "number_gaps",
                             "proclitics", "case_suffixes", "currencies", "currency_symbols", "fraction_denominators"}),
     "idiom": frozenset({"idioms", "proclitics", "case_suffixes"}),
     "range": frozenset({"number_marks", "range_marks", "symbols", "proclitics", "case_suffixes"}),
     "date_numeric": frozenset({"symbols", "proclitics", "case_suffixes"}),
     "time_clock": frozenset({"range_word", "range_marks", "clock_marks", "time_words", "day_periods", "time_suffixes",
-                            "time_vetoes", "time_leads"}),
+                            "time_vetoes", "time_leads", "time_after_words"}),
     "percent": frozenset({"number_marks", "number_gaps", "percent", "range_word", "range_marks", "proclitics",
                         "case_suffixes"}),
     "money": frozenset({"number_marks", "number_gaps", "currencies", "currency_symbols", "scales", "range_word",
@@ -227,18 +229,18 @@ READERS: dict[str, frozenset[str]] = {
     "kept_money": frozenset({"number_marks", "number_gaps", "proclitics", "case_suffixes", "symbols", "symbol_names",
                            "currencies", "currency_symbols"}),
     "measure": frozenset({"number_marks", "number_gaps", "elision_marks", "symbols", "units", "unit_symbols",
-                        "unit_aliases", "unjoined_symbols", "spaced_unit_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
+                        "unit_aliases", "extra_units", "unjoined_symbols", "spaced_unit_symbols", "decimal_unit_symbols", "dimension_marks", "range_marks", "proclitics", "case_suffixes"}),
     "telephone": frozenset({"phone_words", "clock_marks", "day_periods", "phone_shapes", "phone_unit_shapes",
                           "phone_kept_shapes", "no_phone_shapes", "short_codes", "list_links", "operators", "symbols",
                           "proclitics", "case_suffixes", "function_words", "time_suffixes", "time_symbols",
                           "patterns", "digit_words"}) | SYMBOL_KEYS,
     "expression": frozenset({"number_marks", "operators", "patterns", "symbols"}),
-    "word_measure": frozenset({"number_word_units", "unit_symbols", "unit_aliases",
+    "word_measure": frozenset({"number_word_units", "unit_symbols", "unit_aliases", "extra_units",
                               "unjoined_symbols", "decimal_unit_symbols", "units", "number_marks", "elision_marks",
                               "symbols"}),
     "unit_first_measure": frozenset({"unit_first_symbols", "label_determiners", "number_marks", "symbols"}),
     "year": frozenset({"year_words", "year_links", "function_words", "range_marks", "range_word", "number_marks",
-                       "units", "unit_symbols", "unit_aliases", "operators", "dimension_marks"}),
+                       "units", "unit_symbols", "unit_aliases", "extra_units", "operators", "dimension_marks"}),
     "color": frozenset({"color_words"}),
     "electronic": frozenset({"electronic_schemes", "electronic_tlds"}),
     "abbreviation": frozenset({"titles", "number_abbreviations", "abbreviations", "sentence_final", "electronic_tlds",
@@ -291,10 +293,10 @@ PHONE_SHAPE_KEYS = ("phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "n
 """The tables of regexes that the shared telephone recognizer compiles."""
 
 OPTIONAL = frozenset({
-    "proclitics", "case_suffixes", "time_suffixes", "time_vetoes", "time_leads", "time_symbols", "range_marks", "range_word", "day_periods",
+    "proclitics", "case_suffixes", "time_suffixes", "time_vetoes", "time_leads", "time_after_words", "time_symbols", "range_marks", "range_word", "day_periods",
     "electronic_labels",
     "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
-    "decimal_unit_symbols", "unit_aliases", "spaced_unit_symbols",
+    "decimal_unit_symbols", "unit_aliases", "extra_units", "spaced_unit_symbols",
     "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
     "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
 })

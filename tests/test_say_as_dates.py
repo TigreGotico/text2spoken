@@ -37,22 +37,34 @@ def numtag_writer(tag: str):
     return lambda number: spell(str(number), tag)[0].text
 
 
+def ca_order(number: int) -> str:
+    """A Catalan day or year takes u, not un (the sources of `test_a_catalan_day_and_year_take_u`)."""
+    return re.sub("un$", "u", spell(str(number), "ca-ES")[0].text)
+
+
+def hu_writer(number: int) -> str:
+    """AkH 12 point 291 a) writes a year as one word, "kétezertizennégy májusában", where a number over 2000 takes a
+    hyphen between its groups. The year form of numtag writes that word."""
+    return spell(str(number), "hu-HU", form="year")[0].text
+
+
 def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
 
 DATES = {
-    "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", numtag_writer("ca-ES")),
+    "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", ca_order),
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
     "tr-TR": ("{d} {MMMM} {y}", "Kasım", "Şubat", numtag_writer("tr-TR")),
     "da-DK": ("{d.} {MMMM} {y}", "november", "februar", rule_set("da-DK", "spellout-numbering")),
-    "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", rule_set("fi-FI", "spellout-cardinal")),
-    "hu-HU": ("{y} {MMMM} {d}", "november", "február", rule_set("hu-HU", "spellout-cardinal")),
+    "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", numtag_writer("fi-FI")),
+    "et-EE": ("{d.} {MMMM} {y}", "november", "veebruar", numtag_writer("et-EE")),
+    "hu-HU": ("{y} {MMMM} {d}", "november", "február", hu_writer),
     "ja-JP": ("{y}年{M}月{d}日", "11月", "2月", rule_set("ja-JP", "spellout-cardinal")),
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
-    "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", rule_set("fa-IR", "spellout-cardinal")),
-    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", rule_set("he-IL", "spellout-cardinal-masculine")),
+    "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", numtag_writer("fa-IR")),
+    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", numtag_writer("he-IL")),
     "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", rule_set("sw-KE", "spellout-cardinal")),
     "oc-FR": ("{d} {MMMM} de {y}", "de novembre", "de febrièr", numtag_writer("oc-FR")),
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
@@ -70,7 +82,8 @@ reads `y. MMMM d.` with a cardinal year and day (e-nyelv.hu, "március 15.": "Ak
 
 ORDINAL_DAYS = {
     "da-DK": lambda number: rbnf("da-DK", number, "spellout-ordinal-common"),
-    "fi-FI": rule_set("fi-FI", "spellout-ordinal"),
+    "fi-FI": lambda number: spell(str(number), "fi-FI", form="ordinal")[0].text,
+    "et-EE": lambda number: spell(str(number), "et-EE", form="ordinal")[0].text,
 }
 """The ordinal of a day that the pattern writes `d.`, through the ordinal speller of the language."""
 
@@ -112,7 +125,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
 CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO"})
 """Tags that read through `chronologia.spoken`."""
 
-assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA", "sk-SK"} | NO_DATE | FILES | CHRONOLOGIA
+assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
 
 
 def expected(tag: str, day: int, month: int, year: int) -> str:
@@ -164,9 +177,17 @@ def test_a_slovak_date_reads_the_day_in_the_genitive(text, spoken):
 
 
 def test_a_slovak_date_reads_the_genitive_month_of_cldr_and_the_year():
-    """CLDR 49 `sk` writes the long date `d. MMMM y` with the genitive month name "marca". The year is the cardinal of
-    numtag. The case of the day has no source yet."""
-    assert say("1967-03-07", "sk-SK").endswith(" marca " + spell("1967", "sk-SK")[0].text)
+    """CLDR 49 `sk` writes the long date `d. MMMM y` with the genitive month name "marca". The year is a cardinal
+    (Dvonč et al. 1966, p. 331), and Pravidlá slovenského pravopisu (2000) writes its hundreds and thousands as one
+    word: "Číslovky označujúce stovky a tisícky sa píšu spolu". The day is in the expected failure above."""
+    assert say("1967-03-07", "sk-SK").endswith(" marca tisícdeväťstošesťdesiatsedem")
+
+
+@pytest.mark.parametrize("text,spoken", [("1", "prvý"), ("7", "siedmy"), ("22", "dvadsiaty druhý"), ("105", "stopiaty")])
+def test_a_slovak_ordinal_reads_the_words_of_the_orthography_rules(text, spoken):
+    """Pravidlá slovenského pravopisu, JÚĽŠ SAV, 3rd ed. 2000, the full stop, point 5: «1. (prvý), 22. (dvadsiaty
+    druhý), 105. (stopiaty)» and «7. § (siedmy paragraf)»."""
+    assert normalize(text, "sk-SK", say_as=SayAs(interpret_as="ordinal")) == spoken
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
@@ -178,11 +199,14 @@ def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):
     assert say(text, "pl-PL").startswith(spoken + " ")
 
 
-@pytest.mark.parametrize("text,spoken", [("2026-03-15", "kétezerhuszonhat március tizenöt"),
-                                         ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
+@pytest.mark.parametrize("text,spoken", [
+    ("2026-03-15", "kétezerhuszonhat március tizenöt"),
+    ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
 def test_a_hungarian_date_reads_the_year_and_the_day_as_cardinals(text, spoken):
     """e-nyelv.hu, "március 15.": "március tizenöt". English Wikipedia, "Date and time notation in Hungary", of
-    "1999. augusztus 1.": "unless a suffix is added, they are said as cardinal numbers"."""
+    "1999. augusztus 1.": "unless a suffix is added, they are said as cardinal numbers". A magyar helyesírás szabályai,
+    12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...] kötőjelet teszünk" and, of a year,
+    "kétezertizennégy májusában"."""
     assert say(text, "hu-HU") == spoken
 
 
@@ -200,6 +224,60 @@ def test_each_cited_reading_names_the_pattern_of_its_dates_file():
                                                          ("01/02/2000", {"format": "dmy"}, 1, 2, 2000)])
 def test_a_date_reads_through_chronologia(tag, text, fields, day, month, year):
     assert say(text, tag, **fields) == spoken_date(tag, day=day, month=month, year=year)
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("01/05/2024", "u de maig del dos mil vint-i-quatre"),
+    ("21/06/2024", "vint-i-u de juny del dos mil vint-i-quatre"),
+    ("31/12/2024", "trenta-u de desembre del dos mil vint-i-quatre"),
+    ("01/05/2001", "u de maig del dos mil u"),
+    ("12/05/1931", "dotze de maig del mil nou-cents trenta-u"),
+    ("11/05/2011", "onze de maig del dos mil onze"),
+])
+def test_a_catalan_day_and_year_take_u(text, spoken):
+    """CPNL, "6. Els numerals" (https://www.cpnl.cat/gramatica/24/6-els-numerals): "Quan fem servir els cardinals per
+    indicar l’ordre [...] diem u i no un", "Comencen l’u de juny". IEC, Manual d'estil, chapter XII, section 2.2.1.3: u
+    "amb valor ordinal"; section 4.2.1 a): "Els dies i els anys en les datacions" are order numbers."""
+    assert normalize(text, "ca-ES", say_as=SayAs(interpret_as="date", format="dmy")) == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("De l'1 al 21 de juny.", "De l'u al vint-i-u de juny."),
+    ("Els dies 1, 11 i 21 de maig.", "Els dies u, onze i vint-i-u de maig."),
+    ("De l'1 fins a l'11 de juny.", "De l'u fins a l'onze de juny."),
+    ("El dia 1 del mes.", "El dia u del mes."),
+    ("El dia 21 (dijous).", "El dia vint-i-u (dijous)."),
+    ("El dia 21 va arribar.", "El dia vint-i-u va arribar."),
+    ("L'any 2001 es van fundar.", "L'any dos mil u es van fundar."),
+])
+def test_a_catalan_day_or_year_in_a_sentence_takes_u(text, spoken):
+    """The sources of `test_a_catalan_day_and_year_take_u`."""
+    assert normalize(text, "ca-ES") == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Cada dia 21 persones.", "Cada dia vint-i-una persones."),
+    ("Tinc 21 llibres.", "Tinc vint-i-un llibres."),
+    ("En té 21 de vells.", "En té vint-i-un de vells."),
+    ("El dia 21 persones van venir.", "El dia vint-i-una persones van venir."),
+    ("Costa 2001 euros.", "Costa dos mil un euros."),
+    ("Pren al dia 1 pastilla.", "Pren al dia una pastilla."),
+    ("Fuma al dia 21 cigarrets.", "Fuma al dia vint-i-un cigarrets."),
+    ("El dia 21 alumnes van venir.", "El dia vint-i-un alumnes van venir."),
+    ("Al maig, 2001 alumnes van aprovar.", "Al maig, dos mil un alumnes van aprovar."),
+    ("El març 1001 soldats van morir.", "El març mil un soldats van morir."),
+    ("L'any 2001 alumnes es van matricular.", "L'any dos mil un alumnes es van matricular."),
+    ("Va acabar al desembre. 1001 cotxes.", "Va acabar al desembre. mil un cotxes."),
+    ("Va arribar el dia. 21 cotxes.", "Va arribar el dia. vint-i-un cotxes."),
+    ("El dia 21 mil persones van sortir.", "El dia vint-i-un mil persones van sortir."),
+    ("EL DIA 21 PERSONES", "EL DIA vint-i-un PERSONES"),
+    ("La COVID19 de març.", "La COVID19 de març."),
+    ("El vol DC10 de juny.", "El vol DC10 de juny."),
+    ("El hashtag #21 de juny.", "El hashtag #21 de juny."),
+])
+def test_a_catalan_quantity_is_no_day(text, spoken):
+    """The same page: "un, una" for quantity, "Hi ha trenta-una persones"."""
+    assert normalize(text, "ca-ES") == spoken
 
 
 def test_a_dutch_date_with_no_markup_stays_as_written():
@@ -236,7 +314,26 @@ def readings(monkeypatch):
     long_date.cache_clear()
 
 
-def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
+@pytest.fixture
+def uk_cldr_date(monkeypatch):
+    """Ukrainian dates through the CLDR pattern and the endings of `date_readings.json`, as when chronologia has no
+    Ukrainian spoken date: the endings table has no other language that reaches it."""
+    from text2spoken.core import language, parsers
+
+    spoken = parsers.spoken_date
+
+    def no_uk(tag, **fields):
+        if tag.startswith("uk"):
+            raise parsers.UnsupportedForm(tag, "date", "no Ukrainian spoken date")
+        return spoken(tag, **fields)
+
+    monkeypatch.setattr(parsers, "spoken_date", no_uk)
+    language.core_language.cache_clear()
+    yield
+    language.core_language.cache_clear()
+
+
+def test_an_ordinal_with_no_date_form_stays_as_written(readings, uk_cldr_date, caplog):
     """Design section 10: a reading that cannot be made declines, leaves the written form and logs one WARNING."""
     readings["uk"]["day"]["endings"] = [["ий", "е"]]
     with caplog.at_level("WARNING"):
@@ -244,6 +341,12 @@ def test_an_ordinal_with_no_date_form_stays_as_written(readings, caplog):
     assert [r.levelname for r in caplog.records if "третій" in r.getMessage()] == ["WARNING"]
 
 
-def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings):
+def test_a_cardinal_entry_reads_the_day_as_a_cardinal(readings, uk_cldr_date):
     readings["uk"]["day"] = {"reading": "cardinal"}
     assert say("2026-11-09", "uk-UA").startswith(f"{rule_set('uk-UA', 'spellout-cardinal-neuter')(9)} листопада ")
+
+
+def test_a_hungarian_number_over_2000_that_is_no_year_keeps_its_hyphen():
+    """A magyar helyesírás szabályai, 12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...]
+    kötőjelet teszünk", so the cardinal 2026 reads "kétezer-huszonhat" while the year reads "kétezerhuszonhat"."""
+    assert normalize("2026", "hu-HU") == "kétezer-huszonhat"

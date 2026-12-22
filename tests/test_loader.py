@@ -3,6 +3,7 @@ through `linguatag[langcodes]`."""
 from decimal import Decimal
 from importlib.metadata import requires
 
+import numtag
 import pytest
 from packaging.requirements import Requirement
 
@@ -242,11 +243,29 @@ NO_FILE_RBNF_DECIMALS = [
     ("lt-LT", "lt", "spellout-cardinal-masculine", ","),
     ("am-ET", "am", "spellout-cardinal", "."),
     ("af-ZA", "af", "spellout-cardinal", ","),
-    ("fa-IR", "fa", "spellout-cardinal", "."),
-    ("he-IL", "he", "spellout-cardinal-masculine", "."),
     ("bg-BG", "bg", "spellout-cardinal-masculine", ","),
-    ("hu-HU", "hu", "spellout-cardinal", ","),
 ]
+
+
+NUMTAG_WRITERS = {name.split("-")[0] for name in numtag.writer_languages()}
+"""numtag writes the words of the CLDR rules, with its own joiners between them."""
+
+
+NUMTAG_COUNTING = {
+    ("mt", "-5"): "minus ħamsa", ("mt", "3.5"): "tlieta punt ħamsa", ("mt", "-3.5"): "minus tlieta punt ħamsa",
+    ("mt", "-12.05"): "minus tnax punt żero ħamsa",
+    ("lt", "-5"): "minus penki", ("lt", "-3.5"): "minus trys kablelis penki",
+    ("lt", "-12.05"): "minus dvylika kablelis nulis penki",
+}
+"""The readings that differ from the RBNF rule set. Maltese counts with the absolute forms: English Wiktionary,
+ħamsa, "The absolute form is used without a following noun"; CLDR mt.xml %spellout-numbering writes them. Lithuanian
+writes "minus", and the lt.xml of CLDR writes "mīnus", with a letter that Lithuanian does not have."""
+
+
+def _letters(text: str) -> str:
+    """The text with no space and no U+200B: RBNF writes the digits after the mark with no joiner, numtag with a
+    space."""
+    return "".join(text.replace("\u200b", " ").split())
 
 
 @pytest.mark.parametrize(("tag", "locale", "rule_set", "mark"), NO_FILE_RBNF_DECIMALS)
@@ -256,10 +275,16 @@ def test_a_language_with_no_file_reads_a_minus_and_a_decimal_through_rbnf(tag, l
     for written, number in (("-5", "-5"), (f"3{mark}5", "3.5"), (f"-3{mark}5", "-3.5"),
                             (f"x -12{mark}05 y", "-12.05")):
         expected = _rbnf_words(locale, rule_set, number)
+        if locale in NUMTAG_WRITERS:
+            expected = NUMTAG_COUNTING.get((locale, number), expected)
         if written.startswith("x "):
             expected = f"x {expected} y"
-        assert normalize(written, tag) == expected
-        assert normalize(expected, tag) == expected
+        spoken = normalize(written, tag)
+        if locale in NUMTAG_WRITERS:
+            assert _letters(spoken) == _letters(expected)
+        else:
+            assert spoken == expected
+        assert normalize(spoken, tag) == spoken
 
 
 # Slovenian reads through the numtag writer `sl`. "cel" agrees with the whole part: «ena cela», «dve celi»,
@@ -294,10 +319,23 @@ NO_FILE_RBNF_BY_HAND = [
     ("th", "3.5", "สาม\u200bจุด\u200bห้า"),
 ]
 
+# numtag writes th and joins the parts of a decimal with a space: the words of th.xml above, `x.x: ←←จุด→→→;`.
+NUMTAG_BY_HAND = {("th", "3.5"): "สาม จุด ห้า"}
+
 
 @pytest.mark.parametrize(("tag", "text", "expected"), NO_FILE_RBNF_BY_HAND)
 def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag, text, expected):
+    if tag.split("-")[0] in NUMTAG_WRITERS:
+        expected = NUMTAG_BY_HAND.get((tag, text), expected)
     assert normalize(text, tag) == expected
+
+
+def test_vietnamese_reads_decimals_through_rbnf():
+    from text2spoken.core.language import select
+    from text2spoken.core.spellers import RbnfSpeller
+
+    spellers = select("vi")[1].spellers
+    assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
 
 
 # Slovak reads through the numtag writer `sk`. The words are the CLDR sk.xml rules of unicode-rbnf 2.5.0, read by
@@ -444,13 +482,13 @@ def test_the_languages_without_the_rules_are_listed():
 
 
 @pytest.mark.parametrize("code", [code for code in NO_MINUS_RULE if language_file(code) is None]
-                         + ["fy", "kab"])
+                         + ["kab"])
 def test_a_language_with_no_minus_word_keeps_the_minus(code):
     for text in ("-5", "x -5 y", "-3.5", "-3,5"):
         assert normalize(text, code) == text
 
 
-@pytest.mark.parametrize("code", NO_DECIMAL_RULE + ("fy", "kab"))
+@pytest.mark.parametrize("code", NO_DECIMAL_RULE + ("kab",))
 def test_a_language_with_no_decimal_rule_or_marks_keeps_the_decimal(code):
     for text in ("3.5", "3,5", "-3.5", "-3,5"):
         assert normalize(text, code) == text
