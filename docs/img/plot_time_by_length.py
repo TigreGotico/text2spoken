@@ -1,4 +1,4 @@
-"""docs/img/time-by-length.svg: the time of `normalize` against the length of the text.
+"""docs/img/time-by-length.png: the time of `normalize` against the length of the text.
 
     python docs/img/plot_time_by_length.py
 

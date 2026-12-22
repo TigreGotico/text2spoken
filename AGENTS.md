@@ -13,7 +13,7 @@ text2spoken rewrites written forms, such as numbers, dates and sums of money, in
 | `text2spoken/data/` | JSON data. The CLDR files in `data/cldr/` come from `scripts/extract_cldr.py` |
 | `tests/data/<code>.tsv` | The test rows of each language file |
 | `tests/contract.py` | The checks of the language file contract |
-| `scripts/` | The scripts that write the data files, `check_doc_page.py`, which checks a docs page against the code, and `docs_figures.py`, which writes the SVG figures of `docs/img/` and the tables of `docs/coverage.md` and `docs/performance.md`. `bench_performance.py` writes `benchmarks/results/performance.json` |
+| `scripts/` | The scripts that write the data files, `check_doc_page.py`, which checks a docs page against the code, and `docs_figures.py`, which writes the PNG figures of `docs/img/` and the tables of `docs/coverage.md` and `docs/performance.md`. `bench_performance.py` writes `benchmarks/results/performance.json` |
 | `docs/` | The user docs. `docs/index.md` lists every page in reading order |
 
 ## Set up and test
@@ -38,7 +38,7 @@ The `test` extra installs the test tools. CI runs the same `pytest tests` on Pyt
 7. `scripts/extract_cldr.py` writes `text2spoken/data/cldr/`. Change the script and run it again. See [the CLDR data](docs/development.md#the-cldr-data).
 8. A pull request does not change `text2spoken/version.py`, because the release workflows set the version from the conventional commit titles. See [CI](docs/development.md#ci).
 
-9. The SVG figures in `docs/img/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the forms of a language file needs `python scripts/docs_figures.py` and the SVG files that it writes. A pull request that adds a form runs `python scripts/docs_figures.py` and commits what it writes. A change of the rows needs no new figure: the workflow `docs-figures.yml` runs the same script after each push to `dev` and opens a pull request that rewrites the rows figure and the row counts of the support table in `docs/coverage.md`. See [Languages at a glance](docs/coverage.md).
+9. The PNG figures in `docs/img/` come from `scripts/docs_figures.py`, which reads the test rows and `supports(lang).forms`. A change of the forms of a language file needs `python scripts/docs_figures.py` and the PNG files that it writes. A pull request that adds a form runs `python scripts/docs_figures.py` and commits what it writes. A change of the rows needs no new figure: the workflow `docs-figures.yml` runs the same script after each push to `dev` and opens a pull request that rewrites the rows figure and the row counts of the support table in `docs/coverage.md`. See [Languages at a glance](docs/coverage.md).
 
 ## Before a push
 

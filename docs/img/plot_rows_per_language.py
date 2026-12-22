@@ -1,4 +1,4 @@
-"""docs/img/rows-per-language.svg: the test rows of each language, cited and silver.
+"""docs/img/rows-per-language.png: the test rows of each language, cited and silver.
 
     python docs/img/plot_rows_per_language.py
 

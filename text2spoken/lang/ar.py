@@ -10,10 +10,9 @@ Glottolog lists among the countries of the lect, so `ary` reads the Moroccan mon
 Ryding writes that "colloquial forms of Arabic do not have case marking" (p. 166), so a lect reads in the colloquial
 register by default. Each code of `SERVES` but `arb` names a regional or ethnic variety in the ISO 639-3 code table,
 such as "Egyptian Arabic" or "Chadian Arabic"; `arb` is "Standard Arabic" and stays formal, as `ar` does. In the
-colloquial register, the number words of a lect are the number words of Modern Standard Arabic from numtag, and those
-of the Levantine tags `apc` and `ajp` are the Levantine words of numtag, in its phonetic spelling. ISO
-639-3 change request 2022-006 merged the retired South Levantine `ajp` into `apc`, and linguatag standardizes `ajp`
-to `apc`, so an `ajp` tag reads as `apc`.
+colloquial register, a lect that has a numtag lexicon reads the number words of that lexicon, and another lect reads
+the Modern Standard Arabic words of numtag in the oblique case. ISO 639-3 change request 2022-006 merged the retired
+South Levantine `ajp` into `apc`, and linguatag standardizes `ajp` to `apc`, so an `ajp` tag reads as `apc`.
 
 The rules and their sources:
 
@@ -108,13 +107,12 @@ of دولار, ريال and كيلوغرام come from Wiktionary. A speed count
 wa-sab'iina kiiluumitr-an fii l-saacat-i", "170 kilometers an hour" (p. 349), as the CLDR 49 long name of
 speed-kilometer-per-hour, "{0} كيلومتر في الساعة", does.
 
-The cardinals come from numtag up to 999999999999, with the hundreds joined to their unit (Wright 1896, vol. I,
+The cardinals come from numtag up to 10^18-1, with the hundreds joined to their unit (Wright 1896, vol. I,
 section 325, Rem. b). The file claims no ordinal in plain text. A say-as ordinal (design.md#design-17-5)
 reads in the default
 gender, the masculine: `3` reads "الثالث". The ordinals from 1 to 99 in the standard writer come from numtag, which
 follows Wright 1896, sections 328-330, and writes the article form first, in the nominative and the genitive. The
-accusative reads as the genitive in unvowelled script. An ordinal from 100 stays as written, because numtag
-writes none.
+accusative reads as the genitive in unvowelled script. An ordinal from 100 stays as written.
 
 Ryding 2005 is Karin C. Ryding, *A Reference Grammar of Modern Standard Arabic*, Cambridge University Press. Wright
 1896 is W. Wright, *A Grammar of the Arabic Language*, 3rd edition, volume 1.
@@ -392,8 +390,6 @@ LECT_VARIETIES = tuple(_lect_variety(code, region) for code, region in LECT_REGI
 
 
 JOINED = frozenset({"joined"})
-PHONETIC = frozenset({"phonetic"})
-LEVANTINE = ("apc", "ajp")
 
 
 class ArabicSpeller:
@@ -403,33 +399,32 @@ class ArabicSpeller:
 
     def __init__(self):
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=(NOMINATIVE, "genitive"))
-        self.levantine = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
+        # A lect lexicon of numtag writes the genitive by default; a nominative would give it MSA case endings.
+        self.lect = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"}, cases=("genitive",))
         # numtag writes every spelling of a number on each call, about ten times the cost of one spelling.
         self.cardinals: dict[tuple, str] = {}
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         """numtag writes the cardinal of the tag `ar` up to its maximum and declines above it, with the hundreds
         joined to their unit ("خمسمئة"): Wright 1896, vol. I, section 325, Rem. b, finds the units from 3 to 9 "often
-        united with مائة into one word"."""
-        levantine = request.params.register == "colloquial" and request.tag.split("-")[0] in LEVANTINE
-        writer = replace(request, tag="apc" if levantine else "ar")
+        united with مائة into one word". In the colloquial register numtag maps the tag to its lect lexicon."""
+        colloquial = request.params.register == "colloquial"
+        writer = replace(request, tag=request.tag if colloquial else "ar")
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
-        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale, levantine)
+        key = (int(digits), features.gender or MASCULINE, case, features.number, writer.params.scale, writer.tag)
         text = self.cardinals.get(key)
         if text is None:
             if len(self.cardinals) >= 4096:
                 self.cardinals.clear()
             features = replace(features, gender=key[1], case=case)
-            speller = self.levantine if levantine else self.numtag
-            spellings = speller.spellings(str(key[0]), features, writer)
-            wanted = PHONETIC if levantine else JOINED
-            text = self.cardinals[key] = next((s.text for s in spellings if wanted <= s.names), spellings[0].text)
+            spellings = (self.lect if colloquial else self.numtag).spellings(str(key[0]), features, writer)
+            text = self.cardinals[key] = next((s.text for s in spellings if JOINED <= s.names), spellings[0].text)
         return text
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
         number = bounded_integer(digits)
         if number is None or not 1 <= number <= 99:
-            raise DeclinedReading("numtag writes no Arabic ordinal from 100")
+            raise DeclinedReading("the file reads no Arabic ordinal from 100")
         case = "genitive" if features.case == OBLIQUE else NOMINATIVE
         gender = features.gender or MASCULINE
         return self.numtag.ordinal(digits, replace(features, gender=gender, case=case), replace(request, tag="ar"))

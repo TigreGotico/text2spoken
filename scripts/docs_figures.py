@@ -8,8 +8,8 @@ Usage:
                                                     row columns of the support table
     python scripts/docs_figures.py --measure  run the timing again, write docs/img/timing.json, then write each figure
 
-Each docs/img/plot_<name>.py writes <name>.json, the values it draws, then <name>.svg and <name>-dark.svg. The check
-compares the JSON only and needs no matplotlib, because the SVG bytes move between matplotlib versions.
+Each docs/img/plot_<name>.py writes <name>.json, the values it draws, then <name>.png. The check
+compares the JSON only and needs no matplotlib, because the PNG bytes move between matplotlib versions.
 
 The check leaves out the rows-per-language figure and the row columns of the support table unless `--rows` is
 given, because each added test row changes them. The workflow .github/workflows/docs-figures.yml writes the
