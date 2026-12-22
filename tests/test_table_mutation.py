@@ -121,7 +121,7 @@ PT_ENTRIES = {
     "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})", "function_words": "agora",
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
     "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º", "address_forms": "V. Exa.",
-    "capital_abbreviations": "R.", "road_leads": "morada:",
+    "capital_abbreviations": "R.", "road_leads": "morada:", "title_determiners": "Srs.",
     "ordinal_marks": "ª", "regnal_titles": "D", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
     "compound_noun_gender": "capital social",
     "currency_noun_gender": "córdobas",

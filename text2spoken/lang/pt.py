@@ -181,6 +181,14 @@ DATA = freeze({
                "Ex.mos": "Excelentíssimos", "Ex.mas": "Excelentíssimas", "Exmo.": "Excelentíssimo",
                "Exma.": "Excelentíssima", "Exmos.": "Excelentíssimos", "Exmas.": "Excelentíssimas"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
+    "title_determiners": {
+        "Sr.": ["o", "ao", "do", "no", "pelo", "um", "num", "dum"],
+        "Sra.": ["a", "à", "da", "na", "pela", "uma", "numa", "duma"],
+        "Sr.ª": ["a", "à", "da", "na", "pela", "uma", "numa", "duma"],
+        "Srs.": ["os", "aos", "dos", "nos", "pelos", "uns", "nuns", "duns"],
+        "Sras.": ["as", "às", "das", "nas", "pelas", "umas", "numas", "dumas"],
+        "Sr.as": ["as", "às", "das", "nas", "pelas", "umas", "numas", "dumas"],
+    },
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
@@ -1897,7 +1905,8 @@ class Abbreviation(CoreAbbreviation):
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
         vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`
         and before no initial: it is otherwise the initial of a name or the abbreviation of `resposta`, and a
-        person's initial can follow `na`, `à` or `pela`."""
+        person's initial can follow `na`, `à` or `pela`. A title of `title_determiners` reads before a lowercase
+        word only after an article that agrees with it, as in `os Srs. deputados`."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
@@ -1906,6 +1915,9 @@ class Abbreviation(CoreAbbreviation):
             return text.startswith("R.", position) and (
                 not words or words[-1].lower() not in data["road_leads"]
                 or _INITIAL.match(text[position + 2:].lstrip()) is not None)
+        if table == "title_determiners":
+            key = max((k for k in data[table] if text.startswith(k, position)), key=len)
+            return not words or words[-1].lstrip("(«\"“").lower() not in data[table][key]
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
@@ -1914,6 +1926,7 @@ class Abbreviation(CoreAbbreviation):
 
     def tables(self, data) -> tuple[tuple[str, Iterable[str], Callable[[str], bool]], ...]:
         return (("titles", data["titles"], str.isupper),
+                ("title_determiners", data["title_determiners"], str.islower),
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
                 ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
