@@ -77,9 +77,79 @@ The marks come from CLDR. `el` serves every Greek tag.
 | --- | --- | --- | --- |
 | `Μου έστειλε 3 emails.` | `el-GR` | Μου έστειλε τρία emails. | Μου έστειλε τρεις emails. |
 
+## Rules and sources
+
+The rules of this section and the sources that support them are those that `text2spoken/lang/el.py` follows.
+
+### Cardinals and gender
+
+Cardinals come from the CLDR RBNF rule sets of `el` (`design.md#design-5-4`): `spellout-cardinal-masculine`, `spellout-cardinal-feminine` and `spellout-cardinal-neuter`. A number takes the gender of the noun that it counts. The words that change are 1 (ένας, μία, ένα), 3 (τρεις, τρία), 4 (τέσσερις, τέσσερα), 13 and 14, the hundreds from 200 (διακόσιοι, διακόσιες, διακόσια) and 1000 (χίλιοι, χίλιες, χίλια). From 2000 up the thousands are the feminine noun χιλιάδες, and the number before it takes the feminine in every gender, as the rule `2000: ←%spellout-cardinal-feminine← χιλιάδες` says: `3000` reads as "τρεις χιλιάδες". Wikipedia, "Modern Greek grammar", Numerals: "The numerals one, three and four are declined irregularly. Other numerals such as διακόσιοι [...] and χίλιοι [...] are declined regularly like adjectives."
+
+A number with no noun reads the neuter. The `el` rule set `spellout-numbering` is `0: =%spellout-cardinal-neuter=;`, and UTS #35, Part 3, "Rule-Based Number Formatting", defines that rule set as "the default used when there is no context for the number. Usually this is used for counting without reference to a noun". The English Wiktionary, "δεκατρείς", Usage notes: "When counting, use the "numeral noun", neuter δεκατρία", and "δεκατέσσερις" says the same of δεκατέσσερα. A number before a word that the lists below do not hold reads the same neuter, and `default_gender` changes it.
+
+### Gender of the noun
+
+The gender of a noun comes from `data/wiktionary/el_nouns.json`, which `scripts/extract_el_nouns.py` makes from the categories "Greek masculine nouns", "Greek feminine nouns" and "Greek neuter nouns" of the English Wiktionary, with the inflected forms of each noun, singular and plural, by case. So `3 βιβλία` reads as "τρία βιβλία", `3 γυναίκες` "τρεις γυναίκες" and `200 σκύλοι` "διακόσιοι σκύλοι". The noun may come after adjectives: Wikipedia, "Modern Greek grammar": "Within the noun phrase, adjectives commonly precede the noun", with "the usual order ένα νέο βιβλίο". The same page says "Adjectives agree with nouns in gender, case and number", so an adjective form of the category "Greek adjectives" gives the gender too, when no noun of the list follows it: `3 μεγάλα κουτάκια` reads as "τρία". Between two numbers a word of `number_links` stands, and both numbers count the noun after the second: `3 ή 4 γυναίκες` reads as "τρεις ή τέσσερις γυναίκες".
+
+### Articles
+
+The article before a number agrees with the same noun (Wikipedia, "Modern Greek grammar", Articles: "The article agrees with the noun it modifies"), and `articles` gives its genders from the table of definite articles on that page. The forms with σε are contractions, as the English Wiktionary, "στις", says: "contraction of σε τις". The article decides when no noun follows, as in `στις 5` and `το 1956`. When the article and the noun disagree, the article decides, because the noun lists also hold forms of other words. A phrase that leaves more than one gender open reads the default gender when that gender is one of them, and else the masculine: `οι 200` reads as "διακόσιοι", and so does `200 γιατροί`, a noun of both genders that the English Wiktionary heads `{{el-noun|m|g2=f}}`, masculine first.
+
+### Case of the noun
+
+The case of the noun form changes the number, by the rules of CLDR 49 (`release-49/common/rbnf/el.xml`): `spellout-cardinal-masculine-accusative` gives "έναν", the hundreds in "-κόσιους" and "χίλιους", and the genitive rule sets give "ενός", "μιας", "τριών", "τεσσάρων", the hundreds in "-κοσίων", "χιλίων", "χιλιάδων" and "εκατομμυρίων". The feminine and the neuter accusative are the nominative ("0: =%spellout-cardinal-feminine=;"). `case_words` holds these words. A noun form that is only accusative or only genitive gives its case, as `σκύλους` and `βιβλίων`. A form that is also nominative reads the nominative. An article gives no case alone, because a year after a genitive article keeps its nominative, as in `του 1998`.
+
+A number above 1 counts a plural noun, and only a genitive plural gives it the genitive. Every genitive plural ends in -ων, and no genitive singular does, in the noun tables Ο1 to Ο53 of the Λεξικό της κοινής νεοελληνικής (Triantafyllidis Foundation, on the Portal for the Greek Language, "Ουσιαστικά"), as Ο25 "ώρα ώρας [...] ώρες ωρών" and Ο38 "βουνό βουνού [...] βουνά βουνών". So a genitive form with no -ων after such a number names no counted noun, and the number reads with no noun: `η τάξη 3 Γυμνασίου` reads as "τρία". The same dictionary, "τρεις", gives the plural genitive: "Ένα παιδί τριών χρόνων".
+
+### Numbers that join and words between
+
+Two numbers that και joins count the same noun, as with ή: the numbers are adjectives, "τρεις -εις -ία [...] αριθμτ. επίθ. απόλ." (Λεξικό της κοινής νεοελληνικής, "τρεις"). The walk to the noun skips the adverb ακόμη or ακόμα, which may stand before the noun: "Θα χρειαστώ λίγα ~ τετράδια" ("ακόμη", 2, ποσοτικό). It reads the pronoun άλλος as an adjective: "άλλος -η -ο [...] αντων. αόρ. (βλ. Ε3) [...] με λειτουργία επιθέτου ή ουσιαστικού" ("άλλος"), and `pronoun_adjectives` holds its forms by the table Ε3 of the dictionary, whose masculine row is "άσπρος άσπρου άσπρο άσπρε άσπροι άσπρων άσπρους άσπροι". A noun form that is also an adjective, as νέα, the news, and νέα, new, is an adjective when the word after it agrees with it: `1 νέα μεγάλη τσάντα` reads as "μία".
+
+### Hours and weekdays
+
+A number is an hour of the clock, and counts the feminine ώρα, before the words of `hour_phrases`, where # stands for a number: "Να έρθει στις ~ (η ώρα). Είναι ~ (η ώρα.)" ("τρεις"), "Η ώρα είναι μία / δύο / τρεις και μισή" ("μισός") and "Η ώρα είναι δώδεκα και τρία λεπτά" ("λεπτό" 2). So `Είναι 3 και 5 λεπτά` reads as "τρεις". A number after a weekday name, with no noun after it, is the day of the month, as in the CLDR 49 date formats of `el` `full` "EEEE d MMMM y" and `MEd` "E d/M". It counts the feminine ημέρα, as before a month name: "Στις ~ του μηνός, την τρίτη ημέρα του μήνα" ("τρεις"). `weekdays` holds the CLDR 49 format wide day names.
+
+### Capitals
+
+Text in capitals writes no accent: Wikipedia, "Greek diacritics", Position in letters: "In uppercase (all-caps), accents and breathings are eliminated". So each form of more than one vowel group of the noun and adjective lists is also found with no accent, as `ΓΥΝΑΙΚΕΣ` and `μερες` find γυναίκες and μέρες. A word of one vowel group, as `οι`, finds only its own form, so that an article stays an article.
+
+### Days before a month name
+
+A day before a month name counts the feminine ημέρα, the day of the month, and day 1 is its ordinal: Βικιλεξικό, "Πρωτομαγιά": "η πρώτη ημέρα του Μαΐου". `month_names` holds the genitive month names of CLDR 49, `el`, format wide and abbreviated. So `4 Ιουνίου` reads as "τέσσερις Ιουνίου" and `1 Μαΐου` "πρώτη Μαΐου".
+
+### Corrections of the RBNF data
+
+The RBNF data of unicode-rbnf writes "χίλιάδες" with two accents, "εννενήντα" with two ν and 13 as "δεκατρεις" with no accent. The core table `data/rbnf_corrections.json` gives the right words and their sources, and `RbnfSpeller` reads it (`design.md#design-5-4`).
+
+### Minus
+
+A minus reads "μείον", the word of the RBNF rule `-x: μείον >>;`. As in the other files, the hyphen of `5-10` and `A-5` is no minus. Money, measures and an ordinal with a full stop stay as written, as for a language with no file (`design.md#design-6-1`), and so does an amount with a minus, as `-50 €` and `€ -50`.
+
+### Percentages
+
+A percentage reads its number and "τοις εκατό", the unit pattern of `concentr-percent` in the CLDR units of `el`, which gives the unit the neuter gender: `20%` reads as "είκοσι τοις εκατό" and `-5%` "μείον πέντε τοις εκατό". A decimal before it reads by the rule `x.x: << κόμμα >>` of `spellout-cardinal-neuter` (CLDR 49, common/rbnf/el.xml): the integer, κόμμα and each written digit, as RBNF reads 2.25 "δύο κόμμα δύο πέντε". So `2,5%` reads as "δύο κόμμα πέντε τοις εκατό". A per mille sign and two percentages that a dash joins stay as written.
+
+### Fractions
+
+A fraction reads when its denominator has a one-word name in the English Wiktionary appendix "Greek numerals", Fraction column: 2 to 12, 20, 60, 70, 80 and 100. The Λεξικό της κοινής νεοελληνικής gives the names of 60, 70 and 80 as nouns: "το εξηκοστό, το ένα από τα εξήντα ίσα μέρη ενός συνόλου" ("εξηκοστός"), "το εβδομηκοστό, το ένα από τα εβδομήντα ίσα μέρη ενός συνόλου: Μου ανήκουν τα τριάντα εβδομηκοστά του οικοπέδου" ("εβδομηκοστός") and "το ογδοηκοστό, το ένα από τα ογδόντα ίσα μέρη ενός συνόλου" ("ογδοηκοστός"). The half is the adjective μισός, which agrees with its noun (English Wiktionary, "μισός": "μισή ώρα", half an hour; "μισό": "μισό κιλό κρασί"). Any other name is a neuter noun, as "τρίτο", plural "τρίτα", and "τέταρτο", plural "τέταρτα" (English Wiktionary), so its numerator reads in the neuter: `1/3` reads as "ένα τρίτο" and `3/4` "τρία τέταρτα". The plural of each name is the neuter plural of its ordinal adjective in -ος. Any other fraction stays as written.
+
+A fraction with a denominator up to 12 may be a day and a month: the CLDR 49 date formats of `el` write `d/M/yy` (short) and `d/M` (`Md`). With no mark of a fraction, such a form stays as written (`design.md#design-10`), as do a score and a count of tries. The marks are a neuter article before it, as the fraction is a neuter noun ("Το μισό αριθμητικά γράφεται ως 1/2 ή 0,5", Λεξικό της κοινής νεοελληνικής, "μισός"); a genitive article or noun after it, the whole that it divides ("Ένα τέταρτο της ώρας", "ώρα" 1); and, for 1/2, a noun after it ("Μισό μέτρο / κιλό. Μισή ώρα.", "μισός"). So `Έφαγε τα 3/4 της πίτας` reads and `στις 3/8` stays as written. The same marks decide for 60, 70 and 80, which follow the number of a law or a decree as a two-digit year, as in `Νόμος 14/60`, and a ratio, as in `40/60`. A denominator with a leading zero, as in `03/09`, has no name, so such a form stays as written too.
+
+### Half numbers
+
+A whole number up to 20 and a half are one word. The Λεξικό της κοινής νεοελληνικής, "-μισι": "-μισι [misi], όταν το α' συνθετικό λήγει σε φωνήεν & -ήμισι [ímisi], όταν το α' συνθετικό λήγει σε σύμφωνο : β' συνθετικό σε σύνθεση με τα απόλυτα αριθμητικά συνήθ. ως το είκοσι· προσδίδει στο οποιουδήποτε γένους ουσιαστικό που προσδιορίζει την έννοια του αριθμητικού αυξημένη κατά μισή μονάδα: οκτώ ~ : Εργασία οκτώ ~ ωρών· δεκατρεισήμισι: Απόσταση δεκατρεισήμισι χιλιομέτρων· τρεισήμισι και τριά ~ , τεσσερισήμισι και τεσσερά ~". Before -μισι, the CLDR cardinal takes the accent on its last syllable, as in τεσσεράμισι (Λεξικό, "τεσσερά ~"; Βικιλεξικό, "τεσσεράμισι"), δωδεκάμισι and οκτώμισι (Βικιλεξικό, "-μισι") and εξίμισι (Βικιλεξικό, "εξίμισι", after Μπαμπινιώτης: "γράφεται εξίμισι (εξί - μισι), όπως τα ενάμισι, δυόμισι, πεντέμισι"). The Λεξικό allows that accent on επτά and εννέα: "επτά- [...] όταν κατά τη σύνθεση ο τόνος ανεβαίνει στο α' συνθετικό" ("επτα-"), and the same for "εννεά-". The English Wiktionary gives τρεισήμισι ("g=m|g2=f|neuter|τριάμισι") and τεσσερισήμισι ("g=m|g2=f|neuter|τεσσεράμισι"), so the neuter of 3, 4, 13 and 14 takes -μισι after τρία and τέσσερα. The genitive of these numbers is one form for each gender, as τριών, and the Λεξικό writes δεκατρεισήμισι with the neuter χιλιομέτρων, so the genitive takes -ήμισι. One and a half declines: "ενάμισης μιάμιση ενάμισι [...] αριθμτ. επίθ. : ένας και μισός: ~ χρόνος. Μιάμιση ώρα. Ενάμισι μέτρο. Σε διάστημα ενάμιση χρόνου / μιάμισης ώρας / ενάμισι έτους" ("ενάμισης"). `halves` holds these words by gender and case. The masculine accusative of ενάμισης and a whole number above 20, where the Λεξικό names no word, stay as written.
+
+### Numeric dates
+
+A numeric date reads day, month and year, as the CLDR long date format of `el`, `d MMMM y`, writes it, with the month name of `months`, CLDR 49 format wide, in the genitive. The day is the feminine ημέρα, as above, and the year reads in the neuter, as a number with no noun. The date adds no weekday. The core resolves the order: a field above 12 is the day, and when both fields are 12 or below the day comes first, as in the CLDR short date format `d/M/yy`. The decimal mark is the comma and the group mark the full stop (CLDR 49 number symbols of `el`), so `1.234` reads as one number. A decimal stays as written.
+
+### Ordinals
+
+The file claims no ordinal in plain text. A say-as ordinal (`design.md#design-17-5`) reads through the ordinal rule sets of `el`, `spellout-ordinal-masculine`, `-feminine` and `-neuter`, in the default gender, the neuter: `3` reads as "τρίτο". 
+
 ## Sources
 
-The number words come from the CLDR RBNF rule sets of `el`. The case words come from the accusative and genitive rule sets of CLDR 49. Two words take the spelling of CLDR 49 and of the English Wiktionary, `χιλιάδες` and `ενενήντα`, and `δεκατρείς` takes the spelling of the English Wiktionary. The core table `text2spoken/data/rbnf_corrections.json` holds them with their sources. The gender of a noun comes from `text2spoken/data/wiktionary/el_nouns.json`. The script `scripts/extract_el_nouns.py` makes that file from the categories "Greek masculine nouns", "Greek feminine nouns", "Greek neuter nouns" and "Greek adjectives" of the English Wiktionary (CC BY-SA 4.0). The inflected forms come from the Wiktextract dump at kaikki.org. The `source` field of that file names both. The word of a percentage and its gender come from the CLDR units of `el` (`concentr-percent`), and the month names and the order of a date from the CLDR Gregorian calendar of `el`. The fraction names come from the English Wiktionary appendix "Greek numerals" and the entries "μισός", "μισό", "τρίτο" and "τέταρτο". The rules of agreement cite Wikipedia, "Modern Greek grammar", UTS #35 and the English Wiktionary. The docstring of [`el.py`](../../text2spoken/lang/el.py) names the entry of each rule.
+The number words come from the CLDR RBNF rule sets of `el`. The case words come from the accusative and genitive rule sets of CLDR 49. Two words take the spelling of CLDR 49 and of the English Wiktionary, `χιλιάδες` and `ενενήντα`, and `δεκατρείς` takes the spelling of the English Wiktionary. The core table `text2spoken/data/rbnf_corrections.json` holds them with their sources. The gender of a noun comes from `text2spoken/data/wiktionary/el_nouns.json`. The script `scripts/extract_el_nouns.py` makes that file from the categories "Greek masculine nouns", "Greek feminine nouns", "Greek neuter nouns" and "Greek adjectives" of the English Wiktionary (CC BY-SA 4.0). The inflected forms come from the Wiktextract dump at kaikki.org. The `source` field of that file names both. The word of a percentage and its gender come from the CLDR units of `el` (`concentr-percent`), and the month names and the order of a date from the CLDR Gregorian calendar of `el`. The fraction names come from the English Wiktionary appendix "Greek numerals" and the entries "μισός", "μισό", "τρίτο" and "τέταρτο". The rules of agreement cite Wikipedia, "Modern Greek grammar", UTS #35 and the English Wiktionary. The section Rules and sources names the entry of each rule.
 
 Six rules cite the Λεξικό της κοινής νεοελληνικής of the Triantafyllidis Foundation, on the Portal for the Greek Language. They are the rules of `και`, άλλος, ακόμη, the hour, the day after a weekday name and the genitive singular. The rule of a word in capitals cites Wikipedia, "Greek diacritics".
 
