@@ -21,10 +21,19 @@ DATA = freeze({
     "time_leads": ["antes de", "apuis de"],
     "time_after_words": ["horas", "h"],
     "noun_gender": {"hora": "feminine", "horas": "feminine", "beç": "feminine", "beçs": "feminine",
-                    "delor": "masculine", "delores": "masculine", "die": "masculine", "dies": "masculine"},
+                    "delor": "masculine", "delores": "masculine", "die": "masculine", "dies": "masculine",
+                    **dict.fromkeys(["calor", "calores", "fresca", "frescas", "risa", "risas",
+                                     "questume", "questumes", "pantasma", "pantasmas"], "feminine"),
+                    **dict.fromkeys(["alcatre", "alcatres", "febre", "febres", "naciente", "nacientes",
+                                     "quemido", "quemidos", "stante", "stantes"], "masculine")},
 })
-"""`noun_gender` lists the only nouns with a source. Every other noun takes the masculine: no source gives a rule for
-the gender of a Mirandese noun, so that default is unsourced."""
+"""`noun_gender` lists the only nouns with a source. Ferreira, Gramática mirandesa (s.d.), "Sustantibo (2)"
+(sendim.net/gramatica/nomes), lists the nouns whose gender is the opposite of Portuguese: «son femeninos: la calor;
+la fresca; la risa; la questume; la pantasma» and «son masculinos: l alcatre; l delor; l febre; l naciente; l quemido;
+l stante». The plurals follow "Sustantibo (1)": a vowel adds -s, -r adds -es (calor, calores). `fin` and `sangre` take
+both genders («la fin / l fin; la sangre / l sangre»), so they are not listed. Every other noun takes the masculine.
+Ferreira gives the gender of a noun by its ending only «an regra», with exceptions, so the file does not apply
+endings and that default is unsourced."""
 
 SPELLER = NumtagSpeller({M: "masculine", F: "feminine"})
 

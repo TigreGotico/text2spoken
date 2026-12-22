@@ -57,7 +57,18 @@ The sources of the other readings are the Froles Mirandesas blog: «a las seis i
 
 ## Gender
 
-The file knows the gender of four nouns and of their plurals. `hora` and `beç` are feminine. `delor` and `die` are masculine. A number before one of these nouns agrees with it. A number before any other noun reads in the masculine, because no source gives a rule for the gender of a Mirandese noun or a list of nouns. This default has no source.
+The file knows the gender of 14 nouns and of their plurals. A number before one of these nouns agrees with it.
+
+| Gender | Nouns | Source |
+| --- | --- | --- |
+| feminine | `hora`, `beç` | issue 1156 |
+| feminine | `calor`, `fresca`, `risa`, `questume`, `pantasma` | Ferreira, "Sustantibo (2)": «son femeninos: la calor; la fresca; la risa; la questume; la pantasma» |
+| masculine | `die` | issue 1156 |
+| masculine | `delor`, `alcatre`, `febre`, `naciente`, `quemido`, `stante` | Ferreira, "Sustantibo (2)": «son masculinos: l alcatre; l delor; l febre; l naciente; l quemido; l stante» |
+
+Ferreira lists the second and third rows as nouns whose gender is the opposite of Portuguese. The plurals follow Ferreira, "Sustantibo (1)": a vowel adds `-s`, and `-r` adds `-es` (`calor`, `calores`). `fin` and `sangre` take both genders («la fin / l fin; la sangre / l sangre»), so the file does not list them.
+
+A number before any other noun reads in the masculine. Ferreira gives the gender of a noun by its ending only «an regra», with exceptions, so the file does not apply endings. This default has no source.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -92,11 +103,12 @@ The file knows the gender of four nouns and of their plurals. `hora` and `beç` 
 | Convenção Ortográfica da Língua Mirandesa (1999), "Numerais", PDF p.55 | «1 - Un, Ũa», «2 - Dous, Dues», «21 - Bint'i un, Bint'i ũa» |
 | Vasconcellos (1900), *Estudos de philologia mirandesa*, vol. 1, §189, p.348 and p.350 Obs. 2.ª | "só são declinaveis os dois primeiros cardinaes, e os comprehendidos entre ciê e mil": the hundreds decline |
 | Ferreira, *Gramática mirandesa* (s.d.), the article (sendim.net/gramatica) | «Son las dues menos un quarto»; «nun s’usa l artigo culas spressones meidie i meia nuite» |
+| Ferreira, *Gramática mirandesa* (s.d.), "Sustantibo (1)" and "Sustantibo (2)" (sendim.net/gramatica/nomes) | The gender of `calor`, `fresca`, `risa`, `questume`, `pantasma`, `delor`, `alcatre`, `febre`, `naciente`, `quemido` and `stante`; the plural endings |
 | Froles Mirandesas (2014/09, 2015/07, 2019/06) | The clock times `seis i meia`, `nuobe i meia` and `meidie i binte` |
 | Ferreira, «Ls numarales» (sendim.net/gramatica/numarales) | The cardinal words `siete`, `nuobe` and `quinze` |
 | numtag | The words of each cardinal, in the masculine and in the feminine |
 
-The gender of `hora`, `beç`, `delor` and `die` was agreed with the Mirandese owner session on issue 1156. Each row in `tests/data/mwl.tsv` cites a source. No native speaker has checked the rows.
+The gender of `hora`, `beç` and `die` was agreed with the Mirandese owner session on issue 1156. Each row in `tests/data/mwl.tsv` cites a source. No native speaker has checked the rows.
 
 ## Limits
 

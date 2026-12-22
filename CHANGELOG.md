@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.0.2a331](https://github.com/TigreGotico/text2spoken/tree/0.0.2a331) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a330...0.0.2a331)
+
+**Merged pull requests:**
+
+- feat\(mwl\): a number agrees with 10 more nouns from Ferreira's Gramática [\#1200](https://github.com/TigreGotico/text2spoken/pull/1200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a330](https://github.com/TigreGotico/text2spoken/tree/0.0.2a330) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a329...0.0.2a330)
+
+**Merged pull requests:**
+
+- test: pin the public contract of revision, distributions and Support [\#1198](https://github.com/TigreGotico/text2spoken/pull/1198) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a329](https://github.com/TigreGotico/text2spoken/tree/0.0.2a329) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a328...0.0.2a329)
@@ -354,10 +370,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a284...0.0.2a285)
 
-**Merged pull requests:**
-
-- test: mark the rows that pin a decision of the library as policy [\#1084](https://github.com/TigreGotico/text2spoken/pull/1084) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
@@ -376,16 +388,10 @@
 
 - docs: list each workflow and give every page its footer [\#1088](https://github.com/TigreGotico/text2spoken/pull/1088) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(pt\): strict xfails for the written forms that tugaphone rewrites [\#1087](https://github.com/TigreGotico/text2spoken/pull/1087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): the line break after a spoken mark and the dotted version and currency amount [\#1083](https://github.com/TigreGotico/text2spoken/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: span defaults and one ordinal-mark recognizer in the core [\#1080](https://github.com/TigreGotico/text2spoken/pull/1080) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a282](https://github.com/TigreGotico/text2spoken/tree/0.0.2a282) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a281...0.0.2a282)
-
-**Merged pull requests:**
-
-- fix: refuse an empty names value that is not a dict [\#1081](https://github.com/TigreGotico/text2spoken/pull/1081) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a281](https://github.com/TigreGotico/text2spoken/tree/0.0.2a281) (2026-12-05)
 
