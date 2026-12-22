@@ -59,7 +59,7 @@ def test_row_cites_a_source(row):
 
 UNFETCHED = re.compile(r"from memory|not fetched|was not opened", re.IGNORECASE)
 UNFETCHED_IDS = (DATA / "unfetched_sources.txt").read_text(encoding="utf-8").split()
-LIMIT = 142  # Rows whose source the author did not fetch. Only goes down.
+LIMIT = 141  # Rows whose source the author did not fetch. Only goes down.
 
 
 def test_unfetched_sources_only_shrink():
@@ -71,7 +71,7 @@ def test_unfetched_sources_only_shrink():
     assert len(listed) <= LIMIT
 
 
-POLICY_ROWS = {"de": 2, "es": 10, "fr": 6, "it": 94, "pt": 10, "ru": 24}
+POLICY_ROWS = {"de": 2, "es": 10, "fr": 6, "it": 94, "mwl": 13, "pt": 188, "ru": 24}
 """The rows that pin a decision of the library, by file. A file that is not listed has none."""
 
 

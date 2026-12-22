@@ -136,14 +136,26 @@ class CoreNumtagSpeller(NumtagSpeller):
     """numtag for a language with no file. A number above the maximum of numtag declines. A decimal reads its digits
     one by one, with the zeros at its end."""
 
+    def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
+        return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
+
+    def attributive(self, sign: str, digits: str, request: Request) -> str:
+        """The cardinal before a noun of `attributive_nouns`, as mt "ħames" for "ħamsa"."""
+        return self._spell(f"{sign}{_integer(digits)}", Features(), request, variant="attributive")
+
+    def year(self, digits: str, features: Features, request: Request) -> str:
+        """The `year` form of numtag, which a language gives in `numtag.capabilities`."""
+        return self._spell(str(_integer(digits)), features, request, "year")
+
     def negative_cardinal(self, digits: str, features: Features, request: Request) -> str:
-        """The cardinal of minus the number. Zero declines, and so does a reading with no word more than the reading
-        of the number, because then the sign is not read."""
+        """The cardinal of minus the number. Zero declines, and so does a reading equal to the reading of the number,
+        because then the sign is not read. CLDR joins the minus word with U+200B in th, lo, km and my, so a word
+        count does not show the sign."""
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
         spoken = self._spell(f"-{number}", features, request)
-        if len(spoken.split()) <= len(self.cardinal(digits, features, request).split()):
+        if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
 
@@ -157,20 +169,48 @@ class CoreNumtagSpeller(NumtagSpeller):
     def negative_decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """The decimal of minus the number, which declines when the sign is not read."""
         spoken = self._decimal("-", integer, fraction, features, request)
-        if len(spoken.split()) <= len(self.decimal(integer, fraction, features, request).split()):
+        if spoken == self.decimal(integer, fraction, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
 
 
 @cache
+def numtag_tag(tag: str) -> str:
+    """The numtag lexicon of the language and its script, as `sr-Latn` for `sr-ME` and `sr-Latn-BA`, or the tag when
+    numtag has no lexicon for the script. A tag with no script takes `linguatag.likely_script`."""
+    import linguatag
+    import numtag
+
+    parsed = linguatag.parse_tag(tag)
+    name = f"{parsed.language}-{parsed.script or linguatag.likely_script(tag)}"
+    return name if name in numtag.writer_languages() else tag
+
+
+@cache
+def attributive_nouns(code: str) -> frozenset[str]:
+    """The nouns of `data/attributive_nouns.json` for a language code, when numtag writes its `attributive` variant."""
+    forms = numtag_forms(code)
+    if forms is None or "attributive" not in forms["cardinal"].get("names", ()):
+        return frozenset()
+    table = json.loads((files("text2spoken") / "data" / "attributive_nouns.json").read_text(encoding="utf-8"))
+    return frozenset(table["nouns"].get(code, {"words": ()})["words"])
+
+
+RBNF_FORMS = {"he": frozenset({"ordinal"})}
+"""The forms that CLDR RBNF reads though numtag writes the language: numtag writes the Hebrew ordinals 1 to 10
+only, and RBNF reads them all."""
+
+
+@cache
 def numtag_forms(code: str) -> Mapping[str, Mapping] | None:
-    """The forms that numtag writes for a language code, from `numtag.capabilities`, or None when numtag has no
-    writer for the language."""
+    """The forms that numtag writes for a language code and that numtag reads, from `numtag.capabilities`, or None
+    when numtag has no writer for the language."""
     import numtag
 
     if code not in numtag.writer_languages():
         return None
-    return numtag.capabilities(code)["forms"]
+    return {name: form for name, form in numtag.capabilities(code)["forms"].items()
+            if name not in RBNF_FORMS.get(code, ())}
 
 
 @lru_cache(maxsize=None)
@@ -339,7 +379,7 @@ def cardinal_digit_words(tag: str, language: LanguageSpec) -> tuple[str, ...] | 
     if numtag_forms(language.code) is not None:
         from numtag import UnsupportedLanguageError, spell
         try:
-            spoken = tuple(words(spell(str(digit), tag)[0].text) for digit in range(10))
+            spoken = tuple(words(spell(str(digit), numtag_tag(tag))[0].text) for digit in range(10))
         except UnsupportedLanguageError:
             spoken = tuple(words(spell(str(digit), language.code)[0].text) for digit in range(10))
     else:

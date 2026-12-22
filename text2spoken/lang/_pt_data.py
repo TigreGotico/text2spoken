@@ -170,6 +170,9 @@ NOUN_GENDER = {
         "bandidão": "masculine", "bandidões": "masculine",
         "áries": "masculine", "slice": "feminine", "slices": "feminine",
         "lingerie": "feminine", "lingeries": "feminine",
+        "síndrome": "feminine", "síndromes": "feminine",
+        # Universal Dependencies r2.19, Portuguese treebanks (CC BY-SA 4.0).
+        "interface": "feminine", "interfaces": "feminine",
     }
 
 GENDER_SUFFIXES = [["grama", "masculine"], ["gramas", "masculine"], ["dade", "feminine"],
