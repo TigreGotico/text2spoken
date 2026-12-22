@@ -54,6 +54,18 @@ def test_each_letter_reads_by_its_name(letter, name):
     ("de cao", "de cee aa oo"),
     ("de CAO", "de cee aa oo"),
     ("de VOF", "de vee oo ef"),
+    ("DE TREIN VAN DE NS RIJDT NIET", "de TREIN VAN de en es RIJDT NIET"),
+    ("HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT", "HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT"),
+    ("WORDT VRIENDSCHAP FANTASTISCH", "WORDT VRIENDSCHAP FANTASTISCH"),
+    ("OK", "OK"),
+    ("ok dan", "ok dan"),
+    ("de EHBO", "de ee haa bee oo"),
+    ("de ICT", "de ie cee tee"),
+    ("de AOW", "de aa oo wee"),
+    ("de URL", "de uu er el"),
+    ("het ISS", "het ie es es"),
+    ("het NAP", "het en aa pee"),
+    ("de WHO", "de wee haa oo"),
     ("HET HERFSTFEEST IS IN DE TUIN", "HET HERFSTFEEST IS IN DE TUIN"),
     ("de CIA", "de cee ie aa"),
     ("de WAO", "de wee aa oo"),
@@ -67,7 +79,11 @@ def test_each_letter_reads_by_its_name(letter, name):
 ])
 def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
     """Wiktionary: cao /sejaˈʔo/, CIA /ˌsiɑjˈe/, WAO /weaˈo/, AEX /ˌaeˈʔɪks/, havo /ˈhavo/. Team Taaladvies lists
-    SERV as a letterwoord. Taaladvies.net gives vof as an initialism. A heading of ordinary words stays as written. An address stays as written."""
+    SERV as a letterwoord. Taaladvies.net gives vof as an initialism. A heading of ordinary words stays as
+    written, and Dutch ⟨ij⟩ is one vowel. Taaladvies.net gives "oké" for OK, which the form cannot write.
+    Wiktionary and Team Taaladvies give EHBO, ICT, AOW, URL, ISS and NAP letter by letter. An address stays as
+    written. Design 4.6: with a spelled run in a clause in capitals, a short word of the clause is written in
+    lower case."""
     assert normalize(text, "nl-NL", LETTERS) == expected
 
 

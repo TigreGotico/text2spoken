@@ -70,6 +70,8 @@ The `LETTERS` form is off by default. With the form on, a run of capital letters
 | `Print het op A4 in 3D.` | `nl-NL` | Print het op aa vier in drie dee. | One letter with digits. |
 | `De vzw betaalt de btw.` | `nl-BE` | De vee zet wee betaalt de bee tee wee. | The three varieties share the names. |
 
+No source gives a table of Dutch syllable onsets and codas in spelling, so this library chooses them. The list of runs that read against these tables is in the language file.
+
 The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety.
 
 The lowercase initialisms are adsl, btw, cao, cc, cd, cfk, cv, dvd, gps, gsm, hbo, html, http, ict, isdn, mbo, nv, pc, pdf, pvc, sms, tbc, tv, usb, vof, vwo, vzw, wc and zzp. A word in an address, as `site.nl/pc`, stays as written. The docstring of [`nl.py`](../../text2spoken/lang/nl.py) gives the source of each name and list.
@@ -81,6 +83,8 @@ Limits of the form:
 | Written | Tag | Spoken, `LETTERS` on | Limit |
 | --- | --- | --- | --- |
 | `Werk bij ING of KRO.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
+| `OK, we gaan.` | `nl-NL` | stays as written | Dutch says "oké", and the form cannot write it. |
+| `Hij heeft ALS.` | `nl-NL` | stays as written | `ALS`, `ELF` and `OKT` are also Dutch words or abbreviations, so they keep the syllable reading. |
 | `Koning Willem III komt.` | `nl-NL` | stays as written | A Roman numeral from II to XXI keeps its letters, because Dutch reads it as an ordinal and the file reads no Roman numeral. A single I, V or X is no run. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |

@@ -191,18 +191,23 @@ y has the names "Griekse ij", "i-grec" and "ypsilon" (Taaladvies.net, "IJ - alfa
 ij", the first of that page, which Onze Taal gives for the Netherlands and which holds Dutch words only. Onze Taal
 adds that "ypsilon" is frequent in Belgium too. No source gives other names for nl-SR.
 
-A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO and UNICEF do. The
-onsets follow Wikipedia, "Dutch phonology", Phonotactics, a secondary source, in Dutch spelling: an obstruent before r
-or l, but no dl or tl, an obstruent before n, s before m, zw, the groups of three with s, and ts, tsj, pf, ps, ks and
-pt. sl, kw, tw and dw, as in slot, kwart, twee and dwaas, are not in its list. The page gives no table of codas. The
-codas are the file's own list of the letters that end a Dutch word, with no h, j, q, v, w or z. `letter_runs` holds
-the runs that the syllables read wrong. NOS: Wiktionary /ˌɛnoˈɛs/, and Onze Taal 1997 notes "[ennoowes]" next to
-"[nos]". CIA /ˌsiɑjˈe/, WAO /weaˈo/, CAO /sejaˈʔo/ and AEX /ˌaeˈʔɪks/: Wiktionary. VOF: Taaladvies.net, "N.V. / NV /
-n.v. / nv", an initialism as nv is. CEO: Team Taaladvies, "Spelling van initiaalwoorden". TIA: Onze Taal, "Spelling
-geregeld", in a list of initialisms. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon
-woord uitgesproken". A Roman numeral of two letters or more stays as written, because Taaladvies.net reads `Leopold
-II` as "Leopold de Tweede" and the file reads no Roman numeral. `letter_words` holds short words that a heading in
-capitals keeps, each a Dutch word of the Wiktionary.
+A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO, UNICEF and the words
+of a heading in capitals do. No source gives these tables in Dutch spelling, so the library chooses them. The onsets
+start from the clusters of Wikipedia, "Dutch phonology", Phonotactics, a secondary source. The other onsets, the codas
+and the vowels are the choice of the library, so that Dutch words and common loanwords read as words. A vowel with an
+accent counts as a vowel. A change of a table needs a check that ordinary words in capitals stay words and that
+initialisms stay spelled.
+
+`letter_runs` holds the runs that the syllables read wrong. Wiktionary gives the letter-by-letter pronunciation of
+AAW, AEK, AEX, AOW, BLEU, CAO, CIA, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, VAE, WAO and WHO. Onze Taal
+1997 notes "[ennoowes]" for NOS next to "[nos]". Team Taaladvies, "Spelling van initiaalwoorden", lists CEO and EHBO
+as initialisms, and URL too. Onze Taal, "Spelling geregeld", lists ICT and TIA. VOF: Taaladvies.net, "N.V. / NV / n.v.
+/ nv", names it with nv, which it says letter by letter. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden",
+"als een gewoon woord uitgesproken". OK stays as written: Taaladvies.net, "okay / OK / O.K. / o.k. / okee / oké",
+gives "Correct zijn oké en OK" and Wiktionary gives /oˈke/, and the tables cannot write "oké". MEVR stays as written
+too, because it is the abbreviation "mevr.". A Roman numeral of two letters or more stays as written, because
+Taaladvies.net reads `Leopold II` as "Leopold de Tweede" and the file reads no Roman numeral. `letter_words` holds
+short words that a heading in capitals keeps, each a Dutch word of the Wiktionary.
 
 `letter_initialisms` holds the initialisms that Dutch writes in lowercase and says letter by letter: Onze Taal,
 "Spelling geregeld" ("cao, cd, cfk, mbo, pc, sms, tv, vwo, zzp", "cv, gsm, html, ict, pvc, tbc", hbo and wc in "hbo’s"
@@ -297,18 +302,24 @@ DATA = freeze({
     "letter_names": dict(zip("abcdefghijklmnopqrstuvwxyz", (
         "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
         "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet"))),
-    "letter_vowels": [*"aeiouy", "ij", "uw"],
+    "letter_vowels": [*"aeiouyáàâäéèêëíîïóôöúûü", "ij", "uw", "ew", "ow"],
     "letter_onsets": [*"bcdfghjklmnprstvwz",
-                      *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "chr", "chl",
-                      "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr", "spl",
-                      "str", "skr", "scr", "skl", "scl", "schr", "ts", "tsj", "pf", "ps", "ks", "pt", "kw", "tw", "dw"],
-    "letter_codas": [*"bcdfgklmnprstx", "ch", "ng", "nk", "nt", "nd", "rt", "rd", "rk", "rg", "rf", "rm", "rn", "rp",
-                     "rs", "lt", "ld", "lk", "lf", "lm", "lp", "ls", "ns", "ms", "mp", "ks", "ts", "ps", "fs", "gs",
-                     "ds", "ft", "kt", "pt", "gt", "st", "sk", "sp", "cht", "chts", "rst", "nst", "kst", "lst", "ngs",
-                     "nkt", "rkt", "mt", "ngt", "lpt", "mpt", "rpt", "rmt", "rnt", "lft", "lgt", "rft", "rts", "rds", "nds",
-                     "nts", "rks", "lks", "nks", "mst", "rfst", "rgst", "rkst", "ntst", "mbt", "ngst"],
-    "letter_runs": {**dict.fromkeys(("AEX", "CAO", "CEO", "CIA", "NOS", "TIA", "VOF", "WAO"), "letters"),
-                    **dict.fromkeys(("FAQ", "SERV", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII",
+                      *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "ch", "chr",
+                      "chl", "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr",
+                      "spl", "str", "skr", "scr", "skl", "scl", "schr", "sh", "th", "thr", "ph", "qu", "ts", "tsj",
+                      "pf", "ps", "ks", "pt", "kw", "tw", "dw", "tj", "gh", "wh"],
+    "letter_codas": [*"bcdfghklmnprstwx", "ch", "sh", "th", "ck", "ff", "ll", "ss", "tt", "nn", "ng", "nk", "nt",
+                     "nd", "rt", "rd", "rk", "rg", "rf", "rl", "rm", "rn", "rp", "rs", "lt", "ld", "lg", "lk", "lf",
+                     "lm", "lp", "ls", "ns", "ms", "mp", "ks", "ts", "ps", "fs", "gs", "ds", "wn", "bt", "ct", "dt",
+                     "fd", "ft", "gd", "gt", "kt", "md", "mt", "pt", "sd", "sk", "sp", "st", "cht", "lch", "nch",
+                     "rch", "chts", "rst", "nst", "kst", "lst", "fst", "tst", "ngs", "ngt", "ngd", "nkt", "ndt",
+                     "rdt", "ldt", "rgd", "lgd", "lfd", "rfd", "rmd", "rsd", "nsd", "lfs", "rkt", "lpt", "mpt",
+                     "rpt", "rmt", "rnt", "lft", "lgt", "rft", "rts", "rds", "nds", "nts", "rks", "lks", "nks",
+                     "mst", "rfst", "rgst", "rkst", "ntst", "mbt", "ngst", "sch", "rgt", "nc", "nct", "mds", "tch", "zz"],
+    "letter_runs": {**dict.fromkeys(("AAW", "AEK", "AEX", "AOW", "BLEU", "CAO", "CEO", "CIA", "COC", "DAC", "EEG", "EHBO",
+                                     "IAU", "ICAO", "ICT", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "TIA", "URL", "VAE",
+                                     "VOF", "WAO", "WHO"), "letters"),
+                    **dict.fromkeys(("FAQ", "MEVR", "OK", "SERV", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII",
                                      "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"), "word")},
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW"],
