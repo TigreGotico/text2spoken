@@ -1,12 +1,22 @@
 # Changelog
 
+## [0.0.2a333](https://github.com/TigreGotico/text2spoken/tree/0.0.2a333) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a332...0.0.2a333)
+
+**Merged pull requests:**
+
+- ci: run the release of each merge [\#1209](https://github.com/TigreGotico/text2spoken/pull/1209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(mwl\): read the quarter past the hour \(:15\) as hour i quinze [\#1201](https://github.com/TigreGotico/text2spoken/pull/1201) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test\(sk\): read Slovak decimals, ordinals and date words [\#1150](https://github.com/TigreGotico/text2spoken/pull/1150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs\(nl\): the rules and their sources move to the language page [\#1124](https://github.com/TigreGotico/text2spoken/pull/1124) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a332](https://github.com/TigreGotico/text2spoken/tree/0.0.2a332) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a331...0.0.2a332)
 
 **Merged pull requests:**
 
-- test\(sk\): read Slovak decimals, ordinals and date words [\#1150](https://github.com/TigreGotico/text2spoken/pull/1150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): read a bare range of two whole numbers [\#1145](https://github.com/TigreGotico/text2spoken/pull/1145) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs\(el\): the rules and their sources move to the language page [\#1125](https://github.com/TigreGotico/text2spoken/pull/1125) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
@@ -383,10 +393,6 @@
 ## [0.0.2a284](https://github.com/TigreGotico/text2spoken/tree/0.0.2a284) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a283...0.0.2a284)
-
-**Merged pull requests:**
-
-- refactor: catch numtag errors by class [\#1091](https://github.com/TigreGotico/text2spoken/pull/1091) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a283](https://github.com/TigreGotico/text2spoken/tree/0.0.2a283) (2026-12-05)
 
