@@ -53,4 +53,4 @@ The [docs index](docs/index.md) lists every page in reading order. A contributor
 
 ## Licence
 
-Apache-2.0, in [LICENSE](LICENSE). The CLDR data in `text2spoken/data/cldr/` ships under the [Unicode License v3](text2spoken/data/cldr/LICENSE).
+The code is Apache-2.0, in [LICENSE](LICENSE). The CLDR data in `text2spoken/data/cldr/` ships under the [Unicode License v3](text2spoken/data/cldr/LICENSE). The Wiktionary tables in `text2spoken/data/wiktionary/` ship under CC BY-SA 4.0; [their LICENSE file](text2spoken/data/wiktionary/LICENSE) gives the source and the attribution of each table. The package licence is `Apache-2.0 AND CC-BY-SA-4.0 AND Unicode-3.0`, and `tests/test_wheel_licences.py` checks that it lists the licence that each LICENSE file under `text2spoken/data/` names.
