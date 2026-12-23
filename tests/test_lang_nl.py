@@ -54,7 +54,7 @@ def test_each_letter_reads_by_its_name(letter, name):
     ("de cao", "de cee aa oo"),
     ("de CAO", "de cee aa oo"),
     ("de VOF", "de vee oo ef"),
-    ("DE TREIN VAN DE NS RIJDT NIET", "de TREIN VAN de en es RIJDT NIET"),
+    ("DE TREIN VAN DE NS RIJDT NIET", "DE TREIN VAN DE NS RIJDT NIET"),
     ("HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT", "HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT"),
     ("WORDT VRIENDSCHAP FANTASTISCH", "WORDT VRIENDSCHAP FANTASTISCH"),
     ("OK", "OK"),
@@ -82,8 +82,8 @@ def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
     SERV as a letterwoord. Taaladvies.net gives vof as an initialism. A heading of ordinary words stays as
     written, and Dutch ⟨ij⟩ is one vowel. Taaladvies.net gives "oké" for OK, which the form cannot write.
     Wiktionary and Team Taaladvies give EHBO, ICT, AOW, URL, ISS and NAP letter by letter. An address stays as
-    written. Design 4.6: with a spelled run in a clause in capitals, a short word of the clause is written in
-    lower case."""
+    written. A sentence in capitals
+    spells only a listed initialism."""
     assert normalize(text, "nl-NL", LETTERS) == expected
 
 
@@ -105,7 +105,9 @@ def test_words_headings_addresses_and_numerals_stay_as_written(text):
 
 
 @pytest.mark.parametrize(("text", "expected"), [
-    ("Ik zag de AF.", "Ik zag de aa ef."),
+    ("Dat IS mooi.", "Dat ie es mooi."),
+    ("STUUR DE BTW PDF NAAR KLM", "STUUR DE bee tee wee pee dee ef NAAR klm"),
+    ("DE NOS MELDT HET.", "DE en oo es MELDT HET."),
     ("SOS", "es oo es"),
     ("De AED, de SUV en de UWV.", "De aa ee dee, de es uu vee en de uu wee vee."),
     ("De IMF, de WOZ en de OVSE.", "De ie em ef, de wee oo zet en de oo vee es ee."),
@@ -117,3 +119,26 @@ def test_initialisms_read_letter_by_letter(text, expected):
     """Wiktionary: SOS /ˌɛsoˈɛs/, aed /ˌaʔeˈde/, WOZ-waarde /ˌweʔoˈzɛtwardə/, UWV /yweˈve/, OVSE /ˌoveʔɛsˈe/, IMF
     "initiaalwoord". Team Taaladvies, "Spelling van initiaalwoorden", lists SUV."""
     assert normalize(text, "nl-NL", LETTERS) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "JA, DAT KAN", 'Hij riep: "JA!"', "ZO'N DAG", "Ik wil DE beste zijn.", "Dat is ZO mooi.", "Jan DE BOER",
+    "HÉ, JA!", "Ik zag de AF.", "1E 2E 2DE 19E 20STE", "Op de 1E dag", "DR. MR. DHR. NR. ST. BLZ. ENZ.",
+    "MR. de Vries", "ERWT BURCHT INFARCT SFINX", "Zie de ERWT, de BURCHT en de SFINX.", "/home/BTW/pdf",
+    "Open ./NOS/CV nu", "DE TREIN VAN DE NS RIJDT NIET", "BRR! HET IS KOUD!", "OW! MIJN VOET!", "Hm, PFF.",
+])
+def test_capital_words_ordinals_abbreviations_and_paths_stay_as_written(text):
+    """A sentence in capitals spells only a listed initialism. Wiktionary gives the two-letter words as Dutch words.
+    Onze Taal, "d, t of dt", gives the stem plus t of a verb, a cluster that closes a syllable."""
+    assert normalize(text, "nl-NL", LETTERS) == text
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("NU: 50% KORTING", "NU: vijftig procent KORTING"),
+    ("ZO'N 20 MENSEN", "ZO'N twintig MENSEN"),
+    ("Mevr. DE VRIES", "Mevrouw DE VRIES"),
+])
+def test_a_capital_word_stays_next_to_another_form_on_both_passes(text, expected):
+    """Design 17.7: a second pass changes nothing."""
+    assert normalize(text, "nl-NL", LETTERS) == expected
+    assert normalize(expected, "nl-NL", LETTERS) == expected

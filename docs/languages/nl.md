@@ -74,6 +74,10 @@ No source gives a table of Dutch syllable onsets and codas in spelling, so this 
 
 The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety.
 
+A sentence of two words or more with no lowercase letter is in capitals. There only a listed initialism reads letter by letter: a run of `letter_initialisms`, or a run that `letter_runs` gives as letters. When such a run reads, each other run that would read letter by letter is written in lowercase, so that a second pass keeps it. A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
+
+A capital ordinal, as `1E`, `2DE` or `20STE`, stays as written. A capital abbreviation with its full stop, as `DR.`, `MR.`, `NR.`, `ST.`, `BLZ.` or `ENZ.`, stays as written. A path that starts with `/`, `./`, `../` or `~/` stays as written.
+
 The lowercase initialisms are adsl, btw, cao, cc, cd, cfk, cv, dvd, gps, gsm, hbo, html, http, ict, isdn, mbo, nv, pc, pdf, pvc, sms, tbc, tv, usb, vof, vwo, vzw, wc and zzp. A run or a word in an address, as `site.nl/pc`, `info@NOS.nl` or `rapport.PDF`, stays as written. The section [Rules and sources](#capital-letters) gives the source of each name and list.
 
 The say-as `characters` uses the same names, also with the form off. It reads `ZOË` as "zet oo ee trema". A letter with no Dutch name stays as written, alone. A decomposed letter reads as its composed form.
@@ -89,6 +93,8 @@ Limits of the form:
 | `De API en de USD.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
 | `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
+| `DAT DOET JOHN MET SVEN.` | `nl-NL` | stays as written | A sentence in capitals spells only a listed initialism. |
+| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa en. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
 
 ## Varieties
@@ -197,7 +203,7 @@ A run of digits with phone evidence reads digit by digit, as in es and de: no so
 
 A letter with a mark reads as its letter name and then the name of the mark: "accent aigu", "accent grave", "accent circonflexe", "trema", "cedille" and "tilde", each a Dutch word of the Wiktionary. No source gives this order for a spelled letter, so it is the choice of this library.
 
-A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO, UNICEF and the words of a heading in capitals do. No source gives these tables in Dutch spelling, so the library chooses them. The onsets start from the clusters of Wikipedia, "Dutch phonology", Phonotactics, a secondary source. The other onsets, the codas and the vowels are the choice of the library, so that Dutch words and common loanwords read as words. A vowel with an accent counts as a vowel. A change of a table needs a check that ordinary words in capitals stay words and that initialisms stay spelled.
+A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO, UNICEF and the words of a heading in capitals do. No source gives these tables in Dutch spelling, so the library chooses them. The onsets start from the clusters of Wikipedia, "Dutch phonology", Phonotactics, a secondary source. The other onsets, the codas and the vowels are the choice of the library, so that Dutch words and common loanwords read as words. A vowel with an accent counts as a vowel. A coda can also end in the t of a verb form, as in "burcht": Onze Taal, "d, t of dt", gives the stem plus t. A change of a table needs a check that ordinary words in capitals stay words and that initialisms stay spelled.
 
 `letter_runs` holds the runs that the syllables read wrong:
 
@@ -209,9 +215,12 @@ A run of three letters or more that splits into Dutch syllables reads as a word,
 - IJ is a word: Wiktionary gives /ɛi/. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon woord uitgesproken".
 - OK stays as written: Taaladvies.net, "okay / OK / O.K. / o.k. / okee / oké", gives "Correct zijn oké en OK", Wiktionary gives /oˈke/, and the tables cannot write "oké". MEVR stays as written too, because it is the abbreviation "mevr.".
 - HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ and DÚ stay words: each is a Dutch word with an accent.
+- BRR, GRR, HM, MM, PFF, PST and SST stay words: the Dutch Wiktionary gives each as an exclamation. HMM, OW, PSST, SSST and TSS stay words too. No source was found for these five, so they are the choice of this library.
 - A Roman numeral from II to XXXIX stays as written. Taaladvies.net, "Romeinse cijfers: gebruik en notatie (algemeen)", gives "Met Leopold I bijvoorbeeld wordt Leopold de Eerste bedoeld, met Lodewijk XIV Lodewijk de Veertiende", and the file reads no Roman numeral. The limit at XXXIX is the choice of this library: a numeral with L, C, D or M reads as a run, because CD, CV and MC are initialisms.
 
-`letter_words` holds the words of one or two syllables that a heading in capitals keeps, as NA, GA, AL and AF, each a word of the Dutch Wiktionary. The list is the choice of this library.
+`letter_words` holds the words of two letters that a heading in capitals keeps, as NA, GA, AL and AF, each a word of the Dutch Wiktionary. The list is the choice of this library.
+
+`letter_runs` also gives some of these words as words in any text: AF, AH, AL, DE, EN, ER, GA, HA, HO, IK, IN, JA, JE, NA, NU, OF, OH, OP, TE, UW, WE, ZE and ZO. The library takes none of them as an initialism. IS is not among them, because Wiktionary gives IS as "Islamitische Staat", and ME and OM are not, because Wiktionary gives them as "mobiele eenheid" and as the public prosecutor. The list is the choice of this library.
 
 `letter_initialisms` holds the initialisms that Dutch writes in lowercase and says letter by letter: Onze Taal, "Spelling geregeld" ("cao, cd, cfk, mbo, pc, sms, tv, vwo, zzp", "cv, gsm, html, ict, pvc, tbc", hbo and wc in "hbo’s" and "wc’s"), Taaladvies.net (pdf, cc, nv, bv, vof, vzw, adsl, isdn, http), Team Taaladvies (btw) and Wiktionary (dvd, gps, usb). "bv" is not in the list, because "bv." is also "bijvoorbeeld". A capital first letter is allowed only at the start of a sentence, so that a name, as `Cao`, stays a name.
 

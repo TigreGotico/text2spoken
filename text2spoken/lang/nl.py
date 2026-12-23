@@ -63,10 +63,12 @@ _CODAS = [*"bcdfghjklmnprstvwxz", "bb", "cc", "dd", "ff", "gg", "ll", "mm", "nn"
           "ds", "sd", "sk", "sp", "st", "wn", "cht", "sch", "tch", "nch", "rch", "nck", "nct", "mbt", "mpt", "ndt",
           "ngd", "ngt", "nkt", "rdt", "rft", "rgd", "rgt", "rkt", "rmd", "rmt", "rnt", "rpt", "rsd", "nsd", "lfd",
           "lgd", "lgt", "lft", "ldt", "lmd", "lmt", "lpt", "rfd", "mst", "kst", "lst", "fst", "nst", "rst", "tst", "ckt",
-          "lkt", "ncht", "sht", "xt"]
-LETTER_CODAS = sorted({*_CODAS, *(coda + end for coda in _CODAS for end in ("s", "st") if not coda.endswith("s"))})
-"""The syllable codas of the `LETTERS` form: those of `_CODAS`, and each of them with the s or the st that a Dutch
-word adds, as in `werelds` and `vondst`."""
+          "lkt", "ncht", "sht", "xt", "lx", "nx", "rx"]
+LETTER_CODAS = sorted({*_CODAS,
+                       *(coda + "t" for coda in _CODAS if coda[-1] not in "dt"),
+                       *(coda + end for coda in _CODAS for end in ("s", "st") if coda[-1] != "s")})
+"""The syllable codas of the `LETTERS` form: those of `_CODAS`, each with the t of a verb form, as in `burcht`, and
+each with the s or the st that a word adds, as in `werelds` and `vondst`."""
 
 _LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
     "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
@@ -131,7 +133,11 @@ DATA = freeze({
                                      "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
                                      "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
                     **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
-                                     "DÉ", "DÚ", *_ROMAN), "word")},
+                                     "DÉ", "DÚ", *_ROMAN), "word"),
+                    **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
+                                     "NA", "NU", "OF", "OH", "OP", "TE", "UW", "WE", "ZE", "ZO"), "word"),
+                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SSST", "SST", "TSS"),
+                                    "word")},
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
                      "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
@@ -406,19 +412,61 @@ class Year:
                            recognizer=self.name)
 
 
-ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]")
+ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[.~]{0,2}/[A-Za-z0-9]")
 """A stretch with no space that holds an address mark, as `site.nl/pc`."""
 
 
 @dataclass(frozen=True)
 class DutchLetters(Letters):
-    """The runs of capital letters, but not a run in an address, as `info@NOS.nl` or `rapport.PDF`."""
+    """The runs of capital letters. A run stays as written in an address or a path, as `info@NOS.nl`, as a capital
+    ordinal, as `2DE`, and as a capital abbreviation, as `DR.`. In a sentence in capitals only a listed initialism
+    reads letter by letter."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
         addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
+        abbreviated = _abbreviated(data)
+        listed = {word.upper() for word in data["letter_initialisms"]}
+        listed.update(run for run, read in data["letter_runs"].items() if read == "letters")
+        shouted = [(start, end, any(word in listed for word in re.findall("[A-Z]+", text[start:end])))
+                   for start, end in _shouted_sentences(text, abbreviated)]
         for span in super().find(text, tokens, request):
-            if not any(start <= span.start < end for start, end in addresses):
-                yield span
+            if any(start <= span.start < end for start, end in addresses):
+                continue
+            run = text[span.start:span.end]
+            sentence = next((entry for entry in shouted if entry[0] <= span.start < entry[1]), None)
+            kept = re.fullmatch("[0-9]+(?:E|DE|STE)", run) is not None \
+                or (text.startswith(".", span.end) and run.lower() + "." in abbreviated)
+            if sentence is not None:
+                spelled = span.fields["reading"] == "letters" and run not in listed
+                kept = kept or (spelled and not sentence[2])
+                reading = "lower" if spelled and sentence[2] else span.fields["reading"]
+                span = replace(span, fields=FrozenMap({**span.fields, "reading": reading, "clause": ()}),
+                               keep=span.keep and reading != "lower")
+            if kept:
+                span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
+            yield span
+
+
+def _abbreviated(data) -> frozenset[str]:
+    """The abbreviations with a full stop, in lowercase: those of the file, and `st.`."""
+    keys = (*data["titles"], *data["abbreviations"], *data["number_abbreviations"], *data["leads"], "st.")
+    return frozenset(key.strip().lower() for key in keys)
+
+
+def _shouted_sentences(text: str, abbreviated: frozenset[str]) -> Iterator[tuple[int, int]]:
+    """The start and the end of each sentence of two words or more with no lowercase letter. A sentence ends at a
+    line break, or at `.`, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation."""
+    start = 0
+    for stop in (*re.finditer("\n|[.!?…]+[\"'»”’)]*(?=[ \t\r\n])", text), None):
+        if stop is not None and stop.group() == ".":
+            if text[start:stop.end()].split()[-1].lower() in abbreviated:
+                continue
+        end = len(text) if stop is None else stop.end()
+        sentence = text[start:end]
+        if len(re.findall("[0-9]*[A-ZÀ-ÖØ-Þ][0-9A-ZÀ-ÖØ-Þ]*", sentence)) > 1 and sentence == sentence.upper():
+            yield start, end
+        start = end
 
 
 def _starts_sentence(text: str, start: int, data) -> bool:

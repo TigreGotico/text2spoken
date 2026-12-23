@@ -259,7 +259,7 @@ ENTRIES = {
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
         "time_words": "om", "time_vetoes": "per", "time_leads": "het is",
         "letter_names": "z", "letter_vowels": "ij", "letter_onsets": "vr", "letter_codas": "f", "letter_runs": "NOS",
-        "letter_words": "DE", "letter_initialisms": "btw",
+        "letter_words": "IS", "letter_initialisms": "btw",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
     },
     "ru": {
