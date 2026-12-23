@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.2a339](https://github.com/TigreGotico/text2spoken/tree/0.0.2a339) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a338...0.0.2a339)
+
+**Merged pull requests:**
+
+- fix\(bg\): read a Bulgarian decimal in the neuter and a count in the masculine [\#1207](https://github.com/TigreGotico/text2spoken/pull/1207) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a338](https://github.com/TigreGotico/text2spoken/tree/0.0.2a338) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a336...0.0.2a338)
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a337...0.0.2a338)
+
+## [0.0.2a337](https://github.com/TigreGotico/text2spoken/tree/0.0.2a337) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a336...0.0.2a337)
 
 **Merged pull requests:**
 
@@ -348,10 +360,6 @@
 ## [0.0.2a294](https://github.com/TigreGotico/text2spoken/tree/0.0.2a294) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a293...0.0.2a294)
-
-**Merged pull requests:**
-
-- docs: a design page that each design citation resolves to [\#1103](https://github.com/TigreGotico/text2spoken/pull/1103) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a293](https://github.com/TigreGotico/text2spoken/tree/0.0.2a293) (2026-12-06)
 
