@@ -89,9 +89,10 @@ def _integer(digits: str) -> int:
 class NumtagSpeller:
     """numtag.spell. A value that numtag refuses declines the span. `cases` names the cases that numtag inflects
     in the language; a speller with no cases passes no case. `plural` is the numtag gender of a plural number, for a
-    language whose plural has one form for all genders."""
+    language whose plural has one form for all genders. The key None of `gender_arg` is the gender of a number whose
+    features give none."""
 
-    def __init__(self, gender_arg: Mapping[GrammaticalGender, str], cases: tuple[str, ...] = (),
+    def __init__(self, gender_arg: Mapping[GrammaticalGender | None, str | None], cases: tuple[str, ...] = (),
                  plural: str | None = None):
         self.gender_arg = dict(gender_arg)
         self.cases = cases
@@ -194,6 +195,18 @@ def attributive_nouns(code: str) -> frozenset[str]:
         return frozenset()
     table = json.loads((files("text2spoken") / "data" / "attributive_nouns.json").read_text(encoding="utf-8"))
     return frozenset(table["nouns"].get(code, {"words": ()})["words"])
+
+
+COUNT_GENDER = {"bg": "masculine"}
+"""The numtag gender of a whole number whose noun gives no gender, for a language with no file. A Bulgarian number that
+counts no noun is neuter ("две", CLDR bg.xml `%spellout-numbering`, numtag#936), and a masculine noun such as "лев"
+takes "два": ИБЕ БАН, «Езикови справки», prints "триста и два лева". The masculine is named here, so the reading does
+not depend on the default of numtag."""
+
+
+DECIMAL_GENDER = {"bg": "neuter"}
+"""The numtag gender of a decimal, for a language with no file. The Bulgarian whole part counts the neuter "цяло":
+P. Kancheva, «Числително име», Medical University Sofia, 2016, prints "две цяло и триста шестдесет и пет"."""
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}

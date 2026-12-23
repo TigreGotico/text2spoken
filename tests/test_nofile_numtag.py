@@ -50,6 +50,48 @@ def test_a_language_with_no_file_reads_cardinals_through_numtag(lang, text, spok
     assert normalize(text, lang) == spoken
 
 
+BULGARIAN_COUNTS = [("1 лев", "един лев"), ("2 лева", "два лева"), ("21 лева", "двайсет и един лева"),
+                    ("302 лева", "триста и два лева"), ("-2 градуса", "минус два градуса")]
+"""ИБЕ БАН, https://ibl.bas.bg/ezikovispravki/vaprosi/chislitelni-imena-sheyset-i-shestdeset-7-klas-7-i-klas-vii-klas-39-oto-2014-a-5/2209:
+"осемдесет и една хиляди триста и два лева"; ИБЕ БАН, https://ibl.bas.bg/pishi_pravilno/ne-edna-i-dve-greshki/: "един
+стол", "два – за мъжки род: два телефона"."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), BULGARIAN_COUNTS)
+def test_a_bulgarian_count_is_masculine(text, spoken):
+    assert language_file("bg") is None
+    assert normalize(text, "bg-BG") == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken", "gender"), [("2 лева", "два лева", "masculine"),
+                                                       ("2,5 лева", "две цяло и пет лева", "neuter")])
+def test_a_bulgarian_number_asks_numtag_for_its_gender(text, spoken, gender, monkeypatch):
+    """The reading does not depend on the gender that numtag writes by default."""
+    normalize(text, "bg-BG")  # core_language spells the minus word with no gender, once in a process
+    genders = []
+
+    def spell(*args, **kwargs):
+        genders.append(kwargs["gender"])
+        return numtag_spell(*args, **kwargs)
+
+    numtag_spell = numtag.spell
+    monkeypatch.setattr(numtag, "spell", spell)
+    assert normalize(text, "bg-BG") == spoken
+    assert set(genders) == {gender}
+
+
+BULGARIAN_DECIMALS = [("1,5", "едно цяло и пет"), ("2,5", "две цяло и пет"), ("2,5 лева", "две цяло и пет лева"),
+                      ("-1,5", "минус едно цяло и пет")]
+"""P. Kancheva, «Числително име», Medical University Sofia, 2016,
+https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/7%20numerale.pdf:
+"1.25 - едно цяло и двадесет и пет", "2.365 - две цяло и триста шестдесет и пет"."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), BULGARIAN_DECIMALS)
+def test_the_whole_part_of_a_bulgarian_decimal_is_neuter(text, spoken):
+    assert normalize(text, "bg-BG") == spoken
+
+
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})
