@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
-from text2spoken.core.letters import speak_letters
+from text2spoken.core.letters import Letters, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words,
                                           digit_run_matches,
@@ -68,6 +68,18 @@ LETTER_CODAS = sorted({*_CODAS, *(coda + end for coda in _CODAS for end in ("s",
 """The syllable codas of the `LETTERS` form: those of `_CODAS`, and each of them with the s or the st that a Dutch
 word adds, as in `werelds` and `vondst`."""
 
+_LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
+    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+    "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
+_MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
+           ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
+           ("cedille", "cç"), ("tilde", "nñ"))
+"""Each mark and its letters, as pairs of the plain letter and the letter with the mark."""
+_ROMAN = [tens + unit for tens in ("", "X", "XX", "XXX")
+          for unit in ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX") if len(tens + unit) > 1]
+"""The Roman numerals from II to XXXIX. A numeral with L, C, D or M is left out, because `CD`, `CV` and `MC` are
+initialisms."""
+
 DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "min", "+": "plus"},
@@ -104,23 +116,25 @@ DATA = freeze({
     "phone_words": ["telefoon", "telefoonnummer", "tel", "gsm", "mobiel", "fax", "bel", "bellen", "opbellen",
                     "alarmnummer", "noodnummer"],
     "short_codes": ["101", "112"],
-    "letter_names": dict(zip("abcdefghijklmnopqrstuvwxyz", (
-        "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
-        "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet"))),
-    "letter_vowels": [*"aeiouyáàâäéèêëíîïóôöúûü", "ij", "uw", "ew", "ow", "aw"],
+    "letter_names": {**_LETTER_NAMES, **{marked: f"{_LETTER_NAMES[plain]} {mark}"
+                                         for mark, pairs in _MARKED for plain, marked in pairs.split()}},
+    "letter_vowels": [*"aeiouyáàâäéèêëíìîïóòôöúùûü", "ij", "uw", "ew", "ow", "aw"],
     "letter_onsets": [*"bcdfghjklmnprstvwz",
                       *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "ch", "chr",
                       "chl", "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr",
                       "spl", "str", "skr", "scr", "skl", "scl", "schr", "sh", "th", "thr", "ph", "qu", "ts", "tsj",
-                      "pf", "ps", "ks", "pt", "kw", "tw", "dw", "tj", "gh", "wh", "sf", "sj", "sw", "squ", "gw", "kh", "rh", "zj", "pj"],
+                      "pf", "ps", "ks", "pt", "kw", "tw", "dw", "tj", "gh", "wh", "sf", "sj", "sw", "squ", "gw", "kh", "rh", "zj", "pj", "ç", "ñ"],
     "letter_codas": LETTER_CODAS,
-    "letter_runs": {**dict.fromkeys(("AAW", "AEK", "AEX", "AOW", "BLEU", "CAO", "CEO", "CIA", "COC", "DAC", "EEG", "EHBO",
-                                     "IAU", "ICAO", "ICT", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "TIA", "URL", "VAE",
-                                     "VOF", "WAO", "WHO"), "letters"),
-                    **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII",
-                                     "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"), "word")},
+    "letter_runs": {**dict.fromkeys(("AAW", "ABS", "ADD", "AED", "AEK", "AEX", "AOV", "AOW", "AWW", "BLEU", "CAO",
+                                     "CEO", "CIA", "CIZ", "COC", "DAC", "ECS", "EEG", "EHBO", "IAU", "ICAO", "ICT",
+                                     "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
+                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
+                    **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
+                                     "DÉ", "DÚ", *_ROMAN), "word")},
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
-                     "ME", "UW"],
+                     "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
+                     "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
+                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES"],
     "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
                            "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
                            "vzw", "wc", "zzp"],
@@ -396,9 +410,32 @@ ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]")
 
 
 @dataclass(frozen=True)
+class DutchLetters(Letters):
+    """The runs of capital letters, but not a run in an address, as `info@NOS.nl` or `rapport.PDF`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
+        for span in super().find(text, tokens, request):
+            if not any(start <= span.start < end for start, end in addresses):
+                yield span
+
+
+def _starts_sentence(text: str, start: int, data) -> bool:
+    """Whether text[start:] begins a sentence: the start of the text or of a line, or after `.`, `!`, `?` or `…`
+    that no title or abbreviation holds."""
+    before = text[:start].rstrip(" \t\r\"'([«“‘")
+    if not before or before[-1] in "\n!?…":
+        return True
+    if before[-1] != ".":
+        return False
+    last = before.split()[-1]
+    return last in data["sentence_final"] or not (last in data["abbreviations"] or last in data["titles"])
+
+
+@dataclass(frozen=True)
 class LowercaseInitialisms:
-    """A word of `letter_initialisms`, as `btw` or `Tv`, read letter by letter with the `LETTERS` form. The word
-    touches no letter or digit, and stands in no address."""
+    """A word of `letter_initialisms` in lowercase, as `btw`, or with a capital at the start of a sentence, as `Tv`,
+    read letter by letter with the `LETTERS` form. The word touches no letter or digit, and stands in no address."""
     name: str = "lowercase_initialisms"
     form: Form = Form.LETTERS
 
@@ -409,7 +446,8 @@ class LowercaseInitialisms:
                 continue
             for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
                 word = match.group()
-                if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()):
+                if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)):
                     yield Span(*match.span(), Form.LETTERS,
                                FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
 
@@ -573,7 +611,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
                  SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits),
-                 Year(), Abbreviation(), SHARED["letters"], LowercaseInitialisms(),
+                 Year(), Abbreviation(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,

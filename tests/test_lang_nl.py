@@ -90,3 +90,30 @@ def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
 def test_the_default_params_keep_initialisms():
     text = "De btw, de tv en de NS."
     assert normalize(text, "nl-NL") == text
+
+
+@pytest.mark.parametrize("text", [
+    "NA DE OORLOG", "GA AL AF", "HA PA EN MA", "HÉ, kom.", "Aan het IJ.", "De IJ-tunnel.", "Mevrouw Cao belt.",
+    "info@NOS.nl", "Zie https://www.site.nl/PDF", "Open rapport.PDF", "Johannes XXIII",
+    "Zie hoofdstuk XXIV.", "OOGST KORPS SFEER SJAAL HOOGST", "VONDST TRIOMF ERWTEN WERELDS", "QUIZ CLUBS SNACKS FILMS",
+    "CURAÇAO, ESPAÑA en FRANÇOIS",
+])
+def test_words_headings_addresses_and_numerals_stay_as_written(text):
+    """Wiktionary gives IJ /ɛi/. Taaladvies.net, "Romeinse cijfers", reads a numeral after a name as an ordinal, which
+    the file cannot write."""
+    assert normalize(text, "nl-NL", LETTERS) == text
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Ik zag de AF.", "Ik zag de aa ef."),
+    ("SOS", "es oo es"),
+    ("De AED, de SUV en de UWV.", "De aa ee dee, de es uu vee en de uu wee vee."),
+    ("De IMF, de WOZ en de OVSE.", "De ie em ef, de wee oo zet en de oo vee es ee."),
+    ("Tv kijken. Cd kopen!\nDvd erbij.", "tee vee kijken. cee dee kopen!\ndee vee dee erbij."),
+    ("CD, CV, MC en XL", "cee dee, cee vee, em cee en iks el"),
+    ("Dr. Cao belt.", "Doctor Cao belt."),
+])
+def test_initialisms_read_letter_by_letter(text, expected):
+    """Wiktionary: SOS /ˌɛsoˈɛs/, aed /ˌaʔeˈde/, WOZ-waarde /ˌweʔoˈzɛtwardə/, UWV /yweˈve/, OVSE /ˌoveʔɛsˈe/, IMF
+    "initiaalwoord". Team Taaladvies, "Spelling van initiaalwoorden", lists SUV."""
+    assert normalize(text, "nl-NL", LETTERS) == expected

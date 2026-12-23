@@ -346,6 +346,17 @@ def test_dutch_characters_read_the_letter_names_of_the_file():
     assert say("XK7", "nl-NL", "spell-out", NormalizationParams(strict=True)) == "iks kaa zeven"
 
 
+@pytest.mark.parametrize("params", [None, NormalizationParams(strict=True)])
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("ZOË", "zet oo ee trema"), ("CAFÉ", "cee aa ef ee accent aigu"),
+    ("Façade", "ef aa cee cedille aa dee ee"),
+])
+def test_dutch_characters_read_a_letter_with_a_mark(text, spoken, params):
+    """Wiktionary nl: "trema", "cedille" and "accent aigu" name the marks. The file joins the letter name and the
+    mark name."""
+    assert say(text, "nl-NL", "characters", *([params] if params else [])) == spoken
+
+
 @pytest.mark.parametrize("text,spoken", [
     ("TC", "ti ci"), ("RM", "erre emme"), ("SMS", "esse emme esse"), ("CGIL", "ci gi i elle"), ("B12", "bi uno due"),
 ])
