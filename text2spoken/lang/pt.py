@@ -36,8 +36,8 @@ from text2spoken.core.recognizers import Cardinal as CoreCardinal
 from text2spoken.core.recognizers import Decimal as CoreDecimal
 from text2spoken.core.recognizers import Measure as CoreMeasure
 from text2spoken.core.recognizers import Money as CoreMoney
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words, digit_run_matches,
-                                          numbers_in, signed, speak_decimal, speak_expression,
+from text2spoken.core.recognizers import (GAPS, PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words,
+                                          digit_run_matches, numbers_in, signed, speak_decimal, speak_expression,
                                           speak_lexicon, speak_percent, speak_telephone)
 from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.spans import (Features, Span, SpanContext, Word, clause_breaks, clause_window,
@@ -271,6 +271,8 @@ VARIETIES = (
 
 _SCALE_WORD = re.compile("[a-z]+(?:ão|ões)")
 _INITIAL = re.compile("[A-ZÀ-Ý]\\.")
+_READS_IN_ONE = re.compile("(?:1|[XLC]I)$")
+"""A number whose reading can end in `um` or `uma`, which is an article of `title_determiners` on a second pass."""
 
 
 def at_variety(request: Request) -> Request:
@@ -1546,8 +1548,8 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     """Whether `before` ends in the name of a product or a standard and spaces, as `iOS ` and `Windows `, and `rest`,
     the text after the number, starts with a space, a mark of a clause or the end, but no dash between spaces and no
     full stop before a lowercase word, which a section number takes, as `Cidade 2.1 - Atração`. A name has a capital
-    and a lowercase letter. It opens no sentence, is no month and no book of `bible_books`, and has no bracket before it, which a
-    chapter and a verse take, as `(Rm 13.8)`."""
+    and a lowercase letter. It opens no sentence, is no month, no book of `bible_books` and no numeral
+    of `NUMERAL_NAMES`, and has no bracket before it, which a chapter and a verse take, as `(Rm 13.8)`."""
     match = re.search("(?<![\\w.])\\w[\\w-]*[^\\S\\n]+$", before)
     if match is None or not re.match("$|[\\s,;:!?)]|[.](?![0-9])", rest) \
             or re.match("[.]\\s+[a-zà-ý]|\\s+[-–]\\s", rest):
@@ -1556,7 +1558,7 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     lower = word.lower()
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
-                                               *KNOWN_WORDS) \
+                                               *KNOWN_WORDS, *NUMERAL_NAMES) \
         and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
 
@@ -1564,6 +1566,15 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
 KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
                          "sábado", "domingo"})
 """The word check of the language, in lower case (module docstring)."""
+
+NUMERAL_NAMES = frozenset({
+    "primeiro", "segundo", "terceiro", "quarto", "quinto", "sexto", "sétimo", "oitavo", "nono", "décimo",
+    "primeira", "segunda", "terceira", "quarta", "quinta", "sexta", "sétima", "oitava", "nona", "décima",
+    "onze", "doze", "treze", "catorze", "quatorze", "quinze", "dezasseis", "dezesseis", "dezassete", "dezessete",
+    "dezoito", "dezanove", "dezenove", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta",
+    "noventa", "cem"})
+"""The words that a Roman numeral up to C reads as after a name. They name no product, so the number after one is no
+version, as in `Rua XIV 6.0`, before and after the numeral reads."""
 
 
 def _known_word(word: str, request: Request) -> bool:
@@ -1923,12 +1934,20 @@ class Abbreviation(CoreAbbreviation):
     in lowercase, as in `dr. Silva`. A title whose full stop ends the text also ends the sentence, so it keeps the
     full stop as the trail of the span: `Falei com a sra.` reads "Falei com a senhora." (Dicio, "Quando usar ponto
     final": "Quando o período termina com uma abreviatura, o ponto acumula duas funções: indicá-la e finalizar a
-    frase"). A line break is no end of the text, because the name can follow on the next line."""
+    frase"). A line break is no end of the text, because the name can follow on the next line. `R.` stays before the
+    initial of a name, as in `Local: R. A. Silva`, but `D.`, `N.º` and `V. Exa.` are no initial where they read, as
+    in `Morada: R. D. Pedro V`. `S.A.` reads in lowercase, so `R.` stays before it as before an initial."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         titles = {*data["titles"], *data["abbreviations_any_case"], *(k for k in data["address_forms"] if k[-1] == ".")}
-        for span in super().find(text, tokens, request):
+        spans = list(super().find(text, tokens, request))
+        read = {span.start for span in spans if span.fields["key"] not in data["abbreviations"]}
+        for span in spans:
+            if span.fields["key"] == "R.":
+                following = len(text) - len(text[span.end:].lstrip())
+                if _INITIAL.match(text, following) and following not in read:
+                    continue
             if span.fields["key"] in titles and not text[span.end:].strip():
                 span = replace(span, trail=".")
             if span.fields["key"] in data["honorific_before_name"]:
@@ -1942,26 +1961,32 @@ class Abbreviation(CoreAbbreviation):
         """`Apto.` before a word that labels no flat is the adjective, as in `Resultado: Apto. Parabéns!`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
-        vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`
-        and before no initial: it is otherwise the initial of a name or the abbreviation of `resposta`, and a
-        person's initial can follow `na`, `à` or `pela`. `vs.` stays before a digit. A title of
-        `title_determiners` after an article that agrees with it reads before any text, as in `os Srs. deputados`
-        and `o Sr. 4`: the first pass can turn what follows into a lowercase word, so what follows must not
-        decide. A second full stop, as in `o Sr...`, keeps the title as written."""
+        vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`:
+        it is otherwise the initial of a name or the abbreviation of `resposta`, and a person's initial can follow
+        `na`, `à` or `pela`. `vs.` stays before a digit. A title of `title_determiners` after an article that agrees
+        with it reads before any text, as in `os Srs. deputados` and `o Sr. 4`: the first pass can turn what follows
+        into a lowercase word, so what follows must not decide. A number that ends in 1 reads as `um` or `uma`, so a
+        singular title reads after it too, as in `Veio 1 Sr. idoso`. `V. Exa.` stays after a fraction and one
+        space, as in `1/2 V. Exa.`, because the fraction stays before the unit symbol `V`. A second full stop, as in
+        `o Sr...`, keeps the title as written."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
             return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+        if table == "address_forms":
+            return text.startswith("V.", position) and head[-1:] in GAPS \
+                and re.search("(?<![0-9/])[0-9]+/[0-9]+\\Z", head[max(0, position - 32):-1]) is not None
         if table == "capital_abbreviations":
             if not text.startswith("R.", position):
                 return text[position + len("vs."):].lstrip()[:1].isdigit()
-            return (
-                not words or words[-1].lower() not in data["road_leads"]
-                or _INITIAL.match(text[position + 2:].lstrip()) is not None)
+            return not words or words[-1].lower() not in data["road_leads"]
         if table == "title_determiners":
             key = max((k for k in data[table] if text.startswith(k, position)), key=len)
-            return text.startswith("..", position + len(key) - 1) \
-                or not words or words[-1].lstrip("(«\"“").lower() not in data[table][key]
+            if not words or text.startswith("..", position + len(key) - 1):
+                return True
+            articles = data[table][key]
+            return words[-1].lstrip("(«\"“").lower() not in articles \
+                and not (_READS_IN_ONE.search(words[-1]) and not {"um", "uma"}.isdisjoint(articles))
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)

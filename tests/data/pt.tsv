@@ -1597,3 +1597,15 @@ pt-2718	pt-PT	roman	Agradeço a V. Exa. II.	Agradeço a Vossa Excelência II.	po
 pt-2719	pt-BR	roman	Agradeço a V. Exa. II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
 pt-2720	pt-PT	roman	Agradeço a Vossa Excelência II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
 pt-2721	pt-BR	roman	Agradeço a Vossa Excelência II.	Agradeço a Vossa Excelência II.	policy: a form of address is no name of a sovereign or a series, so a Roman numeral after it stays as written	unchecked
+pt-2722	pt-PT	abbreviation	Morada: R. D. Pedro V, 10	Morada: Rua Dom Pedro Quinto, dez	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Priberam, "D.": "Abreviatura de dom e de dona", so D. is no initial	unchecked
+pt-2723	pt-BR	abbreviation	Morada: R. D. Pedro V, 10	Morada: Rua Dom Pedro Quinto, dez	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Priberam, "D.": "Abreviatura de dom e de dona", so D. is no initial	unchecked
+pt-2724	pt-PT	abbreviation	Morada: R. D. João II	Morada: Rua Dom João Segundo	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Priberam, "D.": "Abreviatura de dom e de dona", so D. is no initial	unchecked
+pt-2725	pt-BR	abbreviation	Morada: R. D. João II	Morada: Rua Dom João Segundo	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Priberam, "D.": "Abreviatura de dom e de dona", so D. is no initial	unchecked
+pt-2726	pt-PT	abbreviation	Sede: R. D.ª Maria	Sede: Rua Dona Maria	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Dicio, "Abreviaturas: lista de abreviações": "dona - D., d., D.ª ou Da.", so D.ª is no initial	unchecked
+pt-2727	pt-BR	abbreviation	Sede: R. D.ª Maria	Sede: Rua Dona Maria	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; Dicio, "Abreviaturas: lista de abreviações": "dona - D., d., D.ª ou Da.", so D.ª is no initial	unchecked
+pt-2728	pt-PT	abbreviation	Morada: R. N.º 5	Morada: Rua Número cinco	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; N.º is the abbreviation of número, so N. is no initial	unchecked
+pt-2729	pt-BR	abbreviation	Morada: R. N.º 5	Morada: Rua Número cinco	Priberam, «R.»: «1. Abreviatura de rua.»; an address label; N.º is the abbreviation of número, so N. is no initial	unchecked
+pt-2730	pt-PT	abbreviation	Veio 1 Sr. idoso.	Veio um Senhor idoso.	Priberam, "Sr.": "Abreviatura de senhor"; the number 1 reads as um, which agrees with the title	unchecked
+pt-2731	pt-BR	abbreviation	Veio 1 Sr. idoso.	Veio um Senhor idoso.	Priberam, "Sr.": "Abreviatura de senhor"; the number 1 reads as um, which agrees with the title	unchecked
+pt-2732	pt-PT	abbreviation	Veio 1 Sra. idosa.	Veio uma Senhora idosa.	Priberam, "Sr.ª": "Abreviatura de senhora"; the number 1 reads as uma, which agrees with the title	unchecked
+pt-2733	pt-BR	abbreviation	Veio 1 Sra. idosa.	Veio uma Senhora idosa.	Priberam, "Sr.ª": "Abreviatura de senhora"; the number 1 reads as uma, which agrees with the title	unchecked

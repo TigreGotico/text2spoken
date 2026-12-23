@@ -313,9 +313,10 @@ _ABBREVIATIONS = sorted({key for table in ("titles", "title_determiners", "addre
 def test_an_abbreviation_reads_the_same_on_a_second_pass(key, tag):
     """The first pass can write a number word or a symbol name after an abbreviation, so what follows the key must
     not decide a different reading of it on the second pass."""
-    leads = ("", "o ", "a ", "os ", "as ", "Morada: ", "Moro em ")
+    leads = ("", "o ", "a ", "os ", "as ", "Morada: ", "Moro em ", "Veio 1 ", "Chegou às 21 ", "Século XXI ", "1/2 ")
     follows = ("4", "4CIA", "-5", "%", "(4)", "quatro", "Silva", "deputado", "", "3.5", "II", "XV de Novembro",
-               "XXI", "Android 6.0")
+               "XXI", "Android 6.0", "D. João II", "D. Pedro V, 10", "D.ª Maria", "N.º 5", "N.os 4 e 5", "V. Exa.",
+               "XIV 6.0", "V. Exa. Senhor Presidente", "S. Ex.ª o Ministro", "S.A. Costa", "A. Silva", "D. A. Silva")
     for text in (f"{lead}{key} {follow}".rstrip() for lead in leads for follow in follows):
         once = normalize(text, tag)
         assert normalize(once, tag) == once, text
