@@ -77,6 +77,19 @@ def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
     assert set(genders) == {"masculine"}
 
 
+BULGARIAN_DECIMALS = [("1,5", "едно цяло и пет"), ("2,5", "две цяло и пет"), ("2,5 лева", "две цяло и пет лева"),
+                      ("-1,5", "минус едно цяло и пет")]
+"""P. Kancheva, «Числително име», Medical University Sofia, 2016,
+https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/7%20numerale.pdf: "1.25 - едно цяло и двадесет и пет",
+"2.365 - две цяло и триста шестдесет и пет"."""
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="text2spoken#1221")
+@pytest.mark.parametrize(("text", "spoken"), BULGARIAN_DECIMALS)
+def test_the_whole_part_of_a_bulgarian_decimal_is_neuter(text, spoken):
+    assert normalize(text, "bg-BG") == spoken
+
+
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
     codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
                     if language_file(code.split("-")[0]) is None})
