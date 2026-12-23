@@ -1,7 +1,8 @@
 """The licence metadata of the built wheel lists every licence that a data folder in the wheel names.
 
 The test builds the wheel from a copy of the source tree. Each LICENSE file under text2spoken/data/ names the licence
-of its folder. The License-Expression of the wheel must list that licence, and License-File must list that file.
+of its folder. The wheel must hold that file, License-Expression must list that licence, and License-File must list that
+file.
 A data folder that holds a file of more than 200 kB must have a LICENSE file.
 """
 import re
@@ -18,19 +19,25 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = "text2spoken/data/"
 LARGE = 200_000
 # The text by which a licence file names a licence, and the SPDX identifier of that licence. CC BY-SA must not
-# also match CC BY, so the CC BY pattern refuses a following "-SA" or "-NC".
+# also match CC BY, so the CC BY pattern refuses a following "-SA" or "-NC". A licence that no shipped data uses has a
+# pattern too, because a file that names a known licence for one table can name another licence for the next table.
 LICENCE_NAMES = {
     r"Apache License,? (Version )?2\.0|\bApache-2\.0\b": "Apache-2.0",
     r"\bMIT License\b": "MIT",
     r"UNICODE LICENSE V3|\bUnicode-3\.0\b": "Unicode-3.0",
     r"\bCC BY-SA 4\.0\b|\bCC-BY-SA-4\.0\b|Attribution-ShareAlike 4\.0": "CC-BY-SA-4.0",
     r"\bCC[ -]BY(?![ -](SA|NC|ND))[ -]4\.0\b|Attribution 4\.0 International": "CC-BY-4.0",
+    r"\bCC[ -]BY-SA[ -][123]\.\d|Attribution-Share ?Alike [123]\.\d": "LicenseRef-CC-BY-SA-before-4.0",
+    r"\bCC[ -]BY[ -][123]\.\d|\bAttribution [123]\.\d": "LicenseRef-CC-BY-before-4.0",
     r"\bCC[ -]BY-NC\b|NonCommercial": "LicenseRef-NonCommercial",
+    r"\bCC[ -]BY-(NC-)?ND\b|NoDeriv": "LicenseRef-NoDerivatives",
+    r"\bODbL\b|Open Database License": "ODbL-1.0",
     r"GNU (Lesser |Affero |Library )?General Public License|\b[AL]?GPL\b": "LicenseRef-GPL-family",
 }
 
 
 def licences_named(text):
+    text = " ".join(text.split())
     return {spdx for pattern, spdx in LICENCE_NAMES.items() if re.search(pattern, text, re.IGNORECASE)}
 
 
@@ -69,13 +76,31 @@ def test_the_patterns_tell_the_licences_apart():
         == {"CC-BY-SA-4.0"}
     assert licences_named("under the CC BY 4.0 licence") == {"CC-BY-4.0"}
     assert licences_named("UNICODE LICENSE V3") == {"Unicode-3.0"}
+    assert licences_named("under CC BY-NC-ND 4.0") == {"LicenseRef-NonCommercial", "LicenseRef-NoDerivatives"}
     assert expression_ids("Apache-2.0 AND CC-BY-SA-4.0 AND Unicode-3.0") \
         == {"Apache-2.0", "CC-BY-SA-4.0", "Unicode-3.0"}
 
 
-def test_the_wheel_has_data_licence_files(wheel):
-    assert f"{DATA}wiktionary/LICENSE" in _data_licences(wheel)
-    assert f"{DATA}cldr/LICENSE" in _data_licences(wheel)
+@pytest.mark.parametrize("second, spdx", [
+    ("CC BY-SA 3.0", "LicenseRef-CC-BY-SA-before-4.0"),
+    ("CC-BY-SA-2.5", "LicenseRef-CC-BY-SA-before-4.0"),
+    ("Creative Commons Attribution-ShareAlike 3.0 Unported", "LicenseRef-CC-BY-SA-before-4.0"),
+    ("CC BY 3.0", "LicenseRef-CC-BY-before-4.0"),
+    ("Creative Commons Attribution 2.0 Generic", "LicenseRef-CC-BY-before-4.0"),
+    ("CC BY-ND 4.0", "LicenseRef-NoDerivatives"),
+    ("Creative Commons Attribution-NoDerivatives 4.0 International", "LicenseRef-NoDerivatives"),
+    ("ODbL 1.0", "ODbL-1.0"),
+    ("Open Data Commons Open\nDatabase License", "ODbL-1.0"),
+])
+def test_a_second_licence_in_a_file_is_found_beside_the_first(second, spdx):
+    text = f"one.json\n\nLicence: CC BY-SA 4.0.\n\ntwo.json\n\nLicence: {second}.\n"
+    assert licences_named(text) == {"CC-BY-SA-4.0", spdx}
+
+
+def test_the_wheel_has_each_data_licence_file_of_the_source(wheel):
+    source = {p.relative_to(ROOT).as_posix() for p in (ROOT / DATA).rglob("LICENSE*")}
+    assert {f"{DATA}wiktionary/LICENSE", f"{DATA}cldr/LICENSE"} <= source
+    assert source - set(_data_licences(wheel)) == set()
 
 
 def test_the_expression_lists_each_licence_that_a_data_folder_names(wheel, metadata):
