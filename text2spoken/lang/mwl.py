@@ -65,7 +65,8 @@ def speak_time(span: Span, context: SpanContext) -> str:
     So `las H:45` reads `H+1 menos un quarto` for H+1 from 2 to 12. `meidie` and `meia nuite` take no article
     and no `horas` or `h` after them: there the hour 12 reads `doze`, and 12:00, 0:00 and the quarter to the hour
     stay as written. A time reads after a time word of the data, or a time word follows it; `a` marks only the
-    hours 12 and 0. Every other quarter, the hour 24 and every 0:MM with MM above 0 stay as written."""
+    hours 12 and 0. The quarter past the hour (`:15`) and other minute values read as the hour, `i` and the
+    minutes, following the pattern of «meidie i binte». The hour 24 and every 0:MM with MM above 0 stay as written."""
     hour, minute = span.fields["hour"], span.fields["minute"]
     before = [w.lower() for w in context.before[-1:]]
     word = before[0] if before else ""
@@ -76,7 +77,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         return f"{SPELLER.cardinal(str(hour + 1), feminine, context.request)} menos un quarto"
     if hour == 0 and minute == 0 and named:
         return "meia nuite"
-    if hour == 0 or minute in (15, 45) or (word == "a" and hour != 12):
+    if hour == 0 or minute == 45 or (word == "a" and hour != 12):
         raise DeclinedReading(f"no source reads {hour}:{minute:02} after {word!r} in Mirandese")
     if hour == 12 and minute == 0:
         if not named:
