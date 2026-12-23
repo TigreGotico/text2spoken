@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
-from text2spoken.core.letters import Letters, speak_letters
+from text2spoken.core.letters import Letters, reading, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words,
                                           digit_run_matches,
@@ -135,8 +135,9 @@ DATA = freeze({
                     **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
                                      "DÉ", "DÚ", *_ROMAN), "word"),
                     **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
-                                     "NA", "NU", "OF", "OH", "OP", "TE", "UW", "WE", "ZE", "ZO"), "word"),
-                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SSST", "SST", "TSS"),
+                                     "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
+                                     "ZO"), "word"),
+                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SHH", "SSST", "SST", "TSS"),
                                     "word")},
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
@@ -418,32 +419,20 @@ ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[
 
 @dataclass(frozen=True)
 class DutchLetters(Letters):
-    """The runs of capital letters. A run stays as written in an address or a path, as `info@NOS.nl`, as a capital
-    ordinal, as `2DE`, and as a capital abbreviation, as `DR.`. In a sentence in capitals only a listed initialism
-    reads letter by letter."""
+    """The runs of capital letters. A shouted sentence, an address and a path, as `info@NOS.nl`, read as with no
+    `LETTERS` form. A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
         abbreviated = _abbreviated(data)
-        listed = {word.upper() for word in data["letter_initialisms"]}
-        listed.update(run for run, read in data["letter_runs"].items() if read == "letters")
-        shouted = [(start, end, any(word in listed for word in re.findall("[A-Z]+", text[start:end])))
-                   for start, end in _shouted_sentences(text, abbreviated)]
+        shouted = list(_shouted_sentences(text, data))
+        skipped = [*addresses, *shouted]
         for span in super().find(text, tokens, request):
-            if any(start <= span.start < end for start, end in addresses):
+            if any(start <= span.start < end for start, end in skipped):
                 continue
             run = text[span.start:span.end]
-            sentence = next((entry for entry in shouted if entry[0] <= span.start < entry[1]), None)
-            kept = re.fullmatch("[0-9]+(?:E|DE|STE)", run) is not None \
-                or (text.startswith(".", span.end) and run.lower() + "." in abbreviated)
-            if sentence is not None:
-                spelled = span.fields["reading"] == "letters" and run not in listed
-                kept = kept or (spelled and not sentence[2])
-                reading = "lower" if spelled and sentence[2] else span.fields["reading"]
-                span = replace(span, fields=FrozenMap({**span.fields, "reading": reading, "clause": ()}),
-                               keep=span.keep and reading != "lower")
-            if kept:
+            if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
                 span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
             yield span
 
@@ -454,17 +443,21 @@ def _abbreviated(data) -> frozenset[str]:
     return frozenset(key.strip().lower() for key in keys)
 
 
-def _shouted_sentences(text: str, abbreviated: frozenset[str]) -> Iterator[tuple[int, int]]:
-    """The start and the end of each sentence of two words or more with no lowercase letter. A sentence ends at a
-    line break, or at `.`, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation."""
+def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
+    """The start and the end of each shouted sentence: the words in capitals that stay words are two or more, and
+    more than the words with a lowercase letter. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
+    a space, but not at the full stop of an abbreviation."""
+    abbreviated = _abbreviated(data)
+    short = frozenset(data["letter_words"])
     start = 0
     for stop in (*re.finditer("\n|[.!?…]+[\"'»”’)]*(?=[ \t\r\n])", text), None):
         if stop is not None and stop.group() == ".":
             if text[start:stop.end()].split()[-1].lower() in abbreviated:
                 continue
         end = len(text) if stop is None else stop.end()
-        sentence = text[start:end]
-        if len(re.findall("[0-9]*[A-ZÀ-ÖØ-Þ][0-9A-ZÀ-ÖØ-Þ]*", sentence)) > 1 and sentence == sentence.upper():
+        words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
+        capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
+        if capitals > 1 and capitals > sum(word != word.upper() for word in words):
             yield start, end
         start = end
 
@@ -490,13 +483,15 @@ class LowercaseInitialisms:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         listed = request.data["letter_initialisms"]
+        shouted = list(_shouted_sentences(text, request.data))
         for chunk in re.finditer("[^ \t\r\n]+", text):
             if ADDRESS_CHUNK.search(chunk.group()):
                 continue
             for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
                 word = match.group()
                 if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
-                        and (word.islower() or _starts_sentence(text, match.start(), request.data)):
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)) \
+                        and not any(start <= match.start() < end for start, end in shouted):
                     yield Span(*match.span(), Form.LETTERS,
                                FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
 
