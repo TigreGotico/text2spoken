@@ -29,10 +29,11 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
           "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "version_words",
                  "no_date_words", "no_date_after", "date_cues_dash",
                  "punctuation_names"},
-          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
+          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "unnamed_letters"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Dutch `unnamed_letters`, which only the say-as `characters` reads and
+tests/test_say_as_languages.py checks, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and

@@ -357,6 +357,17 @@ def test_dutch_characters_read_a_letter_with_a_mark(text, spoken, params):
     assert say(text, "nl-NL", "characters", *([params] if params else [])) == spoken
 
 
+@pytest.mark.parametrize("params", [None, NormalizationParams(strict=True)])
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Straße", "es tee er aa ß ee"), ("Bjørn", "bee jee ø er en"), ("Aš", "aa š"), ("Aα", "aa α"),
+    ("ZOE\u0308", "zet oo ee trema"), ("A\u030a1", "Å één"), ("A-ß", "aa-ß"),
+])
+def test_dutch_characters_keep_an_unnamed_letter_as_written(text, spoken, params):
+    """W3C Note, section 3.4: the text reads "as a series of alpha-numeric characters". A letter with no Dutch name
+    stays as written, alone, and a decomposed letter reads as its composed form (Unicode UAX 15, NFC)."""
+    assert say(text, "nl-NL", "characters", *([params] if params else [])) == spoken
+
+
 @pytest.mark.parametrize("text,spoken", [
     ("TC", "ti ci"), ("RM", "erre emme"), ("SMS", "esse emme esse"), ("CGIL", "ci gi i elle"), ("B12", "bi uno due"),
 ])

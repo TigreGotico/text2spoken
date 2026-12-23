@@ -118,6 +118,7 @@ DATA = freeze({
     "short_codes": ["101", "112"],
     "letter_names": {**_LETTER_NAMES, **{marked: f"{_LETTER_NAMES[plain]} {mark}"
                                          for mark, pairs in _MARKED for plain, marked in pairs.split()}},
+    "unnamed_letters": "as_written",
     "letter_vowels": [*"aeiouyáàâäéèêëíìîïóòôöúùûü", "ij", "uw", "ew", "ow", "aw"],
     "letter_onsets": [*"bcdfghjklmnprstvwz",
                       *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "ch", "chr",

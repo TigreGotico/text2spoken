@@ -76,7 +76,7 @@ The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, 
 
 The lowercase initialisms are adsl, btw, cao, cc, cd, cfk, cv, dvd, gps, gsm, hbo, html, http, ict, isdn, mbo, nv, pc, pdf, pvc, sms, tbc, tv, usb, vof, vwo, vzw, wc and zzp. A run or a word in an address, as `site.nl/pc`, `info@NOS.nl` or `rapport.PDF`, stays as written. The section [Rules and sources](#capital-letters) gives the source of each name and list.
 
-The say-as `characters` uses the same names, also with the form off. It reads `ZOË` as "zet oo ee trema".
+The say-as `characters` uses the same names, also with the form off. It reads `ZOË` as "zet oo ee trema". A letter with no Dutch name stays as written, alone. A decomposed letter reads as its composed form.
 
 Limits of the form:
 
