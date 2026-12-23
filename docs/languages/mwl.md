@@ -41,6 +41,7 @@ A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa
 | `Stou ende a las 12:20 oije.` | `mwl-PT` | Stou ende a las doze i binte oije. |
 | `Stou ende a 12:20 oije.` | `mwl-PT` | Stou ende a meidie i binte oije. |
 | `Stou ende a las 9:45 oije.` | `mwl-PT` | Stou ende a las dieç menos un quarto oije. |
+| `Stou ende a las 9:15 oije.` | `mwl-PT` | Stou ende a las nuobe i quinze oije. |
 | `Stou ende a las 1:45 oije.` | `mwl-PT` | Stou ende a las dues menos un quarto oije. |
 | `Benió dende 0:00 oije.` | `mwl-PT` | Benió dende meia nuite oije. |
 | `Benió dende 12:00 oije.` | `mwl-PT` | Benió dende meidie oije. |
@@ -48,7 +49,7 @@ A time `H:MM` reads as the hour, `i` and the minutes. The hour is feminine: `ũa
 
 A time reads only with a time word: `las`, `dende`, `até`, `antes de` or `apuis de` before it, `a` before the hours 12 and 0, or `horas` or `h` after it. A time with no time word, as `6:30` in `Ye 6:30 oije.`, stays as written. The hours 13 to 23 read as 24-hour numbers.
 
-The quarter to the hour reads `H+1 menos un quarto` when `las` stands right before the time and H+1 is from 2 to 12. Only the hour 2 has a feminine form (`dues`); `trés` to `doze` have one form. So `las 1:45` reads `las dues menos un quarto` and `las 11:45` reads `las doze menos un quarto`. The times 12:45, 0:45 and 13:45 to 23:45 stay as written: H+1 would be `ũa` or a 24-hour number. The quarter past the hour (`:15`), the hour 24 and every 0:MM with MM above 0 stay as written, because no source reads them.
+The quarter to the hour reads `H+1 menos un quarto` when `las` stands right before the time and H+1 is from 2 to 12. Only the hour 2 has a feminine form (`dues`); `trés` to `doze` have one form. So `las 1:45` reads `las dues menos un quarto` and `las 11:45` reads `las doze menos un quarto`. The times 12:45, 0:45 and 13:45 to 23:45 stay as written: H+1 would be `ũa` or a 24-hour number. The quarter past the hour (`:15`) reads as the hour, `i` and `quinze`, following the pattern of the other minutes. The hour 24 and every 0:MM with MM above 0 stay as written, because no source reads them.
 
 The words `meidie` and `meia nuite` take no article. Ferreira (Gramática mirandesa, s.d., section on the article, https://sendim.net/gramatica): «Para andicar la hora usa-se siempre l artigo … Que horas son? Son las dues menos un quarto.» and «Eiceçones: nun s’usa l artigo culas spressones meidie i meia nuite». So 12:00 and 0:00 read as `meidie` and `meia nuite` only when no article (`l`, `la`, `ls`, `las`) stands right before the time and no `horas` or `h` follows it. Otherwise the time stays as written. In the same places the hour 12 of 12:MM reads as a number: `las 12:20` reads `las doze i binte`, and `a 12:20` reads `a meidie i binte`, as the blog writes it. The quarter to the hour with `horas` or `h` after it stays as written.
 
@@ -104,6 +105,7 @@ A number before any other noun reads in the masculine. Ferreira gives the gender
 | Ferreira, *Gramática mirandesa* (s.d.), the article (sendim.net/gramatica) | «Son las dues menos un quarto»; «nun s’usa l artigo culas spressones meidie i meia nuite» |
 | Ferreira, *Gramática mirandesa* (s.d.), "Sustantibo (1)" and "Sustantibo (2)" (sendim.net/gramatica/nomes) | The gender of `calor`, `fresca`, `risa`, `questume`, `pantasma`, `delor`, `alcatre`, `febre`, `naciente`, `quemido` and `stante`; the plural endings |
 | Froles Mirandesas (2014/09, 2015/07, 2019/06) | The clock times `seis i meia`, `nuobe i meia` and `meidie i binte` |
+| Ferreira, «Ls numarales» (sendim.net/gramatica/numarales) | The cardinal words `siete`, `nuobe` and `quinze` |
 | numtag | The words of each cardinal, in the masculine and in the feminine |
 
 The gender of `hora`, `beç` and `die` was agreed with the Mirandese owner session on issue 1156. Each row in `tests/data/mwl.tsv` cites a source. No native speaker has checked the rows.
