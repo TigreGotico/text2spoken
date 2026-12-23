@@ -73,7 +73,7 @@ Each written form has a `Form` value. `NormalizationParams().forms` holds every 
 
 ## A language with no file
 
-A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language with a `numtag` lexicon for its script reads that lexicon, so `sr-ME` reads Serbian in Latin letters. A language that `numtag` writes with no ordinal form reads no ordinal. In Maltese, 2 to 19 and 100 take the form that stands before a noun, as `ħames sigħat`, only before a noun of `text2spoken/data/attributive_nouns.json`. Before any other word a Maltese number takes the counting form, as `ħamsa`. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude: the Serbian ordinal rules end at 400, so a say-as ordinal of 1000 or more gives the plain reading. A language with neither reads only the lexicon: Frisian reads no number. A CLDR rule set with no ordinal rule set gives no ordinal, so a say-as ordinal in Estonian, Persian, Slovak, Slovenian or Ukrainian stays as written, with a warning.
+A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language with a `numtag` lexicon for its script reads that lexicon, so `sr-ME` reads Serbian in Latin letters. A language that `numtag` writes with no ordinal form reads no ordinal. In Maltese, 2 to 19 and 100 take the form that stands before a noun, as `ħames sigħat`, only before a noun of `text2spoken/data/attributive_nouns.json`. Before any other word a Maltese number takes the counting form, as `ħamsa`. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude: the Serbian ordinal rules end at 400, so a say-as ordinal of 1000 or more gives the plain reading. A language with neither reads only the lexicon: Frisian reads no number. A CLDR rule set with no ordinal rule set gives no ordinal, so a say-as ordinal in Estonian, Persian, Slovenian or Ukrainian stays as written, with a warning.
 
 A number reads in the decimal mark and the group mark that CLDR gives the locale, for the digits of each script. Each mark has one role in a locale, so `1.234` is one thousand two hundred and thirty-four in Turkish and `3,500` is three and a half in Norwegian Bokmål. Where the CLDR number pattern of the locale has a second group size, as `#,##,##0.###` in Hindi, Tamil and Indian English, `1,00,000` is one number. Groups of three read there too.
 
@@ -103,7 +103,20 @@ A minus before a number reads when its owner has a word for it. A hyphen between
 | `Баланс: -50 €` | `uk` | stays as written |
 | `температура -1 000 градусів` | `uk` | stays as written |
 
-A language with no file reads no noun genders. A number before a noun takes the default form of `numtag`, or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
+A language with no file reads no noun genders. A number before a noun takes the default form of `numtag` (Bulgarian: see below), or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
+
+A Bulgarian whole number takes the masculine form of `numtag`: `2 лева` reads `два лева`. It reads wrong in these cases:
+
+- Before a feminine or a neuter noun, when the last word is 1 or 2: `2 евро` reads `два евро`, and Bulgarian says `две евро`.
+- Before a noun that names men, when the last word is 2 to 6: `22 учители` reads `двайсет и два учители`, and Bulgarian says `двайсет и двама учители`.
+- With no noun, when the last word is 1 or 2: `2 + 2 = 4` reads `два + два = четири`, and Bulgarian says `две + две = четири`.
+
+A Bulgarian decimal takes the neuter, the gender of `цяло`, whatever the noun: `2,5 лева` reads `две цяло и пет лева`. Its decimals read wrong in these cases:
+
+- A last 1 or 2 before a masculine noun: `1,2 процента` reads `едно цяло и две процента`, and Bulgarian says `едно цяло и два процента`.
+- Two or more decimals, which read one by one: `1,25` reads `едно цяло и две пет`, and Bulgarian says `едно цяло и двайсет и пет`.
+
+To get the correct form, write the number in words in the text: `две евро` stays `две евро`.
 
 SSML `say-as` markup reads more forms in a language with no file, because the markup gives the evidence (see [API, say_as](api.md#say_as)). `digits` and `telephone` read each digit by its cardinal from the same owner, and `characters` keeps each letter alone, as written. `ordinal` reads the ordinal of `numtag` where it has an ordinal form, else the CLDR rule set `spellout-ordinal`, else `spellout-ordinal-masculine`, else `spellout-ordinal-common`. Where `numtag` reads the ordinal in more than one gender, as for Polish, or CLDR has an ordinal rule set for more than one gender, as for Hindi, `default_gender` chooses the gender:
 

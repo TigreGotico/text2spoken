@@ -21,10 +21,19 @@ DATA = freeze({
     "time_leads": ["antes de", "apuis de"],
     "time_after_words": ["horas", "h"],
     "noun_gender": {"hora": "feminine", "horas": "feminine", "beç": "feminine", "beçs": "feminine",
-                    "delor": "masculine", "delores": "masculine", "die": "masculine", "dies": "masculine"},
+                    "delor": "masculine", "delores": "masculine", "die": "masculine", "dies": "masculine",
+                    **dict.fromkeys(["calor", "calores", "fresca", "frescas", "risa", "risas",
+                                     "questume", "questumes", "pantasma", "pantasmas"], "feminine"),
+                    **dict.fromkeys(["alcatre", "alcatres", "febre", "febres", "naciente", "nacientes",
+                                     "quemido", "quemidos", "stante", "stantes"], "masculine")},
 })
-"""`noun_gender` lists the only nouns with a source. Every other noun takes the masculine: no source gives a rule for
-the gender of a Mirandese noun, so that default is unsourced."""
+"""`noun_gender` lists the only nouns with a source. Ferreira, Gramática mirandesa (s.d.), "Sustantibo (2)"
+(sendim.net/gramatica/nomes), lists the nouns whose gender is the opposite of Portuguese: «son femeninos: la calor;
+la fresca; la risa; la questume; la pantasma» and «son masculinos: l alcatre; l delor; l febre; l naciente; l quemido;
+l stante». The plurals follow "Sustantibo (1)": a vowel adds -s, -r adds -es (calor, calores). `fin` and `sangre` take
+both genders («la fin / l fin; la sangre / l sangre»), so they are not listed. Every other noun takes the masculine.
+Ferreira gives the gender of a noun by its ending only «an regra», with exceptions, so the file does not apply
+endings and that default is unsourced."""
 
 SPELLER = NumtagSpeller({M: "masculine", F: "feminine"})
 
@@ -56,7 +65,8 @@ def speak_time(span: Span, context: SpanContext) -> str:
     So `las H:45` reads `H+1 menos un quarto` for H+1 from 2 to 12. `meidie` and `meia nuite` take no article
     and no `horas` or `h` after them: there the hour 12 reads `doze`, and 12:00, 0:00 and the quarter to the hour
     stay as written. A time reads after a time word of the data, or a time word follows it; `a` marks only the
-    hours 12 and 0. Every other quarter, the hour 24 and every 0:MM with MM above 0 stay as written."""
+    hours 12 and 0. The quarter past the hour (`:15`) and other minute values read as the hour, `i` and the
+    minutes, following the pattern of «meidie i binte». The hour 24 and every 0:MM with MM above 0 stay as written."""
     hour, minute = span.fields["hour"], span.fields["minute"]
     before = [w.lower() for w in context.before[-1:]]
     word = before[0] if before else ""
@@ -67,7 +77,7 @@ def speak_time(span: Span, context: SpanContext) -> str:
         return f"{SPELLER.cardinal(str(hour + 1), feminine, context.request)} menos un quarto"
     if hour == 0 and minute == 0 and named:
         return "meia nuite"
-    if hour == 0 or minute in (15, 45) or (word == "a" and hour != 12):
+    if hour == 0 or minute == 45 or (word == "a" and hour != 12):
         raise DeclinedReading(f"no source reads {hour}:{minute:02} after {word!r} in Mirandese")
     if hour == 12 and minute == 0:
         if not named:

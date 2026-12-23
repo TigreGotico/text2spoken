@@ -29,10 +29,11 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
           "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "version_words",
                  "no_date_words", "no_date_after", "date_cues_dash",
                  "punctuation_names"},
-          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes"},
+          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "unnamed_letters"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
-(the phone shape tables, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
+(the phone shape tables, the Dutch `unnamed_letters`, which only the say-as `characters` reads and
+tests/test_say_as_languages.py checks, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
 Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
 words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and
@@ -120,7 +121,8 @@ PT_ENTRIES = {
     "phone_unit_shapes": "[29][0-9]{2} [0-9]{3} [0-9]{3}", "phone_kept_shapes": "[1-9][0-9]{0,2}(?: [0-9]{3})+",
     "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})", "function_words": "agora",
     "color_words": "cor", "colors": "000000", "titles": "Dr.", "abbreviations_any_case": "dr.",
-    "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º",
+    "honorific_before_name": "D.", "abbreviations": "etc.", "sentence_final": "etc.", "number_abbreviations": "n.º", "address_forms": "V. Exa.",
+    "capital_abbreviations": "R.", "road_leads": "morada:", "title_determiners": "Srs.",
     "ordinal_marks": "ª", "regnal_titles": "D", "century_words": "século", "determiners": "as", "noun_gender": "Isabel",
     "compound_noun_gender": "capital social",
     "currency_noun_gender": "córdobas",
@@ -212,8 +214,7 @@ ENTRIES = {
         "number_word_units": "mm", "unit_first_symbols": "mm",
         "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
-        "scales": "milioni", "unit_symbols": "kg", "unit_aliases": "mcg", "range_words": "settimane", "glued_ordinal_suffixes": "esima", "age_suffixes": "enne",
-        "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
+        "scales": "milioni", "unit_symbols": "kg", "unit_aliases": "mcg", "range_words": "giorni", "code_words": "tel.", "weekdays": "sabato", "glued_ordinal_suffixes": "esima", "age_suffixes": "enne", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
         "half_links": "di", "mixed_word": DELETE, "mixed_half": "other", "label_abbreviations": "art.",
         "label_nouns": "pagina", "label_determiners": "il",
@@ -258,6 +259,8 @@ ENTRIES = {
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
         "time_words": "om", "time_vetoes": "per", "time_leads": "het is",
+        "letter_names": "z", "letter_vowels": "ij", "letter_onsets": "vr", "letter_codas": "f", "letter_runs": "NOS",
+        "letter_words": "PA", "letter_initialisms": "btw",
         "no_phone_shapes": "(?:1[0-9]{3}|20[0-9]{2})-(?:1[0-9]{3}|20[0-9]{2})",
     },
     "ru": {

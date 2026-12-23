@@ -93,7 +93,7 @@ An address reads piece by piece from tables of the language file. A run of lette
 ## 4.6 Runs of capital letters
 
 The `LETTERS` form reads a run of two or more capital letters, as a word or letter by letter. The form is off by default, so a run stays as written until the caller turns the form on.
-A run with a lowercase letter is not a run of this form.
+A run with a lowercase letter is not a run of this form. A language file can also list the initialisms that its official spelling writes in lowercase, and the form reads each of them letter by letter.
 
 <a id="design-4-7"></a>
 

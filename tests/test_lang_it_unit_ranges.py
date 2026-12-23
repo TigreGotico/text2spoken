@@ -23,18 +23,61 @@ RANGES = [
 ]
 
 UNCHANGED_RANGES = [
-    "finì 2-3",
-    "un tubo di 2-3",
     "un tubo di 2-3-4 mm",
     "il tubo 2-3mm",
     "il tubo a2-3 mm",
     "il tubo 2-3a mm",
     "del 2-3 giugno",
     "il 2-3 giugno",
-    "ha comprato 2-3 mele",
     "da 5 -3 gradi",
     "un tubo di -2-3 mm",
 ]
+
+
+BARE_RANGES = [
+    ("Dal 2012-2014 visse a Roma.", "Dal duemiladodici duemilaquattordici visse a Roma."),
+    ("Ne vende 400-900 al mese.", "Ne vende quattrocento novecento al mese."),
+    ("Ne vuole 35-40.", "Ne vuole trentacinque quaranta."),
+    ("Ne prendo 3-4, poi basta.", "Ne prendo tre quattro, poi basta."),
+    ("La partita finì 5-0.", "La partita finì cinque zero."),
+    ("Lo 0-0 finale.", "Lo zero zero finale."),
+    ("finì 2-3", "finì due tre"),
+    ("un tubo di 2–3", "un tubo di due tre"),
+    ("ha comprato 2-3 mele", "ha comprato due tre mele"),
+    ("Le pagine 5-10.", "Le pagine cinque dieci."),
+]
+
+KEPT_BARE = [
+    ("Fa -5 gradi.", "Fa meno cinque gradi."),
+    ("Chiama il 333-1234567.", "Chiama il tre tre tre uno due tre quattro cinque sei sette."),
+    ("Il 12-03-2020 piove.", "Il dodici marzo duemilaventi piove."),
+    ("Lo 05-10 resta.", "Lo 05-10 resta."),
+    ("Il codice 12345-6 resta.", "Il codice 12345-6 resta."),
+    ("del 20-7", "del 20-7"),
+    ("Il 2-3 giugno piove.", "Il 2-3 giugno piove."),
+    ("il 1990-91-92", "il 1990-91-92"),
+    ("Telefono 1990-2000.", "Telefono 1990-2000."),
+    ("il 20-7", "il 20-7"),
+    ("Tel. 333-1234.", "Tel. 333-1234."),
+    ("cell. 340-1234", "cell. 340-1234"),
+    ("Il mio numero è 333-1234.", "Il mio numero è 333-1234."),
+    ("ISBN 978-88", "ISBN 978-88"),
+    ("sabato 3-4", "sabato 3-4"),
+    ("Tel.: 333-1234", "Tel.: 333-1234"),
+    ("(tel. 333-1234)", "(tel. 333-1234)"),
+    ("Codice: 12-14", "Codice: 12-14"),
+    ("numero: 5-6", "numero: 5-6"),
+]
+
+
+@pytest.mark.parametrize(("written", "spoken"), BARE_RANGES)
+def test_bare_range_reads_the_two_numbers(written, spoken):
+    assert normalize(written, "it-IT") == spoken
+
+
+@pytest.mark.parametrize(("written", "spoken"), KEPT_BARE)
+def test_bare_range_keeps_other_readings(written, spoken):
+    assert normalize(written, "it-IT") == spoken
 
 
 @pytest.mark.parametrize(("written", "spoken"), RANGES)

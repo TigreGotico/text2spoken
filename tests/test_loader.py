@@ -338,6 +338,21 @@ def test_vietnamese_reads_decimals_through_rbnf():
     assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
 
 
+# Slovak reads through the numtag writer `sk`. The words are the CLDR sk.xml rules of unicode-rbnf 2.5.0, read by
+# hand: `-x: mínus →→;`, `x.x: ←← čiarka →→;`, 0 nula, 3 tri, 5 päť, 12 dvanásť.
+SK_DECIMALS = [
+    ("-5", "mínus päť"),
+    ("3,5", "tri čiarka päť"),
+    ("-3,5", "mínus tri čiarka päť"),
+    ("x -12,05 y", "x mínus dvanásť čiarka nula päť y"),
+]
+
+
+@pytest.mark.parametrize(("written", "spoken"), SK_DECIMALS)
+def test_slovak_reads_a_minus_and_a_decimal_through_numtag(written, spoken):
+    assert normalize(written, "sk-SK") == spoken
+
+
 # A say-as `cardinal` reads a decimal in the CLDR mark of the locale, as a text with no say-as does. The mark of sw
 # is the full stop, so `3,5` stays as written in sw-TZ.
 SAY_AS_DECIMALS = [("sv-SE", "3,5"), ("nb-NO", "3,5"), ("af-ZA", "3,5"), ("sw-TZ", "3.5")]
