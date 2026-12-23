@@ -144,7 +144,7 @@ class CoreNumtagSpeller(NumtagSpeller):
         return self._count(str(_integer(digits)), features, request)
 
     def _count(self, value: str, features: Features, request: Request) -> str:
-        """A whole number. numtag takes a variant only with no gender."""
+        """A whole number. numtag has the variants of `COUNT_VARIANT` only with no gender."""
         variant = None if features.gender else count_variant(request.language.code)
         return self._spell(value, features, request, variant=variant)
 

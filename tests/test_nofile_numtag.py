@@ -1,4 +1,5 @@
 """A language with no file reads cardinals through numtag where `numtag.writer_languages()` lists it."""
+import copy
 import importlib.metadata
 
 import numtag
@@ -98,7 +99,8 @@ def test_the_whole_part_of_a_bulgarian_decimal_is_neuter(text, spoken):
 SLOVENE_COUNTS = [("2 stola", "dva stola"), ("102 stola", "sto dva stola"), ("-2", "minus dva"), ("3", "tri"),
                   ("4", "štiri"), ("22", "dvaindvajset")]
 """Lektorsko društvo Slovenije, "Količine in števniki" (https://www.lektorsko-drustvo.si/wp-content/uploads/2022/02/19-jp-Kolicine-in-stevniki1.pdf):
-"en stol, dva stola, trije stoli", and of a number with no noun "pogovorno štetje nič/nula, ena, dva, tri, štiri"."""
+"en stol, dva stola, trije stoli". Of a number with no noun: "zborno pravilno štejemo: nič, ena, dve, tri, štiri", and
+"pogovorno štetje nič/nula, ena, dva, tri, štiri" is the colloquial count. The row "-2" has the colloquial form."""
 
 
 @pytest.mark.parametrize(("text", "spoken"), SLOVENE_COUNTS)
@@ -107,10 +109,29 @@ def test_a_slovene_two_keeps_dva(text, spoken):
     assert normalize(text, "sl-SI") == spoken
 
 
+@pytest.fixture
+def numtag_with_dva(monkeypatch):
+    """The installed numtag, with "dva" in the variant names of the Slovene cardinal, as numtag#937 adds it."""
+    capabilities = numtag.capabilities
+
+    def with_dva(code):
+        found = copy.deepcopy(capabilities(code))
+        if code == "sl":
+            found["forms"]["cardinal"]["names"] = ["dva"]
+        return found
+
+    monkeypatch.setattr(numtag, "capabilities", with_dva)
+    spellers.numtag_forms.cache_clear()
+    spellers.count_variant.cache_clear()
+    yield
+    spellers.numtag_forms.cache_clear()
+    spellers.count_variant.cache_clear()
+
+
 @pytest.mark.parametrize(("text", "gender", "variants"), [("2 stola", None, {"dva"}), ("-2", None, {"dva"}),
                                                           ("2", GrammaticalGender.FEMININE, {None})])
-def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, variants, monkeypatch):
-    """numtag 4.33.2a1 lists no variant "dva", so the test puts the name in the capabilities and records the calls."""
+def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, variants, numtag_with_dva, monkeypatch):
+    """The test records the variant of each call, because numtag 4.33.2a1 refuses "dva"."""
     request = resolve("sl-SI", NormalizationParams())
     speller = core_language("sl").spellers[Form.CARDINAL]
     asked = []
@@ -121,7 +142,6 @@ def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, v
 
     numtag_spell = numtag.spell
     monkeypatch.setattr(numtag, "spell", spell)
-    monkeypatch.setattr(spellers, "count_variant", {"sl": "dva"}.get)
     if gender:
         assert speller.cardinal(text, Features(gender=gender), request) == "dve"
     else:
