@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.2a335](https://github.com/TigreGotico/text2spoken/tree/0.0.2a335) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a334...0.0.2a335)
+
+**Merged pull requests:**
+
+- ci: start fewer workflow runs for a pull request [\#1214](https://github.com/TigreGotico/text2spoken/pull/1214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat\(nl\): read runs of capital letters and lowercase initialisms with LETTERS [\#1210](https://github.com/TigreGotico/text2spoken/pull/1210) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(pt\): read plural and feminine titles, forms of address and written abbreviations [\#1205](https://github.com/TigreGotico/text2spoken/pull/1205) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a334](https://github.com/TigreGotico/text2spoken/tree/0.0.2a334) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a333...0.0.2a334)
@@ -377,17 +387,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a286...0.0.2a287)
 
-**Merged pull requests:**
-
-- fix\(gl\): an ordinal mark reads only when no word character touches the number [\#1099](https://github.com/TigreGotico/text2spoken/pull/1099) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a286](https://github.com/TigreGotico/text2spoken/tree/0.0.2a286) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a285...0.0.2a286)
-
-**Merged pull requests:**
-
-- test\(gl\): strict xfails for an ordinal mark that a letter touches [\#1097](https://github.com/TigreGotico/text2spoken/pull/1097) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a285](https://github.com/TigreGotico/text2spoken/tree/0.0.2a285) (2026-12-05)
 
