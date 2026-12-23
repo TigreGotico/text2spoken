@@ -1,13 +1,20 @@
 # Changelog
 
-## [0.0.2a337](https://github.com/TigreGotico/text2spoken/tree/0.0.2a337) (2026-12-23)
+## [0.0.2a338](https://github.com/TigreGotico/text2spoken/tree/0.0.2a338) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a335...0.0.2a337)
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a336...0.0.2a338)
+
+**Merged pull requests:**
+
+- fix\(pt\): read plural and feminine titles, forms of address and written abbreviations [\#1205](https://github.com/TigreGotico/text2spoken/pull/1205) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a336](https://github.com/TigreGotico/text2spoken/tree/0.0.2a336) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a335...0.0.2a336)
 
 **Merged pull requests:**
 
 - ci: start fewer workflow runs for a pull request [\#1214](https://github.com/TigreGotico/text2spoken/pull/1214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt\): read plural and feminine titles, forms of address and written abbreviations [\#1205](https://github.com/TigreGotico/text2spoken/pull/1205) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a335](https://github.com/TigreGotico/text2spoken/tree/0.0.2a335) (2026-12-23)
 
