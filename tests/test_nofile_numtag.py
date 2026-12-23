@@ -63,8 +63,11 @@ def test_a_bulgarian_count_is_masculine(text, spoken):
     assert normalize(text, "bg-BG") == spoken
 
 
-def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
+@pytest.mark.parametrize(("text", "spoken", "gender"), [("2 лева", "два лева", "masculine"),
+                                                       ("2,5 лева", "две цяло и пет лева", "neuter")])
+def test_a_bulgarian_number_asks_numtag_for_its_gender(text, spoken, gender, monkeypatch):
     """The reading does not depend on the gender that numtag writes by default."""
+    normalize(text, "bg-BG")  # core_language spells the minus word with no gender, once in a process
     genders = []
 
     def spell(*args, **kwargs):
@@ -73,18 +76,17 @@ def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
 
     numtag_spell = numtag.spell
     monkeypatch.setattr(numtag, "spell", spell)
-    assert normalize("2 лева", "bg-BG") == "два лева"
-    assert set(genders) == {"masculine"}
+    assert normalize(text, "bg-BG") == spoken
+    assert set(genders) == {gender}
 
 
 BULGARIAN_DECIMALS = [("1,5", "едно цяло и пет"), ("2,5", "две цяло и пет"), ("2,5 лева", "две цяло и пет лева"),
                       ("-1,5", "минус едно цяло и пет")]
 """P. Kancheva, «Числително име», Medical University Sofia, 2016,
-https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/7%20numerale.pdf: "1.25 - едно цяло и двадесет и пет",
-"2.365 - две цяло и триста шестдесет и пет"."""
+https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/7%20numerale.pdf:
+"1.25 - едно цяло и двадесет и пет", "2.365 - две цяло и триста шестдесет и пет"."""
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="text2spoken#1221")
 @pytest.mark.parametrize(("text", "spoken"), BULGARIAN_DECIMALS)
 def test_the_whole_part_of_a_bulgarian_decimal_is_neuter(text, spoken):
     assert normalize(text, "bg-BG") == spoken

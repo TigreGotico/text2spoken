@@ -198,9 +198,15 @@ def attributive_nouns(code: str) -> frozenset[str]:
 
 
 COUNT_GENDER = {"bg": "masculine"}
-"""The numtag gender of a number whose noun gives no gender, for a language with no file where the default of numtag is
-the form that counts no noun. numtag writes the Bulgarian neuter by default ("две", CLDR bg.xml `%spellout-numbering`),
-and a masculine noun such as "лев" takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева"."""
+"""The numtag gender of a whole number whose noun gives no gender, for a language with no file. A Bulgarian number that
+counts no noun is neuter ("две", CLDR bg.xml `%spellout-numbering`, numtag#936), and a masculine noun such as "лев"
+takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева". The masculine is named here, so the reading does
+not depend on the default of numtag."""
+
+
+DECIMAL_GENDER = {"bg": "neuter"}
+"""The numtag gender of a decimal, for a language with no file. The Bulgarian whole part counts the neuter "цяло":
+P. Kancheva, «Числително име», Medical University Sofia, 2016, prints "две цяло и триста шестдесет и пет"."""
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}
