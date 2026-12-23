@@ -19,7 +19,7 @@ from text2spoken.core.language import language_file
 from text2spoken.core.letters import reading, splits_into_syllables
 from text2spoken.params import DEFAULT_FORMS
 
-EN, PT = language_file("en"), language_file("pt")
+EN, PT, NL = language_file("en"), language_file("pt"), language_file("nl")
 ROW_FILES = sorted(p.stem for p in DATA.glob("*.tsv"))
 
 
@@ -47,7 +47,7 @@ def test_the_form_is_off_by_default():
     assert normalize("Call the BBC at 9 AM.", "en-US") == "Call the BBC at nine AM."
 
 
-@pytest.mark.parametrize("spec", [EN, PT], ids=["en", "pt"])
+@pytest.mark.parametrize("spec", [EN, PT, NL], ids=["en", "pt", "nl"])
 def test_with_the_form_off_every_row_reads_as_in_a_file_without_the_form(monkeypatch, spec):
     """The text of every row of every row file, in each variety, with the default params, against the same file with
     the recognizer and the verbalizer of `LETTERS` removed."""

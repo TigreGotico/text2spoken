@@ -215,7 +215,7 @@ def test_clause_6_admits_a_file_with_none_of_the_optional_keys():
                    Form.LETTERS: contract.speak_letters, Form.COLOR: contract.speak_color}
     spec = replace(STUB, data=data, recognizers=(*STUB.recognizers, *readers), verbalizers=verbalizers)
     read = set().union(*(READERS[r.name] for r in readers), READERS["speak_electronic"], READERS["speak_letters"],
-                       READERS["speak_color"], READERS["speak_fraction"])
+                       READERS["speak_color"], READERS["speak_fraction"], READERS["say_as_characters"])
     assert OPTIONAL <= read and not OPTIONAL & set(spec.data)
     contract.clause_6("qac", spec)
 
@@ -244,7 +244,8 @@ def test_the_declared_keys_are_the_keys_the_core_reads():
 
 
 def test_each_reader_is_a_shared_recognizer_or_a_named_core_reader():
-    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params", "say_as_address"} == set(SHARED)
+    assert set(READERS) - {*contract.SHARED_VERBALIZERS, "render", "effective_params", "say_as_address",
+                             "say_as_characters"} == set(SHARED)
 
 
 class _Recorder(FrozenMap):

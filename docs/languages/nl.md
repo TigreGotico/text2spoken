@@ -12,7 +12,7 @@ The file `text2spoken/lang/nl.py` reads Dutch. Its cardinals and ordinals come f
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
+The file reads cardinals, ordinals, decimals, fractions, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, runs of capital letters, lowercase initialisms, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -55,6 +55,49 @@ An ordinal takes the ending `e`, or the ending `de` or `ste` of its ordinal word
 A number can have a full stop or a space between its groups of three digits. An amount with spaces between its groups reads whole, as in `€ 12 000,50`. An amount or a measure whose whole part starts with 0 and holds more digits, as in `€ 05,00` or `012 000 kg`, stays as written, so that no group reads alone. A run of groups whose first group starts with 0 and that has a decimal comma, as in `012 000,5 kg`, stays as written too. A digit group after the last group shows a phone number and no number of groups. Each group without a leading 0 then reads as a cardinal, as in `Bel 020 123 4567.`, which reads "Bel 020 honderddrieëntwintig vierduizend vijfhonderdzevenenzestig." A run of groups of three digits whose first group starts with 0 shows no number of groups either, and it stays as written, as in `Bel 020 123 456.` Dutch writes a space after "duizend", as Taaladvies.net and Onze Taal give, so 4002 reads "vierduizend twee".
 
 A four-digit year from 1000 to 2099 right after `in het jaar` or `anno`, with one space, one no-break space or one narrow no-break space between, reads as Dutch speakers say it. Taaladvies.net gives "negentienhonderdveertien" for 1914, a year from 1100 to 1999 reads as a count of hundreds, and Onze Taal gives "tweeduizend zesentwintig" for 2026. The file writes one form for a year before 2000, the count of hundreds, and does not write the short form "negentien veertien". Onze Taal (`onzetaal-hoe-spreek-je-jaartal-uit.html`) says of the short form: "Jaartallen tot 2000, zoals 1940 en 1998, spreek je vaak verkort uit [...] Die verkorte vormen zijn bij jaartallen de standaarduitspraak geworden". Taaladvies.net (`taaladvies-uitspraak-2020-twintig-twintig-of-tweeduizend-twintig.html`) says: "Jaartallen uit de twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal [...] Vaak wordt het woorddeel honderd in de uitspraak weggelaten. [...] 1914 als ‘negentien veertien’". Both pages accept the count of hundreds, so the file writes it. The short form is an accepted spoken variant that the file does not write. After `jaar` alone, after another preposition or after a mark, the number is often a count, as in `vorig jaar 1450 verkeersdoden`, `gedurende het jaar 1450 bezoekers` or `het jaar, 1450 mensen`. A line break or two spaces before the number also give a count. A number from 1100 to 2099 after the preposition `in` (`year_prepositions`) also reads as a year, as in `Dat was in 1914.`, unless a lowercase word that is not in `function_words`, or a word of `time_vetoes`, follows it, as in `in 1914 gevallen` or `in 2000 euro`. A count reads in full, as the same page gives it. The titles `dr.`, `drs.`, `ir.`, `prof.` and `mr.` read as their full words, and `ing.` only before a capital, because it also abbreviates "ingenaaid" and "ingeënt".
+
+## Runs of capital letters
+
+The `LETTERS` form is off by default. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter, except in a shouted sentence. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use `NormalizationParams().plus(Form.LETTERS)`.
+
+| Written | Tag | Spoken, `LETTERS` on | Note |
+| --- | --- | --- | --- |
+| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met en es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
+| `De NAVO steunt UNICEF.` | `nl-NL` | stays as written | The runs split into syllables. |
+| `De NOS meldt het.` | `nl-NL` | De en oo es meldt het. | The table spells a run that the syllables read wrong. |
+| `Stuur het als pdf.` | `nl-NL` | Stuur het als pee dee ef. | A lowercase initialism of the list. |
+| `Tv kijken met je cd's.` | `nl-NL` | tee vee kijken met je cee dee's. | A capital is allowed at the start of a sentence only. The names are in lowercase. |
+| `Print het op A4 in 3D.` | `nl-NL` | Print het op aa vier in drie dee. | One letter with digits. |
+| `De vzw betaalt de btw.` | `nl-BE` | De vee zet wee betaalt de bee tee wee. | The three varieties share the names. |
+
+No source gives a table of Dutch syllable onsets and codas in spelling, so this library chooses them. The list of runs that read against these tables is in the language file.
+
+The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, er, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety.
+
+A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence the form changes nothing: no run of capitals and no lowercase initialism reads letter by letter. The count is of this kind because the first pass reads numbers as words in lowercase. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
+
+A capital ordinal, as `1E`, `2DE` or `20STE`, stays as written. A capital abbreviation with its full stop, as `DR.`, `MR.`, `NR.`, `ST.`, `BLZ.` or `ENZ.`, stays as written. A path that starts with `/`, `./`, `../` or `~/` stays as written.
+
+The lowercase initialisms are adsl, btw, cao, cc, cd, cfk, cv, dvd, gps, gsm, hbo, html, http, ict, isdn, mbo, nv, pc, pdf, pvc, sms, tbc, tv, usb, vof, vwo, vzw, wc and zzp. A run or a word in an address, as `site.nl/pc`, `info@NOS.nl` or `rapport.PDF`, stays as written. The section [Rules and sources](#capital-letters) gives the source of each name and list.
+
+The say-as `characters` uses the same names, also with the form off. It reads `ZOË` as "zet oo ee trema". A letter with no Dutch name stays as written, alone. A decomposed letter reads as its composed form.
+
+Limits of the form:
+
+| Written | Tag | Spoken, `LETTERS` on | Limit |
+| --- | --- | --- | --- |
+| `Werk bij ING of KRO.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
+| `OK, we gaan.` | `nl-NL` | stays as written | Dutch says "oké", and the form cannot write it. |
+| `Hij heeft ALS.` | `nl-NL` | stays as written | `ALS`, `ELF` and `OKT` are also Dutch words or abbreviations, so they keep the syllable reading. |
+| `Koning Willem III komt.` | `nl-NL` | stays as written | A Roman numeral from II to XXXIX keeps its letters, because Dutch reads it as an ordinal and the file reads no Roman numeral. A single I, V or X is no run. |
+| `De API en de USD.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
+| `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
+| `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
+| `DE BTW EN DE EU.` | `nl-NL` | stays as written | An initialism in a shouted sentence stays as written. |
+| `HAVO, MAVO en VWO` | `nl-NL` | stays as written | A short list or headline with more words in capitals than other words counts as shouted. |
+| `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa en! | One word in capitals that stays a word does not make a shouted sentence. |
+| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa en. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
+| `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
 
 ## Varieties
 
@@ -156,6 +199,33 @@ A clock time reads as a digital clock shows it: the hour, "uur", then the minute
 
 A run of digits with phone evidence reads digit by digit, as in es and de: no source found for a spoken grouping of a Dutch number, and Wikipedia, "Telephone numbers in the Netherlands", gives only the written plan: "Geographical telephone numbers have nine digits", "06: mobile telephone operators", "Mobile telephone numbers, however, always have 10 digits", and "If dialling from abroad, the 0 (Zero) in front of the prefix must be omitted". The numbering plans of the Netherlands (country code 31, trunk prefix 0, 9 digits) and Belgium (country code 32, trunk prefix 0, 8 or 9 digits: Wikipedia, "Telephone numbers in Belgium") give a number with a trunk prefix its evidence. A leading `+` reads as "plus" (`sign_words`) and `00` "nul nul", then the country code digit by digit: "09 was used as the international access code before this changed to 00". The phone words come from the Wiktionary: "telefoon" ("een toestel waarmee men geluid over kan brengen door middel van galvanische stroom"), "telefoonnummer" ("een uniek nummer toegewezen aan een telefoonaansluiting"), "tel." ("(afkorting) van telefoonnummer"), "gsm" ("in de betekenis van 'mobiele telefoon'"), "mobiel" ("met betrekking tot mobiele telefonie"), "fax" ("een apparaat waarmee documenten per telefoon verzonden kunnen worden"), "bel" ("gebiedende wijs van bellen"), "bellen" ("telefoneren naar of met iemand"), "opbellen" ("iemand telefonisch proberen te bereiken"), "alarmnummer" ("telefoonnummer dat je ingeval van nood kunt bellen om hulp te vragen") and "noodnummer" ("een telefoonnummer om de hulpdiensten [...] snel te kunnen spreken"). The short codes are "112" ("geldt 112 als alarmnummer"; Wikipedia, "Telephone numbers in the Netherlands": "The emergency number is 112") and "101", the Belgian police ("112 and 100 (fire brigade and ambulance); 101 (police)", Wikipedia, "Telephone numbers in Belgium"); "100" stays a count, as in `Bel 100 keer`. A run joins a named run after "en" ("wordt gebruikt tussen de laatste woorden van een opsomming") or "of" ("en anders (nevenschikkend): gebruikt om een keuze aan te geven"). The article "de" ("bepaald lidwoord") and the preposition "naar" ("in de richting van") may stand between a phone word and a short code, as in `Bel de 112.` and `Bel naar 112.` Two years that a dash or a space joins, a number of three digits before or after a year, and a number with full-stop groups, the group mark of the file, have no phone evidence. A run of spaced groups reads as one number, so `phone_kept_shapes` is empty.
 
+### Capital letters
+
+`letter_names` gives the name of each letter. The Dutch Wiktionary gives each name as the pronunciation of its letter ("b" is /be/), and the file writes that sound in Dutch spelling. These sources write the name itself: Onze Taal, "Spelling geregeld", 14 Afkortingen, "es-em-es" and "vee-ie-pee"; the Onze Taal advice on y (onzetaal.nl/taalloket/y-klinker-medeklinker), "‘bee’ voor de b" and "‘zet’ voor de z"; Taaladvies.net, "PDF / pdf", "[pee-dee-ef]", "CC / cc", "[cee-cee]", "N.V. / NV / nv", "[en-vee]" and "[dee-wee-zet]"; Onze Taal 1997, letter "Uitspraak letterwoorden", "[pee-gee-em]" and "[erreetee]"; Wiktionary, "letterwoord", "havo: haavoo". No page writes aa, jee, kaa, el, kuu, uu or iks. The letter y has the names "Griekse ij", "i-grec" and "ypsilon" (Taaladvies.net, "IJ - alfabetisering"). The file reads "Griekse ij", the first of that page, which Onze Taal gives for the Netherlands and which holds Dutch words only. Onze Taal adds that "ypsilon" is frequent in Belgium too. No source gives other names for nl-SR.
+
+A letter with a mark reads as its letter name and then the name of the mark: "accent aigu", "accent grave", "accent circonflexe", "trema", "cedille" and "tilde", each a Dutch word of the Wiktionary. No source gives this order for a spelled letter, so it is the choice of this library.
+
+A run of three letters or more that splits into Dutch syllables reads as a word, as NAVO, HAVO, UNICEF and the words of a heading in capitals do. No source gives these tables in Dutch spelling, so the library chooses them. The onsets start from the clusters of Wikipedia, "Dutch phonology", Phonotactics, a secondary source. The other onsets, the codas and the vowels are the choice of the library, so that Dutch words and common loanwords read as words. A vowel with an accent counts as a vowel. A coda can also end in the t of a verb form, as in "burcht": Onze Taal, "d, t of dt", gives the stem plus t. A change of a table needs a check that ordinary words in capitals stay words and that initialisms stay spelled.
+
+`letter_runs` holds the runs that the syllables read wrong:
+
+- Wiktionary gives the letter-by-letter pronunciation of AAW, ABS, ADD, AED, AEK, AEX, AOV, AOW, AWW, BLEU, CAO, CIA, CIZ, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, OVSE, SOS, UWV, VAE, WAO, WHO and WOZ (as in "WOZ-waarde").
+- Wiktionary gives ECS and IMF as initialisms ("initiaalwoord").
+- Team Taaladvies, "Spelling van initiaalwoorden", lists CEO, EHBO, SUV and URL.
+- Onze Taal, "Spelling geregeld", lists ICT and TIA. Onze Taal 1997 notes "[ennoowes]" for NOS next to "[nos]".
+- VOF: Taaladvies.net, "N.V. / NV / n.v. / nv", names it with nv, which it says letter by letter.
+- IJ is a word: Wiktionary gives /ɛi/. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon woord uitgesproken".
+- OK stays as written: Taaladvies.net, "okay / OK / O.K. / o.k. / okee / oké", gives "Correct zijn oké en OK", Wiktionary gives /oˈke/, and the tables cannot write "oké". MEVR stays as written too, because it is the abbreviation "mevr.".
+- HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ and DÚ stay words: each is a Dutch word with an accent.
+- BRR, GRR, HM, MM, PFF, PST and SST stay words: the Dutch Wiktionary gives each as an exclamation. HMM, OW, PSST, SHH, SSST and TSS stay words too. No source was found for these six, so they are the choice of this library.
+- A Roman numeral from II to XXXIX stays as written. Taaladvies.net, "Romeinse cijfers: gebruik en notatie (algemeen)", gives "Met Leopold I bijvoorbeeld wordt Leopold de Eerste bedoeld, met Lodewijk XIV Lodewijk de Veertiende", and the file reads no Roman numeral. The limit at XXXIX is the choice of this library: a numeral with L, C, D or M reads as a run, because CD, CV and MC are initialisms.
+
+`letter_words` holds the words of two letters that a heading in capitals keeps, as NA, GA, AL and AF, each a word of the Dutch Wiktionary. The list is the choice of this library.
+
+`letter_runs` also gives some of these words as words in any text: AF, AH, AL, DE, EN, ER, GA, HA, HO, IK, IN, JA, JE, IS, ME, NA, NU, OF, OH, OM, OP, TE, UW, WE, ZE and ZO. Wiktionary also gives IS as "Islamitische Staat", ME as "mobiele eenheid" and OM as the public prosecutor. They stay words, because stress in capitals is common and those readings are rare in running text. The list is the choice of this library.
+
+`letter_initialisms` holds the initialisms that Dutch writes in lowercase and says letter by letter: Onze Taal, "Spelling geregeld" ("cao, cd, cfk, mbo, pc, sms, tv, vwo, zzp", "cv, gsm, html, ict, pvc, tbc", hbo and wc in "hbo’s" and "wc’s"), Taaladvies.net (pdf, cc, nv, bv, vof, vzw, adsl, isdn, http), Team Taaladvies (btw) and Wiktionary (dvd, gps, usb). "bv" is not in the list, because "bv." is also "bijvoorbeeld". A capital first letter is allowed only at the start of a sentence, so that a name, as `Cao`, stays a name.
+
 ## Sources
 
 The rules cite the advice pages of the Nederlandse Taalunie (taaladvies.net), the advice pages of Genootschap Onze Taal and the Dutch Wiktionary. Currency names, unit names and the names of symbols and emoji come from CLDR 49. The section [Rules and sources](#rules-and-sources) quotes the page of each rule.
@@ -164,7 +234,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ranges, dates, identifiers, words in capitals letter by letter, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through chronologia. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", as in `3/4` ("drie kwart"). `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no ranges, dates, identifiers, idioms, Roman numerals, colours or web and email addresses. A date reads only with an SSML say-as `date`, through chronologia. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", as in `3/4` ("drie kwart"). `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
@@ -179,7 +249,7 @@ The file reads no ranges, dates, identifiers, words in capitals letter by letter
 | `Een groei van 12 000 %.` | `nl-NL` | stays as written | A number with spaces between its groups stays as written before a percent sign or a dimension mark. |
 | `Er zijn 12 000,5 liter.` | `nl-NL` | stays as written | A number with spaces between its groups and a decimal comma reads only in an amount. |
 | `Het kost 10 000-20 000 euro.` | `nl-NL` | stays as written | The file reads no ranges. No group of a number grouped with spaces reads alone. |
-| `Ik noem koning Leopold II.` | `nl-NL` | stays as written | A Roman numeral after a name stays as written. Taaladvies.net reads `Leopold II` as "Leopold de Tweede". |
+| `Ik noem koning Leopold II.` | `nl-NL` | stays as written | A Roman numeral after a name stays as written. Taaladvies.net reads `Leopold I` as "Leopold de Eerste". |
 | `Een kamer van 3 × 4 m.` | `nl-NL` | stays as written | No source gives the Dutch word for the dimension mark. |
 | `Het is 5 min lopen.` | `nl-NL` | Het is vijf min lopen. | `min` is also the word "min", so the file does not read it as a unit. |
 | `Het kost 20 DKK.` | `nl-NL` | Het kost twintig DKK. | A currency code other than `EUR` stays as written. |

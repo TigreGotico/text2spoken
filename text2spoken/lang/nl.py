@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.letters import Letters, reading, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words,
                                           digit_run_matches,
@@ -55,6 +56,32 @@ KEPT_GROUPS = re.compile(f"[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{3}})+"
 run is one number or two, so `KeptGroups` keeps it whole: a part read alone, as `4` of `4 000 000`, leaves the other
 groups as written, and a say-as `telephone` reads them on a second pass."""
 
+_CODAS = [*"bcdfghjklmnprstvwxz", "bb", "cc", "dd", "ff", "gg", "ll", "mm", "nn", "pp", "rr", "ss", "tt", "zz",
+          "ch", "sh", "th", "ck", "sj", "bt", "ct", "dt", "fd", "ft", "gd", "ght", "gt", "kt", "md", "mf", "mp", "mt",
+          "nc", "nd", "ng", "nk", "nt", "pt", "rb", "rc", "rd", "rf", "rg", "rk", "rl", "rm", "rn", "rp", "rt", "rw",
+          "lb", "lch", "ld", "lf", "lg", "lk", "lm", "lp", "ls", "lt", "ms", "ns", "ks", "ps", "ts", "rs", "fs", "gs",
+          "ds", "sd", "sk", "sp", "st", "wn", "cht", "sch", "tch", "nch", "rch", "nck", "nct", "mbt", "mpt", "ndt",
+          "ngd", "ngt", "nkt", "rdt", "rft", "rgd", "rgt", "rkt", "rmd", "rmt", "rnt", "rpt", "rsd", "nsd", "lfd",
+          "lgd", "lgt", "lft", "ldt", "lmd", "lmt", "lpt", "rfd", "mst", "kst", "lst", "fst", "nst", "rst", "tst", "ckt",
+          "lkt", "ncht", "sht", "xt", "lx", "nx", "rx"]
+LETTER_CODAS = sorted({*_CODAS,
+                       *(coda + "t" for coda in _CODAS if coda[-1] not in "dt"),
+                       *(coda + end for coda in _CODAS for end in ("s", "st") if coda[-1] != "s")})
+"""The syllable codas of the `LETTERS` form: those of `_CODAS`, each with the t of a verb form, as in `burcht`, and
+each with the s or the st that a word adds, as in `werelds` and `vondst`."""
+
+_LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
+    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+    "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
+_MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
+           ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
+           ("cedille", "cç"), ("tilde", "nñ"))
+"""Each mark and its letters, as pairs of the plain letter and the letter with the mark."""
+_ROMAN = [tens + unit for tens in ("", "X", "XX", "XXX")
+          for unit in ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX") if len(tens + unit) > 1]
+"""The Roman numerals from II to XXXIX. A numeral with L, C, D or M is left out, because `CD`, `CV` and `MC` are
+initialisms."""
+
 DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "min", "+": "plus"},
@@ -91,6 +118,34 @@ DATA = freeze({
     "phone_words": ["telefoon", "telefoonnummer", "tel", "gsm", "mobiel", "fax", "bel", "bellen", "opbellen",
                     "alarmnummer", "noodnummer"],
     "short_codes": ["101", "112"],
+    "letter_names": {**_LETTER_NAMES, **{marked: f"{_LETTER_NAMES[plain]} {mark}"
+                                         for mark, pairs in _MARKED for plain, marked in pairs.split()}},
+    "unnamed_letters": "as_written",
+    "letter_vowels": [*"aeiouyáàâäéèêëíìîïóòôöúùûü", "ij", "uw", "ew", "ow", "aw"],
+    "letter_onsets": [*"bcdfghjklmnprstvwz",
+                      *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "ch", "chr",
+                      "chl", "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr",
+                      "spl", "str", "skr", "scr", "skl", "scl", "schr", "sh", "th", "thr", "ph", "qu", "ts", "tsj",
+                      "pf", "ps", "ks", "pt", "kw", "tw", "dw", "tj", "gh", "wh", "sf", "sj", "sw", "squ", "gw", "kh", "rh", "zj", "pj", "ç", "ñ"],
+    "letter_codas": LETTER_CODAS,
+    "letter_runs": {**dict.fromkeys(("AAW", "ABS", "ADD", "AED", "AEK", "AEX", "AOV", "AOW", "AWW", "BLEU", "CAO",
+                                     "CEO", "CIA", "CIZ", "COC", "DAC", "ECS", "EEG", "EHBO", "IAU", "ICAO", "ICT",
+                                     "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
+                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
+                    **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
+                                     "DÉ", "DÚ", *_ROMAN), "word"),
+                    **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
+                                     "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
+                                     "ZO"), "word"),
+                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SHH", "SSST", "SST", "TSS"),
+                                    "word")},
+    "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
+                     "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
+                     "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
+                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES"],
+    "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
+                           "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
+                           "vzw", "wc", "zzp"],
     "list_links": ["en", "of"],
     "function_words": ["de", "naar"],
     "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
@@ -358,6 +413,89 @@ class Year:
                            recognizer=self.name)
 
 
+ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[.~]{0,2}/[A-Za-z0-9]")
+"""A stretch with no space that holds an address mark, as `site.nl/pc`."""
+
+
+@dataclass(frozen=True)
+class DutchLetters(Letters):
+    """The runs of capital letters. A shouted sentence, an address and a path, as `info@NOS.nl`, read as with no
+    `LETTERS` form. A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
+        abbreviated = _abbreviated(data)
+        shouted = list(_shouted_sentences(text, data))
+        skipped = [*addresses, *shouted]
+        for span in super().find(text, tokens, request):
+            if any(start <= span.start < end for start, end in skipped):
+                continue
+            run = text[span.start:span.end]
+            if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
+                span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
+            yield span
+
+
+def _abbreviated(data) -> frozenset[str]:
+    """The abbreviations with a full stop, in lowercase: those of the file, and `st.`."""
+    keys = (*data["titles"], *data["abbreviations"], *data["number_abbreviations"], *data["leads"], "st.")
+    return frozenset(key.strip().lower() for key in keys)
+
+
+def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
+    """The start and the end of each shouted sentence: the words in capitals that stay words are two or more, and
+    more than the words with a lowercase letter. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
+    a space, but not at the full stop of an abbreviation."""
+    abbreviated = _abbreviated(data)
+    short = frozenset(data["letter_words"])
+    start = 0
+    for stop in (*re.finditer("\n|[.!?…]+[\"'»”’)]*(?=[ \t\r\n])", text), None):
+        if stop is not None and stop.group() == ".":
+            if text[start:stop.end()].split()[-1].lower() in abbreviated:
+                continue
+        end = len(text) if stop is None else stop.end()
+        words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
+        capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
+        if capitals > 1 and capitals > sum(word != word.upper() for word in words):
+            yield start, end
+        start = end
+
+
+def _starts_sentence(text: str, start: int, data) -> bool:
+    """Whether text[start:] begins a sentence: the start of the text or of a line, or after `.`, `!`, `?` or `…`
+    that no title or abbreviation holds."""
+    before = text[:start].rstrip(" \t\r\"'([«“‘")
+    if not before or before[-1] in "\n!?…":
+        return True
+    if before[-1] != ".":
+        return False
+    last = before.split()[-1]
+    return last in data["sentence_final"] or not (last in data["abbreviations"] or last in data["titles"])
+
+
+@dataclass(frozen=True)
+class LowercaseInitialisms:
+    """A word of `letter_initialisms` in lowercase, as `btw`, or with a capital at the start of a sentence, as `Tv`,
+    read letter by letter with the `LETTERS` form. The word touches no letter or digit, and stands in no address."""
+    name: str = "lowercase_initialisms"
+    form: Form = Form.LETTERS
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        listed = request.data["letter_initialisms"]
+        shouted = list(_shouted_sentences(text, request.data))
+        for chunk in re.finditer("[^ \t\r\n]+", text):
+            if ADDRESS_CHUNK.search(chunk.group()):
+                continue
+            for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
+                word = match.group()
+                if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)) \
+                        and not any(start <= match.start() < end for start, end in shouted):
+                    yield Span(*match.span(), Form.LETTERS,
+                               FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
+
+
 def ordinal_ending_fits(text: str, number: Number, mark: str, request: Request) -> bool:
     """`1e`, `3de`, `21ste`: an ending that agrees with the ordinal word of the number; `e` fits any number."""
     value = bounded_integer(number.integer)
@@ -517,7 +655,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
                  SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits),
-                 Year(), Abbreviation(),
+                 Year(), Abbreviation(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,
@@ -525,6 +663,7 @@ LANGUAGE = LanguageSpec(
         Form.FRACTION: speak_fraction,
         Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal,
         Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.LETTERS: speak_letters,
     },
     writers=("numtag", "unicode-rbnf", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,

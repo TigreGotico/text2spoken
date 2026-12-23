@@ -32,7 +32,7 @@ NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN"}
 """Tags whose say-as `ordinal` declines. RBNF `cy` and `is` have no ordinal rule set, and no writer
 reads them. The `bn` file reads no ordinal."""
 
-LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT"})
+LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT", "nl-NL"})
 """Tags whose language file has a `letter_names` table."""
 
 WRITERS = frozenset(name.split("-")[0] for name in numtag.writer_languages())
@@ -338,6 +338,34 @@ the alphabet."""
 def test_italian_characters_read_the_26_letter_names():
     assert say("abcdefghijklmnopqrstuvwxyz", "it-IT", "characters") == IT_LETTER_NAMES
     assert say("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "it-IT", "characters") == IT_LETTER_NAMES
+
+
+def test_dutch_characters_read_the_letter_names_of_the_file():
+    """Wiktionary nl "n" /ɛn/, "a" /a/, "s" /ɛs/, "x" /ɪks/ and "k" /ka/, in Dutch spelling."""
+    assert say("NASA", "nl-NL", "characters") == "en aa es aa"
+    assert say("XK7", "nl-NL", "spell-out", NormalizationParams(strict=True)) == "iks kaa zeven"
+
+
+@pytest.mark.parametrize("params", [None, NormalizationParams(strict=True)])
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("ZOË", "zet oo ee trema"), ("CAFÉ", "cee aa ef ee accent aigu"),
+    ("Façade", "ef aa cee cedille aa dee ee"),
+])
+def test_dutch_characters_read_a_letter_with_a_mark(text, spoken, params):
+    """Wiktionary nl: "trema", "cedille" and "accent aigu" name the marks. The file joins the letter name and the
+    mark name."""
+    assert say(text, "nl-NL", "characters", *([params] if params else [])) == spoken
+
+
+@pytest.mark.parametrize("params", [None, NormalizationParams(strict=True)])
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Straße", "es tee er aa ß ee"), ("Bjørn", "bee jee ø er en"), ("Aš", "aa š"), ("Aα", "aa α"),
+    ("ZOE\u0308", "zet oo ee trema"), ("A\u030a1", "Å één"), ("A-ß", "aa-ß"),
+])
+def test_dutch_characters_keep_an_unnamed_letter_as_written(text, spoken, params):
+    """W3C Note, section 3.4: the text reads "as a series of alpha-numeric characters". A letter with no Dutch name
+    stays as written, alone, and a decomposed letter reads as its composed form (Unicode UAX 15, NFC)."""
+    assert say(text, "nl-NL", "characters", *([params] if params else [])) == spoken
 
 
 @pytest.mark.parametrize("text,spoken", [
