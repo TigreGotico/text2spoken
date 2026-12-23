@@ -41,7 +41,7 @@ Each row gives a text, its reading on the first pass, and its reading on the sec
 | A currency sign between a range and another sign keeps the range as written, and the second pass reads it | `0–2$€0` | `en-GB` | 0–2$zero euros | zero to two$zero euros | [Money, units and symbols](money-units-and-symbols.md) |
 | A currency sign at the end of an address stays as written in the address, and the second pass reads it with the number next to it | `x@€ 08` | `en-GB` | ex at € 08 | ex at eight euros | [English](languages/en.md#currency-signs-next-to-other-text) |
 
-With the `LETTERS` form on, two more limits hold. In the first, a number that a joining character ties to other text stays as written on the first pass. The first pass spells the run next to it, and the second pass reads the number. In the second, a Dutch sentence in capitals holds a number whose reading has as many words as the sentence has words in capitals, or more. The sentence is then not [shouted](languages/nl.md) on the second pass, and its initialism reads letter by letter:
+With the `LETTERS` form on, two more limits hold. In the first, a number that a joining character ties to other text stays as written on the first pass. The first pass spells the run next to it, and the second pass reads the number. In the second, a [shouted](languages/nl.md) Dutch sentence holds a number. The words of its reading and the other lowercase words are as many as the words in capitals that stay words, or more. The sentence is then not shouted on the second pass, and its initialism reads letter by letter:
 
 | Written | Tag | Spoken (`LETTERS` on) | Second pass (`LETTERS` on) | Pinned by |
 | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ With the `LETTERS` form on, two more limits hold. In the first, a number that a 
 
 With the form off, a second pass changes nothing for these texts.
 
-A caller lexicon is a third limit. A lexicon key matches the text as written, and an address keeps an emoji sequence whole, so the key does not match in the address. The reading of the address puts a space before the sequence, and the second pass then reads the key. `tests/test_emoji.py::test_normalize_with_the_form_on_is_idempotent_on_random_text` excuses this break. [Addresses, letters and emoji](addresses-letters-and-emoji.md#limits-of-the-emoji-form) shows the case with the form on:
+A caller lexicon is a further limit. A lexicon key matches the text as written, and an address keeps an emoji sequence whole, so the key does not match in the address. The reading of the address puts a space before the sequence, and the second pass then reads the key. `tests/test_emoji.py::test_normalize_with_the_form_on_is_idempotent_on_random_text` excuses this break. [Addresses, letters and emoji](addresses-letters-and-emoji.md#limits-of-the-emoji-form) shows the case with the form on:
 
 ```python
 >>> from text2spoken import FrozenMap, NormalizationParams
