@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.0.2a335](https://github.com/TigreGotico/text2spoken/tree/0.0.2a335) (2026-12-23)
+## [0.0.2a336](https://github.com/TigreGotico/text2spoken/tree/0.0.2a336) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a334...0.0.2a335)
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a334...0.0.2a336)
 
 **Merged pull requests:**
 
