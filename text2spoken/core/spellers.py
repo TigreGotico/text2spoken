@@ -141,7 +141,12 @@ class CoreNumtagSpeller(NumtagSpeller):
         return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        return self._spell(str(_integer(digits)), features, request, variant=count_variant(request.language.code))
+        return self._count(str(_integer(digits)), features, request)
+
+    def _count(self, value: str, features: Features, request: Request) -> str:
+        """A whole number. numtag takes a variant only with no gender."""
+        variant = None if features.gender else count_variant(request.language.code)
+        return self._spell(value, features, request, variant=variant)
 
     def attributive(self, sign: str, digits: str, request: Request) -> str:
         """The cardinal before a noun of `attributive_nouns`, as mt "ħames" for "ħamsa"."""
@@ -158,7 +163,7 @@ class CoreNumtagSpeller(NumtagSpeller):
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
-        spoken = self._spell(f"-{number}", features, request, variant=count_variant(request.language.code))
+        spoken = self._count(f"-{number}", features, request)
         if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
@@ -201,20 +206,26 @@ def attributive_nouns(code: str) -> frozenset[str]:
 
 
 COUNT_GENDER = {"bg": "masculine"}
-"""The numtag gender of a number whose noun gives no gender, for a language with no file where the default of numtag is
-the form that counts no noun. numtag writes the Bulgarian neuter by default ("две", CLDR bg.xml `%spellout-numbering`),
-and a masculine noun such as "лев" takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева"."""
+"""The numtag gender of a whole number whose noun gives no gender, for a language with no file. A Bulgarian number that
+counts no noun is neuter ("две", CLDR bg.xml `%spellout-numbering`, numtag#936), and a masculine noun such as "лев"
+takes "два": ИБЕ БАН, «Езикови справки», prints "триста и два лева". The masculine is named here, so the reading does
+not depend on the default of numtag."""
+
+
+DECIMAL_GENDER = {"bg": "neuter"}
+"""The numtag gender of a decimal, for a language with no file. The Bulgarian whole part counts the neuter "цяло":
+P. Kancheva, «Числително име», Medical University Sofia, 2016, prints "две цяло и триста шестдесет и пет"."""
 
 
 COUNT_VARIANT = {"sl": "dva"}
-"""The variant name of numtag for a whole number, for a language with no file where the default of numtag is the form that
-counts no noun and no gender gives the count. numtag writes the Slovene "dve" by default. A masculine noun takes "dva", as
-"dva stola", and the masculine of numtag also changes 3 and 4 ("trije", "štirje"), which is wrong for a bare number."""
+"""The numtag variant of a whole number whose noun gives no gender, for a language with no file. A Slovene number that
+counts no noun takes "dve" (numtag#937), and a masculine noun such as "evro" takes "dva". The masculine of numtag does not
+fit here, because it also changes 1, 3 and 4 ("en", "trije", "štirje")."""
 
 
 @cache
 def count_variant(code: str) -> str | None:
-    """The name in `COUNT_VARIANT`, when numtag writes that variant."""
+    """The name in `COUNT_VARIANT`, or None when the installed numtag does not write that variant."""
     name = COUNT_VARIANT.get(code)
     return name if name and name in numtag_forms(code)["cardinal"].get("names", ()) else None
 

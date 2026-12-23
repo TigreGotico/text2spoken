@@ -315,8 +315,8 @@ def core_language(code: str) -> LanguageSpec:
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, COUNT_GENDER, RBNF_FORMS, CoreNumtagSpeller,
-                                          RbnfSpeller, numtag_forms, rbnf_engine)
+    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, COUNT_GENDER, DECIMAL_GENDER, RBNF_FORMS,
+                                          CoreNumtagSpeller, RbnfSpeller, numtag_forms, rbnf_engine)
     import linguatag
 
     tag = linguatag.with_default_region(code)
@@ -333,8 +333,9 @@ def core_language(code: str) -> LanguageSpec:
         writers.insert(0, "numtag")
         written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
         cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
-        gender_arg = {gender: gender.value for gender in written} | {None: COUNT_GENDER.get(code)}
-        speller = CoreNumtagSpeller(gender_arg, cases)
+        gender_arg = {gender: gender.value for gender in written}
+        speller = CoreNumtagSpeller(gender_arg | {None: COUNT_GENDER.get(code)}, cases)
+        decimal_speller = CoreNumtagSpeller(gender_arg | {None: DECIMAL_GENDER.get(code)}, cases)
         if "ordinal" in forms:
             ordinal_speller = speller
             named = forms["ordinal"]["genders"]
@@ -350,7 +351,6 @@ def core_language(code: str) -> LanguageSpec:
         sign_words = {"-": minus} if minus else {}
         ordinals = {}
         decimals = True
-        decimal_speller = speller
     elif locale is None:
         return bare
     else:

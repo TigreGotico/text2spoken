@@ -5,7 +5,10 @@ import numtag
 import pytest
 
 from text2spoken import SayAs, distributions, normalize, revision
-from text2spoken.core.language import language_file
+from text2spoken.core import spellers
+from text2spoken.core.language import core_language, language_file, resolve
+from text2spoken.core.spans import Features, Form
+from text2spoken.params import GrammaticalGender, NormalizationParams
 
 CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
 
@@ -63,8 +66,11 @@ def test_a_bulgarian_count_is_masculine(text, spoken):
     assert normalize(text, "bg-BG") == spoken
 
 
-def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
+@pytest.mark.parametrize(("text", "spoken", "gender"), [("2 лева", "два лева", "masculine"),
+                                                       ("2,5 лева", "две цяло и пет лева", "neuter")])
+def test_a_bulgarian_number_asks_numtag_for_its_gender(text, spoken, gender, monkeypatch):
     """The reading does not depend on the gender that numtag writes by default."""
+    normalize(text, "bg-BG")  # core_language spells the minus word with no gender, once in a process
     genders = []
 
     def spell(*args, **kwargs):
@@ -73,8 +79,20 @@ def test_a_bulgarian_count_asks_numtag_for_the_masculine(monkeypatch):
 
     numtag_spell = numtag.spell
     monkeypatch.setattr(numtag, "spell", spell)
-    assert normalize("2 лева", "bg-BG") == "два лева"
-    assert set(genders) == {"masculine"}
+    assert normalize(text, "bg-BG") == spoken
+    assert set(genders) == {gender}
+
+
+BULGARIAN_DECIMALS = [("1,5", "едно цяло и пет"), ("2,5", "две цяло и пет"), ("2,5 лева", "две цяло и пет лева"),
+                      ("-1,5", "минус едно цяло и пет")]
+"""P. Kancheva, «Числително име», Medical University Sofia, 2016,
+https://deos.mu-sofia.bg/sector_bulgarian_programs/materiali/grammar/7%20numerale.pdf:
+"1.25 - едно цяло и двадесет и пет", "2.365 - две цяло и триста шестдесет и пет"."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), BULGARIAN_DECIMALS)
+def test_the_whole_part_of_a_bulgarian_decimal_is_neuter(text, spoken):
+    assert normalize(text, "bg-BG") == spoken
 
 
 SLOVENE_COUNTS = [("2 stola", "dva stola"), ("102 stola", "sto dva stola"), ("-2", "minus dva"), ("3", "tri"),
@@ -87,6 +105,28 @@ SLOVENE_COUNTS = [("2 stola", "dva stola"), ("102 stola", "sto dva stola"), ("-2
 def test_a_slovene_two_keeps_dva(text, spoken):
     assert language_file("sl") is None
     assert normalize(text, "sl-SI") == spoken
+
+
+@pytest.mark.parametrize(("text", "gender", "variants"), [("2 stola", None, {"dva"}), ("-2", None, {"dva"}),
+                                                          ("2", GrammaticalGender.FEMININE, {None})])
+def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, variants, monkeypatch):
+    """numtag 4.33.2a1 lists no variant "dva", so the test puts the name in the capabilities and records the calls."""
+    request = resolve("sl-SI", NormalizationParams())
+    speller = core_language("sl").spellers[Form.CARDINAL]
+    asked = []
+
+    def spell(*args, variant=None, **kwargs):
+        asked.append(variant)
+        return numtag_spell(*args, **kwargs)
+
+    numtag_spell = numtag.spell
+    monkeypatch.setattr(numtag, "spell", spell)
+    monkeypatch.setattr(spellers, "count_variant", {"sl": "dva"}.get)
+    if gender:
+        assert speller.cardinal(text, Features(gender=gender), request) == "dve"
+    else:
+        normalize(text, "sl-SI")
+    assert set(asked) == variants
 
 
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():

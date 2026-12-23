@@ -36,8 +36,8 @@ from text2spoken.core.recognizers import Cardinal as CoreCardinal
 from text2spoken.core.recognizers import Decimal as CoreDecimal
 from text2spoken.core.recognizers import Measure as CoreMeasure
 from text2spoken.core.recognizers import Money as CoreMoney
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words, digit_run_matches,
-                                          numbers_in, signed, speak_decimal, speak_expression,
+from text2spoken.core.recognizers import (GAPS, PHONE_PLANS, SHARED, Telephone, TimeClock, amount_words,
+                                          digit_run_matches, numbers_in, signed, speak_decimal, speak_expression,
                                           speak_lexicon, speak_percent, speak_telephone)
 from text2spoken.core.recognizers import speak_fraction as core_speak_fraction
 from text2spoken.core.spans import (Features, Span, SpanContext, Word, clause_breaks, clause_window,
@@ -175,17 +175,36 @@ DATA = freeze({
     "colors": {"000000": "preto", "0000ff": "azul", "008000": "verde", "ff0000": "vermelho", "ffff00": "amarelo",
                "ffffff": "branco"},
     "titles": {"Sr.": "Senhor", "Sra.": "Senhora", "Sr.ª": "Senhora", "Dr.": "Doutor", "Dra.": "Doutora",
-               "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro"},
+               "Dr.ª": "Doutora", "D.ª": "Dona", "Prof.": "Professor", "Eng.": "Engenheiro",
+               "Srs.": "Senhores", "Sras.": "Senhoras", "Sr.as": "Senhoras", "Eng.ª": "Engenheira",
+               "Prof.ª": "Professora", "Ex.mo": "Excelentíssimo", "Ex.ma": "Excelentíssima",
+               "Ex.mos": "Excelentíssimos", "Ex.mas": "Excelentíssimas", "Exmo.": "Excelentíssimo",
+               "Exma.": "Excelentíssima", "Exmos.": "Excelentíssimos", "Exmas.": "Excelentíssimas"},
     "abbreviations_any_case": ["sr.", "sra.", "dr.", "dra.", "prof.", "eng."],
+    "title_determiners": {
+        "Sr.": ["o", "ao", "do", "no", "pelo", "um", "num", "dum"],
+        "Sra.": ["a", "à", "da", "na", "pela", "uma", "numa", "duma"],
+        "Sr.ª": ["a", "à", "da", "na", "pela", "uma", "numa", "duma"],
+        "Srs.": ["os", "aos", "dos", "nos", "pelos", "uns", "nuns", "duns"],
+        "Sras.": ["as", "às", "das", "nas", "pelas", "umas", "numas", "dumas"],
+        "Sr.as": ["as", "às", "das", "nas", "pelas", "umas", "numas", "dumas"],
+    },
     "honorific_before_name": {"D.": {"masculine": "Dom", "feminine": "Dona"}},
     "honorific_agreeing_titles": {"sr.": "masculine", "senhor": "masculine", "sra.": "feminine", "senhora": "feminine",
                                   "sr.ª": "feminine", "srª": "feminine"},
-    "abbreviations": {"Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
+    "address_forms": {"V. Ex.ª": "Vossa Excelência", "V. Exa.": "Vossa Excelência",
+                      "VV. Ex.as": "Vossas Excelências", "V. Exas.": "Vossas Excelências",
+                      "S. Ex.ª": "Sua Excelência", "SS. Ex.as": "Suas Excelências", "SS. Exas.": "Suas Excelências"},
+    "capital_abbreviations": {"R.": "Rua", "vs.": "versus"},
+    "road_leads": ["endereço:", "end.:", "end:", "local:", "morada:", "localização:", "sede:", "logradouro:"],
+    "abbreviations": {"Lx.": "Lisboa", "Av.": "Avenida", "av.": "avenida", "etc.": "et cetera", "Lda.": "limitada",
                       "Ltda.": "limitada", "S.A.": "ésse á"},
     "digit_labels": {"2D": "dois dê", "3D": "três dê", "4D": "quatro dê", "3G": "três gê", "4G": "quatro gê",
                      "5G": "cinco gê", "4K": "quatro capa", "8K": "oito capa"},
-    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A."],
-    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone"},
+    "sentence_final": ["etc.", "Lda.", "Ltda.", "S.A.", "Lx."],
+    "number_abbreviations": {"n.º": "número", "N.º": "Número", "tel.": "telefone", "Tel.": "Telefone",
+                             "n.os": "números", "N.os": "Números", "cap.": "capítulo", "Cap.": "capítulo",
+                             "pág.": "página", "Pág.": "página", "séc.": "século", "Séc.": "século"},
     "ordinal_marks": {"º": "masculine", "ª": "feminine"},
     "roman_masculine_names": ["Lula", "Nicholas", "Godzilla"],
     "regnal_titles": ["D", "D.ª", "Dom", "Dona", "rei", "rainha", "papa", "imperador", "imperatriz", "príncipe",
@@ -251,6 +270,9 @@ VARIETIES = (
 )
 
 _SCALE_WORD = re.compile("[a-z]+(?:ão|ões)")
+_INITIAL = re.compile("[A-ZÀ-Ý]\\.")
+_READS_IN_ONE = re.compile("(?:1|[XLC]I)$")
+"""A number whose reading can end in `um` or `uma`, which is an article of `title_determiners` on a second pass."""
 
 
 def at_variety(request: Request) -> Request:
@@ -757,13 +779,51 @@ def speak_abbreviation(span: Span, context: SpanContext) -> str:
         name = context.after[0] if context.after else ""
         return honorific[context.request.memo.get("pt_honorific_agrees", {}).get(span.start)
                          or str(_honorific_gender(name, context.request))]
+    words = _abbreviation_words(key, data)
+    if words is None:
+        raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
+    return words
+
+
+def _abbreviation_words(key: str, data: FrozenMap) -> str | None:
     titles = {**data["titles"], **{k.lower(): v.lower() for k, v in data["titles"].items()
                                    if k.lower() in data["abbreviations_any_case"]}}
     for table in (titles, data["abbreviations"], data["number_abbreviations"], data.get("label_abbreviations", {}),
-                  data["digit_labels"]):
+                  data["digit_labels"], data["address_forms"], data["capital_abbreviations"]):
         if table.get(key) is not None:
             return table[key]
-    raise LookupError(f"no abbreviation {key!r} for {context.request.tag}")
+    return None
+
+
+def _as_read(text: str, end: int, tokens: Sequence[Token], request: Request) -> str:
+    """`text[:end]` with the abbreviations near its end written as they read, so that a rule that looks at the word
+    before a number sees the same word on both passes, as `Rua` for the `R.` of `R. XV`."""
+    found = _read_abbreviations(text, tokens, request)
+    head = text[:end]
+    for start, stop, words in reversed(found[bisect_left(found, (end - 64,)):bisect_left(found, (end,))]):
+        if stop <= end:
+            head = head[:start] + words + head[stop:]
+    return head
+
+
+def _abbreviation_before(text: str, position: int, tokens: Sequence[Token], request: Request) -> str | None:
+    """The reading of the abbreviation that only white space parts from `position`, if one reads there."""
+    found = _read_abbreviations(text, tokens, request)
+    index = bisect_left(found, (position,)) - 1
+    if index < 0 or not text[found[index][1]:position].isspace():
+        return None
+    return found[index][2]
+
+
+def _read_abbreviations(text: str, tokens: Sequence[Token], request: Request) -> list[tuple[int, int, str]]:
+    """The start, the end and the reading of each abbreviation of the text that reads, in text order."""
+    found = request.memo.get("pt_read_abbreviations")
+    if found is None:
+        found = request.memo["pt_read_abbreviations"] = sorted(
+            (span.start, span.end, _abbreviation_words(span.fields["key"], request.data) + span.trail)
+            for span in Abbreviation().find(text, tokens, request)
+            if span.fields["key"] not in request.data["honorific_before_name"])
+    return found
 
 
 def speak_roman(span: Span, context: SpanContext) -> str:
@@ -1447,7 +1507,7 @@ class PointDecimal(CoreDecimal):
             if span.start + len(span.fields["prefix"]) not in points:
                 yield span
                 continue
-            before = text[:span.start]
+            before = _as_read(text, span.start, tokens, request)
             integer = span.fields["integer"]
             short = (integer == "0" or integer[:1] not in ("", "0")) and len(span.fields["fraction"]) <= 2 \
                 and not before.endswith((".", ","))
@@ -1488,8 +1548,8 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     """Whether `before` ends in the name of a product or a standard and spaces, as `iOS ` and `Windows `, and `rest`,
     the text after the number, starts with a space, a mark of a clause or the end, but no dash between spaces and no
     full stop before a lowercase word, which a section number takes, as `Cidade 2.1 - Atração`. A name has a capital
-    and a lowercase letter. It opens no sentence, is no month and no book of `bible_books`, and has no bracket before it, which a
-    chapter and a verse take, as `(Rm 13.8)`."""
+    and a lowercase letter. It opens no sentence, is no month, no book of `bible_books` and no numeral
+    of `NUMERAL_NAMES`, and has no bracket before it, which a chapter and a verse take, as `(Rm 13.8)`."""
     match = re.search("(?<![\\w.])\\w[\\w-]*[^\\S\\n]+$", before)
     if match is None or not re.match("$|[\\s,;:!?)]|[.](?![0-9])", rest) \
             or re.match("[.]\\s+[a-zà-ý]|\\s+[-–]\\s", rest):
@@ -1498,7 +1558,7 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
     lower = word.lower()
     return any(map(str.isupper, word)) and any(map(str.islower, word)) \
         and lower.lstrip("0123456789") not in (*request.data["months"], *request.data["bible_books"],
-                                               *KNOWN_WORDS) \
+                                               *KNOWN_WORDS, *NUMERAL_NAMES) \
         and not re.search("(?:^|[.!?…]\\s|\\n)\\s*[\"“«]?$", head) \
         and not re.search("[(\\[]\\s*$", head)
 
@@ -1506,6 +1566,15 @@ def _after_name(before: str, rest: str, request: Request) -> bool:
 KNOWN_WORDS = frozenset({"ar", "ir", "aids", "indústria", "segunda", "terça", "quarta", "quinta", "sexta",
                          "sábado", "domingo"})
 """The word check of the language, in lower case (module docstring)."""
+
+NUMERAL_NAMES = frozenset({
+    "primeiro", "segundo", "terceiro", "quarto", "quinto", "sexto", "sétimo", "oitavo", "nono", "décimo",
+    "primeira", "segunda", "terceira", "quarta", "quinta", "sexta", "sétima", "oitava", "nona", "décima",
+    "onze", "doze", "treze", "catorze", "quatorze", "quinze", "dezasseis", "dezesseis", "dezassete", "dezessete",
+    "dezoito", "dezanove", "dezenove", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta",
+    "noventa", "cem"})
+"""The words that a Roman numeral up to C reads as after a name. They name no product, so the number after one is no
+version, as in `Rua XIV 6.0`, before and after the numeral reads."""
 
 
 def _known_word(word: str, request: Request) -> bool:
@@ -1754,7 +1823,8 @@ class Roman:
         data = request.data
         titles = frozenset(data["regnal_titles"])
         title_keys = {key.rstrip(".") for key in (*data["titles"], *data["honorific_before_name"])}
-        not_names = titles | title_keys | frozenset(data["titles"].values())
+        not_names = titles | title_keys | frozenset(data["titles"].values()) \
+            | {form.split()[-1] for form in data["address_forms"].values()}
         centuries = frozenset(data["century_words"])
         nouns = data["roman_nouns"]
         letter_words = frozenset(data["letter_words"])
@@ -1789,36 +1859,43 @@ class Roman:
             if index < 1:
                 continue
             previous = words[index - 1]
+            word, gap = previous.text, text[previous.end:start]
+            read = None if word in title_keys else _abbreviation_before(text, start, tokens, request)
+            if read is not None:
+                if read.endswith("."):
+                    continue
+                word, gap = read.split()[-1], " "
             if start in members:
                 request.memo.setdefault("pt_roman_series", {})[start] = members[start]
                 yield self._span(start, end, value, data, members[start])
                 continue
             key = None
             in_clause = any(first <= previous.start and end <= last for first, last in clauses)
-            function_word = previous.text.lower() in function_words
-            is_word = previous.text.upper() in letter_words and not in_clause and not function_word \
+            function_word = word.lower() in function_words
+            is_word = word.upper() in letter_words and not in_clause and not function_word \
                 or in_clause and numeral in letter_words
-            if previous.text in title_keys and text[previous.end:start] == ". ":
+            if word in title_keys and gap == ". ":
                 reads = len(numeral) >= 2 and not is_word and value <= 30
                 if reads:
-                    request.memo.setdefault("pt_roman_titles", {})[start] = previous.text + "."
+                    request.memo.setdefault("pt_roman_titles", {})[start] = word + "."
             else:
-                before = clause_window(text, words, start, end, -1, limit=2, breaks=breaks)
+                before = clause_window(text, words, start, end, -1, limit=2, breaks=breaks) if read is None \
+                    else tuple(read.split()[-2:])
                 if not before:
                     continue
                 title = index >= 2 and _regnal_title(text, words[index - 2], titles) \
                     and text[words[index - 2].end:previous.start] in (" ", ". ")
                 noun = _roman_noun(before, nouns)
-                if not text[previous.end:start].isspace():
-                    reads = previous.text not in not_names and before[-1][0].isupper() and value <= 30 \
+                if not gap.isspace():
+                    reads = word not in not_names and before[-1][0].isupper() and value <= 30 \
                         and (title or len(numeral) >= 2 and value >= 11)
                 elif before[-1].lower() in centuries or noun is not None:
                     key = before[-1].lower() if before[-1].lower() in centuries else noun
                     reads = in_series(numeral, value, key, end, first=True)
-                elif previous.text in not_names or not before[-1][0].isupper():
+                elif word in not_names or not before[-1][0].isupper():
                     reads = False
                 elif function_word and len(numeral) >= 2 and value <= 100 \
-                        and (noun_after := _noun_after(text, end, previous.text, request)) is not None:
+                        and (noun_after := _noun_after(text, end, word, request)) is not None:
                     reads = numeral not in numeral_words and not is_word
                     if reads:
                         request.memo.setdefault("pt_roman_before_noun", {})[start] = noun_after
@@ -1857,12 +1934,20 @@ class Abbreviation(CoreAbbreviation):
     in lowercase, as in `dr. Silva`. A title whose full stop ends the text also ends the sentence, so it keeps the
     full stop as the trail of the span: `Falei com a sra.` reads "Falei com a senhora." (Dicio, "Quando usar ponto
     final": "Quando o período termina com uma abreviatura, o ponto acumula duas funções: indicá-la e finalizar a
-    frase"). A line break is no end of the text, because the name can follow on the next line."""
+    frase"). A line break is no end of the text, because the name can follow on the next line. `R.` stays before the
+    initial of a name, as in `Local: R. A. Silva`, but `D.`, `N.º` and `V. Exa.` are no initial where they read, as
+    in `Morada: R. D. Pedro V`. `S.A.` reads in lowercase, so `R.` stays before it as before an initial."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        titles = {*data["titles"], *data["abbreviations_any_case"]}
-        for span in super().find(text, tokens, request):
+        titles = {*data["titles"], *data["abbreviations_any_case"], *(k for k in data["address_forms"] if k[-1] == ".")}
+        spans = list(super().find(text, tokens, request))
+        read = {span.start for span in spans if span.fields["key"] not in data["abbreviations"]}
+        for span in spans:
+            if span.fields["key"] == "R.":
+                following = len(text) - len(text[span.end:].lstrip())
+                if _INITIAL.match(text, following) and following not in read:
+                    continue
             if span.fields["key"] in titles and not text[span.end:].strip():
                 span = replace(span, trail=".")
             if span.fields["key"] in data["honorific_before_name"]:
@@ -1876,11 +1961,32 @@ class Abbreviation(CoreAbbreviation):
         """`Apto.` before a word that labels no flat is the adjective, as in `Resultado: Apto. Parabéns!`.
         `D.` after a noun of `letter_label_nouns` is the letter D and a full stop, as in `a vitamina D. Boa
         noite.`, and so is `D.` before an article of `honorific_refusing_next`, as the initial in `DRECHSEL, D. As
-        vantagens`, because no name follows."""
+        vantagens`, because no name follows. `R.` reads "Rua" only right after an address label of `road_leads`:
+        it is otherwise the initial of a name or the abbreviation of `resposta`, and a person's initial can follow
+        `na`, `à` or `pela`. `vs.` stays before a digit. A title of `title_determiners` after an article that agrees
+        with it reads before any text, as in `os Srs. deputados` and `o Sr. 4`: the first pass can turn what follows
+        into a lowercase word, so what follows must not decide. A number that ends in 1 reads as `um` or `uma`, so a
+        singular title reads after it too, as in `Veio 1 Sr. idoso`. `V. Exa.` stays after a fraction and one
+        space, as in `1/2 V. Exa.`, because the fraction stays before the unit symbol `V`. A second full stop, as in
+        `o Sr...`, keeps the title as written."""
         head = text[:position]
         words = head.split()
         if table == "label_abbreviations":
             return not _labels_a_flat(words[-1].lower() if words else "", text[position:].split(maxsplit=3))
+        if table == "address_forms":
+            return text.startswith("V.", position) and head[-1:] in GAPS \
+                and re.search("(?<![0-9/])[0-9]+/[0-9]+\\Z", head[max(0, position - 32):-1]) is not None
+        if table == "capital_abbreviations":
+            if not text.startswith("R.", position):
+                return text[position + len("vs."):].lstrip()[:1].isdigit()
+            return not words or words[-1].lower() not in data["road_leads"]
+        if table == "title_determiners":
+            key = max((k for k in data[table] if text.startswith(k, position)), key=len)
+            if not words or text.startswith("..", position + len(key) - 1):
+                return True
+            articles = data[table][key]
+            return words[-1].lstrip("(«\"“").lower() not in articles \
+                and not (_READS_IN_ONE.search(words[-1]) and not {"um", "uma"}.isdisjoint(articles))
         if table != "honorific_before_name":
             return False
         after = text[position:].split(maxsplit=2)
@@ -1889,10 +1995,13 @@ class Abbreviation(CoreAbbreviation):
 
     def tables(self, data) -> tuple[tuple[str, Iterable[str], Callable[[str], bool]], ...]:
         return (("titles", data["titles"], str.isupper),
+                ("title_determiners", data["title_determiners"], lambda _: True),
                 ("honorific_before_name", data["honorific_before_name"], str.isupper),
                 ("number_abbreviations", data["number_abbreviations"], str.isdigit),
                 ("label_abbreviations", data.get("label_abbreviations", {}), lambda c: c.isdigit() or c.isupper()),
                 ("digit_labels", data["digit_labels"], lambda _: True),
+                ("address_forms", data["address_forms"], lambda _: True),
+                ("capital_abbreviations", data["capital_abbreviations"], lambda c: c.isupper() or c.isdigit()),
                 ("abbreviations_any_case", dict.fromkeys(data["abbreviations_any_case"]), lambda _: True),
                 ("abbreviations", data["abbreviations"], lambda _: True))
 
