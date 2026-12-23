@@ -40,7 +40,7 @@ def test_om_before_a_clock_time_still_reads_the_time():
 @pytest.mark.parametrize(("letter", "name"), [
     ("A", "aa"), ("B", "bee"), ("C", "cee"), ("D", "dee"), ("E", "ee"), ("F", "ef"), ("G", "gee"), ("H", "haa"),
     ("I", "ie"), ("J", "jee"), ("K", "kaa"), ("L", "el"), ("M", "em"), ("N", "en"), ("O", "oo"), ("P", "pee"),
-    ("Q", "kuu"), ("R", "er"), ("S", "es"), ("T", "tee"), ("U", "uu"), ("V", "vee"), ("W", "wee"), ("X", "iks"),
+    ("Q", "kuu"), ("R", "err"), ("S", "es"), ("T", "tee"), ("U", "uu"), ("V", "vee"), ("W", "wee"), ("X", "iks"),
     ("Y", "Griekse ij"), ("Z", "zet"),
 ])
 def test_each_letter_reads_by_its_name(letter, name):
@@ -62,7 +62,7 @@ def test_each_letter_reads_by_its_name(letter, name):
     ("de EHBO", "de ee haa bee oo"),
     ("de ICT", "de ie cee tee"),
     ("de AOW", "de aa oo wee"),
-    ("de URL", "de uu er el"),
+    ("de URL", "de uu err el"),
     ("het ISS", "het ie es es"),
     ("het NAP", "het en aa pee"),
     ("de WHO", "de wee haa oo"),
@@ -168,6 +168,22 @@ def test_a_number_with_many_words_ends_a_shouted_sentence(text, once, twice):
     """The known limit of docs/second-pass.md."""
     assert normalize(text, "nl-NL", LETTERS) == once
     assert normalize(once, "nl-NL", LETTERS) == twice
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Het is 5 KM lopen.", "Het is vijf kilometer lopen."),
+    ("10 KG", "tien kilogram"),
+    ("120 KM/H", "honderdtwintig kilometer per uur"),
+    ("3 CM en 5 MM", "drie centimeter en vijf millimeter"),
+])
+def test_a_unit_in_capitals_after_a_number_reads_as_the_unit(text, expected):
+    assert normalize(text, "nl-NL") == expected
+    assert normalize(text, "nl-NL", LETTERS) == expected
+
+
+@pytest.mark.parametrize("text", ["HMMM, dat weet ik niet.", "BRRR, wat koud.", "Vincent VAN GOGH schilderde."])
+def test_exclamations_and_a_name_in_gh_stay_words(text):
+    assert normalize(text, "nl-NL", LETTERS) == text
 
 
 def test_a_sentence_with_initialisms_between_lowercase_words_is_not_shouted():
