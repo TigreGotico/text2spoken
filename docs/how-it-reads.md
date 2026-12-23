@@ -116,14 +116,15 @@ A Bulgarian decimal takes the neuter, the gender of `цяло`, whatever the nou
 - A last 1 or 2 before a masculine noun: `1,2 процента` reads `едно цяло и две процента`, and Bulgarian says `едно цяло и два процента`.
 - Two or more decimals, which read one by one: `1,25` reads `едно цяло и две пет`, and Bulgarian says `едно цяло и двайсет и пет`.
 
-A Slovene 2 at the end of a whole number is `dva`, the form before a masculine noun: `2 evra` reads `dva evra`. The words for 1, 3 and 4 are `ena`, `tri` and `štiri`, the forms with no noun. It reads wrong in these cases:
+A Slovene whole number with the last word 2 takes `dva`, the form before a masculine noun: `2 evra` (2 euros) reads `dva evra`. A last word 1, 3 or 4 is `ena`, `tri` or `štiri`, the forms with no noun. These readings are wrong:
 
-- Before a masculine noun, when the last word is 1, 3 or 4: `3 evri` reads `tri evri`, and Slovene says `trije evri`.
-- Before a feminine or a neuter noun, when the last word is 2: `2 uri` reads `dva uri`, and Slovene says `dve uri`.
-- Before a neuter noun, when the last word is 1: `1 mesto` reads `ena mesto`, and Slovene says `eno mesto`.
+- Before a masculine noun, when the last word is 1, 3 or 4: `3 evri` (3 euros) reads `tri evri`, and Slovene says `trije evri`.
+- Before a feminine or a neuter noun, when the last word is 2: `2 uri` (2 hours) reads `dva uri`, and Slovene says `dve uri`.
+- Before a neuter noun, when the last word is 1: `1 mesto` (1 town) reads `ena mesto`, and Slovene says `eno mesto`.
+- In a case other than the nominative and the accusative: `z 2 evroma` (with 2 euros) reads `z dva evroma`, and Slovene says `z dvema evroma`.
 - With no noun, when the last word is 2: `2 + 2 = 4` reads `dva + dva = štiri`. Many speakers say this, but the standard form is `dve + dve = štiri`.
 
-A Slovene decimal always has the word `cela`: `3,5` reads `tri cela pet`, and Slovene says `tri cele pet`.
+A Slovene decimal always has the word `cela`, the form after 1: `3,5` reads `tri cela pet`, and Slovene says `tri cele pet`. Slovene reads `2,5` as `dve celi pet`, and there the word for 2 can be wrong too.
 
 To get the correct form, write the number in words in the text: `две евро` stays `две евро`, and `trije evri` stays `trije evri`.
 
