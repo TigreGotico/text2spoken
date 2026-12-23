@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.0.2a334](https://github.com/TigreGotico/text2spoken/tree/0.0.2a334) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a333...0.0.2a334)
+
+**Merged pull requests:**
+
+- ci: run the release of each merge [\#1209](https://github.com/TigreGotico/text2spoken/pull/1209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a333](https://github.com/TigreGotico/text2spoken/tree/0.0.2a333) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a332...0.0.2a333)
 
 **Merged pull requests:**
 
-- ci: run the release of each merge [\#1209](https://github.com/TigreGotico/text2spoken/pull/1209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(mwl\): read the quarter past the hour \(:15\) as hour i quinze [\#1201](https://github.com/TigreGotico/text2spoken/pull/1201) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(sk\): read Slovak decimals, ordinals and date words [\#1150](https://github.com/TigreGotico/text2spoken/pull/1150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs\(nl\): the rules and their sources move to the language page [\#1124](https://github.com/TigreGotico/text2spoken/pull/1124) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
@@ -357,10 +364,6 @@
 ## [0.0.2a289](https://github.com/TigreGotico/text2spoken/tree/0.0.2a289) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a288...0.0.2a289)
-
-**Merged pull requests:**
-
-- refactor: the core OrdinalMark for more languages [\#1095](https://github.com/TigreGotico/text2spoken/pull/1095) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a288](https://github.com/TigreGotico/text2spoken/tree/0.0.2a288) (2026-12-06)
 
