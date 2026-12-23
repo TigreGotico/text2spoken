@@ -93,7 +93,8 @@ Limits of the form:
 | `De API en de USD.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
 | `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
-| `DE BTW EN DE EU.` | `nl-NL` | stays as written | An initialism in a sentence in capitals stays as written. |
+| `DE BTW EN DE EU.` | `nl-NL` | stays as written | An initialism in a shouted sentence stays as written. |
+| `HAVO, MAVO en VWO` | `nl-NL` | stays as written | A short list or headline with more words in capitals than other words counts as shouted. |
 | `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa en! | One word in capitals that stays a word does not make a shouted sentence. |
 | `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa en. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |

@@ -154,9 +154,20 @@ def test_a_capital_word_stays_next_to_another_form_on_both_passes(text, expected
 ])
 def test_a_shouted_sentence_reads_as_with_no_form_on_both_passes(text, expected):
     """Design 17.7: a second pass changes nothing. A sentence with more words in capitals than words with a
-    lowercase letter is shouted, so the number words of a first pass do not change that."""
+    lowercase letter is shouted. docs/second-pass.md lists the exception for a number with many words."""
     assert normalize(text, "nl-NL", LETTERS) == expected
     assert normalize(expected, "nl-NL", LETTERS) == expected
+
+
+@pytest.mark.parametrize("text, once, twice", [
+    ("DE BTW IS 21%", "DE BTW IS eenentwintig procent", "DE bee tee wee IS eenentwintig procent"),
+    ("WK 2026 IN DE VS", "WK tweeduizend zesentwintig IN DE VS",
+     "wee kaa tweeduizend zesentwintig IN DE vee es"),
+])
+def test_a_number_with_many_words_ends_a_shouted_sentence(text, once, twice):
+    """The known limit of docs/second-pass.md."""
+    assert normalize(text, "nl-NL", LETTERS) == once
+    assert normalize(once, "nl-NL", LETTERS) == twice
 
 
 def test_a_sentence_with_initialisms_between_lowercase_words_is_not_shouted():
