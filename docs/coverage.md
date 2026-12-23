@@ -26,7 +26,7 @@ Each language file reads the forms that its recognizers and verbalizers offer. `
 '5 kg and 三点五'
 ```
 
-![Matrix of 22 language files by 22 forms. Portuguese reads 20, Spanish 15, French 18, Italian 16, German 17, Dutch 15, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Mirandese 3, Russian 12, Tetun Dili 7, Chinese 11.](img/forms-per-language.png)
+![Matrix of 22 language files by 22 forms. Portuguese reads 20, Spanish 15, French 18, Italian 16, German 17, Dutch 16, Danish 6, Kabyle 2, Hindi 3, Bengali 3, Arabic 10, Catalan 12, Greek 5, English 22, Basque 14, Galician 11, Japanese 4, Korean 3, Mirandese 3, Russian 12, Tetun Dili 7, Chinese 11.](img/forms-per-language.png)
 
 `img/plot_forms_per_language.py` makes this figure from `supports(code).forms`.
 
