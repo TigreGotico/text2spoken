@@ -200,7 +200,7 @@ def attributive_nouns(code: str) -> frozenset[str]:
 COUNT_GENDER = {"bg": "masculine"}
 """The numtag gender of a whole number whose noun gives no gender, for a language with no file. A Bulgarian number that
 counts no noun is neuter ("две", CLDR bg.xml `%spellout-numbering`, numtag#936), and a masculine noun such as "лев"
-takes "два": ИБЕ БАН, «Числителни имена», prints "триста и два лева". The masculine is named here, so the reading does
+takes "два": ИБЕ БАН, «Езикови справки», prints "триста и два лева". The masculine is named here, so the reading does
 not depend on the default of numtag."""
 
 

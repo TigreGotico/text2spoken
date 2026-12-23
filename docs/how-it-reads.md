@@ -105,7 +105,18 @@ A minus before a number reads when its owner has a word for it. A hyphen between
 
 A language with no file reads no noun genders. A number before a noun takes the default form of `numtag` (Bulgarian: see below), or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
 
-A Bulgarian whole number takes the masculine form of `numtag`: `2 лева` reads `два лева`. The words for 1 and 2 change with the gender. A number that ends in one of them thus reads wrong in two places. Before a feminine or a neuter noun, `2 евро` reads `два евро`, and Bulgarian says `две евро`. With no noun, `2 + 2 = 4` reads `два + два = четири`, and Bulgarian says `две`. A decimal takes the neuter, the gender of `цяло`, whatever the noun: `2,5 лева` reads `две цяло и пет лева`.
+A Bulgarian whole number takes the masculine form of `numtag`: `2 лева` reads `два лева`. It reads wrong in these cases:
+
+- Before a feminine or a neuter noun, when the last word is 1 or 2: `2 евро` reads `два евро`, and Bulgarian says `две евро`.
+- Before a noun that names men, when the last word is 2 to 6: `22 учители` reads `двайсет и два учители`, and Bulgarian says `двайсет и двама учители`.
+- With no noun, when the last word is 1 or 2: `2 + 2 = 4` reads `два + два = четири`, and Bulgarian says `две + две = четири`.
+
+A Bulgarian decimal takes the neuter, the gender of `цяло`, whatever the noun: `2,5 лева` reads `две цяло и пет лева`. Its decimals read wrong in these cases:
+
+- A last 1 or 2 before a masculine noun: `1,2 процента` reads `едно цяло и две процента`, and Bulgarian says `едно цяло и два процента`.
+- Two or more decimals, which read one by one: `1,25` reads `едно цяло и две пет`, and Bulgarian says `едно цяло и двайсет и пет`.
+
+To get the correct form, write the number in words in the text: `две евро` stays `две евро`.
 
 SSML `say-as` markup reads more forms in a language with no file, because the markup gives the evidence (see [API, say_as](api.md#say_as)). `digits` and `telephone` read each digit by its cardinal from the same owner, and `characters` keeps each letter alone, as written. `ordinal` reads the ordinal of `numtag` where it has an ordinal form, else the CLDR rule set `spellout-ordinal`, else `spellout-ordinal-masculine`, else `spellout-ordinal-common`. Where `numtag` reads the ordinal in more than one gender, as for Polish, or CLDR has an ordinal rule set for more than one gender, as for Hindi, `default_gender` chooses the gender:
 
