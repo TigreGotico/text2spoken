@@ -1,14 +1,21 @@
 # Changelog
 
-## [0.0.2a336](https://github.com/TigreGotico/text2spoken/tree/0.0.2a336) (2026-12-23)
+## [0.0.2a337](https://github.com/TigreGotico/text2spoken/tree/0.0.2a337) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a334...0.0.2a336)
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a335...0.0.2a337)
 
 **Merged pull requests:**
 
 - ci: start fewer workflow runs for a pull request [\#1214](https://github.com/TigreGotico/text2spoken/pull/1214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(nl\): read runs of capital letters and lowercase initialisms with LETTERS [\#1210](https://github.com/TigreGotico/text2spoken/pull/1210) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(pt\): read plural and feminine titles, forms of address and written abbreviations [\#1205](https://github.com/TigreGotico/text2spoken/pull/1205) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a335](https://github.com/TigreGotico/text2spoken/tree/0.0.2a335) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a334...0.0.2a335)
+
+**Merged pull requests:**
+
+- feat\(nl\): read runs of capital letters and lowercase initialisms with LETTERS [\#1210](https://github.com/TigreGotico/text2spoken/pull/1210) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a334](https://github.com/TigreGotico/text2spoken/tree/0.0.2a334) (2026-12-23)
 
@@ -378,10 +385,6 @@
 ## [0.0.2a288](https://github.com/TigreGotico/text2spoken/tree/0.0.2a288) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a287...0.0.2a288)
-
-**Merged pull requests:**
-
-- docs: the call that raises each error class [\#1101](https://github.com/TigreGotico/text2spoken/pull/1101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a287](https://github.com/TigreGotico/text2spoken/tree/0.0.2a287) (2026-12-06)
 
