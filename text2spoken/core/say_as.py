@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
@@ -297,15 +298,17 @@ class DigitRun:
 @dataclass(frozen=True)
 class CharacterRun:
     """Each run of characters of which every one has a name: a letter of `letter_names` in any case, or a digit. In
-    a language with no `letter_names`, each run of letters, their combining marks and digits."""
+    a language with no `letter_names`, or with `unnamed_letters`, each run of letters, their combining marks and
+    digits."""
     name: str = "say_as_characters"
     form: Form = Form.LETTERS
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         names = request.data.get("letter_names")
+        any_letter = names is None or request.data.get("unnamed_letters") is not None
         start = None
         for index, char in enumerate((*text, "")):
-            if names is None:
+            if any_letter:
                 named = bool(char) and (char.isdecimal() or char.isalpha() or (start is not None and is_mark(char)))
             else:
                 named = bool(char) and (char.isdecimal() or char.casefold() in names)
@@ -385,11 +388,16 @@ def _characters(letters: str) -> Iterator[str]:
 
 def speak_characters(span: Span, context: SpanContext) -> str:
     """Each character by its name: a digit by `digit_words`, a letter in any case by `letter_names` (Note 3.4). In a
-    language with no `letter_names`, a letter stays as written, alone, so a phonemizer reads it as one letter."""
+    language with no `letter_names`, a letter stays as written, alone, so a phonemizer reads it as one letter. With
+    `unnamed_letters`, a letter with no name stays as written too, and the letters are read in their composed form
+    (NFC), so both forms of a letter with a mark give its name."""
     request = context.request
     names, digits = request.data.get("letter_names"), digit_words(request.tag, request.language, request.data)
+    letters = span.fields["letters"]
+    if request.data.get("unnamed_letters") is not None:
+        letters = unicodedata.normalize("NFC", letters)
     return " ".join(digits[int(fold_digits(char))] if char[0].isdecimal() else char if names is None
-                    else names[char.casefold()] for char in _characters(span.fields["letters"]))
+                    else names.get(char.casefold(), char) for char in _characters(letters))
 
 
 READINGS = MappingProxyType({BareOrdinal.name: speak_bare_ordinal, DigitRun.name: speak_digits,

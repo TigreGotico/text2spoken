@@ -75,9 +75,9 @@ A word of a clause stays in capitals while a part next to it stays in capitals. 
 
 A Roman numeral right after a word of `letter_words` does not read, because a numeral follows a name or a noun. So `XIV` in `IF XIV IS` is a run, and it is spelled. A run that reads letter by letter is no word of a clause. So `IF XIV` alone is no clause, and `AO 1334 AGR` spells `AO`.
 
-English and Portuguese offer the form. A language with no letter names keeps each run as written. The rules of each language are on the [English](languages/en.md#runs-of-capital-letters) and [Portuguese](languages/pt.md#runs-of-capital-letters) pages.
+Dutch, English and Portuguese offer the form. A language with no letter names keeps each run as written. The rules of each language are on the [Dutch](languages/nl.md#runs-of-capital-letters), [English](languages/en.md#runs-of-capital-letters) and [Portuguese](languages/pt.md#runs-of-capital-letters) pages.
 
-The form does not take a run with a lowercase letter (`ONGs`, `PhD`), a run with full stops (`E.U.A.`), a capital alone (`plano B`), or a Roman numeral that the `ROMAN` form reads (`século XIV`). With the form on, a run of capitals inside the reading of another form reads as this form reads it:
+The form does not take a run with a lowercase letter (`ONGs`, `PhD`), except the lowercase initialisms that the [Dutch page](languages/nl.md#runs-of-capital-letters) lists, a run with full stops (`E.U.A.`), a capital alone (`plano B`), or a Roman numeral that the `ROMAN` form reads (`século XIV`). With the form on, a run of capitals inside the reading of another form reads as this form reads it:
 
 | Written | Tag | Spoken, `LETTERS` on |
 | --- | --- | --- |

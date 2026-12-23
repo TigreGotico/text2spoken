@@ -442,6 +442,8 @@ The shared verbalizers read these keys:
 
 The say-as `address` reads `address_position`, `address_suffixes`, `address_directions`, `address_units`, `address_saints` and `address_states`, through `say_as_address` in `READERS`. A file that gives `address_suffixes` and `address_position` offers the value. `address_position` is `last` when the type of street ends the street name, as in English, and `first` when it comes before the name, as in French. `address_suffixes` maps each lowercase abbreviation, with no full stop, to its reading. A file with `last` also gives the other four tables: a direction, a secondary unit and a saint name each map an abbreviation to a word, and `address_states` lists the state codes in capitals that stay as written. A row of the file cannot show these keys, so `tests/test_say_as_address.py` checks them.
 
+The say-as `characters` reads `letter_names` and `unnamed_letters`, through `say_as_characters` in `READERS`. A file that gives `"unnamed_letters": "as_written"` reads each letter that `letter_names` does not name as written, alone, and reads the letters in their composed form (NFC). Without the key, a file with `letter_names` reads a run only when the table names each letter of it. `tests/test_say_as_languages.py` checks the key.
+
 `READERS` and `OPTIONAL` in `tests/data_keys.py` list the same keys, and `SHAPES` gives the shape of each key.
 
 ### Punctuation read aloud

@@ -166,6 +166,31 @@ def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/text2spoken/issues/1151: sk day in the nominative")
+@pytest.mark.parametrize("text,spoken", [("1967-03-07", "siedmeho marca"), ("2026-11-09", "deviateho novembra")])
+def test_a_slovak_date_reads_the_day_in_the_genitive(text, spoken):
+    """Pravidlá slovenského pravopisu, JÚĽŠ SAV, 3rd ed. 2000, the full stop, point 5: «1. januára 1993 (prvého
+    januára 1993), 1. január 1993 (prvý január 1993)». Dvonč et al., Morfológia slovenského jazyka (1966), p. 342:
+    «7. mája — siedmeho mája». The test checks the day and the month only: numtag writes the year as one word,
+    "tisícdeväťstošesťdesiatsedem", and CLDR sk.xml `spellout-numbering-year` writes "tisíc deväťsto šesťdesiatsedem"."""
+    assert say(text, "sk-SK").startswith(spoken + " ")
+
+
+def test_a_slovak_date_reads_the_genitive_month_of_cldr_and_the_year():
+    """CLDR 49 `sk` writes the long date `d. MMMM y` with the genitive month name "marca". The year is a cardinal
+    (Dvonč et al. 1966, p. 331), and Pravidlá slovenského pravopisu (2000) writes its hundreds and thousands as one
+    word: "Číslovky označujúce stovky a tisícky sa píšu spolu". The day is in the expected failure above."""
+    assert say("1967-03-07", "sk-SK").endswith(" marca tisícdeväťstošesťdesiatsedem")
+
+
+@pytest.mark.parametrize("text,spoken", [("1", "prvý"), ("7", "siedmy"), ("22", "dvadsiaty druhý"), ("105", "stopiaty")])
+def test_a_slovak_ordinal_reads_the_words_of_the_orthography_rules(text, spoken):
+    """Pravidlá slovenského pravopisu, JÚĽŠ SAV, 3rd ed. 2000, the full stop, point 5: «1. (prvý), 22. (dvadsiaty
+    druhý), 105. (stopiaty)» and «7. § (siedmy paragraf)»."""
+    assert normalize(text, "sk-SK", say_as=SayAs(interpret_as="ordinal")) == spoken
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="issue #1107: pl dates read through chronologia differ from the cited rows")
 @pytest.mark.parametrize("text,spoken", [("2023-06-30", "trzydziesty czerwca"), ("2026-11-09", "dziewiąty listopada")])
 def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):

@@ -6,6 +6,7 @@ from chronologia import spoken as chronologia_spoken
 
 from text2spoken import (Features, Form, FrozenMap, GrammaticalGender, HintWarning, NormalizationParams, analyze,
                          normalize, render)
+from text2spoken.lang.pt import DATA
 
 
 def _refuse(error):
@@ -287,3 +288,35 @@ def test_sindrome_is_feminine(text, expected):
 def test_a_noun_of_the_universal_dependencies_list_agrees():
     """Universal Dependencies r2.19, Portuguese treebanks: «interface» is feminine in 27 of 27 votes."""
     assert normalize("2 interfaces", "pt-PT") == "duas interfaces"
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="an address form that ends a sentence before a capital loses its full stop, because a name "
+                          "or a title can follow it, as in V. Exa. Senhor Presidente")
+def test_an_address_form_that_ends_a_sentence_keeps_its_full_stop():
+    assert normalize("Agradeço a V. Exa. Falamos amanhã.", "pt-PT") == "Agradeço a Vossa Excelência. Falamos amanhã."
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="a title of senhor before a lowercase word reads only after an agreeing article, so a form of "
+                          "address with no article, as in Srs. deputados, stays as written")
+def test_a_title_reads_in_an_address_with_no_article():
+    assert normalize("Srs. deputados, bom dia.", "pt-PT") == "Senhores deputados, bom dia."
+
+
+_ABBREVIATIONS = sorted({key for table in ("titles", "title_determiners", "address_forms", "capital_abbreviations",
+                                           "abbreviations", "number_abbreviations") for key in DATA[table]})
+
+
+@pytest.mark.parametrize("tag", ["pt-PT", "pt-BR"])
+@pytest.mark.parametrize("key", _ABBREVIATIONS)
+def test_an_abbreviation_reads_the_same_on_a_second_pass(key, tag):
+    """The first pass can write a number word or a symbol name after an abbreviation, so what follows the key must
+    not decide a different reading of it on the second pass."""
+    leads = ("", "o ", "a ", "os ", "as ", "Morada: ", "Moro em ", "Veio 1 ", "Chegou às 21 ", "Século XXI ", "1/2 ")
+    follows = ("4", "4CIA", "-5", "%", "(4)", "quatro", "Silva", "deputado", "", "3.5", "II", "XV de Novembro",
+               "XXI", "Android 6.0", "D. João II", "D. Pedro V, 10", "D.ª Maria", "N.º 5", "N.os 4 e 5", "V. Exa.",
+               "XIV 6.0", "V. Exa. Senhor Presidente", "S. Ex.ª o Ministro", "S.A. Costa", "A. Silva", "D. A. Silva")
+    for text in (f"{lead}{key} {follow}".rstrip() for lead in leads for follow in follows):
+        once = normalize(text, tag)
+        assert normalize(once, tag) == once, text

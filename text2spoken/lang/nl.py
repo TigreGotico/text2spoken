@@ -1,185 +1,11 @@
 """Dutch: nl-NL, the default variety, nl-BE and nl-SR.
 
-The sources are the advice pages of the Nederlandse Taalunie (taaladvies.net), the advice pages of Genootschap Onze Taal
-(onzetaal.nl/taalloket), the Dutch Wiktionary and CLDR 49.
+The module reads cardinals, ordinals, decimals, fractions, percentages, expressions, units, currencies, symbols,
+titles, abbreviations, years, clock times and telephone numbers. Number words come from numtag, dates from
+chronologia, and unit, currency and symbol names from CLDR 49. The comma is the decimal mark and the full stop
+is the group mark.
 
-Cardinals and ordinals come from numtag. Its words follow Taaladvies.net,
-"Aaneenschrijven van telwoorden (algemeen)", Hoofdtelwoorden: "21 eenentwintig", "43 drieënveertig", "800 achthonderd",
-"135 honderdvijfendertig", "101 honderdeen of honderdeneen". The number 1 alone reads "één": Onze Taal, "een van de /
-één van de", "Eén is juist als het telwoord één bedoeld is en er ook nadruk op één ligt", with "Ik moet rijden, dus ik
-neem maar één biertje. (duidelijker)". A digit writes the numeral and never the article, and a digit that a reader sees
-is a count that the speaker stresses. The same Taaladvies.net page puts a space after "duizend": "Na het woord
-duizend (en samenstellingen hiermee, zoals vierduizend) staat een spatie", with "vierduizend twee" and "zesduizend
-achtentwintig". Onze Taal, "Getallen uitschrijven", says "Na duizend komt een spatie" and "Deze regel geldt zowel voor
-hoofdtelwoorden als voor rangtelwoorden". numtag writes the space in a cardinal and an ordinal: "tweeduizend
-driehonderdvijftig", "tweeduizend tweeëntwintigste". CLDR RBNF `nl` writes no space there, as in
-"tweeduizenddriehonderdvijftig", so the file puts it in a year.
-
-A minus sign reads "min": CLDR RBNF `nl`, `spellout-cardinal`, `-x: min →→`, and Wiktionary, "min", "minus, verminderd
-met (-)". `digit_words` holds the CLDR RBNF words of 0 to 9, with "één" for 1 by the Onze Taal rule above. A number
-after the lead `nr. ` reads "nummer" (Wiktionary, "nr.", "afkorting van nummer"), and its digits read one by one when
-the first is 0.
-
-An ordinal is written as the number and `e`, `de` or `ste`: Taaladvies.net, "1°, 2°, 3° / 1ᵉ, 2ᵉ, 3ᵉ / 1ste, 2de, 3de /
-1e, 2e, 3e", "Correcte weergaven zijn 1ste, 2de, 3de en 1e, 2e, 3e [...] Tussen de cijfers en de letters komt geen
-koppelteken". Onze Taal, "1ste / 1e", gives "1ste, 2de, 8ste, 12de, 1000ste" and "1e, 2e, 8e, 12e, 1000e". The ending
-`e` goes with every number. `de` and `ste` go with the number whose ordinal word ends in them: "In samengestelde
-rangtelwoorden ga je van het laatste deel uit: negenhonderdzevende, driehonderdachtste, honderdeneerste" (Onze Taal,
-"Honderdeneende / honderdeneerste"). So `ste` follows a number that ends in 1 or 8 after a ten digit 0, or in 00, or
-that has a ten digit of 2 or more, and `de` follows the others: `3de`, `21ste`, `12de`, `100ste`. Any other ending, as
-in `3ste`, stays as written. numtag writes "honderdeerste" (Onze Taal gives "honderdeerste" as correct) and
-"honderdtweede", and the ordinal of a million with no "een", as Taaladvies.net writes "4 000 000e vier miljoenste" and
-"4 400 000e vier miljoen vierhonderdduizendste".
-
-A decimal reads the CLDR RBNF `nl` rule `x.x: ←← komma →→` of `spellout-cardinal`: the whole part, "komma", then each
-digit of the decimal part, so `3,14` reads "drie komma één vier" and the zero of `2,50` stays. The decimal mark is the
-comma (Taaladvies.net, "Komma of punt bij decimale getallen": "We zetten een komma voor decimalen"), and the group mark
-is the full stop (Onze Taal, "Komma of punt in getal": "In het Nederlands komen punten voor in hele getallen van vier
-cijfers of meer. Je gebruikt ze om de cijfers per drie te groeperen"). Taaladvies.net, "10.000.000 / 10 000 000", gives
-the space of the ISO norm too, "De ISO-norm en de BIN-norm schrijven de spatie als scheidingsteken voor (10 000 000),
-maar in de praktijk is ook de schrijfwijze met punten gebruikelijk". So `1 000 000` reads "één miljoen" and `12 000`
-"twaalfduizend", alone, in an amount and in a measure, as in `€ 12 000` and `10 000 km`. A digit run that continues the
-groups after one space, as in the phone number `+31 20 123 4567`, shows no number of groups, so each group reads as it
-would alone. A first group that starts with 0, as in `020 123 456`, and a mark that joins the groups to another digit
-run, as in `10 000-20 000`, show no number of groups either, and the run stays as written: the core reads no group of a
-number grouped with spaces alone. A date splits into groups of one, two or four digits, so it holds no group of three
-after a space. An amount reads the groups and a decimal comma after them whole: the same page writes "$ 34 898 456,78",
-and `€ 12 000,50` reads "twaalfduizend euro vijftig". No group of a number of groups reads alone as an amount. An amount
-or a measure whose whole part starts with 0 and holds more digits, as in `€ 05,00` and `012 000 kg`, stays as written,
-and so does a run whose first group starts with 0 and that has a decimal comma, as in `012 000,5`. Outside an amount, a
-number with spaces between its groups and a decimal comma, a percent sign or a dimension mark stays as written.
-
-A fraction is a cardinal and an ordinal, written apart: Taaladvies.net, "Aaneenschrijven van telwoorden", Breukgetallen:
-"Bij breuken is de teller een hoofdtelwoord en de noemer een rangtelwoord [...] Teller en noemer worden los van elkaar
-geschreven", "Twee derde van de tekst", and "Het rangtelwoord in de noemer krijgt meestal geen meervouds -n". The
-numerator 1 reads "een", as Onze Taal, "telwoord", writes "Breuken bestaan uit een hoofdtelwoord en een rangtelwoord:
-een derde, drie vierde". A quarter reads "kwart": e-ANS, 7.3 "Breukgetallen", "voor één vierde (1/4) een kwart (en
-twee kwart (2/4), drie kwart (3/4))". 1/2 stays as written: its word "half" takes the form "halve" before some nouns (Wiktionary,
-"half", "een halve fles water"), and the file does not know the noun. A mixed number of a half with no word after it
-reads the whole part and "en een half": Onze Taal, "Hoe schrijf je 2½ in letters: tweeënhalf, twee en half,
-tweeëneenhalf of twee en een half?" (https://onzetaal.nl/taalloket/twee): "Zowel tweeënhalf als twee en een half is
-juist", and "bij hogere getallen een voorkeur voor de versie met en een half". Before a noun
-the half inflects as 1/2 does ("tweeënhalve / twee en een halve"), so a mixed number before a word stays as written,
-as does a mixed number of another fraction, for which no source gives a reading. `1 1/2` stays as written: Dutch says
-"anderhalf" (Taaladvies, "het afgelopen anderhalf jaar / de afgelopen anderhalf jaar": "het afgelopen anderhalf uur"),
-which the file does not give.
-
-A percentage reads the number and "procent" (Taaladvies.net, "Een percentage van 25 procent"; Wiktionary, "procent",
-"een honderdste deel, weergegeven met symbool %").
-
-An expression reads `+` as "plus", `−` as "min" and `=` as "is": Wiktionary, "plus", "Een plus een is twee", and "min",
-"minus, verminderd met (-)".
-
-Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km` reads "vijf kilometer". The
-unit stays singular after a number, as Taaladvies.net, "Enkelvoudsvorm / meervoudsvorm bij hoeveelheidsaanduidende
-zelfstandige naamwoorden (algemeen)", gives: "vijfhonderd meter, drie hectare [...] tien euro", and a time unit takes
-the plural, "veertig dagen [...] zoveel seconden". The CLDR names agree. `unit_symbols` names the symbols of letters
-only that read as units, which Taaladvies.net, "Cm. / cm, kg. / kg", calls symbols: "cm, kg, km, h enzovoort". CLDR 49 writes `km/u` for
-kilometres per hour, and `unit_aliases` reads `km/h` as `km/u`: Taaladvies.net, "8h30 / 8u.30 / 8.30 u. / 8.30 uur",
-gives "Het symbool h is in het algemene taalgebruik ook gangbaar in snelheidsaanduidingen, naast u (zonder punt)", with
-"150 km/h" and "150 km/u". A measure
-with a dimension mark, as in `3 × 4 m`, stays as written, because no source gives the word for the mark.
-
-Currency names and symbols come from CLDR 49 (`cldr-numbers-full`, `currencies.json` of the variety). `15 €` and `€ 15`
-read "vijftien euro", as the name after a number stays singular ("tien euro", above). Taaladvies.net, "Euro: valutateken
-voor of achter het bedrag?", names the signs: "de tekens voor het Britse pond (£), de dollar ($), de Japanse yen (¥) en
-de euro (€)". So in nl-NL and nl-BE `$` reads "dollar", where CLDR `nl` gives `$` to no currency and names USD
-"Amerikaanse dollar", and `¥` reads "Japanse yen", where CLDR shares it between the yen and the yuan. In nl-SR, CLDR
-`nl_SR` gives `$` to the Surinamese dollar, and the file keeps it. `EUR` after an amount reads as the euro too
-(Taaladvies.net, "Euro / EUR / euroteken": "377 EUR"). A minus sign after the symbol reads "min" before the amount:
-Taaladvies.net, "Euro: – € 12 / € -12", "Voor negatieve bedragen is het aan te bevelen € -12 te schrijven", and "euro
-voluit te schrijven: -12 euro". A whole amount written `€ 5,–`, `€ 5,-` or `€ 5,00` reads "vijf euro": Taaladvies.net,
-"Euro: komma en streepje in de notatie van hele bedragen?", "Komt er achter een bedrag in hele euro's een komma met twee
-nullen (€ 5,00), een komma met een streep (€ 5,–) of niets (€ 5)? [...] De drie notaties zijn correct". One hyphen or
-two type the dash too, as in `€ 5,-` and `€ 5,--`. An amount in
-euros with two decimals reads the euros and then the cents: Onze Taal, "Euro / euro / Euro's / euro's",
-"Als je een bedrag van € 15,50 ziet staan, spreek je dat uit als 'vijftien euro en vijftig cent' of 'vijftien euro
-vijftig'", the short form, which the file reads. Below one euro the amount reads in cents: "Je kunt dus gerust spreken
-van 'een blikje frisdrank van vijftig cent'", so `€ 0,50` reads "vijftig cent". The `subunits` table names the cent of
-the euro. The word "euro" after an amount reads as the sign does, so `2,50 euro` reads "twee euro vijftig": Onze
-Taal writes the name after the amount, "vijftien euro vijftig". Another amount with decimals reads as a decimal before
-the currency name. A scale word after the amount
-reads before the currency name: Onze Taal, "Getallen uitschrijven", "25.000.000 euro: 25 miljoen euro, € 25 miljoen".
-
-A character that no other form claims reads by its CLDR 49 annotation name (`cldr-annotations-full` and
-`cldr-annotations-derived-full`) of the variety.
-
-A title reads as its full word: Taaladvies.net, "Dr, ir, mr / dr., ir., mr.", "Schrijf dus dr., drs., ing., ir., lic.,
-mr., prof. [...] We spreken de afkortingen uit als de woorden waar ze voor staan: doctor, doctorandus, ingenieur,
-licentiaat, meester, professor". `dhr.` reads "de heer" (Taaladvies.net, "Afkortingen: gebruik (algemeen)", "de heer in
-plaats van dhr."; Wiktionary, "dhr.", an abbreviation of "de heer") and `mevr.` "mevrouw" (Wiktionary, "mevr.", an
-abbreviation of "mevrouw"). These abbreviations are written in lowercase, and a capital starts a sentence, so the
-capital form reads the word with a capital. `ing.` also abbreviates "ingenaaid" and "ingeënt" (Wiktionary, "ing."), so
-it reads only before a capital, as a title before a name. `Mr.` with a capital stays as written, because it also writes
-the English title. The other abbreviations come from Wiktionary: "bijv." and "bv." ("bijvoorbeeld"; Taaladvies.net lists
-"bv. of bijv."), "enz." ("de afkorting van enzovoort"), "o.a." ("onder andere"), "d.w.z." ("dat wil zeggen"), "i.p.v."
-("in plaats van"), "m.b.t." ("met betrekking tot"), "ca." ("circa"), "evt." ("eventueel") and, before a number, "blz."
-("bladzijde"). "enz." at the end of a sentence keeps its full stop.
-
-A year right after `in het jaar` or `anno` (`year_words`), with one space or one no-break space between, as in `in het
-jaar 1998`, reads as a count of hundreds from 1100 to 1999, "negentienhonderdachtennegentig", and from 2000 through the CLDR
-RBNF `nl` rule `spellout-numbering-year`: "tweeduizend zesentwintig". Taaladvies.net, "Uitspraak 2020: twintig twintig /
-tweeduizend twintig", gives the count of hundreds: "Jaartallen uit de twaalfde tot en met de twintigste eeuw worden
-vrijwel altijd uitgesproken als een honderdtal [...] 1914 als 'negentienhonderdveertien'". Onze Taal, "Hoe spreek je
-2026 uit?", gives "Sinds 2000 gebruiken we weinig verkorte vormen meer [...] 'tweeduizend zesentwintig'". The short
-form "negentien veertien" is an accepted variant that the file does not write: Onze Taal, "Jaartallen tot 2000, zoals
-1940 en 1998, spreek je vaak verkort uit [...] Die verkorte vormen zijn bij jaartallen de standaarduitspraak geworden",
-and Taaladvies.net, "Vaak wordt het woorddeel honderd in de uitspraak weggelaten". Taaladvies.net, "Jaartallen voluit", writes a year by the rules of other numbers, so a year
-takes the space after "duizend" too: "Jaartallen volgen dezelfde regels voor aaneenschrijven als gewone telwoorden". The
-same Onze Taal page reads the number in full in other contexts, "1940 euro klinkt bijvoorbeeld als
-'negentienhonderdveertig euro'", so a number with no year word before it reads as a cardinal. After `jaar` alone, after
-another preposition or after a mark, a number is often a count, as in `vorig jaar 1450 verkeersdoden`, `gedurende het
-jaar 1450 bezoekers` and `het jaar, 1450 mensen`, so `jaar` needs `in het` right before it.
-
-A number from 1100 to 2099 after the preposition `in` (`year_prepositions`) reads as a year too, as in `Dat was in 1914.`
-Taaladvies.net, "Uitspraak 2020: twintig twintig / tweeduizend twintig", reads these years as years: "Jaartallen uit de
-twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal [...] 1914 als
-‘negentienhonderdveertien’", and "2001 (’tweeduizend (en) een’)". After `in`, a number is also a count, as in `in
-1914 gevallen`, `in 1993 huizen` and `in 2000 euro`. Thus a lowercase word that is not in `function_words`, or a word of
-`time_vetoes`, after the number makes it a cardinal.
-
-A numeric date stays as written, because the plain reading has no evidence of its field order. With an SSML say-as
-`date`, the markup gives that evidence, and the date reads through `chronologia.spoken.spoken_date`: `09-11-2026` reads
-"negen november tweeduizend zesentwintig".
-
-A clock time reads as a digital clock shows it: the hour, "uur", then the minutes. Taaladvies.net, "Kloktijden: acht
-uur zeventien / zeventien over acht / dertien voor halfnegen": "Het is ook mogelijk om de tijd te lezen zoals die op een
-digitale klok wordt weergegeven: 8.17 uur wordt dan gelezen als 'acht uur zeventien' en 16.50 uur als 'zestien uur
-vijftig'". A full hour reads the hour and "uur" only. The full stop and the colon are clock marks: Taaladvies.net, "8h30
-/ 8u.30 / 8.30 u. / 8.30 uur", gives "In een gewone tekst is 8.30 uur of 8.30 u. correct" and "Daarnaast is een
-notatie met dubbele punten mogelijk: 17:03:16". A clock time needs evidence: "uur" after it, or "om" before it, as in
-the same page, "De vergadering begint om 8.30 uur". So `16:9` and `de tijd 3:16` stay as written. No source gives a
-reading of the seconds, so a time with seconds stays as written. "het is" before the number is evidence too:
-Taaladvies.net, "Tien na of over drie", "Het is tien over drie", and WNT, "half" (I), "'t Is schier halff twee". With
-no "uur" written, an hour of 1 to 11 reads :15 and :30 as the quarters of the hour: the Taaladvies.net page gives "kwart
-over vier", and WNT, "half" (I), gives "Half één, half twee enz. [...] Benamingen met welke men de tijdstippen aanduidt,
-waarop het uur tusschen klokke twaalf en klokke één, kl. twee enz. voor de helft verstreken is". It writes the half as
-one word, as Taaladvies.net, "Kloktijden", writes "dertien voor halfnegen". So `Het is 2:30` reads "Het is halfdrie".
-An hour from 12, as in `om 14.30 uur`, reads as a digital clock. "om" is no evidence when a word of `time_vetoes` (a
-currency word, a unit symbol or "per") follows the number, as in `om 1.15 euro` and `om 2.50 per stuk`: these are amounts.
-
-A run of digits with phone evidence reads digit by digit, as in es and de: no source found for a spoken grouping of a
-Dutch number, and Wikipedia, "Telephone numbers in the Netherlands", gives only the written plan: "Geographical
-telephone numbers have nine digits", "06: mobile telephone operators", "Mobile telephone numbers, however, always have
-10 digits", and "If dialling from abroad, the 0 (Zero) in front of the prefix must be omitted". The numbering plans of
-the Netherlands (country code 31, trunk prefix 0, 9 digits) and Belgium (country code 32, trunk prefix 0, 8 or 9
-digits: Wikipedia, "Telephone numbers in Belgium") give a number with a trunk prefix its evidence. A leading `+` reads
-"plus" (`sign_words`) and `00` "nul nul", then the country code digit by digit: "09 was used as the international
-access code before this changed to 00". The phone words come from the Wiktionary: "telefoon" ("een toestel waarmee men
-geluid over kan brengen door middel van galvanische stroom"), "telefoonnummer" ("een uniek nummer toegewezen aan een
-telefoonaansluiting"), "tel." ("(afkorting) van telefoonnummer"), "gsm" ("in de betekenis van 'mobiele telefoon'"),
-"mobiel" ("met betrekking tot mobiele telefonie"), "fax" ("een apparaat waarmee documenten per telefoon verzonden
-kunnen worden"), "bel" ("gebiedende wijs van bellen"), "bellen" ("telefoneren naar of met iemand"), "opbellen"
-("iemand telefonisch proberen te bereiken"), "alarmnummer" ("telefoonnummer dat je ingeval van nood kunt bellen om
-hulp te vragen") and "noodnummer" ("een telefoonnummer om de hulpdiensten [...] snel te kunnen spreken"). The short
-codes are "112" ("geldt 112 als alarmnummer"; Wikipedia, "Telephone numbers in the Netherlands": "The emergency number
-is 112") and "101", the Belgian police ("112 and 100 (fire brigade and ambulance); 101 (police)", Wikipedia,
-"Telephone numbers in Belgium"); "100" stays a count, as in `Bel 100 keer`. A run joins a named run after "en" ("wordt
-gebruikt tussen de laatste woorden van een opsomming") or "of" ("en anders (nevenschikkend): gebruikt om een keuze aan
-te geven"). The article "de" ("bepaald lidwoord") and the preposition "naar" ("in de richting van") may stand between
-a phone word and a short code, as in `Bel de 112.` and `Bel naar 112.` Two years that a dash or a space joins, a
-number of three digits before or after a year, and a number with full-stop groups, the group mark of the file, have no
-phone evidence. A run of spaced groups reads as one number, so `phone_kept_shapes` is empty.
+The rules and their sources are in docs/languages/nl.md.
 """
 from __future__ import annotations
 
@@ -190,6 +16,7 @@ from dataclasses import dataclass, replace
 
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
+from text2spoken.core.letters import Letters, reading, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, amount_words,
                                           digit_run_matches,
@@ -229,6 +56,32 @@ KEPT_GROUPS = re.compile(f"[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{3}})+"
 run is one number or two, so `KeptGroups` keeps it whole: a part read alone, as `4` of `4 000 000`, leaves the other
 groups as written, and a say-as `telephone` reads them on a second pass."""
 
+_CODAS = [*"bcdfghjklmnprstvwxz", "bb", "cc", "dd", "ff", "gg", "ll", "mm", "nn", "pp", "rr", "ss", "tt", "zz",
+          "ch", "sh", "th", "ck", "sj", "bt", "ct", "dt", "fd", "ft", "gd", "ght", "gt", "kt", "md", "mf", "mp", "mt",
+          "nc", "nd", "ng", "nk", "nt", "pt", "rb", "rc", "rd", "rf", "rg", "rk", "rl", "rm", "rn", "rp", "rt", "rw",
+          "lb", "lch", "ld", "lf", "lg", "lk", "lm", "lp", "ls", "lt", "ms", "ns", "ks", "ps", "ts", "rs", "fs", "gs",
+          "ds", "sd", "sk", "sp", "st", "wn", "cht", "sch", "tch", "nch", "rch", "nck", "nct", "mbt", "mpt", "ndt",
+          "ngd", "ngt", "nkt", "rdt", "rft", "rgd", "rgt", "rkt", "rmd", "rmt", "rnt", "rpt", "rsd", "nsd", "lfd",
+          "lgd", "lgt", "lft", "ldt", "lmd", "lmt", "lpt", "rfd", "mst", "kst", "lst", "fst", "nst", "rst", "tst", "ckt",
+          "lkt", "ncht", "sht", "xt", "lx", "nx", "rx"]
+LETTER_CODAS = sorted({*_CODAS,
+                       *(coda + "t" for coda in _CODAS if coda[-1] not in "dt"),
+                       *(coda + end for coda in _CODAS for end in ("s", "st") if coda[-1] != "s")})
+"""The syllable codas of the `LETTERS` form: those of `_CODAS`, each with the t of a verb form, as in `burcht`, and
+each with the s or the st that a word adds, as in `werelds` and `vondst`."""
+
+_LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
+    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+    "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
+_MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
+           ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
+           ("cedille", "cç"), ("tilde", "nñ"))
+"""Each mark and its letters, as pairs of the plain letter and the letter with the mark."""
+_ROMAN = [tens + unit for tens in ("", "X", "XX", "XXX")
+          for unit in ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX") if len(tens + unit) > 1]
+"""The Roman numerals from II to XXXIX. A numeral with L, C, D or M is left out, because `CD`, `CV` and `MC` are
+initialisms."""
+
 DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ",", "group": "."}]},
     "sign_words": {"-": "min", "+": "plus"},
@@ -265,6 +118,34 @@ DATA = freeze({
     "phone_words": ["telefoon", "telefoonnummer", "tel", "gsm", "mobiel", "fax", "bel", "bellen", "opbellen",
                     "alarmnummer", "noodnummer"],
     "short_codes": ["101", "112"],
+    "letter_names": {**_LETTER_NAMES, **{marked: f"{_LETTER_NAMES[plain]} {mark}"
+                                         for mark, pairs in _MARKED for plain, marked in pairs.split()}},
+    "unnamed_letters": "as_written",
+    "letter_vowels": [*"aeiouyáàâäéèêëíìîïóòôöúùûü", "ij", "uw", "ew", "ow", "aw"],
+    "letter_onsets": [*"bcdfghjklmnprstvwz",
+                      *(first + "r" for first in "bcdgkptvwf"), *(first + "l" for first in "bcgkpvf"), "ch", "chr",
+                      "chl", "kn", "sn", "gn", "fn", "pn", "sm", "sl", "sp", "st", "sk", "sc", "sch", "zw", "spr",
+                      "spl", "str", "skr", "scr", "skl", "scl", "schr", "sh", "th", "thr", "ph", "qu", "ts", "tsj",
+                      "pf", "ps", "ks", "pt", "kw", "tw", "dw", "tj", "gh", "wh", "sf", "sj", "sw", "squ", "gw", "kh", "rh", "zj", "pj", "ç", "ñ"],
+    "letter_codas": LETTER_CODAS,
+    "letter_runs": {**dict.fromkeys(("AAW", "ABS", "ADD", "AED", "AEK", "AEX", "AOV", "AOW", "AWW", "BLEU", "CAO",
+                                     "CEO", "CIA", "CIZ", "COC", "DAC", "ECS", "EEG", "EHBO", "IAU", "ICAO", "ICT",
+                                     "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
+                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
+                    **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
+                                     "DÉ", "DÚ", *_ROMAN), "word"),
+                    **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
+                                     "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
+                                     "ZO"), "word"),
+                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SHH", "SSST", "SST", "TSS"),
+                                    "word")},
+    "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
+                     "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
+                     "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
+                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES"],
+    "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
+                           "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
+                           "vzw", "wc", "zzp"],
     "list_links": ["en", "of"],
     "function_words": ["de", "naar"],
     "clock_marks": [{"mark": ":", "seconds": True, "needs": "evidence"},
@@ -532,6 +413,89 @@ class Year:
                            recognizer=self.name)
 
 
+ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[.~]{0,2}/[A-Za-z0-9]")
+"""A stretch with no space that holds an address mark, as `site.nl/pc`."""
+
+
+@dataclass(frozen=True)
+class DutchLetters(Letters):
+    """The runs of capital letters. A shouted sentence, an address and a path, as `info@NOS.nl`, read as with no
+    `LETTERS` form. A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
+        abbreviated = _abbreviated(data)
+        shouted = list(_shouted_sentences(text, data))
+        skipped = [*addresses, *shouted]
+        for span in super().find(text, tokens, request):
+            if any(start <= span.start < end for start, end in skipped):
+                continue
+            run = text[span.start:span.end]
+            if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
+                span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
+            yield span
+
+
+def _abbreviated(data) -> frozenset[str]:
+    """The abbreviations with a full stop, in lowercase: those of the file, and `st.`."""
+    keys = (*data["titles"], *data["abbreviations"], *data["number_abbreviations"], *data["leads"], "st.")
+    return frozenset(key.strip().lower() for key in keys)
+
+
+def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
+    """The start and the end of each shouted sentence: the words in capitals that stay words are two or more, and
+    more than the words with a lowercase letter. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
+    a space, but not at the full stop of an abbreviation."""
+    abbreviated = _abbreviated(data)
+    short = frozenset(data["letter_words"])
+    start = 0
+    for stop in (*re.finditer("\n|[.!?…]+[\"'»”’)]*(?=[ \t\r\n])", text), None):
+        if stop is not None and stop.group() == ".":
+            if text[start:stop.end()].split()[-1].lower() in abbreviated:
+                continue
+        end = len(text) if stop is None else stop.end()
+        words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
+        capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
+        if capitals > 1 and capitals > sum(word != word.upper() for word in words):
+            yield start, end
+        start = end
+
+
+def _starts_sentence(text: str, start: int, data) -> bool:
+    """Whether text[start:] begins a sentence: the start of the text or of a line, or after `.`, `!`, `?` or `…`
+    that no title or abbreviation holds."""
+    before = text[:start].rstrip(" \t\r\"'([«“‘")
+    if not before or before[-1] in "\n!?…":
+        return True
+    if before[-1] != ".":
+        return False
+    last = before.split()[-1]
+    return last in data["sentence_final"] or not (last in data["abbreviations"] or last in data["titles"])
+
+
+@dataclass(frozen=True)
+class LowercaseInitialisms:
+    """A word of `letter_initialisms` in lowercase, as `btw`, or with a capital at the start of a sentence, as `Tv`,
+    read letter by letter with the `LETTERS` form. The word touches no letter or digit, and stands in no address."""
+    name: str = "lowercase_initialisms"
+    form: Form = Form.LETTERS
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        listed = request.data["letter_initialisms"]
+        shouted = list(_shouted_sentences(text, request.data))
+        for chunk in re.finditer("[^ \t\r\n]+", text):
+            if ADDRESS_CHUNK.search(chunk.group()):
+                continue
+            for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
+                word = match.group()
+                if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)) \
+                        and not any(start <= match.start() < end for start, end in shouted):
+                    yield Span(*match.span(), Form.LETTERS,
+                               FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
+
+
 def ordinal_ending_fits(text: str, number: Number, mark: str, request: Request) -> bool:
     """`1e`, `3de`, `21ste`: an ending that agrees with the ordinal word of the number; `e` fits any number."""
     value = bounded_integer(number.integer)
@@ -691,7 +655,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(), SHARED["time_clock"], SHARED["percent"],
                  SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits),
-                 Year(), Abbreviation(),
+                 Year(), Abbreviation(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
         Form.LEXICON: speak_lexicon, Form.TELEPHONE: speak_telephone, Form.MONEY: speak_money,
@@ -699,6 +663,7 @@ LANGUAGE = LanguageSpec(
         Form.FRACTION: speak_fraction,
         Form.ORDINAL: speak_ordinal, Form.ABBREVIATION: speak_abbreviation, Form.DECIMAL: speak_decimal,
         Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.LETTERS: speak_letters,
     },
     writers=("numtag", "unicode-rbnf", parsers.DATES),
     spellers={Form.CARDINAL: SPELLER, Form.ORDINAL: SPELLER, Form.DECIMAL: SPELLER, Form.FRACTION: SPELLER,
