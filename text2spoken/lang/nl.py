@@ -57,7 +57,7 @@ run is one number or two, so `KeptGroups` keeps it whole: a part read alone, as 
 groups as written, and a say-as `telephone` reads them on a second pass."""
 
 _CODAS = [*"bcdfghjklmnprstvwxz", "bb", "cc", "dd", "ff", "gg", "ll", "mm", "nn", "pp", "rr", "ss", "tt", "zz",
-          "ch", "sh", "th", "ck", "sj", "bt", "ct", "dt", "fd", "ft", "gd", "ght", "gt", "kt", "md", "mf", "mp", "mt",
+          "ch", "gh", "sh", "th", "ck", "sj", "bt", "ct", "dt", "fd", "ft", "gd", "ght", "gt", "kt", "md", "mf", "mp", "mt",
           "nc", "nd", "ng", "nk", "nt", "pt", "rb", "rc", "rd", "rf", "rg", "rk", "rl", "rm", "rn", "rp", "rt", "rw",
           "lb", "lch", "ld", "lf", "lg", "lk", "lm", "lp", "ls", "lt", "ms", "ns", "ks", "ps", "ts", "rs", "fs", "gs",
           "ds", "sd", "sk", "sp", "st", "wn", "cht", "sch", "tch", "nch", "rch", "nck", "nct", "mbt", "mpt", "ndt",
@@ -72,7 +72,7 @@ each with the s or the st that a word adds, as in `werelds` and `vondst`."""
 
 _LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
     "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
-    "er", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
+    "err", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
 _MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
            ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
            ("cedille", "cç"), ("tilde", "nñ"))
@@ -100,7 +100,8 @@ DATA = freeze({
     "year_prepositions": ["in"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
-    "unit_aliases": {"km/h": "km/u"},
+    "unit_aliases": {"km/h": "km/u", "KM": "km", "KG": "kg", "CM": "cm", "MM": "mm",
+                     "KM/U": "km/u", "KM/H": "km/u"},
     "dimension_marks": ["x", "×"],
     "operators": {"+": "plus", "−": "min", "=": "is"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−=] ?[-−+]*[0-9]+)+"},
@@ -137,8 +138,9 @@ DATA = freeze({
                     **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
                                      "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
                                      "ZO"), "word"),
-                    **dict.fromkeys(("BRR", "GRR", "HM", "HMM", "MM", "OW", "PFF", "PSST", "PST", "SHH", "SSST", "SST", "TSS"),
-                                    "word")},
+                    **dict.fromkeys(("BRR", "BRRR", "BRRRR", "GRR", "GRRR", "GRRRR", "HM", "HMM", "HMMM", "HMMMM", "MM",
+                                     "MMM", "MMMM", "OW", "PFF", "PFFF", "PFFFF", "PSST", "PSSST", "PST", "SHH",
+                                     "SHHH", "SSST", "SSSST", "SST", "TSS", "TSSS"), "word")},
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
                      "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
