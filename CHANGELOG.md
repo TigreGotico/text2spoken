@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2a340](https://github.com/TigreGotico/text2spoken/tree/0.0.2a340) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a339...0.0.2a340)
+
+**Merged pull requests:**
+
+- fix\(nl\): write the letter R as err, read units in capitals, keep HMMM and GOGH as words [\#1228](https://github.com/TigreGotico/text2spoken/pull/1228) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: declare the CC BY-SA 4.0 and Unicode-3.0 licences of the shipped data [\#1199](https://github.com/TigreGotico/text2spoken/pull/1199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a339](https://github.com/TigreGotico/text2spoken/tree/0.0.2a339) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a338...0.0.2a339)
@@ -373,25 +382,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a291...0.0.2a292)
 
-**Merged pull requests:**
-
-- refactor!: drop ovos-number-parser [\#1110](https://github.com/TigreGotico/text2spoken/pull/1110) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a291](https://github.com/TigreGotico/text2spoken/tree/0.0.2a291) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a290...0.0.2a291)
 
-**Merged pull requests:**
-
-- refactor!: every date and time reads through chronologia [\#1108](https://github.com/TigreGotico/text2spoken/pull/1108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a290](https://github.com/TigreGotico/text2spoken/tree/0.0.2a290) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a289...0.0.2a290)
-
-**Merged pull requests:**
-
-- fix!: numtag languages read no number through ovos-number-parser [\#1106](https://github.com/TigreGotico/text2spoken/pull/1106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a289](https://github.com/TigreGotico/text2spoken/tree/0.0.2a289) (2026-12-06)
 
