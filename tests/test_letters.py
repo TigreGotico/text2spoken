@@ -256,3 +256,17 @@ def test_without_the_number_library_digits_read_one_by_one(monkeypatch, text, ex
     words in `digit_words`, and no `ModuleNotFoundError` reaches the caller."""
     monkeypatch.setitem(sys.modules, "numtag", None)
     assert normalize(text, "pt-PT", LETTERS_ON) == expected
+
+
+@pytest.mark.parametrize(("lang", "text", "expected"), [
+    ("en-US", "COVID-19 vaccine", "COVID nineteen vaccine"),
+    ("en-US", "TOP-40", "TOP forty"),
+    ("nl-NL", "COVID-19-pandemie", "COVID-negentien-pandemie"),
+    ("nl-NL", "HAVO-5", "HAVO-vijf"),
+    ("nl-NL", "MBO-4-opleiding", "em bee oo-vier-opleiding"),
+    ("nl-NL", "AB-123-C", "aa bee-honderddrieëntwintig-C"),
+    ("nl-NL", "12-ABC-3", "twaalf-aa bee cee-drie"),
+])
+def test_a_number_that_a_hyphen_joins_to_a_run_reads(lang, text, expected):
+    assert normalize(text, lang, LETTERS_ON) == expected
+    assert normalize(expected, lang, LETTERS_ON) == expected

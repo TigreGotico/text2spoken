@@ -378,7 +378,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
                 or any(holder[p] not in (None, span) for p in range(span.start, span.end)):
             continue
         sides = _sides(span, before, after)
-        if span.form is Form.LEXICON:
+        if span.form in (Form.LEXICON, Form.LETTERS):
             last = span.end - 1
             while last > span.start and is_mark(view[last]):
                 last -= 1
