@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.0.2a340](https://github.com/TigreGotico/text2spoken/tree/0.0.2a340) (2026-12-24)
+## [0.0.2a340](https://github.com/TigreGotico/text2spoken/tree/0.0.2a340) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a339...0.0.2a340)
 
