@@ -40,12 +40,14 @@ Each row gives a text, its reading on the first pass, and its reading on the sec
 | A currency sign that starts an address stays as written in its reading, and the second pass reads it with the number before the address as money | `Pay 2,51 €m.www.x.in` | `en-GB` | Pay 2,51 € em dot double-u double-u double-u dot ex dot i en | Pay two euros and fifty-one cents em dot double-u double-u double-u dot ex dot i en | rows `en-595`, `en-596` |
 | A currency sign between a range and another sign keeps the range as written, and the second pass reads it | `0–2$€0` | `en-GB` | 0–2$zero euros | zero to two$zero euros | [Money, units and symbols](money-units-and-symbols.md) |
 | A currency sign at the end of an address stays as written in the address, and the second pass reads it with the number next to it | `x@€ 08` | `en-GB` | ex at € 08 | ex at eight euros | [English](languages/en.md#currency-signs-next-to-other-text) |
+| A title gives the evidence for a Roman numeral, and a mark joins the numeral to a number, so both stay as written. The reading of the title is no evidence, and the second pass reads the number | `D. IV-3` | `pt-PT` | Dom IV-3 | Dom IV três | `test_a_numeral_that_a_mark_joins_to_a_number_is_a_known_limit` |
 
-With the `LETTERS` form on, two more limits hold. In the first, a number that a joining character ties to other text stays as written on the first pass. The first pass spells the run next to it, and the second pass reads the number. In the second, a [shouted](languages/nl.md) Dutch sentence holds a number. The words of its reading and the other lowercase words are as many as the words in capitals that stay words, or more. The sentence is then not shouted on the second pass, and its initialism reads letter by letter:
+With the `LETTERS` form on, two more limits hold. In the first, a number that a joining character ties to other text stays as written on the first pass. The first pass spells the run next to it, and the second pass reads the number. A Roman numeral that a mark joins to a number waits in the same way, and the second pass spells it. In the second, a [shouted](languages/nl.md) Dutch sentence holds a number. The words of its reading and the other lowercase words are as many as the words in capitals that stay words, or more. The sentence is then not shouted on the second pass, and its initialism reads letter by letter:
 
 | Written | Tag | Spoken (`LETTERS` on) | Second pass (`LETTERS` on) | Pinned by |
 | --- | --- | --- | --- | --- |
 | `Sala 9#D. RTP.` | `pt-PT` | Sala 9#D. érre tê pê. | Sala nove#D. érre tê pê. | row `pt-188` |
+| `A LC IV/2010` | `pt-BR` | A éle cê IV/2010 | A éle cê i vê/dois mil e dez | `test_a_numeral_that_a_mark_joins_to_a_number_is_a_known_limit` |
 | `DE BTW IS 21%` | `nl-NL` | DE BTW IS eenentwintig procent | DE bee tee wee IS eenentwintig procent | `test_a_number_with_many_words_ends_a_shouted_sentence` |
 
 With the form off, a second pass changes nothing for these texts.

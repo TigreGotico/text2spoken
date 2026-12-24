@@ -1,6 +1,6 @@
 """The known limits of idempotency that docs/second-pass.md lists. In each, a word of a reading becomes the key or the context
 of another form on a second pass, so the second pass changes the first. Five come from the address claim of design
-section 4.5, and one from the `LETTERS` form of section 4.6. The idempotency tests exclude exactly these cases and
+section 4.5, one from the `LETTERS` form of section 4.6, and one from a Roman numeral after a title. The idempotency tests exclude exactly these cases and
 nothing broader."""
 from dataclasses import replace
 
@@ -57,6 +57,9 @@ def known_limit(text: str, lang: str, params: NormalizationParams | None = None)
     `released by a spelled run`: with `LETTERS` on, the first pass spells a run, and each span of the second pass is
     a candidate of the first pass that waited on a joined character and stayed unread, as in `Sala 9#D. RTP`. With
     the form off, a second pass changes nothing.
+    `numeral after a title`: the first pass reads a title, and the numeral after it waits on a joined number. The
+    reading of the title is no evidence for a numeral, so on the second pass the number, and with `LETTERS` on the
+    numeral, is released, as in `D. IV-3`.
     `numeral by a claim`: each span of the second pass is a Roman numeral inside the reading of a claim, which keeps
     the numeral as written, as in `Paulo XIV٢http://x`, or a numeral whose two words of context hold the end of the
     reading of a claim, as in `www.a.comM25World War I`.
@@ -70,18 +73,21 @@ def known_limit(text: str, lang: str, params: NormalizationParams | None = None)
     second = analyze(once, lang, params).spans
     if not second:
         return None
-    off = normalize(text, lang, params.without(Form.LETTERS)) if params else once
-    if any(span.form is Form.LETTERS for span in first.spans) \
-            and normalize(off, lang, params.without(Form.LETTERS)) == off:
-        unclaimed = _unclaimed(first)
+    unclaimed = _unclaimed(first)
 
-        def released(span: Span) -> bool:
-            start = _text_offset(first, span.start)
-            return start is not None and (start, start + span.end - span.start, span.form) in unclaimed \
-                and text[start:start + span.end - span.start] == once[span.start:span.end]
+    def released(span: Span) -> bool:
+        start = _text_offset(first, span.start)
+        return start is not None and (start, start + span.end - span.start, span.form) in unclaimed \
+            and text[start:start + span.end - span.start] == once[span.start:span.end]
 
-        if all(released(span) for span in second):
+    if all(released(span) for span in second):
+        off = normalize(text, lang, params.without(Form.LETTERS)) if params else once
+        if any(span.form is Form.LETTERS for span in first.spans) \
+                and normalize(off, lang, params.without(Form.LETTERS)) == off:
             return "released by a spelled run"
+        if any(form is Form.ROMAN and any(title.form is Form.ABBREVIATION and text[title.end:start].isspace()
+                                          for title in first.spans) for start, _, form in unclaimed):
+            return "numeral after a title"
     readings = _readings(first, once)
     if not readings:
         return None

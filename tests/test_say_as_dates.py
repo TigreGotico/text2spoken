@@ -1,9 +1,9 @@
 """Say-as `date` in a language with no `DATE` reading of its file (design section 17.5), over the language tags of
 `test_say_as_languages`.
 
-Dutch reads through `chronologia.spoken.spoken_date`, which the test calls directly. Every other language reads its
-CLDR 49 `long` date pattern, or the pattern of `data/date_readings.json` where that file cites a source. The test
-writes each pattern by hand as a template, with the November and February names of the CLDR file
+The tags of `CHRONOLOGIA` compare with `chronologia.spoken.spoken_date`, which the test calls directly. The tags of
+`DATES` compare with the CLDR 49 `long` date pattern, or with the pattern of `data/date_readings.json` where that file
+cites a source. The test writes each pattern by hand as a template, with the November and February names of the CLDR file
 `ca-gregorian.json`, and reads the numbers through numtag or unicode_rbnf. Czech and Ukrainian decline
 the ordinal of the day or the year, so their rows are the readings of the cited sources (`CITED`, `CITED_UK`). No expected value comes from text2spoken."""
 import json
@@ -42,12 +42,6 @@ def ca_order(number: int) -> str:
     return re.sub("un$", "u", spell(str(number), "ca-ES")[0].text)
 
 
-def hu_writer(number: int) -> str:
-    """AkH 12 point 291 a) writes a year as one word, "kétezertizennégy májusában", where a number over 2000 takes a
-    hyphen between its groups. The year form of numtag writes that word."""
-    return spell(str(number), "hu-HU", form="year")[0].text
-
-
 def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
@@ -59,7 +53,6 @@ DATES = {
     "da-DK": ("{d.} {MMMM} {y}", "november", "februar", rule_set("da-DK", "spellout-numbering")),
     "fi-FI": ("{d.} {MMMM} {y}", "marraskuuta", "helmikuuta", numtag_writer("fi-FI")),
     "et-EE": ("{d.} {MMMM} {y}", "november", "veebruar", numtag_writer("et-EE")),
-    "hu-HU": ("{y} {MMMM} {d}", "november", "február", hu_writer),
     "ja-JP": ("{y}年{M}月{d}日", "11月", "2月", rule_set("ja-JP", "spellout-cardinal")),
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
@@ -75,9 +68,7 @@ DATES = {
 """Each tag that reads the CLDR `long` date pattern: the pattern as a template, where `{d.}` is the ordinal day of
 `d.`, the November and the February names, and the cardinal of the language, by which the file of the language reads
 its numbers. Polish reads the day as the nominative ordinal (Adam Wolański, Poradnia Językowa PWN, "Odczytywanie
-daty zapisanej cyfrowo": "Który dziś jest? podajemy liczebnik oznaczający dzień w formie mianownikowej"). Hungarian
-reads `y. MMMM d.` with a cardinal year and day (e-nyelv.hu, "március 15.": "Akár tőszámnévként (március tizenöt)
-[...] olvassuk ki"). Occitan reads `d MMMM 'de' y`, the draft pattern of CLDR main `oc.xml` and the order of glibc
+daty zapisanej cyfrowo": "Który dziś jest? podajemy liczebnik oznaczający dzień w formie mianownikowej"). Occitan reads `d MMMM 'de' y`, the draft pattern of CLDR main `oc.xml` and the order of glibc
 `oc_FR` `date_fmt`."""
 
 ORDINAL_DAYS = {
@@ -122,7 +113,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
                    "zh-CN"})
 """Tags whose language file reads a date of its own; `apc` reads through the `ar` file."""
 
-CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO"})
+CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO", "hu-HU"})
 """Tags that read through `chronologia.spoken`."""
 
 assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
@@ -200,12 +191,12 @@ def test_a_polish_date_reads_the_day_in_the_nominative(text, spoken):
 
 
 @pytest.mark.parametrize("text,spoken", [
-    ("2026-03-15", "kétezerhuszonhat március tizenöt"),
-    ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus egy")])
-def test_a_hungarian_date_reads_the_year_and_the_day_as_cardinals(text, spoken):
-    """e-nyelv.hu, "március 15.": "március tizenöt". English Wikipedia, "Date and time notation in Hungary", of
-    "1999. augusztus 1.": "unless a suffix is added, they are said as cardinal numbers". A magyar helyesírás szabályai,
-    12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...] kötőjelet teszünk" and, of a year,
+    ("2026-03-15", "kétezerhuszonhat március tizenötödike"),
+    ("1999-08-01", "ezerkilencszázkilencvenkilenc augusztus elseje")])
+def test_a_hungarian_date_reads_the_day_as_the_ordinal_with_its_ending(text, spoken):
+    """e-nyelv.hu, "március 15.", accepts the cardinal and the ordinal: "Akár tőszámnévként (március tizenöt), akár
+    sorszámnévként (március tizenötödike) olvassuk ki". chronologia writes the ordinal. A magyar helyesírás szabályai,
+    12th ed., point 298, gives the first day: "elseje, elsején, elsejéig". Point 291 a): "Kétezren felül (kivéve az évszámokat) [...] kötőjelet teszünk" and, of a year,
     "kétezertizennégy májusában"."""
     assert say(text, "hu-HU") == spoken
 
