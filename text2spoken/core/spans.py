@@ -268,8 +268,9 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
     An `ELECTRONIC` span claims a token whole (section 4.5), so it does not wait on a joined digit. A `LEXICON` span
     claims before every recognizer (section 4.2). A `LEXICON` or `LETTERS` span does not wait on a side where
     it ends in a letter, or in a letter and its combining marks: with a key `cats`, `2,cats` reads "two,kats",
-    `COVID-19` reads its number, and with a key `GPT-4`, `GPT-4/5` stays as written. A waiting `SYMBOL` or `EMOJI` span holds no character, so no span waits on it. A number
-    abbreviation before its number, as `n.º` in `5-n.º 5`, does not wait: it is a key only before a digit.
+    `COVID-19` reads its number, and with a key `GPT-4`, `GPT-4/5` stays as written. A waiting `SYMBOL` or `EMOJI`
+    span holds no character, so no span waits on it. A number abbreviation before its number, as `n.º` in `5-n.º 5`,
+    does not wait: it is a key only before a digit.
 
     A space between groups of three digits joins them as a mark does, because the groups are one number (BIPM, SI
     Brochure, 9th edition, section 5.4.4: the digits "may be divided into groups of three by a space"). A
