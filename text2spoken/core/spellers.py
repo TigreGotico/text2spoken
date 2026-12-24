@@ -140,6 +140,14 @@ class CoreNumtagSpeller(NumtagSpeller):
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
 
+    def cardinal(self, digits: str, features: Features, request: Request) -> str:
+        return self._count(str(_integer(digits)), features, request)
+
+    def _count(self, value: str, features: Features, request: Request) -> str:
+        """A whole number. numtag has the variants of `COUNT_VARIANT` only with no gender."""
+        variant = None if features.gender else count_variant(request.language.code)
+        return self._spell(value, features, request, variant=variant)
+
     def attributive(self, sign: str, digits: str, request: Request) -> str:
         """The cardinal before a noun of `attributive_nouns`, as mt "ħames" for "ħamsa"."""
         return self._spell(f"{sign}{_integer(digits)}", Features(), request, variant="attributive")
@@ -155,7 +163,7 @@ class CoreNumtagSpeller(NumtagSpeller):
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
-        spoken = self._spell(f"-{number}", features, request)
+        spoken = self._count(f"-{number}", features, request)
         if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
         return spoken
@@ -207,6 +215,19 @@ not depend on the default of numtag."""
 DECIMAL_GENDER = {"bg": "neuter"}
 """The numtag gender of a decimal, for a language with no file. The Bulgarian whole part counts the neuter "цяло":
 P. Kancheva, «Числително име», Medical University Sofia, 2016, prints "две цяло и триста шестдесет и пет"."""
+
+
+COUNT_VARIANT = {"sl": "dva"}
+"""The numtag variant of a whole number whose noun gives no gender, for a language with no file. A Slovene number that
+counts no noun takes "dve" (numtag#937), and a masculine noun such as "evro" takes "dva". The masculine of numtag does not
+fit here, because it also changes 1, 3 and 4 ("en", "trije", "štirje")."""
+
+
+@cache
+def count_variant(code: str) -> str | None:
+    """The name in `COUNT_VARIANT`, or None when the installed numtag does not write that variant."""
+    name = COUNT_VARIANT.get(code)
+    return name if name and name in numtag_forms(code)["cardinal"].get("names", ()) else None
 
 
 RBNF_FORMS = {"he": frozenset({"ordinal"})}

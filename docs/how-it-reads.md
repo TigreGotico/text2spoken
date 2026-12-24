@@ -73,7 +73,7 @@ Each written form has a `Form` value. `NormalizationParams().forms` holds every 
 
 ## A language with no file
 
-A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language with a `numtag` lexicon for its script reads that lexicon, so `sr-ME` reads Serbian in Latin letters. A language that `numtag` writes with no ordinal form reads no ordinal. In Maltese, 2 to 19 and 100 take the form that stands before a noun, as `ħames sigħat`, only before a noun of `text2spoken/data/attributive_nouns.json`. Before any other word a Maltese number takes the counting form, as `ħamsa`. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude: the Serbian ordinal rules end at 400, so a say-as ordinal of 1000 or more gives the plain reading. A language with neither reads only the lexicon: Frisian reads no number. A CLDR rule set with no ordinal rule set gives no ordinal, so a say-as ordinal in Estonian, Persian, Slovenian or Ukrainian stays as written, with a warning.
+A tag whose language has no file reads cardinal numbers and decimals, and keeps all other forms as written. Each number word has one owner. A language that `numtag` writes, as `numtag.writer_languages()` lists, reads the words of `numtag`, up to the largest number that `numtag.capabilities` gives for the form. A larger number stays as written. A language with a `numtag` lexicon for its script reads that lexicon, so `sr-ME` reads Serbian in Latin letters. A language that `numtag` writes with no ordinal form reads no ordinal. In Maltese, 2 to 19 and 100 take the form that stands before a noun, as `ħames sigħat`, only before a noun of `text2spoken/data/attributive_nouns.json`. Before any other word a Maltese number takes the counting form, as `ħamsa`. Every other language reads the CLDR spell-out rules, and the table `text2spoken/data/rbnf_corrections.json` corrects the CLDR words that are wrong, with a source for each. A CLDR rule set with no rule for a magnitude reads no number of that magnitude. `numtag` has a maximum for each form too: the Serbian ordinals end at 999, so a say-as ordinal of 1000 or more stays as written, with a warning. A language with neither reads only the lexicon: Breton reads no number. A CLDR rule set with no ordinal rule set gives no ordinal, so a say-as ordinal in Icelandic or Latvian stays as written, with a warning.
 
 A number reads in the decimal mark and the group mark that CLDR gives the locale, for the digits of each script. Each mark has one role in a locale, so `1.234` is one thousand two hundred and thirty-four in Turkish and `3,500` is three and a half in Norwegian Bokmål. Where the CLDR number pattern of the locale has a second group size, as `#,##,##0.###` in Hindi, Tamil and Indian English, `1,00,000` is one number. Groups of three read there too.
 
@@ -103,7 +103,7 @@ A minus before a number reads when its owner has a word for it. A hyphen between
 | `Баланс: -50 €` | `uk` | stays as written |
 | `температура -1 000 градусів` | `uk` | stays as written |
 
-A language with no file reads no noun genders. A number before a noun takes the default form of `numtag` (Bulgarian: see below), or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
+A language with no file reads no noun genders. A number before a noun takes the default form of `numtag` (Bulgarian and Slovene: see below), or the first CLDR cardinal rule set of `spellout-cardinal`, `spellout-cardinal-masculine` and `spellout-numbering`, whatever the gender of the noun. Agreement with the noun needs a language file that gives the genders. The genders of a language with no file are the genders of its ordinals, and only a say-as ordinal reads them (see below).
 
 A Bulgarian whole number takes the masculine form of `numtag`: `2 лева` reads `два лева`. It reads wrong in these cases:
 
@@ -116,7 +116,26 @@ A Bulgarian decimal takes the neuter, the gender of `цяло`, whatever the nou
 - A last 1 or 2 before a masculine noun: `1,2 процента` reads `едно цяло и две процента`, and Bulgarian says `едно цяло и два процента`.
 - Two or more decimals, which read one by one: `1,25` reads `едно цяло и две пет`, and Bulgarian says `едно цяло и двайсет и пет`.
 
-To get the correct form, write the number in words in the text: `две евро` stays `две евро`.
+A Slovene number does not agree with its noun in gender or in case, and a wrong form gives no warning. A whole number with the last word 2 takes `dva`, the form before a masculine noun: `2 evra` (2 euros) reads `dva evra`. A last word 1, 3 or 4 is `ena`, `tri` or `štiri`, the forms of counting.
+
+Below one hundred thousand, a whole number with any other last word has an accepted form before its noun, except before a noun that has only a plural, such as `vrata` (door). `s 5 evri` (with 5 euros) reads `s pet evri`, and the more usual form is `s petimi evri`. The last word decides, not the last digit. `22 evrov` (22 euros) reads `dvaindvajset evrov`, where 22 is one word, and this is correct. `102 uri` (102 hours) reads `sto dva uri`, where the last word is 2, and this is wrong. These are the common wrong readings:
+
+- Before a masculine noun, when the last word is 1: `1 evro` (1 euro) reads `ena evro`, and Slovene says `en evro`.
+- Before a masculine noun that is the subject, when the last word is 3 or 4: `3 evri` (3 euros) reads `tri evri`, and Slovene says `trije evri`, or `štirje evri` for 4. The accusative, the case of a direct object or of a duration, is correct: `imam 3 evre` (I have 3 euros) reads `imam tri evre`.
+- Before a feminine noun in the accusative, when the last word is 1: `čakam 1 uro` (I wait 1 hour) reads `čakam ena uro`, and Slovene says `čakam eno uro`.
+- Before a neuter singular noun, when the last word is 1: `1 mesto` (1 town) reads `ena mesto`, and Slovene says `eno mesto`.
+- Before a feminine or a neuter noun, when the last word is 2: `2 uri` (2 hours) reads `dva uri`, and Slovene says `dve uri`.
+- Before a noun in any other case, as after `z` (with), when the last word is 1 to 4: `z 2 evroma` (with 2 euros) reads `z dva evroma`, and Slovene says `z dvema evroma`.
+- In a sum with no noun, when the last word is 2: `2 + 2 = 4` reads `dva + dva = štiri`. Many speakers say this, but the standard form is `dve + dve = štiri`.
+- From one million up, the word for the million can be wrong too when the number is not the subject: `imam 3.000.000 evrov` (I have 3,000,000 euros) reads `imam trije milijoni evrov`, and Slovene says `imam tri milijone evrov`.
+
+A Slovene decimal always has the word `cela`, the form after 1. It reads wrong in these cases:
+
+- When the last word before the decimal comma is not 1. Slovene says `celi` after 2, `cele` after 3 and 4, and `celih` after 0 and after 5 or more: `3,5` reads `tri cela pet`, and Slovene says `tri cele pet`. `0,5` reads `nič cela pet`, and Slovene says `nič celih pet`.
+- When the last word before or after the comma is 2, and the reading is `dva`. Slovene says `dve` there, whatever the noun. The reading follows the default of `numtag`, `dva` or `dve`, which `numtag.spell("2", "sl", first=True)` shows. With `dva`, `1,2 kilograma` is read as `ena cela dva kilograma`, and Slovene says `ena cela dve kilograma`.
+- When there are two or more decimals and the first is not 0, because the decimals read one by one: `9,35` reads `devet cela tri pet`, and Slovene says `devet celih petintrideset`.
+
+To get the correct form in Bulgarian or in Slovene, write the number in words in the text: `две евро` stays `две евро`, and `trije evri` stays `trije evri`.
 
 SSML `say-as` markup reads more forms in a language with no file, because the markup gives the evidence (see [API, say_as](api.md#say_as)). `digits` and `telephone` read each digit by its cardinal from the same owner, and `characters` keeps each letter alone, as written. `ordinal` reads the ordinal of `numtag` where it has an ordinal form, else the CLDR rule set `spellout-ordinal`, else `spellout-ordinal-masculine`, else `spellout-ordinal-common`. Where `numtag` reads the ordinal in more than one gender, as for Polish, or CLDR has an ordinal rule set for more than one gender, as for Hindi, `default_gender` chooses the gender:
 
