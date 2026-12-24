@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.2a342](https://github.com/TigreGotico/text2spoken/tree/0.0.2a342) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a341...0.0.2a342)
+
+**Merged pull requests:**
+
+- fix\(sl\): keep «dva» for a Slovene count when numtag writes «dve» by default [\#1208](https://github.com/TigreGotico/text2spoken/pull/1208) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a341](https://github.com/TigreGotico/text2spoken/tree/0.0.2a341) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a340...0.0.2a341)
+
 ## [0.0.2a340](https://github.com/TigreGotico/text2spoken/tree/0.0.2a340) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a339...0.0.2a340)
