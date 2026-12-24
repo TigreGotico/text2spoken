@@ -270,3 +270,15 @@ def test_without_the_number_library_digits_read_one_by_one(monkeypatch, text, ex
 def test_a_number_that_a_hyphen_joins_to_a_run_reads(lang, text, expected):
     assert normalize(text, lang, LETTERS_ON) == expected
     assert normalize(expected, lang, LETTERS_ON) == expected
+
+
+@pytest.mark.parametrize(("lang", "text", "params", "once", "twice", "limit"), [
+    ("pt-PT", "D. IV-3", None, "Dom IV-3", "Dom IV três", "numeral after a title"),
+    ("pt-PT", "D. IV-3", LETTERS_ON, "Dom IV-3", "Dom i vê três", "numeral after a title"),
+    ("pt-BR", "A LC IV/2010", LETTERS_ON, "A éle cê IV/2010", "A éle cê i vê/dois mil e dez",
+     "released by a spelled run"),
+])
+def test_a_numeral_that_a_mark_joins_to_a_number_is_a_known_limit(lang, text, params, once, twice, limit):
+    assert normalize(text, lang, params) == once
+    assert normalize(once, lang, params) == twice
+    assert known_limit(text, lang, params) == limit

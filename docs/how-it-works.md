@@ -97,7 +97,7 @@ flowchart TD
 
 *Figure: the loop of the claim step. A proposal that a mark joins to an unread digit waits, so that a run of digits is not read in pieces.*
 
-A span that a mark joins to a digit run that no span reads waits. When a span claims a neighbour, the waiting span runs the check again. A digit run that no span reads whole stays as written, and a second pass gives the same result. A span with `keep=True` claims its characters and leaves them as written, which is how the library keeps a form that it cannot read for sure. [How it reads text](how-it-reads.md) gives the rules in terms of the forms.
+A span that a mark joins to a digit run that no span reads waits. A run of capitals and a lexicon key do not wait on a side where they end in a letter, because a letter is no part of a number: `COVID-19` reads its number. When a span claims a neighbour, the waiting span runs the check again. A digit run that no span reads whole stays as written, and a second pass gives the same result. A span with `keep=True` claims its characters and leaves them as written, which is how the library keeps a form that it cannot read for sure. [How it reads text](how-it-reads.md) gives the rules in terms of the forms.
 
 ## Read: the verbalizer
 
