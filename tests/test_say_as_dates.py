@@ -1,9 +1,9 @@
 """Say-as `date` in a language with no `DATE` reading of its file (design section 17.5), over the language tags of
 `test_say_as_languages`.
 
-Dutch reads through `chronologia.spoken.spoken_date`, which the test calls directly. Every other language reads its
-CLDR 49 `long` date pattern, or the pattern of `data/date_readings.json` where that file cites a source. The test
-writes each pattern by hand as a template, with the November and February names of the CLDR file
+The tags of `CHRONOLOGIA` compare with `chronologia.spoken.spoken_date`, which the test calls directly. The tags of
+`DATES` compare with the CLDR 49 `long` date pattern, or with the pattern of `data/date_readings.json` where that file
+cites a source. The test writes each pattern by hand as a template, with the November and February names of the CLDR file
 `ca-gregorian.json`, and reads the numbers through numtag or unicode_rbnf. Czech and Ukrainian decline
 the ordinal of the day or the year, so their rows are the readings of the cited sources (`CITED`, `CITED_UK`). No expected value comes from text2spoken."""
 import json
