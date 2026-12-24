@@ -153,13 +153,15 @@ SSML `say-as` markup reads more forms in a language with no file, because the ma
 'trzecia'
 ```
 
-A `date` reads through `chronologia.spoken` when chronologia writes the tag, as for Polish, Czech, Finnish, Estonian and Hungarian (`2026-03-15` reads "kétezerhuszonhat március tizenötödike"). A language file can read a date itself, as the Danish file does. Another tag reads by the CLDR `long` date pattern of the language, with the month name of CLDR and the numbers of the same owner. In Slovak the pattern writes the day as `d.`, an ordinal, so the day reads as an ordinal. Where the grammar of the language gives a form that the pattern does not show, `data/date_readings.json` gives it, with its source. Its entries apply only when chronologia does not write the tag: the Polish day is an ordinal, the Czech day takes the genitive, and the Ukrainian day is a neuter ordinal, with the year as a genitive ordinal and `р.` read as `року`. Occitan puts the day first. A pattern with a field or an abbreviation that has no words and no entry in that file gives the plain reading:
+A `date` reads through `chronologia.spoken` when chronologia writes the tag, as for Polish, Czech, Finnish, Estonian and Hungarian. A language file can read a date itself, as the Danish file does. Another tag reads by the CLDR `long` date pattern of the language, with the month name of CLDR and the numbers of the same owner. In Slovak the pattern writes the day as `d.`, an ordinal, so the day reads as an ordinal. Where the grammar of the language gives a form that the pattern does not show, `data/date_readings.json` gives it, with its source. Its entries apply only when chronologia does not write the tag: the Polish day is an ordinal, the Czech day takes the genitive, and the Ukrainian day is a neuter ordinal, with the year as a genitive ordinal and `р.` read as `року`. Occitan puts the day first. A pattern with a field or an abbreviation that has no words and no entry in that file gives the plain reading:
 
 ```python
 >>> normalize("2026-11-09", "pl", say_as=SayAs(interpret_as="date"))
 'dziewiątego listopada dwa tysiące dwudziestego szóstego roku'
 >>> normalize("2026-11-09", "cs", say_as=SayAs(interpret_as="date"))
 'devátého listopadu dva tisíce dvacet šest'
+>>> normalize("2026-03-15", "hu", say_as=SayAs(interpret_as="date"))
+'kétezerhuszonhat március tizenötödike'
 >>> normalize("09/11/2026", "da", say_as=SayAs(interpret_as="date", format="dmy"))
 'niende november to tusind og seksogtyve'
 ```
