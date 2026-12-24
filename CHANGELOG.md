@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a343](https://github.com/TigreGotico/text2spoken/tree/0.0.2a343) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a342...0.0.2a343)
+
+**Merged pull requests:**
+
+- fix: read a number that a mark joins to a run of capitals \(COVID-19, HAVO-5\) [\#1236](https://github.com/TigreGotico/text2spoken/pull/1236) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a342](https://github.com/TigreGotico/text2spoken/tree/0.0.2a342) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a341...0.0.2a342)
@@ -359,7 +367,6 @@
 **Merged pull requests:**
 
 - refactor\(pt\): the large tables live in a private data module [\#1119](https://github.com/TigreGotico/text2spoken/pull/1119) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: merge the error classes that a caller cannot tell apart [\#1116](https://github.com/TigreGotico/text2spoken/pull/1116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a296](https://github.com/TigreGotico/text2spoken/tree/0.0.2a296) (2026-12-07)
 
@@ -385,10 +392,6 @@
 ## [0.0.2a293](https://github.com/TigreGotico/text2spoken/tree/0.0.2a293) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a292...0.0.2a293)
-
-**Merged pull requests:**
-
-- test: a strict xfail for each open issue with one expected text [\#1115](https://github.com/TigreGotico/text2spoken/pull/1115) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a292](https://github.com/TigreGotico/text2spoken/tree/0.0.2a292) (2026-12-06)
 
