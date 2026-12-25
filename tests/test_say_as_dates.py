@@ -163,13 +163,13 @@ def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
     assert say(text, "uk-UA") == spoken
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/text2spoken/issues/1151: sk day in the nominative")
-@pytest.mark.parametrize("text,spoken", [("1967-03-07", "siedmeho marca"), ("2026-11-09", "deviateho novembra")])
+@pytest.mark.parametrize("text,spoken", [("1967-03-07", "siedmeho marca"), ("2026-11-09", "deviateho novembra"),
+                                         ("1978-12-31", "tridsiateho prvého decembra")])
 def test_a_slovak_date_reads_the_day_in_the_genitive(text, spoken):
     """Pravidlá slovenského pravopisu, JÚĽŠ SAV, 3rd ed. 2000, the full stop, point 5: «1. januára 1993 (prvého
     januára 1993), 1. január 1993 (prvý január 1993)». Dvonč et al., Morfológia slovenského jazyka (1966), p. 342:
-    «7. mája — siedmeho mája». The test checks the day and the month only: numtag writes the year as one word,
+    «7. mája — siedmeho mája», and in a compound ordinal both the ten and the unit
+    decline: «roku tisíc deväťsto šesťdesiateho prvého». The test checks the day and the month only: numtag writes the year as one word,
     "tisícdeväťstošesťdesiatsedem", and CLDR sk.xml `spellout-numbering-year` writes "tisíc deväťsto šesťdesiatsedem"."""
     assert say(text, "sk-SK").startswith(spoken + " ")
 
@@ -177,8 +177,22 @@ def test_a_slovak_date_reads_the_day_in_the_genitive(text, spoken):
 def test_a_slovak_date_reads_the_genitive_month_of_cldr_and_the_year():
     """CLDR 49 `sk` writes the long date `d. MMMM y` with the genitive month name "marca". The year is a cardinal
     (Dvonč et al. 1966, p. 331), and Pravidlá slovenského pravopisu (2000) writes its hundreds and thousands as one
-    word: "Číslovky označujúce stovky a tisícky sa píšu spolu". The day is in the expected failure above."""
+    word: "Číslovky označujúce stovky a tisícky sa píšu spolu"."""
     assert say("1967-03-07", "sk-SK").endswith(" marca tisícdeväťstošesťdesiatsedem")
+
+
+@pytest.mark.parametrize("tag,text,spoken", [
+    ("hr-HR", "1978-05-01", "prvog svibnja tisuću devetsto sedamdeset osme"),
+    ("sl-SI", "2002-02-08", "osmega februarja dva tisoč dve"),
+    ("sl-SI", "2002-03-05", "petega marca dva tisoč dve"),
+    ("bg-BG", "2026-01-01", "първи януари две хиляди двайсет и шеста година"),
+])
+def test_a_croatian_slovene_or_bulgarian_date_reads_the_day_as_an_ordinal(tag, text, spoken):
+    """Croatian: Milan Moguš, "Kako se čitaju datumi", Jezik, p. 120: «prvog svibnja tisuću devet stotina sedamdeset
+    osme»; numtag writes "devetsto" for «devet stotina». Slovene: SSKJ², «osmega februarja», «petega marca», and
+    Lektorsko društvo Slovenije, "Količine in števniki" (2014), of the year 2002: «dva tisoč dve». Bulgarian: Речник
+    на българския език, «Първи януари»; CLDR `bg` writes the long date `d MMMM y 'г'.`, the year with "година"."""
+    assert say(text, tag) == spoken
 
 
 @pytest.mark.parametrize("text,spoken", [("1", "prvý"), ("7", "siedmy"), ("22", "dvadsiaty druhý"), ("105", "stopiaty")])
