@@ -379,6 +379,13 @@ def _numtag_words(code: str, number: str) -> str:
     return " ".join(spell(number, code, **kwargs)[0].text.replace(",", " ").split())
 
 
+SWAHILI_3500 = ("elfu tatu na mia tano" if " na " in _numtag_words("sw", "3500") else
+                _rbnf_words("sw", "spellout-cardinal", "3500"))
+"""The Kiswahili Book for Peace Corps Tanzania (ERIC ED402737) writes "na" before a bare hundred: "shilingi elfu moja na
+mia moja" (p. 68), "elfu sita na mia tano" (p. 256). A numtag that writes the CLDR rule "1000: elfu ←←[, →→];" has no
+"na" (numtag#998)."""
+
+
 # The marks of each locale come from CLDR 49 numbers.json, `symbols-numberSystem-latn`. hi writes 3,500 (group `,`),
 # nb 3,5 (decimal `,`, group no-break space), tr and vi 1.234,5 (decimal `,`, group `.`), and sw-CD 3,5 where sw
 # writes 3.5. Each mark reads in the role that the locale gives it, as in a language file: `1.234` is a group in tr
@@ -387,7 +394,7 @@ def _numtag_words(code: str, number: str) -> str:
 NO_FILE_MARKS = [
     ("hi-IN", "3,500", _rbnf_words("hi", "spellout-cardinal", "3500")),
     ("hi-IN", "1,234.5", _rbnf_words("hi", "spellout-cardinal", "1234.5")),
-    ("sw-TZ", "3,500", _rbnf_words("sw", "spellout-cardinal", "3500")),
+    ("sw-TZ", "3,500", SWAHILI_3500),
     ("sw-CD", "3,5", _rbnf_words("sw", "spellout-cardinal", "3.5")),
     ("sw-CD", "3,500", _rbnf_words("sw", "spellout-cardinal", "3.500")),
     ("vi-VN", "1.234.567", _rbnf_words("vi", "spellout-cardinal", "1234567")),
