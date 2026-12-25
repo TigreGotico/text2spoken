@@ -1,17 +1,23 @@
 """A language with no file reads cardinals through numtag where `numtag.writer_languages()` lists it."""
 import copy
 import importlib.metadata
+from dataclasses import replace
+from decimal import Decimal
 
 import numtag
 import pytest
+from unicode_rbnf import RbnfEngine
 
 from text2spoken import SayAs, distributions, normalize, revision
 from text2spoken.core import spellers
-from text2spoken.core.language import core_language, language_file, resolve
+from text2spoken.core.language import core_language, language_file, rbnf_locales, resolve
 from text2spoken.core.spans import Features, Form
 from text2spoken.params import GrammaticalGender, NormalizationParams
 
 CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
+
+NUMTAG_CODES = frozenset(code.split("-")[0] for code in numtag.writer_languages())
+"""The languages that numtag writes."""
 
 # The words of `numtag.spell` for the same value, written out. The parser reads sv "etthundra", ms "kosong" and
 # cs "milion", and reads no mwr number.
@@ -150,8 +156,7 @@ def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, v
 
 
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
-    codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
-                    if language_file(code.split("-")[0]) is None})
+    codes = sorted(code for code in NUMTAG_CODES if language_file(code) is None)
     assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
@@ -159,11 +164,91 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
         f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag", "chronologia"))
 
 
+RBNF_CODES = sorted(code for code in rbnf_locales() if "_" not in code and language_file(code) is None
+                    and code not in NUMTAG_CODES)
+"""The languages that read through RBNF with the installed numtag."""
+
+
 def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
-    assert "vi" not in numtag.writer_languages()
+    assert RBNF_CODES
+    for code in RBNF_CODES:
+        assert "numtag" not in distributions(code)
+        assert type(core_language(code).spellers[Form.CARDINAL]) is spellers.RbnfSpeller
+        assert normalize("7", code) != "7"
+
+
+def test_vietnamese_reads_the_same_words_through_each_writer():
+    """The words of CLDR `vi` `spellout-cardinal`: "1000: ←← nghìn[ →→];", "100: ←← trăm[ →→];", "90: ←← mươi"."""
     assert language_file("vi") is None
-    assert distributions("vi") == CORE
+    assert ("numtag" in distributions("vi")) == ("vi" in NUMTAG_CODES)
     assert normalize("1999", "vi") == "một nghìn chín trăm chín mươi chín"
+
+
+WELSH = [("999", "naw cant a naw deg naw" if "cy" in NUMTAG_CODES else "naw cant naw deg naw"),
+         ("1000", "un mil"), ("1984", "un mil naw cant wyth deg pedwar"),
+         ("2026", "dau mil dau ddeg chwech"), ("-1984", "minws un mil naw cant wyth deg pedwar"),
+         ("1984.5", "un mil naw cant wyth deg pedwar pwynt pump")]
+"""CLDR RBNF `cy`, `spellout-cardinal-masculine`, read by hand: "1: un;", "2: dau;", "4: pedwar;", "5: pump;",
+"6: chwech;", "9: naw;", "20: dau ddeg[ →→];", then a count before "deg", "cant" and "mil", "x.x: ←← pwynt →→;" and
+"-x: minws →→;". The Welsh writer of numtag joins the hundreds to the rest with "a"."""
+
+
+@pytest.mark.parametrize(("text", "spoken"), WELSH)
+def test_a_welsh_number_reads_on_both_sides_of_999(text, spoken):
+    """A numtag writer of Welsh that stops at 999 leaves the larger numbers to RBNF."""
+    assert normalize(text, "cy-GB") == spoken
+
+
+@pytest.fixture
+def swedish_to_999(monkeypatch):
+    """The installed numtag, with a Swedish writer that stops at 999. `spell` takes no larger number."""
+    capabilities, numtag_spell = numtag.capabilities, numtag.spell
+
+    def short(code):
+        found = copy.deepcopy(capabilities(code))
+        if code == "sv":
+            found["forms"]["cardinal"]["maximum"] = "999"
+        return found
+
+    def spell(value, *args, **kwargs):
+        assert abs(float(value)) < 1000
+        return numtag_spell(value, *args, **kwargs)
+
+    monkeypatch.setattr(numtag, "capabilities", short)
+    monkeypatch.setattr(numtag, "spell", spell)
+    spellers.numtag_forms.cache_clear()
+    core_language.cache_clear()
+    yield
+    spellers.numtag_forms.cache_clear()
+    core_language.cache_clear()
+
+
+@pytest.mark.parametrize("number", ["999", "1000", "1984", "2026", "-2026", "-999", "1984.5", "-1984.5", "999.5"])
+def test_a_number_above_the_maximum_of_numtag_reads_through_rbnf(number, swedish_to_999):
+    speller = core_language("sv").spellers[Form.DECIMAL if "." in number else Form.CARDINAL]
+    request = resolve("sv-SE", NormalizationParams())
+    integer, _, fraction = number.lstrip("-").partition(".")
+    name = ("negative_" if number[0] == "-" else "") + ("decimal" if fraction else "cardinal")
+    spoken = getattr(speller, name)(integer, *([fraction] if fraction else []), Features(), request)
+    if int(integer) > 999:
+        engine = RbnfEngine.for_language("sv")
+        rule_set = "spellout-numbering" if fraction else next(
+            name for name in spellers.CARDINAL_RULE_SETS if name in engine.rulesets)
+        assert spoken == engine.format_number(Decimal(number), ruleset_names=[rule_set]).text
+    else:
+        assert spoken == numtag.spell(number, "sv", **({"decimals": "digits"} if fraction else {}))[0].text
+
+
+def test_the_core_drops_the_comma_that_a_writer_puts_between_words(monkeypatch):
+    """A comma is written style and no word: a TTS voice reads it as a pause. The core drops it from the RBNF words too."""
+    numtag_spell = numtag.spell
+
+    def spell(value, *args, **kwargs):
+        found = numtag_spell(value, *args, **kwargs)
+        return [replace(found[0], text="tre tusen, fem hundra")] if value == "3500" else found
+
+    monkeypatch.setattr(numtag, "spell", spell)
+    assert normalize("3500", "sv") == "tre tusen fem hundra"
 
 
 def test_a_number_above_the_maximum_of_numtag_stays_as_written():
@@ -213,7 +298,7 @@ HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקו
 
 @pytest.mark.parametrize(("text", "spoken"), HEBREW)
 def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
-    assert distributions("he-IL") == (*CORE, "numtag")
+    assert "numtag" in distributions("he-IL")
     assert normalize(text, "he") == spoken
 
 

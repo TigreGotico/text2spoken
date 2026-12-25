@@ -13,7 +13,7 @@ from importlib.resources import files
 
 import pytest
 from chronologia.spoken import spoken_date
-from numtag import spell
+from numtag import spell, writer_languages
 from unicode_rbnf import RbnfEngine
 
 from text2spoken import NormalizationParams, ParameterNotHonouredWarning, SayAs, UnsupportedParameterError, normalize
@@ -46,6 +46,13 @@ def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
 
+SWAHILI = {1: "moja", 2: "mbili", 9: "tisa", 11: "kumi na moja", 2000: "elfu mbili",
+           2026: "elfu mbili na ishirini na sita" if "sw" in writer_languages() else "elfu mbili ishirini na sita"}
+"""The Swahili numbers of the rows. Wikipedia ya Kiswahili, "Ugaidi Kusini kwa Sahara", writes "elfu mbili na sita (2006)"
+and "elfu mbili na kumi na moja (2011)": "na" joins the rest to the thousand, and numtag writes it. The CLDR rule
+"1000: elfu ←←[, →→];" of a numtag with no Swahili writer has no "na"."""
+
+
 DATES = {
     "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", ca_order),
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
@@ -56,9 +63,7 @@ DATES = {
     "ja-JP": ("{y}年{M}月{d}日", "11月", "2月", rule_set("ja-JP", "spellout-cardinal")),
     "ko-KR": ("{y}년 {MMMM} {d}일", "11월", "2월", rule_set("ko-KR", "spellout-numbering")),
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
-    "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", numtag_writer("fa-IR")),
-    "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", numtag_writer("he-IL")),
-    "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", rule_set("sw-KE", "spellout-cardinal")),
+    "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", SWAHILI.__getitem__),
     "oc-FR": ("{d} {MMMM} de {y}", "de novembre", "de febrièr", numtag_writer("oc-FR")),
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
     "id-ID": ("{d} {MMMM} {y}", "November", "Februari", numtag_writer("id-ID")),
@@ -113,7 +118,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
                    "zh-CN"})
 """Tags whose language file reads a date of its own; `apc` reads through the `ar` file."""
 
-CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO", "hu-HU"})
+CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO", "hu-HU", "fa-IR", "he-IL"})
 """Tags that read through `chronologia.spoken`."""
 
 assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
@@ -186,6 +191,33 @@ def test_a_croatian_slovene_or_bulgarian_date_reads_the_day_as_an_ordinal(tag, t
     Lektorsko društvo Slovenije, "Količine in števniki" (2014), of the year 2002: «dva tisoč dve». Bulgarian: Речник
     на българския език, «Първи януари»; CLDR `bg` writes the long date `d MMMM y 'г'.`, the year with "година"."""
     assert say(text, tag) == spoken
+
+
+@pytest.mark.parametrize("tag,text,fields,spoken", [
+    ("fa-IR", "1999-12-31", {}, "سی و یکم دسامبر هزار و نهصد و نود و نه"),
+    ("fa-IR", "2026-11-09", {}, "نهم نوامبر دو هزار و بیست و شش"),
+    ("fa-IR", "01/02/2000", {"format": "dmy"}, "اول فوریهٔ دو هزار"),
+    ("fa-IR", "02/01/2000", {"format": "mdy"}, "اول فوریهٔ دو هزار"),
+    ("he-IL", "2026-04-22", {}, "עשרים ושניים באפריל אלפיים עשרים ושש"),
+    ("he-IL", "2026-11-09", {}, "תשעה בנובמבר אלפיים עשרים ושש"),
+    ("he-IL", "01/02/2000", {"format": "dmy"}, "אחד בפברואר אלפיים"),
+    ("he-IL", "02/01/2000", {"format": "mdy"}, "אחד בפברואר אלפיים"),
+    ("az-AZ", "2017-09-25", {}, "iyirmi beş sentyabr iki min on yeddi"),
+])
+def test_a_persian_hebrew_or_azerbaijani_date_reads_the_words_of_the_grammars(tag, text, fields, spoken):
+    """Persian: Mace, Persian Grammar (2003), p. 180, "We express dates with the ordinal numbers", «سی و یکم دسامبر
+    سال هزار و نه صد و نود و نه»; the reading leaves out «سال», the word for year. P. 172 gives «اول» for the first.
+    CLDR 47 `fa` writes the month before a year as «فوریهٔ». Hebrew: Elon.io, "Dates in the Gregorian and Hebrew
+    Calendars", the day is a masculine cardinal with no article and the month takes ב: «לתשעה בינואר», and 22 באפריל
+    2026 reads "esrím ushnáyim be'apríl alpáyim esrím vashésh". Azerbaijani: Yoshimura and Guliyeva, Azerbaijani
+    Grammar Textbook (2022), p. 29: «iyirmi beş sentyabr iki min on yeddi»."""
+    assert say(text, tag, **fields) == spoken
+    assert normalize(spoken, tag) == spoken
+
+
+def test_a_west_frisian_date_reads_the_day_as_an_ordinal():
+    """Wurdboek fan de Fryske taal, "datum": «de 10de Desimber 1905». The caller writes the article."""
+    assert say("1905-12-10", "fy-NL").startswith("tsiende Desimber ")
 
 
 @pytest.mark.parametrize("text,spoken", [("1", "prvý"), ("7", "siedmy"), ("22", "dvadsiaty druhý"), ("105", "stopiaty")])

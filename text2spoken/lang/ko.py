@@ -56,6 +56,10 @@ Language Dictionary of the National Institute of Korean Language (표준국어�
 something else keeps the number as written, as for a language with no file (design.md#design-6-1): a range or a code
 after a number or a dash, as `5 -10`, and an amount next to a currency sign, as `-50 ₩`.
 
+`digit_words` holds the words of 0 to 9 for a reading digit by digit, as a telephone number: the rule set
+`spellout-numbering`, "0: 공;" and from 1 up the Sino-Korean 일 to 구. The Standard Korean Language Dictionary, "공",
+sense 12: "『수학』 값이 없는 수. ‘0’으로 표기한다.=영", so 공 and 영 name the same number.
+
 Money, percentages, measures, numeric dates, fractions and ordinals with a full stop stay as written, as for a
 language with no file (design.md#design-6-1).
 
@@ -99,6 +103,7 @@ DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ".", "group": ","}]},
     "sign_words": {"-": "마이너스"},
     "leads": {},
+    "digit_words": ["공", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"],
     "counters": {"개": "native", "명": "native", "마리": "native", "살": "native", "시간": "native", "시": "hour",
                  "년": "sino", "일": "sino", "개월": "sino", "원": "sino", "층": "sino", "분": "minute", "월": "month"},
     "counter_followers": ["이", "가", "을", "를", "은", "는", "의", "에", "와", "과", "로", "으로", "도", "만", "까지", "부터",

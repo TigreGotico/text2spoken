@@ -38,12 +38,14 @@ A number before a counter reads in the numerals of the counter, and the counter 
 
 ## Say-as
 
-A say-as `ordinal` reads the native ordinal, from 1 to 99. A say-as `date` reads the long date of CLDR, `y년 MMMM d일`, with the month names 유월 for June and 시월 for October.
+A say-as `digits` or `telephone` reads each digit alone, with 공 for 0. A say-as `ordinal` reads the native ordinal, from 1 to 99. A say-as `date` reads the long date of CLDR, `y년 MMMM d일`, with the month names 유월 for June and 시월 for October.
 
 ```python
 >>> from text2spoken import SayAs, normalize
 >>> normalize("3", "ko-KR", say_as=SayAs(interpret_as="ordinal"))
 '셋째'
+>>> normalize("010-1234-5678", "ko-KR", say_as=SayAs(interpret_as="telephone"))
+'공 일 공 일 이 삼 사 오 육 칠 팔'
 >>> normalize("12", "ko-KR", say_as=SayAs(interpret_as="ordinal"))
 '열두째'
 >>> normalize("2026-06-10", "ko-KR", say_as=SayAs(interpret_as="date"))

@@ -42,9 +42,10 @@ LEVANTINE_DIGITS = ("صفر", "واحد", "تنين", "تلاتة", "أربعة"
 """The Levantine words of 0 to 9, which numtag writes for `apc`."""
 
 
-RBNF_DIGITS = frozenset({"ca"})
+RBNF_DIGITS = frozenset({"ca", "ko"})
 """Languages with a writer whose file names each digit by RBNF `spellout-numbering`. The Catalan file names the digit 1
-"u", by the `1: u` rule of RBNF `ca`, where the writer writes "un"."""
+"u", by the `1: u` rule of RBNF `ca`, where the writer writes "un". The Korean file names the digit 0 "공", by the
+`0: 공` rule of RBNF `ko`, where the writer writes the cardinal "영"."""
 
 
 def test_numtag_writes_the_levantine_digits():
@@ -149,6 +150,12 @@ def test_digits_read_each_digit_by_its_cardinal(tag, text):
     expected = " ".join(spelled(tag, run) for run in text.split())
     assert spoken == expected
     assert reads_again_the_same(spoken, tag)
+
+
+def test_a_korean_digit_reading_writes_zero_as_gong():
+    """CLDR RBNF `ko`, `spellout-numbering`: "0: 공;". 표준국어대사전, «공»12: "값이 없는 수. ‘0’으로 표기한다.=영."."""
+    assert say("007", "ko-KR", "digits") == "공 공 칠"
+    assert say("010-1234-5678", "ko-KR", "telephone") == "공 일 공 일 이 삼 사 오 육 칠 팔"
 
 
 @pytest.mark.parametrize("tag", READ + ["zh-TW", "yue"])

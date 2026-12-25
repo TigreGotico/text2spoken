@@ -330,12 +330,15 @@ def test_a_language_with_no_file_reads_the_rbnf_rules_as_the_xml_writes_them(tag
     assert normalize(text, tag) == expected
 
 
-def test_vietnamese_reads_decimals_through_rbnf():
+@pytest.mark.parametrize("code", sorted({tag.split("-")[0] for tag, _, _, _ in NO_FILE_RBNF_DECIMALS} - {"hi"}))
+def test_one_writer_reads_the_cardinals_and_the_decimals_of_a_language_with_no_file(code):
+    """numtag where it writes the language, else RBNF."""
     from text2spoken.core.language import select
-    from text2spoken.core.spellers import RbnfSpeller
+    from text2spoken.core.spellers import CoreNumtagSpeller, RbnfSpeller
 
-    spellers = select("vi")[1].spellers
-    assert isinstance(spellers[Form.CARDINAL], RbnfSpeller) and isinstance(spellers[Form.DECIMAL], RbnfSpeller)
+    spellers = select(code)[1].spellers
+    writer = CoreNumtagSpeller if code in NUMTAG_WRITERS else RbnfSpeller
+    assert type(spellers[Form.CARDINAL]) is type(spellers[Form.DECIMAL]) is writer
 
 
 # Slovak reads through the numtag writer `sk`. The words are the CLDR sk.xml rules of unicode-rbnf 2.5.0, read by

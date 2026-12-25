@@ -51,13 +51,14 @@ LONG_DECIMAL_PROBE = """
 from text2spoken import Features, NormalizationParams
 from text2spoken.errors import DeclinedReading
 from text2spoken.core.language import Request, Variety, core_language
-from text2spoken.params import Form
+from text2spoken.core.spellers import RbnfSpeller
 
-language = core_language("vi")
-request = Request(tag="vi", variety=Variety("vi"), language=language, params=NormalizationParams())
+request = Request(tag="vi", variety=Variety("vi"), language=core_language("vi"), params=NormalizationParams())
+rbnf = RbnfSpeller(cardinal={Features(): "spellout-cardinal"}, ordinal={Features(): "spellout-ordinal"},
+                   decimal="spellout-cardinal")
 for integer, fraction in (("9" * 4301, "5"), ("9" * 309, "5"), ("9" * 308, "5"), ("1", "9" * 5000), ("2", "5")):
     try:
-        print(language.spellers[Form.DECIMAL].decimal(integer, fraction, Features(), request))
+        print(rbnf.decimal(integer, fraction, Features(), request))
     except DeclinedReading as error:
         print("declined:", error)
 """

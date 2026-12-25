@@ -111,7 +111,7 @@ class NumtagSpeller:
                                   f"{error}") from error
 
     def _spell(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs) -> str:
-        return self.spellings(value, features, request, form, **kwargs)[0].text
+        return words(self.spellings(value, features, request, form, **kwargs)[0].text)
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         return self._spell(str(_integer(digits)), features, request)
@@ -134,13 +134,26 @@ class NumtagSpeller:
 
 
 class CoreNumtagSpeller(NumtagSpeller):
-    """numtag for a language with no file. A number above the maximum of numtag declines. A decimal reads its digits
-    one by one, with the zeros at its end."""
+    """numtag for a language with no file. A cardinal or a decimal above `maximum`, the largest cardinal of numtag, reads
+    through `rbnf`, and declines when RBNF does not read the language. A decimal reads its digits one by one, with the
+    zeros at its end."""
+
+    def __init__(self, gender_arg: Mapping[GrammaticalGender | None, str | None], cases: tuple[str, ...], maximum: int,
+                 rbnf: RbnfSpeller | None):
+        super().__init__(gender_arg, cases)
+        self.maximum = maximum
+        self.rbnf = rbnf
+
+    def _writer(self, integer: str) -> RbnfSpeller | None:
+        """The RBNF speller for a number above the maximum of numtag, or None where numtag reads the number."""
+        return self.rbnf if _integer(integer or "0") > self.maximum else None
 
     def spellings(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs):
         return super().spellings(value, features, replace(request, tag=numtag_tag(request.tag)), form, **kwargs)
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
+        if rbnf := self._writer(digits):
+            return rbnf.cardinal(digits, features, request)
         return self._count(str(_integer(digits)), features, request)
 
     def _count(self, value: str, features: Features, request: Request) -> str:
@@ -163,6 +176,8 @@ class CoreNumtagSpeller(NumtagSpeller):
         number = _integer(digits)
         if number == 0:
             raise DeclinedReading("minus zero has no sign word")
+        if rbnf := self._writer(digits):
+            return rbnf.negative_cardinal(digits, features, request)
         spoken = self._count(f"-{number}", features, request)
         if spoken == self.cardinal(digits, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
@@ -173,10 +188,14 @@ class CoreNumtagSpeller(NumtagSpeller):
                            places=len(fraction))
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
+        if rbnf := self._writer(integer):
+            return rbnf.decimal(integer, fraction, features, request)
         return self._decimal("", integer, fraction, features, request)
 
     def negative_decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         """The decimal of minus the number, which declines when the sign is not read."""
+        if rbnf := self._writer(integer):
+            return rbnf.negative_decimal(integer, fraction, features, request)
         spoken = self._decimal("-", integer, fraction, features, request)
         if spoken == self.decimal(integer, fraction, features, request):
             raise DeclinedReading(f"numtag reads no minus in {request.tag}")
