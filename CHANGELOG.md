@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a344](https://github.com/TigreGotico/text2spoken/tree/0.0.2a344) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a343...0.0.2a344)
+
+**Merged pull requests:**
+
+- fix: read the day of a Slovak, Slovene, Croatian or Bulgarian date as an ordinal [\#1238](https://github.com/TigreGotico/text2spoken/pull/1238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a343](https://github.com/TigreGotico/text2spoken/tree/0.0.2a343) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a342...0.0.2a343)
@@ -380,10 +388,6 @@
 ## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a294...0.0.2a295)
-
-**Merged pull requests:**
-
-- docs\(pt\): the rules and their sources move to the language page [\#1117](https://github.com/TigreGotico/text2spoken/pull/1117) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a294](https://github.com/TigreGotico/text2spoken/tree/0.0.2a294) (2026-12-06)
 
