@@ -46,7 +46,7 @@ def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
 
-SWAHILI = {1: "moja", 9: "tisa", 2000: "elfu mbili",
+SWAHILI = {1: "moja", 2: "mbili", 9: "tisa", 11: "kumi na moja", 2000: "elfu mbili",
            2026: "elfu mbili na ishirini na sita" if "sw" in writer_languages() else "elfu mbili ishirini na sita"}
 """The Swahili numbers of the rows. Wikipedia ya Kiswahili, "Ugaidi Kusini kwa Sahara", writes "elfu mbili na sita (2006)"
 and "elfu mbili na kumi na moja (2011)": "na" joins the rest to the thousand, and numtag writes it. The CLDR rule

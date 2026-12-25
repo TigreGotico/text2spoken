@@ -19,7 +19,7 @@ from text2spoken.params import OPTIONS, Animacy, FrozenMap, Form, GrammaticalGen
 if TYPE_CHECKING:
     from text2spoken.core.say_as import ResolvedSayAs, SayAs
     from text2spoken.core.spans import Features, Recognizer, Span, Verbalizer
-    from text2spoken.core.spellers import NumberSpeller
+    from text2spoken.core.spellers import NumberSpeller, RbnfSpeller
 
 
 def concatenate(spoken: str, prefix: str, suffix: str) -> str:
@@ -291,8 +291,8 @@ def plural_category(request: Request, written: str) -> str:
 @cache
 def core_language(code: str) -> LanguageSpec:
     """The language of a code with no file: cardinals through numtag where `numtag.writer_languages()` lists the
-    code, else through RBNF where RBNF has the locale (section 6.1), else the numbers stay as written. The numtag
-    speller declines a number above the maximum of `numtag.capabilities`.
+    code, else through RBNF where RBNF has the locale (section 6.1), else the numbers stay as written. A number above
+    the maximum of `numtag.capabilities` reads through RBNF too.
 
     A minus reads when the speller reads it: for RBNF, when the cardinal rule set has a `-x` rule, in itself or in
     the rule set that its 0 rule names. `sign_words` holds that word.
@@ -315,8 +315,8 @@ def core_language(code: str) -> LanguageSpec:
     from text2spoken.core import parsers, recognizers
     from text2spoken.core.dates import date_locales, long_date
     from text2spoken.core.spans import Features
-    from text2spoken.core.spellers import (CARDINAL_RULE_SETS, COUNT_GENDER, DECIMAL_GENDER, RBNF_FORMS,
-                                          CoreNumtagSpeller, RbnfSpeller, numtag_forms, rbnf_engine)
+    from text2spoken.core.spellers import (COUNT_GENDER, DECIMAL_GENDER, RBNF_FORMS, CoreNumtagSpeller, numtag_forms,
+                                          rbnf_engine)
     import linguatag
 
     tag = linguatag.with_default_region(code)
@@ -334,16 +334,15 @@ def core_language(code: str) -> LanguageSpec:
         written = frozenset(GrammaticalGender(name) for form in forms.values() for name in form["genders"])
         cases = tuple(dict.fromkeys(case for form in forms.values() for case in form["cases"]))
         gender_arg = {gender: gender.value for gender in written}
-        speller = CoreNumtagSpeller(gender_arg | {None: COUNT_GENDER.get(code)}, cases)
-        decimal_speller = CoreNumtagSpeller(gender_arg | {None: DECIMAL_GENDER.get(code)}, cases)
+        limit = int(forms["cardinal"]["maximum"]), None if locale is None else rbnf_speller(locale)
+        speller = CoreNumtagSpeller(gender_arg | {None: COUNT_GENDER.get(code)}, cases, *limit)
+        decimal_speller = CoreNumtagSpeller(gender_arg | {None: DECIMAL_GENDER.get(code)}, cases, *limit)
         if "ordinal" in forms:
             ordinal_speller = speller
             named = forms["ordinal"]["genders"]
             genders = frozenset(map(GrammaticalGender, named)) if len(named) > 1 else frozenset()
-        elif "ordinal" in RBNF_FORMS.get(code, ()) and (ordinal_sets := rbnf_ordinals(locale)):
-            cardinal = next(name for name in CARDINAL_RULE_SETS if name in rbnf_engine(locale).rulesets)
-            ordinal_speller = RbnfSpeller(cardinal={Features(): cardinal}, ordinal=ordinal_sets)
-            genders = frozenset()
+        elif "ordinal" in RBNF_FORMS.get(code, ()) and rbnf_ordinals(locale):
+            ordinal_speller, genders = rbnf_speller(locale), frozenset()
         else:
             ordinal_speller, genders = None, frozenset()
         one = spell("1", code)[0].text.split()
@@ -355,17 +354,13 @@ def core_language(code: str) -> LanguageSpec:
         return bare
     else:
         names = rbnf_engine(locale).rulesets
-        cardinal = next(name for name in CARDINAL_RULE_SETS if name in names)
         ordinals = rbnf_ordinals(locale)
-        decimal = _special_rule_set(names, cardinal, RbnfSpecialRule.IMPROPER_FRACTION)
-        speller = RbnfSpeller(cardinal={Features(): cardinal}, ordinal=ordinals or {Features(): cardinal},
-                              decimal=decimal)
+        speller = decimal_speller = rbnf_speller(locale)
         ordinal_speller, genders = speller if ordinals else None, frozenset()
-        decimal_speller = speller
-        minus = names[cardinal].find_special_rule(RbnfSpecialRule.NEGATIVE_NUMBER, names)
+        minus = names[speller.cardinal_sets[Features()]].find_special_rule(RbnfSpecialRule.NEGATIVE_NUMBER, names)
         sign_words = {} if minus is None else {
             "-": "".join(part.text for part in minus.parts if isinstance(part, TextRulePart)).strip()}
-        decimals = decimal is not None
+        decimals = speller.decimal_set is not None
     own_ordinal = locale is not None and any(
         "digits-ordinal" in RbnfEngine.for_language(name).rulesets
         for name in (locale, locale.split("_")[0]) if name in rbnf_locales())
@@ -402,6 +397,19 @@ def core_language(code: str) -> LanguageSpec:
                    recognizers=(recognizers.LEXICON, *map(recognizers.Written, shapes), *numbers),
                    verbalizers=verbalizers, spellers=spellers, writers=tuple(writers),
                    genders=genders | {features.gender for features in ordinals if features.gender is not None})
+
+
+def rbnf_speller(locale: str) -> RbnfSpeller:
+    """The speller of an RBNF locale: its plain cardinal rule set, its ordinals and the rule set of its decimals."""
+    from unicode_rbnf.engine import RbnfSpecialRule
+
+    from text2spoken.core.spans import Features
+    from text2spoken.core.spellers import CARDINAL_RULE_SETS, RbnfSpeller, rbnf_engine
+
+    names = rbnf_engine(locale).rulesets
+    cardinal = next(name for name in CARDINAL_RULE_SETS if name in names)
+    return RbnfSpeller(cardinal={Features(): cardinal}, ordinal=rbnf_ordinals(locale) or {Features(): cardinal},
+                       decimal=_special_rule_set(names, cardinal, RbnfSpecialRule.IMPROPER_FRACTION))
 
 
 def rbnf_ordinals(locale: str) -> dict[Features, str]:
