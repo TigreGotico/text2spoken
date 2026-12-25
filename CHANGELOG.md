@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a346](https://github.com/TigreGotico/text2spoken/tree/0.0.2a346) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a345...0.0.2a346)
+
+**Merged pull requests:**
+
+- test: accept the Swahili 3500 with "na" before a bare hundred [\#1245](https://github.com/TigreGotico/text2spoken/pull/1245) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a345](https://github.com/TigreGotico/text2spoken/tree/0.0.2a345) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a344...0.0.2a345)
@@ -372,10 +380,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a297...0.0.2a298)
 
-**Merged pull requests:**
-
-- docs\(en\): the rules and their sources move to the language page [\#1123](https://github.com/TigreGotico/text2spoken/pull/1123) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a297](https://github.com/TigreGotico/text2spoken/tree/0.0.2a297) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a296...0.0.2a297)
@@ -383,10 +387,6 @@
 ## [0.0.2a296](https://github.com/TigreGotico/text2spoken/tree/0.0.2a296) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a295...0.0.2a296)
-
-**Merged pull requests:**
-
-- docs\(it\): the rules and their sources move to the language page [\#1122](https://github.com/TigreGotico/text2spoken/pull/1122) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
 
