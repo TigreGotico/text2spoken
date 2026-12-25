@@ -23,7 +23,7 @@ dependencies = [
     "numtag>=4.31.0a1",
     "unicode-rbnf>=2.4.1",
     "quebra-frases>=0.3.7",
-    "chronologia>=0.72.0a1",
+    "chronologia>=0.76.0a1",
 ]
 
 [project.urls]
