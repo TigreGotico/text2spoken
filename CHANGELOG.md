@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a345](https://github.com/TigreGotico/text2spoken/tree/0.0.2a345) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a344...0.0.2a345)
+
+**Merged pull requests:**
+
+- fix: read a number above the range of a numtag writer by the CLDR rules [\#1242](https://github.com/TigreGotico/text2spoken/pull/1242) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a344](https://github.com/TigreGotico/text2spoken/tree/0.0.2a344) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a343...0.0.2a344)
@@ -372,10 +380,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a296...0.0.2a297)
 
-**Merged pull requests:**
-
-- refactor\(pt\): the large tables live in a private data module [\#1119](https://github.com/TigreGotico/text2spoken/pull/1119) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a296](https://github.com/TigreGotico/text2spoken/tree/0.0.2a296) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a295...0.0.2a296)
@@ -383,7 +387,6 @@
 **Merged pull requests:**
 
 - docs\(it\): the rules and their sources move to the language page [\#1122](https://github.com/TigreGotico/text2spoken/pull/1122) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(en\): the large tables live in a private data module [\#1120](https://github.com/TigreGotico/text2spoken/pull/1120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a295](https://github.com/TigreGotico/text2spoken/tree/0.0.2a295) (2026-12-07)
 
