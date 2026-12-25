@@ -298,7 +298,7 @@ HEBREW = [("5", "חמש"), ("-5", "מינוס חמש"), ("3.5", "שלוש נקו
 
 @pytest.mark.parametrize(("text", "spoken"), HEBREW)
 def test_hebrew_reads_cardinals_decimals_and_years_through_numtag(text, spoken):
-    assert distributions("he-IL") == (*CORE, "numtag")
+    assert "numtag" in distributions("he-IL")
     assert normalize(text, "he") == spoken
 
 

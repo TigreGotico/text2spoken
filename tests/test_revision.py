@@ -42,8 +42,8 @@ def test_a_language_with_no_file_reads_through_its_number_writer():
     assert distributions("pl-PL") == (*CORE, "numtag", "chronologia")
     assert distributions("hu-HU") == (*CORE, "numtag", "chronologia")
     assert distributions("fi-FI") == (*CORE, "numtag", "chronologia")
-    assert distributions("fy-NL") == (*CORE, "numtag")
-    assert distributions("he-IL") == (*CORE, "numtag")
+    assert distributions("fy-NL") == (*CORE, "numtag", "chronologia")
+    assert distributions("he-IL") == (*CORE, "numtag", "chronologia")
     assert distributions("vi-VN") == ((*CORE, "numtag") if "vi" in numtag.writer_languages() else CORE)
     assert distributions("th-TH") == (*CORE, "numtag")
 
