@@ -21,7 +21,7 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
           "bn": {"leads", "sign_words", "digit_words"},
           "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
-          "ko": {"leads"}, "mwl": {"leads", "number_marks"}, "tdt": {"defaults"},
+          "ko": {"leads", "digit_words"}, "mwl": {"leads", "number_marks"}, "tdt": {"defaults"},
           "fr": {"address_position", "address_suffixes", "day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
                  "no_phone_shapes"},
           "pt": {"phone_shapes", "roman_masculine_names"},
@@ -35,8 +35,8 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
 (the phone shape tables, the Dutch `unnamed_letters`, which only the say-as `characters` reads and
 tests/test_say_as_languages.py checks, the Spanish `roman_nouns_before`, `roman_feminine_nouns` and `roman_article_numerals`, which hold no word, the Catalan leads and operators, the Galician leads and operators, with the digit words
 that only a lead reads, the Bengali and the Kabyle leads and sign words, and the
-Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish and the Hindi digit
-words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and
+Danish leads; the Bengali and the Kabyle digit words read only in a say-as, and so do the Danish, the Hindi and the
+Korean digit words, the Italian letter names, which tests/test_say_as_languages.py checks, the `address_*` tables of English and
 French, which only the say-as `address` reads and tests/test_say_as_address.py checks, and the Italian
 `letter_code_letters`, `date_cues`, `version_words`, `no_date_words`, `no_date_after` and `date_cues_dash`, which only
 the

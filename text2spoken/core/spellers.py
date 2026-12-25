@@ -111,7 +111,7 @@ class NumtagSpeller:
                                   f"{error}") from error
 
     def _spell(self, value: str, features: Features, request: Request, form: str = "cardinal", **kwargs) -> str:
-        return self.spellings(value, features, request, form, **kwargs)[0].text
+        return words(self.spellings(value, features, request, form, **kwargs)[0].text)
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
         return self._spell(str(_integer(digits)), features, request)
@@ -235,16 +235,24 @@ RBNF_FORMS = {"he": frozenset({"ordinal"})}
 only, and RBNF reads them all."""
 
 
+LEAST_MAXIMUM = 9999
+"""The least maximum of a numtag cardinal writer that replaces the RBNF rules of a language. A writer with a lower
+maximum reads no year of four digits, which RBNF reads: a Welsh writer that stops at 999 leaves `2024` as written."""
+
+
 @cache
 def numtag_forms(code: str) -> Mapping[str, Mapping] | None:
     """The forms that numtag writes for a language code and that numtag reads, from `numtag.capabilities`, or None
-    when numtag has no writer for the language."""
+    when numtag has no writer for the language, or RBNF reads the language and the writer stops below
+    `LEAST_MAXIMUM`."""
     import numtag
 
     if code not in numtag.writer_languages():
         return None
-    return {name: form for name, form in numtag.capabilities(code)["forms"].items()
-            if name not in RBNF_FORMS.get(code, ())}
+    forms = numtag.capabilities(code)["forms"]
+    if code in rbnf_locales() and int(forms["cardinal"]["maximum"]) < LEAST_MAXIMUM:
+        return None
+    return {name: form for name, form in forms.items() if name not in RBNF_FORMS.get(code, ())}
 
 
 @lru_cache(maxsize=None)

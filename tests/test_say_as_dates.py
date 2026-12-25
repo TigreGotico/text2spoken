@@ -13,7 +13,7 @@ from importlib.resources import files
 
 import pytest
 from chronologia.spoken import spoken_date
-from numtag import spell
+from numtag import spell, writer_languages
 from unicode_rbnf import RbnfEngine
 
 from text2spoken import NormalizationParams, ParameterNotHonouredWarning, SayAs, UnsupportedParameterError, normalize
@@ -46,6 +46,13 @@ def rule_set(tag: str, name: str):
     return lambda number: words(rbnf(tag, number, name))
 
 
+SWAHILI = {1: "moja", 9: "tisa", 2000: "elfu mbili",
+           2026: "elfu mbili na ishirini na sita" if "sw" in writer_languages() else "elfu mbili ishirini na sita"}
+"""The Swahili numbers of the rows. Wikipedia ya Kiswahili, "Ugaidi Kusini kwa Sahara", writes "elfu mbili na sita (2006)"
+and "elfu mbili na kumi na moja (2011)": "na" joins the rest to the thousand, and numtag writes it. The CLDR rule
+"1000: elfu ←←[, →→];" of a numtag with no Swahili writer has no "na"."""
+
+
 DATES = {
     "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", ca_order),
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
@@ -58,7 +65,7 @@ DATES = {
     "hi-IN": ("{d} {MMMM} {y}", "नवंबर", "फ़रवरी", rule_set("hi-IN", "spellout-cardinal")),
     "fa-IR": ("{d} {MMMM} {y}", "نوامبر", "فوریه", numtag_writer("fa-IR")),
     "he-IL": ("{d} ב{MMMM} {y}", "נובמבר", "פברואר", numtag_writer("he-IL")),
-    "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", rule_set("sw-KE", "spellout-cardinal")),
+    "sw-KE": ("{d} {MMMM} {y}", "Novemba", "Februari", SWAHILI.__getitem__),
     "oc-FR": ("{d} {MMMM} de {y}", "de novembre", "de febrièr", numtag_writer("oc-FR")),
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
     "id-ID": ("{d} {MMMM} {y}", "November", "Februari", numtag_writer("id-ID")),

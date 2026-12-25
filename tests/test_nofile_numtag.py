@@ -1,17 +1,25 @@
 """A language with no file reads cardinals through numtag where `numtag.writer_languages()` lists it."""
 import copy
 import importlib.metadata
+from dataclasses import replace
 
 import numtag
 import pytest
+from unicode_rbnf import RbnfEngine
 
 from text2spoken import SayAs, distributions, normalize, revision
 from text2spoken.core import spellers
-from text2spoken.core.language import core_language, language_file, resolve
+from text2spoken.core.language import core_language, language_file, rbnf_locales, resolve
 from text2spoken.core.spans import Features, Form
 from text2spoken.params import GrammaticalGender, NormalizationParams
 
 CORE = ("text2spoken", "linguatag", "quebra-frases", "unicode-rbnf")
+
+NUMTAG_CODES = frozenset(code.split("-")[0] for code in numtag.writer_languages()
+                         if code.split("-")[0] not in rbnf_locales()
+                         or int(numtag.capabilities(code)["forms"]["cardinal"]["maximum"]) > 9999)
+"""The languages whose numbers numtag writes for text2spoken: each writer, but for one that stops below 9999 where RBNF
+reads the language."""
 
 # The words of `numtag.spell` for the same value, written out. The parser reads sv "etthundra", ms "kosong" and
 # cs "milion", and reads no mwr number.
@@ -150,8 +158,7 @@ def test_a_slovene_count_asks_numtag_for_dva_only_with_no_gender(text, gender, v
 
 
 def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
-    codes = sorted({code.split("-")[0] for code in numtag.writer_languages()
-                    if language_file(code.split("-")[0]) is None})
+    codes = sorted(code for code in NUMTAG_CODES if language_file(code) is None)
     assert {"az", "cs", "et", "fa", "fi", "fy", "he", "hu", "ms", "mwr", "ne", "pl", "sv"} <= set(codes)
     for code in codes:
         assert "numtag" in distributions(code)
@@ -159,11 +166,63 @@ def test_every_language_that_numtag_writes_and_has_no_file_names_numtag():
         f"{name}=={importlib.metadata.version(name)}" for name in (*CORE, "numtag", "chronologia"))
 
 
+RBNF_CODES = sorted(code for code in rbnf_locales() if "_" not in code and language_file(code) is None
+                    and code not in NUMTAG_CODES)
+"""The languages that read through RBNF with the installed numtag."""
+
+
 def test_a_language_that_numtag_does_not_write_reads_through_rbnf():
-    assert "vi" not in numtag.writer_languages()
+    assert RBNF_CODES
+    for code in RBNF_CODES:
+        assert "numtag" not in distributions(code)
+        rule_sets = RbnfEngine.for_language(code).rulesets
+        cardinal = next(name for name in spellers.CARDINAL_RULE_SETS if name in rule_sets)
+        words = RbnfEngine.for_language(code).format_number(7, ruleset_names=[cardinal]).text
+        assert normalize("7", code) == words
+
+
+def test_vietnamese_reads_the_same_words_through_each_writer():
+    """The words of CLDR `vi` `spellout-cardinal`: "1000: ←← nghìn[ →→];", "100: ←← trăm[ →→];", "90: ←← mươi"."""
     assert language_file("vi") is None
-    assert distributions("vi") == CORE
+    assert ("numtag" in distributions("vi")) == ("vi" in NUMTAG_CODES)
     assert normalize("1999", "vi") == "một nghìn chín trăm chín mươi chín"
+
+
+@pytest.fixture
+def numtag_with_short_writers(monkeypatch):
+    """The installed numtag, with writers of `cy` and `is` that stop at 999 and a writer of `br`, which RBNF does not
+    read."""
+    writers, capabilities = numtag.writer_languages(), numtag.capabilities
+    short = {"forms": {"cardinal": {"maximum": "999", "genders": [], "cases": []}}}
+    monkeypatch.setattr(numtag, "writer_languages", lambda: (*writers, "cy", "is", "br"))
+    monkeypatch.setattr(numtag, "capabilities", lambda code: short if code in ("cy", "is", "br") else capabilities(code))
+    spellers.numtag_forms.cache_clear()
+    yield
+    spellers.numtag_forms.cache_clear()
+
+
+def test_a_writer_that_stops_below_a_year_does_not_replace_rbnf(numtag_with_short_writers):
+    assert spellers.numtag_forms("cy") is None
+    assert spellers.numtag_forms("is") is None
+    assert spellers.numtag_forms("br") is not None
+    assert spellers.numtag_forms("cs") is not None
+
+
+def test_a_welsh_year_reads():
+    """CLDR `cy` `spellout-cardinal-masculine`: "2: dau;", "1000: ←%spellout-cardinal-masculine-before-consonants← mil"."""
+    assert normalize("2000", "cy") == "dau mil"
+
+
+def test_the_core_drops_the_comma_that_a_writer_puts_between_words(monkeypatch):
+    """A comma is written style and no word: a TTS voice reads it as a pause. The core drops it from the RBNF words too."""
+    numtag_spell = numtag.spell
+
+    def spell(value, *args, **kwargs):
+        found = numtag_spell(value, *args, **kwargs)
+        return [replace(found[0], text="tre tusen, fem hundra")] if value == "3500" else found
+
+    monkeypatch.setattr(numtag, "spell", spell)
+    assert normalize("3500", "sv") == "tre tusen fem hundra"
 
 
 def test_a_number_above_the_maximum_of_numtag_stays_as_written():
