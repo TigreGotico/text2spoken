@@ -1,0 +1,18 @@
+{
+ "tag": "en-GB",
+ "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+ "points": [
+  {
+   "characters": 945,
+   "milliseconds": 64.8
+  },
+  {
+   "characters": 3969,
+   "milliseconds": 254.2
+  },
+  {
+   "characters": 15939,
+   "milliseconds": 1191.2
+  }
+ ]
+}

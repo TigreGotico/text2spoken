@@ -1,0 +1,50 @@
+name: Docs Figures
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: docs-figures
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  docs_figures:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: chore/docs-figures
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e . matplotlib
+      - name: Write the figures
+        run: python scripts/docs_figures.py
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- docs/img docs/coverage.md; then
+            echo "The figures are current." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add docs/img docs/coverage.md
+          git commit -m "chore: write the docs figures again"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --head "$BRANCH" --base dev --title "chore: write the docs figures again" \
+              --body "scripts/docs_figures.py wrote figures that differ from dev. This pull request holds the new files."
+          fi
+          git diff --stat HEAD~1 >> "$GITHUB_STEP_SUMMARY"
