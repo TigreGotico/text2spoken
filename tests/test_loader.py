@@ -423,7 +423,9 @@ def test_a_language_with_no_file_reads_the_marks_of_its_locale(tag, text, expect
 # CLDR 49 gives hi, ta and en-IN the pattern `#,##,##0.###` (`decimalFormats-numberSystem-latn`, standard), and hi
 # the same pattern for its Deva digits: three digits last, then groups of two. Groups of three read too.
 # ta-MY writes `#,##0.###`, and a head of three digits or a group of three before a group of two is no
-# grouping of either pattern. Words: unicode_rbnf hi and ta; en-IN "one lakh" from Wikipedia, "Indian numbering
+# grouping of either pattern. Words: unicode_rbnf hi; ta «ஒரு» is the 1 before a word
+# that it counts (Andronov, A Grammar of Modern and Classical Tamil, 1989, § 57, p. 96, "oru"); en-IN "one lakh" from
+# Wikipedia, "Indian numbering
 # system": "1,00,000 (one lakh)".
 NO_FILE_INDIAN_GROUPING = [
     ("hi-IN", "1,00,000", _rbnf_words("hi", "spellout-cardinal", "100000")),
@@ -431,7 +433,7 @@ NO_FILE_INDIAN_GROUPING = [
     ("hi-IN", "1,234,567", _rbnf_words("hi", "spellout-cardinal", "1234567")),
     ("hi-IN", "\u0967,\u0966\u0966,\u0966\u0966\u0966", _rbnf_words("hi", "spellout-cardinal", "100000")),
     ("hi-IN", "1,00,000.5", _rbnf_words("hi", "spellout-cardinal", "100000.5")),
-    ("ta-IN", "1,00,000", _rbnf_words("ta", "spellout-cardinal", "100000")),
+    ("ta-IN", "1,00,000", "ஒரு லட்சம்"),
     ("en-IN", "1,00,000", "one lakh"),
     ("hi-IN", "123,45,678", "123,45,678"),
     ("hi-IN", "1,23,456,789", "1,23,456,789"),
@@ -526,8 +528,8 @@ NO_FILE_LAO = [
 ]
 
 
-# Icelandic reads through RBNF, and the core table rbnf_corrections.json gives sjö where CLDR writes sjó, a form of
-# sjór, "sea". Árnastofnun, Íslensk nútímamálsorðabók: sjö, töluorð, "talan 7"; English Wiktionary, sjötíu: "seventy".
+# Seven is sjö in Icelandic, and the RBNF rules write sjó, a form of sjór, "sea". Árnastofnun, Íslensk
+# nútímamálsorðabók: sjö, töluorð, "talan 7"; English Wiktionary, sjötíu: "seventy".
 NO_FILE_ICELANDIC = [
     ("is", "Ég á 7 hesta.", "Ég á sjö hesta."),
     ("is-IS", "Ég á 7 hesta og 77 kindur.", "Ég á sjö hesta og sjötíu og sjö kindur."),
