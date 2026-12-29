@@ -25,7 +25,7 @@ from text2spoken.core.currencies import currency_symbols
 from text2spoken.core.dates import is_valid
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.color import speak_color
-from text2spoken.core.numbers import GROUP_SPACES, Number, written_amount
+from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
 from text2spoken.core import roman
 from text2spoken.core.recognizers import (
     PHONE_PLANS,
@@ -1960,12 +1960,13 @@ class Metres:
 _FRACTION_UNITS = "fr_fraction_units"
 """The key of `Request.memo` that maps the start of a span of `FractionMeasure` to the symbol of its unit."""
 _SMALL_FRACTION = re.compile("(1/2|1/3|2/3|1/4|3/4)" + _SPACE + "?")
+_BEFORE_NO_FRACTION = frozenset({*"/.,:–±", *SIGNS})
 
 
 @dataclass(frozen=True)
 class FractionMeasure:
     """`1/2 l`, `1/4 h` and `3/4 kg`: a half, a third or a quarter of a unit, as recipes and durations write them. No
-    digit stands before the fraction, so `2 1/2 h` stays as written."""
+    digit or sign stands before the fraction, so `2 1/2 h` and `−1/2 l` stay as written."""
 
     name: str = "fraction_measure"
     form: Form = Form.FRACTION
@@ -1977,8 +1978,8 @@ class FractionMeasure:
             before = text[max(start - 2, 0):start].rstrip(GROUP_SPACES)[-1:]
             symbol = next((symbol for symbol in symbols if text.startswith(symbol, end)
                            and is_bounded(text, end, end + len(symbol))), None)
-            if symbol is None or before.isdigit() or start and (is_word_char(text[start - 1])
-                                                                or text[start - 1] in "/.,:-–") \
+            if symbol is None or before.isdigit() or (start and (is_word_char(text[start - 1])
+                                                                 or text[start - 1] in _BEFORE_NO_FRACTION)) \
                     or text[end + len(symbol):end + len(symbol) + 1] in tuple("/'\u2019"):
                 continue
             request.memo.setdefault(_FRACTION_UNITS, {})[start] = symbol
@@ -2083,6 +2084,15 @@ class Eliding:
 
 _DAY_LEAD = re.compile("([A-Za-zàèé]+)[.]?" + _SPACE + "$")
 _DAY_MONTH = re.compile("([0-3]?[0-9])/(0[1-9]|1[0-2])")
+_OF_A_WHOLE = re.compile(_SPACE + "d(?:(?:e|es|u)" + _SPACE + "|['\u2019])")
+_FROM_AN_HOUR = re.compile(_SPACE + "de" + _SPACE + "[0-2]?[0-9](?:" + _SPACE + "?(?:heures|heure|h)|:[0-5][0-9])")
+
+
+def _is_part_of_a_whole(text: str, end: int) -> bool:
+    """Whether the words after the fraction text[:end] name its whole: `de la somme`, `d'un litre` and `de 120`, but not
+    the hour in `de 9h à 10h`."""
+    hour = _FROM_AN_HOUR.match(text, end)
+    return _OF_A_WHOLE.match(text, end) is not None and (hour is None or text[hour.end():hour.end() + 1].isalpha())
 
 
 @dataclass(frozen=True)
@@ -2090,9 +2100,10 @@ class DayMonth:
     """`le 29/12` and `du 24/12 au 02/01`: a day and a month in two digits each, right after a word of `date_leads` or a
     day of the week. A singular "le" and two digits on both sides write no fraction, which French counts with "les":
     `les 10/11`; and `le 2/3` and `16/9` write one digit after the slash, so they stay as they were. A day of one digit
-    before a month of two, as in `le 3/12`, needs "le" or a day of the week, because `au 1/10` is a scale or a dilution,
-    and no "de" after it, because `le 1/10 de la somme` is a fraction. With
-    `date_order="MDY"` the order is open, so nothing reads."""
+    before the month 10, 11 or 12, as in `le 3/12`, needs "le" or a day of the week, because `au 1/10` is a scale or a
+    dilution, and no "de" after it, because `le 1/10 de la somme` and `le 1/12 de 120` are fractions; an hour after "de"
+    makes it a date, `le 3/12 de 9h à 10h`. A month with a zero, as in `du 3/04 au 5/06`, is enough, for no fraction
+    writes one. With `date_order="MDY"` the order is open, so nothing reads."""
 
     name: str = "day_month"
     form: Form = Form.DATE
@@ -2108,7 +2119,7 @@ class DayMonth:
             before = _DAY_LEAD.search(text, max(start - 12, 0), start)
             if len(match.group(1)) == 1 and match.group(2)[0] == "1" and (
                     before is not None and before.group(1).lower() in data["date_leads"] and before.group(1).lower() != "le"
-                    or re.match(_SPACE + "d(?:e|es|u)\\b(?! ?[0-9])|" + _SPACE + "d['\u2019]", text[end:end + 5])):
+                    or _is_part_of_a_whole(text, end)):
                 continue
             if (is_bounded(text, start, end) and not text.startswith("/", end) and before is not None and before.group(1).lower() in leads
                     and not re.match("[-–.,:][0-9]", text[end:end + 2])

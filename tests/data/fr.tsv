@@ -865,3 +865,10 @@ fr-871	fr-FR	date	Rendez-vous le 3/12.	Rendez-vous le trois décembre.	CLDR 49 f
 fr-872	fr-FR	date	Fermé le 1/10 au matin.	Fermé le premier octobre au matin.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
 fr-873	fr-FR	date	Rendez-vous lundi 4/01.	Rendez-vous lundi quatre janvier.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
 fr-874	fr-FR	fraction	Il a pris le 1/10 de la somme.	Il a pris le un dixième de la somme.	text2spoken contract: a fraction of a whole, not a date	unchecked
+fr-875	fr-FR	money	Cela coûte 10-20 M€.	Cela coûte dix à vingt millions d'euros.	range rule of the file: «dix à vingt»; the scale before the sign belongs to both numbers, as in «10-20 Md €»	unchecked
+fr-876	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de dollars.	range rule of the file: «dix à vingt»; the scale after the second number belongs to both, as in «$10 M»	unchecked
+fr-877	fr-FR	fraction	Ajoutez −1/2 l.	Ajoutez −1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
+fr-878	fr-FR	fraction	Ajoutez +1/2 l.	Ajoutez +1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
+fr-879	fr-FR	fraction	Il a pris le 1/12 de 120.	Il a pris le un douzième de cent vingt.	text2spoken contract: a fraction of a whole, not a date	unchecked
+fr-880	fr-FR	date	Ouvert le 3/12 de 9h à 10h.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the hour after «de» leaves no fraction	unchecked
+fr-881	fr-FR	date	Fermé du 3/04 au 5/06.	Fermé du trois avril au cinq juin.	CLDR 49 fr, the numeric day and month dd/MM; a denominator has no leading zero	unchecked

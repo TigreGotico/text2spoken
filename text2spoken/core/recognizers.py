@@ -843,16 +843,19 @@ class MoneyRange:
     which belongs to both. A scale word after the second number belongs to both too, as in `$10-20 million`. A pair
     before a percent sign is no amount, and neither is a pair with a second currency sign beside it, as in `0–2$€0`.
     The `$10-$20` that writes the symbol twice reads through `Money`. A sign before the symbol, as in `-$10-20`, leaves
-    open whether it belongs to both numbers, so the range stays as written, and so it does with no `range_word`."""
+    open whether it belongs to both numbers, so the range stays as written, and so it does with no `range_word`.
+    With `capitals_touch`, a scale in capitals counts only when it touches the number: English `$10-20 T-shirts` writes
+    a word of its own after the space, and French `10-20 M€` writes the scale there."""
     name: str = "money_range"
     form: Form = Form.MONEY
+    capitals_touch: bool = False
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         symbols = tuple(pair for pair in currency_symbols(request) if pair[0] in text)
         gaps = number_gaps(request.data)
         for low, high in number_pairs(text, request):
             scale, scaled = _scale(text, high.end, sorted(request.data.get("scales", ()), key=len, reverse=True), gaps)
-            if scale.isupper() and scaled > high.end + len(scale):
+            if self.capitals_touch and scale.isupper() and scaled > high.end + len(scale):
                 scale, scaled = "", high.end
             for symbol, code in symbols:
                 lead = next((symbol + gap for gap in gaps if text.endswith(symbol + gap, 0, low.start)), "")

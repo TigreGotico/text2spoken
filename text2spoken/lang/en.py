@@ -26,8 +26,8 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Abbreviation, DateNumeric, Measure, Money, OrdinalMark,
-                                          Telephone, Year, amount_words, join_ranges, number_gaps, proper_fraction,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, Abbreviation, DateNumeric, Measure, Money, MoneyRange,
+                                          OrdinalMark, Telephone, Year, amount_words, join_ranges, number_gaps, proper_fraction,
                                           _period_after, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
                                           speak_lexicon, speak_ordinal,
@@ -1277,7 +1277,8 @@ LANGUAGE = LanguageSpec(
                  Weekday(), DayRange(), DateNamed(),
                  EnglishDateNumeric(), DayMonth(), ClockRange(), SHARED["time_clock"], BareClock(),
                  Telephone(), Duration(), Height(), FractionMeasure(),
-                 VulgarFraction(), SHARED["money_range"], EnglishMoney(), SHARED["kept_money"], SHARED["percent_range"],
+                 VulgarFraction(), MoneyRange(capitals_touch=True), EnglishMoney(), SHARED["kept_money"],
+                 SHARED["percent_range"],
                  SHARED["percent"], EnglishMeasure(), Decade(), YearSpan(), Year(),
                  SHARED["expression"], SHARED["fraction"], Score(), SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
                  Roman(), NameSuffix(), EnglishAbbreviation(),

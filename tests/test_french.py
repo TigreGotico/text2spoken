@@ -1077,3 +1077,10 @@ def test_a_time_next_to_a_slash_or_a_number_reads_in_one_pass(written, spoken):
 def test_a_second_pass_changes_nothing_after_a_telephone_run_that_a_word_continues(text):
     once = normalize(text, "fr-FR")
     assert normalize(once, "fr-FR") == once
+
+
+@pytest.mark.parametrize("written", ["$10-20 T-shirts", "$10-20 B&B"])
+def test_a_capital_after_a_space_is_no_scale_in_english(written):
+    """French writes the scale after a space, `10-20 M€`, and English writes it attached, `$10-20M`."""
+    assert "illion" not in normalize(f"He sells {written}.", "en")
+    assert normalize("Cela coûte 10-20 M €.", "fr") == "Cela coûte dix à vingt millions d'euros."
