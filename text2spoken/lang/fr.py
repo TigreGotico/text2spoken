@@ -1,8 +1,9 @@
 """French: fr-FR, the default variety, fr-CA and fr-CH. Every other `fr-*` tag reads as fr-FR.
 
 Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante",
-`fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", in the
-traditional spelling "vingt et un" and "soixante et onze".
+`fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix". A
+number with "et" takes the hyphens of the 1990 spelling, "vingt-et-un" and "soixante-et-onze", because a voice can
+pause at a space.
 
 A number that ends in 1 says "un" or "une" with its noun. The gender of a number comes from the hint of the
 caller, from the words after the number, from `default_gender`, and from the file, which is masculine. The gender of
@@ -906,6 +907,14 @@ def _invariable(words: str) -> str:
     return " ".join(word[:-1] if word in ("cents", "quatre-vingts") else word for word in words.split(" "))
 
 
+def _joined(words: str) -> str:
+    """The words of a numeral with a hyphen on both sides of its "et": "vingt-et-une heures trente",
+    "soixante-et-onze", "vingt-et-unième" (Conseil supérieur de la langue française, « Les rectifications de
+    l'orthographe », 1990: "On lie par des traits d'union les numéraux formant un nombre complexe"). A voice can
+    pause at a space, and a speaker makes no pause there."""
+    return words.replace(" et ", "-et-")
+
+
 class FrenchSpeller:
     """numtag cardinals and ordinals, and decimals that read the digits after the comma as one number when there are
     one or two of them."""
@@ -914,10 +923,10 @@ class FrenchSpeller:
         self.numtag = NumtagSpeller({MASCULINE: "masculine", FEMININE: "feminine"})
 
     def cardinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.numtag.cardinal(digits, features, request)
+        return _joined(self.numtag.cardinal(digits, features, request))
 
     def ordinal(self, digits: str, features: Features, request: Request) -> str:
-        return self.numtag.ordinal(digits, Features(gender=features.gender or MASCULINE), request)
+        return _joined(self.numtag.ordinal(digits, Features(gender=features.gender or MASCULINE), request))
 
     def year(self, digits: str, features: Features, request: Request) -> str:
         """A year reads as a cardinal in which "cent" and "vingt" stay singular at its end, as numerals that
@@ -926,7 +935,7 @@ class FrenchSpeller:
         return _invariable(self.cardinal(digits, Features(), request))
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
-        """ "trois virgule cinq", "trois virgule cent quarante et un", "trois virgule zéro cinq". A fraction of one to
+        """ "trois virgule cinq", "trois virgule cent quarante-et-un", "trois virgule zéro cinq". A fraction of one to
         four digits reads as one number after its leading zeros, each said "zéro": Bolon, « L'enseignement des
         décimaux à l'école élémentaire », Grand N 52, « six virgule vingt-cinq » (one to three digits), and Wiktionnaire,
         « virgule », « trois virgule quatorze cent seize » (four digits). The zero is eSpeak NG behaviour, and
@@ -1522,7 +1531,7 @@ def _metres(amount: FrozenMap, request: Request) -> str:
 
 
 def speak_measure(span: Span, context: SpanContext) -> str:
-    """ "70 kg" is "soixante-dix kilos", "80 km/h" "quatre-vingts kilomètres à l'heure" and "21 °C" "vingt et un degrés", by
+    """ "70 kg" is "soixante-dix kilos", "80 km/h" "quatre-vingts kilomètres à l'heure" and "21 °C" "vingt-et-un degrés", by
     `_unit_record`. Metres with two decimals read as `_metres` gives them, unless `unit_names` is `full`; the form
     `1m80`, which `Metres` marks, always does."""
     request = context.request
@@ -1827,7 +1836,7 @@ class FrenchTime(TimeClock):
     """`14h30`, `14 h 30`, `14 h 30`, `21 h`, `7h` and `14:30`.
 
     The `clock_marks` table gives the colon form, which needs a time word before it, as in `à 14:30`, as in the
-    shared recognizer. The letter `h` is evidence enough: `21 h` is "vingt et une heures" as a time and as a
+    shared recognizer. The letter `h` is evidence enough: `21 h` is "vingt-et-une heures" as a time and as a
     duration. A time that cannot be one, such as `25 h 99`, `12 h 60` or `24 h 30`, stays as written with a
     warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader. The symbol `min` or
     `mn` after the minutes of an hour, as in `9 h 20 min`, says nothing, because French says "neuf heures vingt" for the

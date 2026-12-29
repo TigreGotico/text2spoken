@@ -20,25 +20,25 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Il y a 21 pommes.` | `fr-FR` | Il y a vingt et une pommes. |
-| `Il y a 21 tonnes.` | `fr-FR` | Il y a vingt et une tonnes. |
+| `Il y a 21 pommes.` | `fr-FR` | Il y a vingt-et-une pommes. |
+| `Il y a 21 tonnes.` | `fr-FR` | Il y a vingt-et-une tonnes. |
 | `Il y a 1 idée.` | `fr-FR` | Il y a une idée. |
 | `Il y a 1 belle maison.` | `fr-FR` | Il y a une belle maison. |
 | `Il y a 1 jeune fille.` | `fr-FR` | Il y a une jeune fille. |
 | `Il y a 1 livre.` | `fr-FR` | Il y a un livre. |
 | `C'est 1 des filles.` | `fr-FR` | C'est une des filles. |
 | `Le joueur 1 marque un but.` | `fr-FR` | Le joueur un marque un but. |
-| `Il a vu le film 21 fois.` | `fr-FR` | Il a vu le film vingt et une fois. |
+| `Il a vu le film 21 fois.` | `fr-FR` | Il a vu le film vingt-et-une fois. |
 | `Il y a 80 places.` | `fr-FR` | Il y a quatre-vingts places. |
 | `Il y a 280 places.` | `fr-FR` | Il y a deux cent quatre-vingts places. |
-| `Rendez-vous à 21 h.` | `fr-FR` | Rendez-vous à vingt et une heures. |
+| `Rendez-vous à 21 h.` | `fr-FR` | Rendez-vous à vingt-et-une heures. |
 | `Rendez-vous à 14h30.` | `fr-FR` | Rendez-vous à quatorze heures trente. |
 | `Rendez-vous à 14:30.` | `fr-FR` | Rendez-vous à quatorze heures trente. |
 | `Il est 7 h 30.` | `fr-FR` | Il est sept heures trente. |
 | `Il est 12 h.` | `fr-FR` | Il est midi. |
 | `Il dort 12 h.` | `fr-FR` | Il dort douze heures. |
 | `C'est la 1re fois.` | `fr-FR` | C'est la première fois. |
-| `Le 21e siècle avance.` | `fr-FR` | Le vingt et unième siècle avance. |
+| `Le 21e siècle avance.` | `fr-FR` | Le vingt-et-unième siècle avance. |
 | `Le XXe siècle finit.` | `fr-FR` | Le vingtième siècle finit. |
 | `Le roi Louis XIV règne.` | `fr-FR` | Le roi Louis quatorze règne. |
 | `Rendez-vous le 10/11/2026.` | `fr-FR` | Rendez-vous le dix novembre deux mille vingt-six. |
@@ -98,9 +98,9 @@ The part after the comma reads as one number when it has one to four digits. Eac
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `La valeur est 3,141 ici.` | `fr-FR` | La valeur est trois virgule cent quarante et un ici. |
+| `La valeur est 3,141 ici.` | `fr-FR` | La valeur est trois virgule cent quarante-et-un ici. |
 | `La valeur est 3,05 ici.` | `fr-FR` | La valeur est trois virgule zéro cinq ici. |
-| `La valeur est 3,171 ici.` | `fr-CH` | La valeur est trois virgule cent septante et un ici. |
+| `La valeur est 3,171 ici.` | `fr-CH` | La valeur est trois virgule cent septante-et-un ici. |
 | `Pi vaut 3,14159 ici.` | `fr-FR` | Pi vaut trois virgule un quatre un cinq neuf ici. |
 
 ### Numbers grouped with a space
@@ -164,8 +164,8 @@ Only the counted noun takes *de*. A determiner, pronoun, preposition, conjunctio
 | `Il a grandi dans les années 80.` | `fr-FR` | Il a grandi dans les années quatre-vingt. |
 | `Il habite au numéro 80.` | `fr-FR` | Il habite au numéro quatre-vingt. |
 | `Lisez l'article 200.` | `fr-FR` | Lisez l'article deux cent. |
-| `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt et une personnes attendent. |
-| `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt et une recettes vous attendent. |
+| `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt-et-une personnes attendent. |
+| `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt-et-une recettes vous attendent. |
 
 ## Varieties
 
@@ -179,7 +179,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Il y a 71 places.` | `fr-BE` | Il y a septante et une places. |
+| `Il y a 71 places.` | `fr-BE` | Il y a septante-et-une places. |
 | `Il y a 80 places.` | `fr-BE` | Il y a quatre-vingts places. |
 | `Il y a 80 places.` | `fr-CH` | Il y a huitante places. |
 | `Il y a 91 places.` | `fr-CA` | Il y a quatre-vingt-onze places. |
@@ -219,7 +219,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 | --- | --- | --- |
 | `Il pèse 70 kg.` | Il pèse soixante-dix kilos. | Il pèse soixante-dix kilogrammes. |
 | `Il roule à 80 km/h.` | Il roule à quatre-vingts kilomètres à l'heure. | Il roule à quatre-vingts kilomètres par heure. |
-| `Il fait 21 °C.` | Il fait vingt et un degrés. | Il fait vingt et un degrés Celsius. |
+| `Il fait 21 °C.` | Il fait vingt-et-un degrés. | Il fait vingt-et-un degrés Celsius. |
 | `Il mesure 1,80 m.` | Il mesure un mètre quatre-vingts. | Il mesure un virgule quatre-vingts mètre. |
 
 A degree Fahrenheit keeps its scale, because a French listener takes a bare degree as Celsius.
@@ -262,7 +262,7 @@ French leaves these forms as written or reads them in a limited way:
 | `Il y a 2 000 000 chromosomes-Y.` | `fr-FR` | Il y a deux millions chromosomes-Y. | A letter label after a hyphen that is also the pronoun *y* reads as an imperative and takes no *de*. Other letter labels, such as *lymphocytes-T* and *chromosomes-X*, keep it. |
 | `Il y a 2 000 000 tête-à-tête.` | `fr-FR` | Il y a deux millions tête-à-tête. | A noun with an invariable plural and no part in *s*, *x* or *z* takes no *de* if `invariable_plurals` lacks it. |
 | `La veille 1 personne est venue.` | `fr-FR` | La veille un personne est venue. | A number after a determiner and a word names a numéro, as in *le joueur 1*, when a singular word follows it, also where it counts that word. |
-| `Il y a 21 œuvres.` | `fr-FR` | Il y a vingt et un œuvres. | A noun that the Wiktionary list gives both genders takes the masculine, also where its feminine is the common one. |
+| `Il y a 21 œuvres.` | `fr-FR` | Il y a vingt-et-un œuvres. | A noun that the Wiktionary list gives both genders takes the masculine, also where its feminine is the common one. |
 | `La classe 3 V gagne.` | `fr-FR` | La classe trois volts gagne. | A capital letter after a number reads as a unit symbol, here the volt, also where it is a letter label, as `W` does. |
 | `Me Paris? Non.` | `fr-FR` | Maître Paris? Non. | A capitalised word after *Me* reads as a surname, so *Me* reads *Maître*, unless a subject pronoun, *ne* or a capitalised word inside the sentence comes before it, a function word comes after it, or the name is *Me Too*. |
 | `Le réseau fournit 220 V/50 Hz.` | `fr-FR` | Le réseau fournit deux cent vingt volts/cinquante hertz. | A slash between two measures stays as written. |
@@ -276,11 +276,11 @@ The rules of this section and the sources that support them are those that `text
 
 ### Number words
 
-Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante", `fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", in the traditional spelling "vingt et un" and "soixante et onze".
+Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante", `fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", and a number with "et" takes the hyphens of the 1990 spelling, "vingt-et-un" and "soixante-et-onze", because a voice can pause at a space and a speaker makes no pause there.
 
 ### Agreement
 
-A number that ends in 1 says "un" or "une" with its noun: "vingt et un kilos", "vingt et une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
+A number that ends in 1 says "un" or "une" with its noun: "vingt-et-un kilos", "vingt-et-une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
 
 The gender of a noun comes from the noun list `data/wiktionary/fr_noun_genders.json`, which `scripts/extract_noun_genders.py fr` makes from the categories "French masculine nouns", "French feminine nouns" and "French nouns with multiple genders" of the English Wiktionary (CC BY-SA 4.0), corrected by `scripts/fr_noun_gender_corrections.json` where the French Wiktionary gives the opposite single gender, as for "bobsleigh". The list holds the singular, so a plural reads through the singulars that `_singulars` gives it, as the example table shows for "tonnes". A noun of both categories or of several genders, as "élève", "enfant" and "livre", takes no gender from the list, as the example table shows for "livre", and the table `feminine_nouns` names the few of them that count things only as feminine nouns, as "page". An adjective of `preposed_adjectives` between the number and its noun agrees with the noun, so a form that marks a gender gives it, as the example table shows for "belle maison"; "jeune" marks none and passes to the noun. A function word gives no gender (`_noun_after`), and a number that names a numeral or a numéro takes none (`_named`).
 
