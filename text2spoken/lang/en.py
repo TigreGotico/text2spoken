@@ -134,6 +134,10 @@ DATA = freeze({
                  "Sun": "Sunday"},
     "duration_words": ["lap", "took", "take", "takes", "lasts", "lasted", "timer", "stopwatch", "track", "song", "video",
                        "duration", "length", "runtime", "pace", "split", "left", "remaining", "long"],
+    "ratio_words": ["ratio", "ratios", "proportion", "proportions", "odds", "scale", "dilution", "score", "scores",
+                    "verse", "verses", "chapter", "psalm", "psalms"],
+    "angle_words": ["angle", "angles", "arc", "arcs", "latitude", "longitude", "declination", "inclination", "azimuth",
+                    "bearing", "parallax", "degree", "degrees", "north", "south", "east", "west"],
     "score_words": ["score", "scores", "scoring", "win", "wins", "won", "winning", "lose", "loses", "lost", "beat",
                     "beats", "lead", "leads", "led", "leading", "trail", "trails", "trailed", "trailing", "draw",
                     "drew", "tied", "victory", "defeat", "match", "game"],
@@ -1101,18 +1105,25 @@ _FEET_AND_INCHES = re.compile("([1-9][0-9]?) ?ft[.]? ([0-9]|1[01]) ?in")
 @dataclass(frozen=True)
 class Height:
     """`6'2"` and `5 ft 10 in`: feet and inches. The marks need the second one, because `6'2` alone is also a time or an
-    angle. `in` is the inch only here, where feet come before it."""
+    angle. Near a word of `angle_words`, as in `The angle is 6′2″`, the marks are minutes and seconds of arc, so they
+    stay as written. `in` is the inch only here, where feet come before it."""
     name: str = "height"
     form: Form = Form.MEASURE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        angles = frozenset(request.data["angle_words"])
         for pattern, relation in ((_HEIGHT, "height"), (_FEET_AND_INCHES, "feet_and_inches")):
             for match in pattern.finditer(text):
                 start, end = match.span()
+                near = (*clause_window(text, words, start, end, -1, limit=4, breaks=breaks),
+                        *clause_window(text, words, start, end, 1, limit=2, breaks=breaks))
+                angle = relation == "height" and any(word.lower() in angles for word in near)
                 if is_bounded(text, start, end) and not (start and text[start - 1] in ".,:/-–"):
                     yield Span(start, end, Form.MEASURE,
                                FrozenMap({"amount": (_whole(match.group(1)), _whole(match.group(2))),
-                                          "relation": relation, "unit": "ft"}), recognizer=self.name)
+                                          "relation": relation, "unit": "ft"}), recognizer=self.name, keep=angle)
 
 
 @dataclass(frozen=True)
@@ -1139,7 +1150,8 @@ _VULGAR_AND_GAP = re.compile("(?:([0-9][0-9]?[0-9]?) ?)?([¼½¾⅓⅔⅛⅜⅝�
 class FractionMeasure:
     """`2 1/2 lbs`, `¾ tsp` and `1½ mi`: a fraction before a unit of `fraction_units`, the units that recipes and
     distances write so. The unit is plural after a mixed number, "two and a half pounds", and singular after a
-    fraction alone, "three-quarters teaspoon", as `1/2 cup` reads "one-half cup"."""
+    fraction alone, "three-quarters teaspoon", as `1/2 cup` reads "one-half cup". A whole part with a leading zero, as
+    in `01 1/2 lbs`, stays as written, as in the shared recognizer."""
     name: str = "fraction_measure"
     form: Form = Form.FRACTION
 
@@ -1162,7 +1174,7 @@ class FractionMeasure:
                 name = request.data["extra_units"][unit]["names"]["other" if whole else "one"]
                 yield Span(start, end, Form.FRACTION,
                            FrozenMap({"whole": whole, "numerator": top, "denominator": bottom, "sign": ""}),
-                           recognizer=self.name, trail=name.replace("{0}", ""))
+                           recognizer=self.name, trail=name.replace("{0}", ""), keep=whole.startswith("0"))
 
 
 _ZERO_HOUR = re.compile("0[1-9]:[0-5][0-9]")
@@ -1173,14 +1185,15 @@ _TWO_CLOCKS = re.compile("([01]?[0-9]|2[0-3]):([0-5][0-9])[-–]([01]?[0-9]|2[0-
 class BareClock:
     """`09:20` and `9:20-10:45`: a colon time that its own shape gives away, a zero before the hour, or two times that a
     range mark joins, the earlier one first. A ratio and a verse, `16:9` and `3:16`, write neither. Near a word of
-    `duration_words`, as in `The lap took 05:12`, the two numbers are minutes and seconds, so they stay as written."""
+    `duration_words`, as in `The lap took 05:12`, the two numbers are minutes and seconds, so they stay as written, and
+    so do the two numbers near a word of `ratio_words`, as in `The ratio is 09:20`."""
     name: str = "bare_clock"
     form: Form = Form.TIME
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
-        stops = frozenset(request.data["duration_words"])
+        stops = frozenset((*request.data["duration_words"], *request.data["ratio_words"]))
 
         def free(start: int, end: int) -> bool:
             near = (*clause_window(text, words, start, end, -1, limit=3, breaks=breaks),

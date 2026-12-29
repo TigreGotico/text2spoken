@@ -819,7 +819,8 @@ def number_pairs(text: str, request: Request) -> Iterator[tuple[Number, Number]]
 @dataclass(frozen=True)
 class PercentRange:
     """`10-20%`: two numbers that a range mark joins and one percent sign after them, which belongs to both. The
-    `10%-20%` that writes the sign twice reads through `Percent`."""
+    `10%-20%` that writes the sign twice reads through `Percent`. In a language with no `range_word` the range stays as
+    written."""
     name: str = "percent_range"
     form: Form = Form.PERCENT
 
@@ -831,7 +832,8 @@ class PercentRange:
                         and (bounds := _affixes(text, low.start, end, request.data, ())) is not None:
                     yield Span(bounds[0], bounds[1], Form.PERCENT,
                                FrozenMap({"amount": (low.amount(), high.amount()), "sign_position": "after",
-                                          "prefix": bounds[2], "suffix": bounds[3]}), recognizer=self.name)
+                                          "prefix": bounds[2], "suffix": bounds[3]}), recognizer=self.name,
+                               keep=not request.data.get("range_word"))
                     break
 
 
@@ -840,7 +842,8 @@ class MoneyRange:
     """`$10-20` and `10-20 €`: two numbers that a range mark joins and one currency symbol, before them or after them,
     which belongs to both. A scale word after the second number belongs to both too, as in `$10-20 million`. A pair
     before a percent sign is no amount, and neither is a pair with a second currency sign beside it, as in `0–2$€0`.
-    The `$10-$20` that writes the symbol twice reads through `Money`."""
+    The `$10-$20` that writes the symbol twice reads through `Money`. A sign before the symbol, as in `-$10-20`, leaves
+    open whether it belongs to both numbers, so the range stays as written, and so it does with no `range_word`."""
     name: str = "money_range"
     form: Form = Form.MONEY
 
@@ -853,8 +856,11 @@ class MoneyRange:
                 scale, scaled = "", high.end
             for symbol, code in symbols:
                 lead = next((symbol + gap for gap in gaps if text.endswith(symbol + gap, 0, low.start)), "")
+                signed_symbol = False
                 if lead:
                     start, end, written_scale = low.start - len(lead), scaled, scale
+                    signed_symbol = start > 0 and text[start - 1] in SIGNS and _free_before(text, start - 1, ())
+                    start -= signed_symbol
                     if any(text.startswith(gap + sign, end) for gap in gaps
                            for sign in request.data["percent"]["signs"]):
                         continue
@@ -870,7 +876,8 @@ class MoneyRange:
                     yield Span(bounds[0], bounds[1], Form.MONEY,
                                FrozenMap({"amount": (low.amount(), high.amount()), "currency": code,
                                           "written_symbol": symbol, "scale": written_scale, "prefix": bounds[2],
-                                          "suffix": bounds[3]}), recognizer=self.name)
+                                          "suffix": bounds[3]}), recognizer=self.name,
+                               keep=signed_symbol or not request.data.get("range_word"))
                     break
 
 
@@ -1132,7 +1139,8 @@ class UnitFirstMeasure:
 
 def _zero_padded(text: str, number: Number) -> bool:
     """Whether the number is written with a leading zero before another digit, as `070`: a code, not an amount."""
-    return text[number.start] == "0" and text[number.start + 1:number.start + 2].isdigit()
+    head = fold_digits(text[number.start:number.start + 2])
+    return head[0] == "0" and head[1:].isdigit()
 
 
 def _per_unit(text: str, end: int) -> bool:

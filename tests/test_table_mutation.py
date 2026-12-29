@@ -66,7 +66,7 @@ EN_ENTRIES = {
     "roman_letter_nouns": "chapter", "letter_words": "TO", "unjoined_symbols": "CD", "mixed_word": DELETE,
     "month_abbreviations": "Jan", "weekdays": "Mon", "weekday_words": "on", "name_suffixes": "Jr.",
     "decimal_unit_symbols": "L", "extra_units": "mi", "fraction_units": "lbs", "time_leads": "it's",
-    "duration_words": "lap", "year_openers": "from", "date_leads": "on", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
+    "duration_words": "lap", "year_openers": "from", "date_leads": "on", "ratio_words": "ratio", "angle_words": "angle", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
 }
 DE_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE,
@@ -109,7 +109,7 @@ FR_ENTRIES = {
     "imperative_pronouns": "moi", "elided_pronouns": "m",
     "mixed_word": DELETE, "mixed_half": "other",
     "month_abbreviations": "déc", "weekdays": "mar", "weekday_words": "du", "time_leads": "il est",
-    "duration_words": "en", "date_leads": "le", "score_words": "gagné", "everyday_units": "kg",
+    "duration_words": "en", "date_leads": "le", "score_words": "gagné", "ratio_words": "ratio", "everyday_units": "kg",
 }
 PT_ENTRIES = {
     "spaced_unit_symbols": "s", "plural_verb_openers": "já",

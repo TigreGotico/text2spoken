@@ -85,6 +85,7 @@ Messages, timetables and recipes write short forms. French reads each one as a s
 | `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
 | `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
+| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | A day of one digit needs `le` or a day of the week before it, and no `de` and a noun after it. |
 | `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
 | `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
 | `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. |
@@ -238,6 +239,7 @@ French leaves these forms as written or reads them in a limited way:
 | `Le rapport est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`, a phrase of `time_leads`, such as `il est`, a zero before the hour or a second time. `est` alone and `pour` are none, because they also come before a ratio or a quantity. |
 | `Réglée pour 7:30.` | `fr-FR` | stays as written | The same rule. |
 | `Il a couru en 05:12.` | `fr-FR` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `Le ratio est de 09:20.` | `fr-FR` | stays as written | After a word of `ratio_words` the two numbers are a ratio, a score or a verse. |
 | `Il mesure 1,8 m.` | `fr-FR` | Il mesure un virgule huit mètre. | Only metres with two decimals read as metres and centimetres. |
 | `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage. |
 | `Il varie entre 10 %-20 %.` | `fr-FR` | Il varie entre dix pour cent à vingt pour cent. | A range after `entre` reads with *à*, where French says *entre … et …*. |

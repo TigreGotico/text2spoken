@@ -140,7 +140,7 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 
 ## Fractions
 
-A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit after a fraction keeps the fraction as written, and so does a currency sign before a mixed number with a vulgar fraction character.
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit of `fraction_units`, the units that recipes and distances write so, reads after a fraction: `1/2 lbs` and `2 1/2 tbsp`. Any other unit after a fraction keeps the fraction as written, and so does a whole part with a leading zero, and a currency sign before a mixed number with a vulgar fraction character.
 
 | Written | Spoken (`en-GB`) | Note |
 | --- | --- | --- |
@@ -152,7 +152,8 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `Rates rose 2½%.` | Rates rose two and a half per cent. | A percent sign follows the fraction. |
 | `Take ⅟4 of it.` | Take one-quarter of it. | `⅟4` reads as `1/4`. |
 | `It cost £1½.` | It cost £1½. | A currency sign comes before the mixed number. |
-| `Add ¾ kg of flour.` | stays as written | A unit follows the fraction. |
+| `Add ¾ kg of flour.` | stays as written | A unit that is not in `fraction_units` follows the fraction. |
+| `Add 2 1/2 lbs.` | Add two and a half pounds. | `lbs` is in `fraction_units`. |
 | `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
 
 ## Limits
@@ -163,6 +164,9 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `The 5 µm hole.` | `en-GB` | The five micrometres hole. | A unit before a noun reads in the plural unless `a` or `an` comes before the number. |
 | `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
 | `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `The ratio is 09:20.` | `en-GB` | stays as written | Near a word of `ratio_words` the two numbers are a ratio, a score or a verse. |
+| `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
+| `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
 | `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` in the three words before it. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
 | `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |

@@ -34,6 +34,7 @@ from text2spoken.core.recognizers import (
     Money,
     OrdinalMark,
     Percent,
+    PercentRange,
     Range,
     Telephone,
     TimeClock,
@@ -506,6 +507,8 @@ DATA = freeze(
         "time_leads": ["il est", "il était", "il sera", "il est déjà", "il est maintenant", "il est presque",
                        "il est environ", "il est exactement"],
         "duration_words": ["durée", "dure", "duré", "temps", "chrono", "tour", "pendant", "en", "piste"],
+        "ratio_words": ["ratio", "ratios", "rapport", "rapports", "proportion", "proportions", "échelle", "dilution", "cote",
+                        "score", "scores", "verset", "versets", "chapitre", "psaume", "psaumes"],
         "weekday_words": ["le", "du", "au", "chaque", "dès", "jusqu'au"],
         "date_leads": ["le", "du", "au", "dès", "avant", "après", "depuis", "jusqu'au"],
         "score_words": ["score", "scores", "match", "gagne", "gagné", "gagnent", "gagner", "remporte", "remporté",
@@ -1267,7 +1270,8 @@ def _with_de(words: str, span: Span, request: Request) -> str:
 
 def speak_cardinal(span: Span, context: SpanContext) -> str:
     """A cardinal with the gender of the agreement order. Digits with a leading zero, which only a lead admits,
-    read one by one. A number that labels a page or a year stands for an ordinal, so it is masculine and "cent"
+    read one by one. A number before a written noun of `scale_nouns` agrees with it, "un milliard de personnes", and all
+    of these are masculine. A number that labels a page or a year stands for an ordinal, so it is masculine and "cent"
     and "vingt" take no "s": "page quatre-vingt"."""
     fields, request = span.fields, context.request
     digits = fields["digits"]
@@ -1276,7 +1280,9 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     elif span.start in request.memo.get(_LABELLED, ()):
         words = _invariable(_cardinal(digits, request))
     else:
-        words = _with_de(_cardinal(digits, request, _gender(context)), span, request)
+        counted = request.memo.get(_COUNTED, {}).get(span.start)
+        gender = MASCULINE if counted and counted[0].strip(GROUP_SPACES) else _gender(context)
+        words = _with_de(_cardinal(digits, request, gender), span, request)
     words = signed(words, fields["sign"], request)
     if fields["lead"]:
         lead = request.data["leads"][fields["lead"]]
@@ -1633,8 +1639,10 @@ class FrenchCardinal(Cardinal):
             if _labelled(text, span.start, request.data, tuple(request.data["number_abbreviations"].values())):
                 yield span
                 continue
-            one = span.fields["digits"] == "1" and not span.fields["sign"] and _before_noun(text, span.end, data)
-            yield _reach_de(_count(span, text, request, _round_million(span.fields["digits"])), text, one, request)
+            digits = span.fields["digits"]
+            one = not span.fields["sign"] and (digits == "1" and _before_noun(text, span.end, data)
+                                               or digits[0] == "1" and len(digits) > 6 and len(digits) % 3 == 1)
+            yield _reach_de(_count(span, text, request, _round_million(digits)), text, one, request)
 
 
 @dataclass(frozen=True)
@@ -1710,10 +1718,24 @@ class FrenchPercent(Percent):
 
     def _percents(self, text: str, request: Request) -> Iterator[Span]:
         for span in super()._percents(text, request):
-            written = text[span.start:span.end]
-            if "‰" in written or "%o" in written:
-                span = replace(span, fields=FrozenMap({**span.fields, "sign_position": "permille"}))
-            yield span
+            yield _permille(span, text)
+
+
+@dataclass(frozen=True)
+class FrenchPercentRange(PercentRange):
+    """The shared recognizer of `10-20 %`, with the per mille sign of `FrenchPercent`, as in `5-10 ‰`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            yield _permille(span, text)
+
+
+def _permille(span: Span, text: str) -> Span:
+    """The percent span with the `sign_position` of `permille` when the text writes a per mille sign in it."""
+    written = text[span.start:span.end]
+    if "‰" in written or "%o" in written:
+        return replace(span, fields=FrozenMap({**span.fields, "sign_position": "permille"}))
+    return span
 
 
 @dataclass(frozen=True)
@@ -1810,7 +1832,7 @@ class FrenchTime(TimeClock):
     warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader. The symbol `min` or
     `mn` after the minutes of an hour, as in `9 h 20 min`, says nothing, because French says "neuf heures vingt" for the
     time and for the duration alike (OQLF, "Écriture des heures": "8 heures 20", "1 heure 40"). Seconds after it, as in
-    `4 h 2 min 16 s`, make three measures. Minutes that a digit continues are no minutes,
+    `4 h 2 min 16 s`, make three measures, and `24 h 30 min` is a duration, which makes two. Minutes that a digit continues are no minutes,
     so `4h 305` reads the hour alone and then the number."""
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
@@ -1821,7 +1843,7 @@ class FrenchTime(TimeClock):
             start, end = match.span()
             hour, minute = int(match.group(1)), int(match.group(2))
             if (_clock_edge(text, start, end) and is_bounded(text, start, end) and one_digit_set(text[start:end])
-                    and hour <= 24 and minute <= 59 and not _THEN_SECONDS.match(folded, end)):
+                    and (hour < 24 or hour == 24 and minute == 0) and minute <= 59 and not _THEN_SECONDS.match(folded, end)):
                 yield Span(start, end, Form.TIME,
                            FrozenMap({"hour": hour, "minute": minute, "second": None, "period": None}),
                            recognizer=self.name)
@@ -1859,7 +1881,8 @@ class BareClock:
     two times, the earlier one first, that a range mark, "à" after "de", or "et" after "entre" joins. A ratio and a
     verse, `16:9` and `3:16`, write neither, and two times that both start with `1:` can be two scales, as in
     `de 1:20 à 1:50`, so they stay as written. Near a word of `duration_words`, as in `Il a fini en 05:12`, the two
-    numbers are minutes and seconds, so they stay as written too."""
+    numbers are minutes and seconds, so they stay as written too, and so do the two numbers after a word of
+    `ratio_words`, as in `Le ratio est de 09:20`."""
 
     name: str = "bare_clock"
     form: Form = Form.TIME
@@ -1868,10 +1891,11 @@ class BareClock:
         words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
         stops = frozenset(request.data["duration_words"])
+        ratios = frozenset(request.data["ratio_words"])
 
         def free(start: int, end: int) -> bool:
-            near = clause_window(text, words, start, end, -1, limit=2, breaks=breaks)
-            return (is_bounded(text, start, end) and not any(word.lower() in stops for word in near)
+            near = [word.lower() for word in clause_window(text, words, start, end, -1, limit=3, breaks=breaks)]
+            return (is_bounded(text, start, end) and stops.isdisjoint(near[-2:]) and ratios.isdisjoint(near)
                     and not (start and text[start - 1] in ".,:/-–")
                     and not re.match("[-–:.,/][0-9]", text[end:end + 2]))
 
@@ -2004,6 +2028,8 @@ def _reach_de(span: Span, text: str, one: bool, request: Request) -> Span:
     for key in (_METRES, _LABELLED):
         if span.start in request.memo.get(key, ()):
             request.memo[key].add(start)
+    if (counted := request.memo.get(_COUNTED, {}).get(span.start)) is not None:
+        request.memo[_COUNTED][start] = counted
     return replace(span, start=start)
 
 
@@ -2047,14 +2073,16 @@ class Eliding:
 
 
 _DAY_LEAD = re.compile("([A-Za-zàèé]+)[.]?" + _SPACE + "$")
-_DAY_MONTH = re.compile("([0-3][0-9])/(0[1-9]|1[0-2])")
+_DAY_MONTH = re.compile("([0-3]?[0-9])/(0[1-9]|1[0-2])")
 
 
 @dataclass(frozen=True)
 class DayMonth:
     """`le 29/12` and `du 24/12 au 02/01`: a day and a month in two digits each, right after a word of `date_leads` or a
     day of the week. A singular "le" and two digits on both sides write no fraction, which French counts with "les":
-    `les 10/11`; and `le 2/3` and `16/9` write one digit on a side, so they stay as they were. With
+    `les 10/11`; and `le 2/3` and `16/9` write one digit after the slash, so they stay as they were. A day of one digit
+    before a month of two, as in `le 3/12`, needs "le" or a day of the week, because `au 1/10` is a scale or a dilution,
+    and no "de" after it, because `le 1/10 de la somme` is a fraction. With
     `date_order="MDY"` the order is open, so nothing reads."""
 
     name: str = "day_month"
@@ -2069,6 +2097,10 @@ class DayMonth:
             start, end = match.span()
             day, month = int(match.group(1)), int(match.group(2))
             before = _DAY_LEAD.search(text, max(start - 12, 0), start)
+            if len(match.group(1)) == 1 and match.group(2)[0] == "1" and (
+                    before is not None and before.group(1).lower() in data["date_leads"] and before.group(1).lower() != "le"
+                    or re.match(_SPACE + "d(?:e|es|u)\\b(?! ?[0-9])|" + _SPACE + "d['\u2019]", text[end:end + 5])):
+                continue
             if (is_bounded(text, start, end) and not text.startswith("/", end) and before is not None and before.group(1).lower() in leads
                     and not re.match("[-–.,:][0-9]", text[end:end + 2])
                     and is_valid(None, month, day)):
@@ -2340,7 +2372,7 @@ LANGUAGE = LanguageSpec(
         Eliding(SHARED["money_range"]),
         Eliding(FrenchMoney()),
         SHARED["kept_money"],
-        SHARED["percent_range"],
+        FrenchPercentRange(),
         FrenchPercent(),
         Eliding(Metres()),
         Eliding(SHARED["measure"]),

@@ -855,3 +855,13 @@ fr-861	fr-CA	measure	Il roule à 80 km/h.	Il roule à quatre-vingts kilomètres 
 fr-862	fr-CA	measure	Il achète 5 lb de patates.	Il achète cinq livres de patates.	CLDR 49 fr, pound: «lb», «livre»	unchecked
 fr-863	fr-CA	measure	Il mesure 6 pi 2 po.	Il mesure six pieds deux pouces.	CLDR 49 fr, foot: «pi», «pied»; inch: «po», «pouce»	unchecked
 fr-864	fr-FR	measure	Elle va à 8 km/s.	Elle va à huit kilomètres par seconde.	SI Brochure: kilometre per second; the slash reads «par» as in m/s	unchecked
+fr-865	fr-FR	time	Le ratio est de 09:20.	Le ratio est de 09:20.	text2spoken contract: a form that cannot be read for sure stays as written; a ratio, not a time	unchecked
+fr-866	fr-FR	measure	Il dure 24 h 30 min.	Il dure vingt-quatre heures trente minutes.	text2spoken contract: hour 24 has no minutes, so the two units are a duration	unchecked
+fr-867	fr-FR	cardinal	Une ville de 1 million habitants.	Une ville d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
+fr-868	fr-FR	cardinal	Plus de 1 000 000 habitants.	Plus d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
+fr-869	fr-FR	cardinal	Plus de 1 milliard personnes.	Plus d'un milliard de personnes.	OQLF, Banque de dépannage linguistique, « Écriture de million et de milliard »: a masculine noun	unchecked
+fr-870	fr-FR	percent	Un taux de 5-10 ‰.	Un taux de cinq à dix pour mille.	CLDR 49 fr, concentr-permille: «pour mille»	unchecked
+fr-871	fr-FR	date	Rendez-vous le 3/12.	Rendez-vous le trois décembre.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-872	fr-FR	date	Fermé le 1/10 au matin.	Fermé le premier octobre au matin.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-873	fr-FR	date	Rendez-vous lundi 4/01.	Rendez-vous lundi quatre janvier.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-874	fr-FR	fraction	Il a pris le 1/10 de la somme.	Il a pris le un dixième de la somme.	text2spoken contract: a fraction of a whole, not a date	unchecked

@@ -829,3 +829,9 @@ en-838	en-US	abbreviation	It costs $19.99/month.	It costs nineteen dollars and n
 en-839	en-US	abbreviation	Gas is $3.49/gal today.	Gas is three dollars and forty-nine cents per gallon today.	CLDR 49 en, gallon: "gal"; the slash after a price marks a rate	unchecked
 en-840	en-US	measure	He ran 100 m in 9.58 s.	He ran one hundred meters in nine point five eight seconds.	CLDR 49 en, second: "s", "seconds"	unchecked
 en-841	en-US	time	My lap of 05:12 counts.	My lap of 05:12 counts.	text2spoken contract: a form that cannot be read for sure stays as written; minutes and seconds here	unchecked
+en-842	en-US	percent	It rose ０５-１０% today.	It rose ０５-１０% today.	text2spoken contract: a form that cannot be read for sure stays as written; a leading zero, as in en-US 05-10%	unchecked
+en-843	en-US	money	It cost -$10-20 today.	It cost -$10-20 today.	text2spoken contract: a form that cannot be read for sure stays as written; the sign can belong to one number or to both	unchecked
+en-844	en-US	measure	The angle is 6′2″ wide.	The angle is 6′2″ wide.	text2spoken contract: a form that cannot be read for sure stays as written; SI Brochure: ′ and ″ are the minute and the second of plane angle	unchecked
+en-845	en-US	fraction	Add 01 1/2 lbs.	Add 01 1/2 lbs.	text2spoken contract: a form that cannot be read for sure stays as written; a leading zero, as in the shared mixed number	unchecked
+en-846	en-US	time	The ratio is 09:20.	The ratio is 09:20.	text2spoken contract: a form that cannot be read for sure stays as written; a ratio, not a time	unchecked
+en-847	en-US	time	The score was 03:02.	The score was 03:02.	text2spoken contract: a form that cannot be read for sure stays as written; a score, not a time	unchecked
