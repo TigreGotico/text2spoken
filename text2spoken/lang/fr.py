@@ -1843,13 +1843,14 @@ class Roman:
 
 
 def speak_french_abbreviation(span: Span, context: SpanContext) -> str:
-    """An abbreviation of the tables, the reading that `WindPoint` finds, or a rate: `€/mois` is "euros par mois". The slash marks a division, which reads
-    "par" (Office québécois de la langue française, Banque de dépannage linguistique, "Signe décimal et division dans
+    """An abbreviation of the tables, the reading that `WindPoint` finds, or a rate: `€/mois` is "euros par mois". The
+    slash marks a division, which reads "par" (Office québécois de la langue française, Banque de dépannage linguistique, "Signe décimal et division dans
     les unités de mesure": "Les divisions sont indiquées symboliquement par la barre oblique et littéralement par la
     préposition par (ou à)")."""
     key, data = span.fields["key"], context.request.data
-    if "reading" in span.fields:
-        return span.fields["reading"]
+    if key.startswith(_POINT_OF_WIND):
+        point = key[len(_POINT_OF_WIND):]
+        return point[:2] * point.startswith("d'") + data["compass_points"][point.removeprefix("d'").replace("-", "")]
     if key.startswith("/"):
         word = key[1:]
         named = data["rate_words"].get(word) or _unit_record(word, context.request)["one"]
@@ -2027,10 +2028,10 @@ class FractionMeasure:
                        recognizer=self.name)
 
 
-_PART = re.compile("([1-9][0-9]?)/([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2}|[1-9][0-9]{1,3})(?![0-9])"
-                   "((?:ièmes?|i?èmes?|emes?|es?|ᵉˢ?)(?![A-Za-zÀ-ÿ]))?")
-_SECONDS_AFTER = re.compile(_SPACE + "s(?![A-Za-zÀ-ÿ0-9/'’])")
-_MAP_SCALE = re.compile("1" + _SPACE + "?:" + _SPACE + "?([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2})(?![0-9])")
+_PART = re.compile("([1-9][0-9]?)/([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2}|[1-9][0-9]{1,3})"
+                   "(ièmes?|i?èmes?|emes?|es?|ᵉˢ?)?")
+_SECONDS_AFTER = re.compile(_SPACE + "s")
+_MAP_SCALE = re.compile("1" + _SPACE + "?:" + _SPACE + "?([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2}|[1-9][0-9]{2,3})")
 
 
 @dataclass(frozen=True)
@@ -2038,7 +2039,7 @@ class SmallPart:
     """`une carte au 1/25 000`, `1/100e de seconde` and `1/1000 s`: a part whose name the digits give, "au
     vingt-cinq-millième", "un centième de seconde", "un millième de seconde". The evidence is the mark of an ordinal
     after the number, the unit `s`, or, for a round thousand, an article of `_MASCULINE_ARTICLES` before it or a word
-    of `map_words` near it. `l'échelle 1:25 000` reads as the slash does. `le n° 1/5000`, a number out of a total,
+    of `map_words` near it. `l'échelle 1:25 000` and `1:500` read as the slash does. `le n° 1/5000`, a number out of a total,
     stays as written (Wiktionnaire, "centième": "on ne t'a vu qu'un centième de seconde")."""
 
     name: str = "small_part"
@@ -2057,8 +2058,11 @@ class SmallPart:
                         or int(top) >= int(bottom) or re.match("[-–:.,/][0-9]", text[end:end + 2]):
                     continue
                 before = [word.lower() for word in clause_window(text, words, start, end, -1, limit=4, breaks=breaks)]
-                mapped = not maps.isdisjoint(before)
+                mapped = any(re.split("['’]", word)[-1] in maps for word in before)
                 seconds = _SECONDS_AFTER.match(text, end)
+                if seconds is not None and (not is_bounded(text, start, seconds.end())
+                                            or text[seconds.end():seconds.end() + 1] in tuple("/'’")):
+                    seconds = None
                 if pattern is _MAP_SCALE:
                     if not mapped:
                         continue
@@ -2068,15 +2072,15 @@ class SmallPart:
                 elif match.group(3) is None and not (bottom.endswith("000") and (
                         mapped or _word_before(text, start)[0].lower() in _MASCULINE_ARTICLES)):
                     continue
-                yield Span(start, end, Form.FRACTION,
-                           FrozenMap({"numerator": top, "denominator": bottom, "whole": "", "sign": ""}),
-                           recognizer=self.name)
+                yield _reach_de(Span(start, end, Form.FRACTION, FrozenMap({
+                    "numerator": top, "denominator": bottom, "whole": "", "sign": ""}), recognizer=self.name),
+                    text, top == "1", request)
 
 
 _RATIOS = "fr_ratios"
 """The key of `Request.memo` that holds the word between the two numbers of each ratio of `Ratio`, by its start, or ""
 for the shape of a screen, which reads as a fraction."""
-_RATIO = re.compile("([1-9][0-9]?)([:/])([1-9][0-9]{0,2})(?![0-9])")
+_RATIO = re.compile("([1-9][0-9]?)([:/])([1-9][0-9]{0,2})")
 
 
 @dataclass(frozen=True)
@@ -2156,6 +2160,8 @@ class ColonDuration:
                 yield span if index else _reach_de(span, text, value == 1, request)
 
 
+_POINT_OF_WIND = "vent "
+"""What opens the key of an abbreviation that `WindPoint` finds: "vent NE", and "vent d'E" for `de E`."""
 _POINT = re.compile("[NSEOW](?:-?[NSEOW]){0,2}")
 
 
@@ -2189,11 +2195,10 @@ class WindPoint:
                 before = before[-1:]
             if winds.isdisjoint((*before, *after)) and not (before and before[-1] in data["heading_words"]):
                 continue
-            reading = points[key]
-            if reading[0] in "eo" and re.search("(?:^|[^A-Za-zÀ-ÿ'’-])de $", text[:start]):
-                start, reading = start - 3, "d'" + reading
-            yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": match.group(), "reading": reading}),
-                       recognizer=self.name)
+            point = match.group()
+            if points[key][0] in "eo" and re.search("(?:^|[^A-Za-zÀ-ÿ'’-])de $", text[:start]):
+                start, point = start - 3, "d'" + point
+            yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": _POINT_OF_WIND + point}), recognizer=self.name)
 
 
 _SCORE = re.compile("(1?[0-9]?[0-9])[-–](1?[0-9]?[0-9])")
@@ -2245,8 +2250,9 @@ def _reach_de(span: Span, text: str, one: bool, request: Request) -> Span:
     for key in (_METRES, _LABELLED):
         if span.start in request.memo.get(key, ()):
             request.memo[key].add(start)
-    if (counted := request.memo.get(_COUNTED, {}).get(span.start)) is not None:
-        request.memo[_COUNTED][start] = counted
+    for key in (_COUNTED, _FRACTION_UNITS):
+        if (kept := request.memo.get(key, {}).get(span.start)) is not None:
+            request.memo[key][start] = kept
     return replace(span, start=start)
 
 
@@ -2638,7 +2644,7 @@ LANGUAGE = LanguageSpec(
         Form.MEASURE: eliding(speak_measure),
         Form.YEAR: speak_year,
         Form.EXPRESSION: speak_expression,
-        Form.FRACTION: speak_fraction,
+        Form.FRACTION: eliding(speak_fraction),
         Form.RANGE: eliding(speak_range),
         Form.ROMAN: speak_roman,
         Form.ORDINAL: speak_ordinal,

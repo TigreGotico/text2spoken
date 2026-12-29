@@ -14,7 +14,7 @@ import json
 import re
 import unicodedata
 from bisect import bisect_right
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
 from importlib.resources import files
@@ -486,14 +486,21 @@ def speak_short(span: Span, context: SpanContext) -> str:
     """The reading of a day of the week or of a suffix of a name, from its own table, and the reading that `Street` and
     `WindPoint` find; any other abbreviation reads as the core reads it."""
     data = context.request.data
-    if "reading" in span.fields:
-        return span.fields["reading"]
-    if span.fields["key"].startswith("/"):
-        word = span.fields["key"][1:]
+    key = span.fields["key"]
+    if key.startswith(_STREET):
+        return data["street_types"][key[len(_STREET):]][0]
+    if key.startswith(_DIRECTION):
+        return data["address_directions"][key[len(_DIRECTION):].rstrip(".").lower()]
+    if key.startswith(_POINT_OF_WIND):
+        return data["compass_points"][key[len(_POINT_OF_WIND):]]
+    if key.startswith(_SAINT_KEY):
+        return data["address_saints"]["st"]
+    if key.startswith("/"):
+        word = key[1:]
         return f" per {data['rate_names'].get(word, word)}"
     for table in ("weekdays", "name_suffixes"):
-        if span.fields["key"] in data[table]:
-            return data[table][span.fields["key"]]
+        if key in data[table]:
+            return data[table][key]
     return speak_abbreviation(span, context)
 
 
@@ -780,6 +787,9 @@ _LABELS = "en_labels"
 
 _SCORES = "en_scores"
 """The key of `Request.memo` that holds the starts of the scores that `Score` finds."""
+_STREET, _DIRECTION, _POINT_OF_WIND, _SAINT_KEY = "street ", "direction ", "wind ", "saint "
+"""What opens the key of an abbreviation that `Street` and `WindPoint` find, because `St.` is a street or a saint and
+`Dr.` a drive or a doctor: "street St" and "saint St."."""
 
 
 def _trim_stop(text: str, end: int) -> int:
@@ -1383,12 +1393,20 @@ class Ratio:
                        recognizer=self.name)
 
 
-_STREET_TYPE = re.compile("(?<= )(" + "|".join(sorted(STREET_TYPES, key=len, reverse=True)) + ")(?![A-Za-z0-9’'-])[.]?")
-_SAINT = re.compile("St[.]?(?= [A-Z][a-z])")
+_STREET_TYPE = re.compile(" (" + "|".join(sorted(STREET_TYPES, key=len, reverse=True)) + ")")
+_SAINT = re.compile("St[.]? [A-Z][a-z]")
 _STREET_NAME = re.compile("[A-Z][a-z][A-Za-z’'-]*|[A-Z]|[1-9][0-9]{0,2}(?:st|nd|rd|th)|Jr[.]?")
 _NEXT_WORD = re.compile("[.]? ([A-Z][A-Za-z]*(?:['’]s)?)")
 _HOUSE_NUMBER = re.compile("[1-9][0-9]{0,4}[A-Za-z]?")
-_POINT_AFTER = re.compile(" (N|S|E|W|NE|NW|SE|SW)(?![A-Za-z0-9’'-])[.]?(?! [A-Z][a-z])")
+_POINT_AFTER = re.compile(" (NE|NW|SE|SW|N|S|E|W)")
+_CAPITALISED = re.compile(" [A-Z][a-z]")
+
+
+def _abbreviation_end(text: str, end: int) -> int:
+    """The end of the abbreviation at text[:end] with its full stop, or 0 when a longer word goes on there."""
+    if end < len(text) and (is_word_char(text[end]) or text[end] in "’'-"):
+        return 0
+    return end + (text[end:end + 1] == ".")
 
 
 @dataclass(frozen=True)
@@ -1409,15 +1427,18 @@ class Street:
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         openers = frozenset(data["sentence_openers"])
+        directions = data["address_directions"]
         for match in _STREET_TYPE.finditer(text):
-            start, end = match.span()
-            key = match.group(1)
+            key, start = match.group(1), match.start(1)
+            end = _abbreviation_end(text, match.end())
+            if not end:
+                continue
             name, lead, direction = self._name_before(text, start, data)
             if not name or name in openers or name in data["titles"]:
                 continue
             following = _NEXT_WORD.match(text, start + len(key))
             word = following.group(1) if following else ""
-            after = _POINT_AFTER.match(text, end)
+            after = self._direction_after(text, end, directions)
             opens = word in openers
             if word and not opens and after is None and (
                     lead not in ("house", "on", "at") or word.endswith(("'s", "’s")) or name in data["saint_places"]
@@ -1428,29 +1449,41 @@ class Street:
             dotted = text[end - 1] == "." and after is None
             stop = dotted and (next_visible(text, end) == "" or text[end:end + 1] == "\n"
                                or bool(word) and (opens or lead != "house"))
-            yield self._span(start, end, key, data["street_types"][key][0], "." if stop else "")
+            yield self._span(start, end, _STREET + key, "." if stop else "")
             if after is not None:
-                stop = text[after.end() - 1] == "." and next_visible(text, after.end()) == ""
-                yield self._span(after.start(1), after.end(), after.group(1),
-                                 data["address_directions"][after.group(1).lower()], "." if stop else "")
+                point, begin, close = after
+                stop = text[close - 1] == "." and next_visible(text, close) == ""
+                yield self._span(begin, close, _DIRECTION + point, "." if stop else "")
             if direction is not None:
                 written = text[slice(*direction)]
-                yield self._span(*direction, written, data["address_directions"][written.rstrip(".").lower()], "")
-        for match in _SAINT.finditer(text):
-            start, end = match.span()
+                if written.rstrip(".").lower() in directions:
+                    yield self._span(*direction, _DIRECTION + written, "")
+        for match in _SAINT.finditer(text) if "st" in data["address_saints"] else ():
+            start, end = match.start(), match.end() - 3
             if start and (is_word_char(text[start - 1]) or text[start - 1] in "-.'’"):
                 continue
             word = _NEXT_WORD.match(text, end).group(1)
+            if word.lower() in data["address_units"]:
+                continue
             name = self._name_before(text, start, data)[0]
             if word in openers or word in data["months"] or name and not (
                     name in openers or name in data["saint_places"] or word.endswith(("'s", "’s"))
                     or word in data["saint_names"]):
                 continue
-            yield self._span(start, end, match.group(), data["address_saints"]["st"], "")
+            yield self._span(start, end, _SAINT_KEY + text[start:end], "")
 
-    def _span(self, start: int, end: int, key: str, reading: str, trail: str) -> Span:
-        return Span(start, end, Form.ABBREVIATION, FrozenMap({"key": key, "reading": reading}), trail=trail,
-                    recognizer=self.name)
+    def _span(self, start: int, end: int, key: str, trail: str) -> Span:
+        return Span(start, end, Form.ABBREVIATION, FrozenMap({"key": key}), trail=trail, recognizer=self.name)
+
+    @staticmethod
+    def _direction_after(text: str, end: int, directions: Mapping[str, str]) -> tuple[str, int, int] | None:
+        """The direction after the type of a street that ends at `end`, as in `Park Ave. S`, with its start and its
+        end, or None. The letter before a capitalised word belongs to that word, as in `Oak St. E Smith`."""
+        match = _POINT_AFTER.match(text, end)
+        close = _abbreviation_end(text, match.end()) if match is not None else 0
+        if match is None or not close or match.group(1).lower() not in directions or _CAPITALISED.match(text, close):
+            return None
+        return match.group(1), match.start(1), close
 
     @staticmethod
     def _name_before(text: str, start: int, data: FrozenMap) -> tuple[str, str, tuple[int, int] | None]:
@@ -1511,8 +1544,8 @@ class WindPoint:
             if winds.isdisjoint(before) and winds.isdisjoint(after) \
                     and not (before and before[-1] in data["heading_words"]):
                 continue
-            yield Span(start, end, Form.ABBREVIATION,
-                       FrozenMap({"key": match.group(), "reading": points[match.group()]}), recognizer=self.name)
+            yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": _POINT_OF_WIND + match.group()}),
+                       recognizer=self.name)
 
 
 @dataclass(frozen=True)
