@@ -1299,9 +1299,14 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return words
 
 
+_MASCULINE_ARTICLES = frozenset({"le", "au", "du", "ce"})
+"""The words that stand in place of "un" before a fraction of one: "le dixième de la somme", "une carte au dixième"."""
+
+
 def speak_fraction(span: Span, context: SpanContext) -> str:
     """A fraction; a half before a feminine noun says "une demi", as in "une demi heure". A mixed number reads
-    through `speak_mixed_half`."""
+    through `speak_mixed_half`. After an article a fraction of one has no "un": "le/un cinquième" (TLFi,
+    "cinquième")."""
     if span.fields["whole"]:
         return speak_mixed_half(span, context)
     symbol = context.request.memo.get(_FRACTION_UNITS, {}).get(span.start)
@@ -1309,6 +1314,9 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
         return _fraction_of_unit(span.fields, symbol, context.request)
     fields, features = span.fields, Features(gender=_gender(context))
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], features, context.request)
+    if fields["numerator"].lstrip("0") == "1" and not fields["sign"] and context.before \
+            and context.before[-1].casefold() in _MASCULINE_ARTICLES:
+        return words.partition(" ")[2]
     return signed(words, fields["sign"], context.request)
 
 
