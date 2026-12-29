@@ -876,3 +876,4 @@ fr-882	fr-FR	fraction	Il a pris le 1/12 de 9h.	Il a pris le douzième de neuf he
 fr-883	fr-FR	date	Ouvert le 3/12 de midi à 14h30.	Ouvert le trois décembre de midi à quatorze heures trente.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
 fr-884	fr-FR	fraction	Une carte au 1/10 ici.	Une carte au dixième ici.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
 fr-885	fr-CA	fraction	La part du 1/4 de la somme.	La part du quart de la somme.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
+fr-886	fr-FR	date	Ouvert le 3/12 à 9h ici.	Ouvert le trois décembre à neuf heures ici.	CLDR 49 fr, the numeric day and month dd/MM; «à» and an hour after it leave no fraction	unchecked
