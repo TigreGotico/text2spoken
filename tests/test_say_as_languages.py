@@ -28,9 +28,9 @@ NO_NUMBERS = frozenset({"yo-NG", "ha-NG", "tw"})
 """Tags with no writer of numtag and no RBNF locale: no word for a digit, so `digits`, `telephone` and
 `characters` decline to the plain reading."""
 
-NO_ORDINAL = NO_NUMBERS | {"cy-GB", "is-IS", "bn-IN"}
-"""Tags whose say-as `ordinal` declines. RBNF `cy` and `is` have no ordinal rule set, and no writer
-reads them. The `bn` file reads no ordinal."""
+NO_ORDINAL = NO_NUMBERS | {"cy-GB", "bn-IN"}
+"""Tags whose say-as `ordinal` declines. RBNF `cy` has no ordinal rule set, and no writer
+reads it. The `bn` file reads no ordinal."""
 
 LETTER_NAMES = frozenset({"en-US", "pt-PT", "it-IT", "nl-NL"})
 """Tags whose language file has a `letter_names` table."""
@@ -120,14 +120,22 @@ ORDINALS = {
     "hi-IN": lambda number: rbnf("hi-IN", number, "spellout-ordinal-masculine"),
     "ko-KR": native_ordinal,
     **{tag: lambda number, tag=tag: rbnf(tag, number, "spellout-ordinal")
-       for tag in ("zh-CN", "ja-JP", "sw-KE", "vi-VN", "ta-IN")},
+       for tag in ("zh-CN", "ja-JP", "sw-KE", "vi-VN")},
+    "ta-IN": {1: "முதலாவது", 3: "மூன்றாவது", 21: "இருபத்தொன்றாவது", 101: "நூற்று ஒன்றாவது"}.__getitem__,
+    "is-IS": {1: "fyrsti", 3: "þriðji", 21: "tuttugasti og fyrsti", 101: "hundraðasti og fyrsti"}.__getitem__,
 }
 """The source of the ordinal of each tag that no language file reads with an ordinal verbalizer. A language that numtag
 writes reads through it, as it reads its cardinals; a language with no numtag ordinal reads through RBNF; the Danish
 file reads its ordinals through RBNF (`da.py`). The Korean file reads the native ordinal (`ko.py`). The Greek file
 reads a number with no noun in the neuter (`el.py`), and the Arabic file reads its default gender, the masculine
 (`ar.py`). With no gender, RBNF `hi`
-reads the masculine and RBNF `da` the common gender: neither has an ordinal rule set with no gender."""
+reads the masculine and RBNF `da` the common gender: neither has an ordinal rule set with no gender.
+
+Tamil: English Wiktionary, Module:number list/data/ta, "முதலாவது", "மூன்றாவது", "இருபத்தொன்றாவது" and "நூற்றொன்றாவது"
+(101), with the ending "ஆவது" after the whole numeral; Andronov, A Grammar of Modern and Classical Tamil, 1989, § 49,
+p. 88, and p. 94, "irunuuRRu naalu" (204): the parts from 100 up "are frequently spelt separately". Icelandic: Jón
+Friðjónsson, A Course in Modern Icelandic, 1978, § 9.6, pp. 122 and 123, "fyrsti", "þriðji", "tuttugasti og fyrsti",
+and "110. hundraðasti og tíundi", which 101 follows; § 9.7 gives the masculine nominative in -i."""
 
 
 def say(text: str, tag: str, value: str, params: NormalizationParams | None = None, **fields) -> str:

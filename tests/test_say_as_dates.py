@@ -53,6 +53,13 @@ and "elfu mbili na kumi na moja (2011)": "na" joins the rest to the thousand, an
 "1000: elfu ←←[, →→];" of a numtag with no Swahili writer has no "na"."""
 
 
+TAMIL = {1: "ஒன்று", 2: "இரண்டு", 9: "ஒன்பது", 11: "பதினொன்று", 2000: "இரண்டாயிரம்", 2026: "இரண்டாயிரத்து இருபத்தாறு"}
+"""The Tamil numbers of the rows. English Wiktionary, Module:number list/data/ta: 1, 2, 9 and 11. M. S. Andronov, A
+Grammar of Modern and Classical Tamil, 2nd ed. 1989: § 48, p. 86, "iraNTaayiram" (2000); § 48, p. 85, 21 to 99 join
+the ten and the unit with "-tt-", as "eNpattaaRu" (86), so 26 is "இருபத்தாறு"; § 49, p. 88, the thousand before a
+smaller part has its oblique form, "eNNaayirattu ezhunuuRRu aRupattaintu" (8765)."""
+
+
 DATES = {
     "ca-ES": ("{d} {MMMM} del {y}", "de novembre", "de febrer", ca_order),
     "gl-ES": ("{d} de {MMMM} de {y}", "novembro", "febreiro", numtag_writer("gl-ES")),
@@ -68,7 +75,7 @@ DATES = {
     "vi-VN": ("{d} {MMMM}, {y}", "tháng 11", "tháng 2", rule_set("vi-VN", "spellout-cardinal")),
     "id-ID": ("{d} {MMMM} {y}", "November", "Februari", numtag_writer("id-ID")),
     "cy-GB": ("{d} {MMMM} {y}", "Tachwedd", "Chwefror", rule_set("cy-GB", "spellout-cardinal-masculine")),
-    "ta-IN": ("{d} {MMMM}, {y}", "நவம்பர்", "பிப்ரவரி", rule_set("ta-IN", "spellout-cardinal")),
+    "ta-IN": ("{d} {MMMM}, {y}", "நவம்பர்", "பிப்ரவரி", TAMIL.__getitem__),
 }
 """Each tag that reads the CLDR `long` date pattern: the pattern as a template, where `{d.}` is the ordinal day of
 `d.`, the November and the February names, and the cardinal of the language, by which the file of the language reads
@@ -110,9 +117,20 @@ Ukrainian": the neuter ordinal day "сьоме березня", "п’ятнад
 "першого" of the last row is the table of МійКлас, "Відмінювання та правопис порядкових числівників": "перший —
 першого". The rows write the apostrophe as U+02BC, the modifier letter that numtag writes; the source prints U+2019."""
 
-NO_DATE = frozenset({"is-IS", "yo-NG", "ha-NG", "tw", "bn-IN"})
-"""Tags with no reading of a say-as date. `is` writes `d.`, an ordinal day, and has no ordinal. The
-other tags read no numbers."""
+CITED_IS = (
+    ("1944-06-17", "sautjándi júní nítján hundruð fjörutíu og fjögur"),
+    ("1971-05-01", "fyrsti maí nítján hundruð sjötíu og eitt"),
+    ("2021-11-02", "annar nóvember tvö þúsund tuttugu og eitt"),
+    ("2026-11-09", "níundi nóvember tvö þúsund tuttugu og sex"),
+)
+"""Icelandic dates in the CLDR pattern `d. MMMM y`. Jón Friðjónsson, A Course in Modern Icelandic, 1978: § 9.6, p. 122,
+"When expressed in Arabic numerals the ordinal numbers are indicated with a period", and p. 123 has "fyrsti", "annar",
+"níundi" and "sautjándi"; § 9.7, p. 123, the masculine nominative "fyrsti", which agrees with "dagur", as in "Öskudagur
+er fyrsti dagur langaföstu" (Tatoeba 10616939); § 9.9, p. 125, "The neuter gender is always used, however: … b) When
+denoting years", with 1971 "nítján hundruð sjötíu og eitt" and 1944 "nítján hundruð fjörutíu og fjögur"."""
+
+NO_DATE = frozenset({"yo-NG", "ha-NG", "tw", "bn-IN"})
+"""Tags with no reading of a say-as date. They read no numbers."""
 
 FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU", "eu-ES", "el-GR", "ar", "apc",
                    "zh-CN"})
@@ -121,7 +139,7 @@ FILES = frozenset({"en-US", "pt-PT", "de-DE", "fr-FR", "es-ES", "it-IT", "ru-RU"
 CHRONOLOGIA = frozenset({"nl-NL", "pl-PL", "sv-SE", "ro-RO", "hu-HU", "fa-IR", "he-IL"})
 """Tags that read through `chronologia.spoken`."""
 
-assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA"} | NO_DATE | FILES | CHRONOLOGIA
+assert set(TAGS) == set(DATES) | {tag for tag, _, _ in CITED} | {"uk-UA", "is-IS"} | NO_DATE | FILES | CHRONOLOGIA
 
 
 def expected(tag: str, day: int, month: int, year: int) -> str:
@@ -159,6 +177,12 @@ def test_a_date_reads_the_case_of_the_cited_source(tag, text, spoken):
 @pytest.mark.parametrize("text,spoken", CITED_UK)
 def test_a_ukrainian_date_reads_the_case_of_the_cited_source(text, spoken):
     assert say(text, "uk-UA") == spoken
+
+
+@pytest.mark.parametrize("text,spoken", CITED_IS)
+def test_an_icelandic_date_reads_a_nominative_day_and_a_neuter_year(text, spoken):
+    assert say(text, "is-IS") == spoken
+    assert normalize(spoken, "is-IS") == spoken
 
 
 @pytest.mark.parametrize("text,spoken", [("1967-03-07", "siedmeho marca"), ("2026-11-09", "deviateho novembra"),

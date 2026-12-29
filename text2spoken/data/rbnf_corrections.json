@@ -680,12 +680,6 @@
       "source": "Árnastofnun, Íslensk nútímamálsorðabók: sjö, töluorð, \"talan 7\"; sjó is a form of sjór, nafnorð, \"mikið flæmi af söltu vatni sem umlykur lönd jarðar\". CLDR writes 70 as sjötíu"
     },
     {
-      "language": "is",
-      "wrong": "sjóhundrað",
-      "right": "sjöhundrað",
-      "source": "Árnastofnun, Íslensk nútímamálsorðabók: sjö, töluorð, \"talan 7\"; sjó is a form of sjór, nafnorð, \"mikið flæmi af söltu vatni sem umlykur lönd jarðar\". CLDR writes 70 as sjötíu"
-    },
-    {
       "language": "lo",
       "wrong": "ศูนย์",
       "right": "ສູນ",
