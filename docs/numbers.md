@@ -16,7 +16,7 @@ This page shows how text2spoken reads numbers: cardinals, ordinals, decimals, fr
 | --- | --- | --- |
 | `I have 12 cats and 1,234 dogs.` | `en-GB` | I have twelve cats and one thousand two hundred and thirty-four dogs. |
 | `Room 101.` | `en-GB` | Room one hundred and one. |
-| `Room 101.` | `en-US` | Room one hundred one. |
+| `Room 101.` | `en-US` | Room one oh one. |
 | `Score -5 points.` | `en-GB` | Score minus five points. |
 | `Tenho 12 gatos e 1.234 cães.` | `pt-PT` | Tenho doze gatos e mil duzentos e trinta e quatro cães. |
 | `Tenho 2 casas.` | `pt-PT` | Tenho duas casas. |

@@ -156,7 +156,7 @@ def test_two_decimals_read_as_a_decimal_when_the_currency_names_no_minor_unit():
 
 
 @pytest.mark.parametrize(("tag", "text"), [
-    ("en-GB", "It is 20° today."), ("en-GB", "Use a ÷ b here."), ("en-GB", "Pay in ₹ only."),
+    ("en-GB", "The ° sign is small."), ("en-GB", "Use a ÷ b here."), ("en-GB", "Pay in ₹ only."),
     ("pt-PT", "Pague em € agora."), ("en-GB", "The sign ‰ means per thousand."), ("en-US", "Add 3/4 ‰ now."),
     ("pt-PT", "Junte 3/4 ‰ já."), ("en-GB", "The ¤ sign means any currency."),
 ])

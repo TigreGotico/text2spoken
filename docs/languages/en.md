@@ -20,7 +20,7 @@ The file reads no identifiers. The `LETTERS` and `EMOJI` forms are off by defaul
 | `Dr Smith paid £3.50 for 2 tickets on 14 March 2024.` | `en-GB` | Doctor Smith paid three pounds and fifty pence for two tickets on the fourteenth of March twenty twenty-four. |
 | `Meet on 03/04/2025 at 7:30 pm.` | `en-US` | Meet on March fourth twenty twenty-five at seven thirty PM. |
 | `Room 101 is 5 km away.` | `en-GB` | Room one hundred and one is five kilometres away. |
-| `Room 101 is 5 km away.` | `en-US` | Room one hundred one is five kilometers away. |
+| `Room 101 is 5 km away.` | `en-US` | Room one oh one is five kilometers away. |
 | `Write to ann@example.com.` | `en-GB` | Write to ann at example dot com. |
 | `Call 911 now.` | `en-US` | Call nine one one now. |
 | `© 2024` | `en-GB` | copyright two thousand and twenty-four |
@@ -109,6 +109,35 @@ A run that splits into English syllables stays as written, and any other run rea
 
 The limits that English shares with Portuguese are on the [Addresses, letters and emoji](../addresses-letters-and-emoji.md#runs-of-capital-letters) page. [Letter names in English phonemizers](#letter-names-in-english-phonemizers) gives how English phonemizers read the letter names.
 
+## Everyday forms
+
+Lists, messages, recipes and alerts write short forms. English reads each one as a speaker says it.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A day of the week needs evidence: a date, a clock time, a range or a word such as `on`. |
+| `Closed January 5-7.` | `en-US` | Closed January fifth to seventh. | Two days of one month. |
+| `It's 9:20 in Montreal.` | `en-US` | It's nine twenty in Montreal. | `it's` names a clock time. |
+| `The meeting is 9:20-10:45.` | `en-US` | The meeting is nine twenty to ten forty-five. | Two times in one range. |
+| `Open 2-4 PM.` | `en-US` | Open two to four PM. | One day period belongs to both times. |
+| `Timer for 9 min 20 s.` | `en-US` | Timer for nine minutes twenty seconds. | |
+| `The trip takes 1h20.` | `en-US` | The trip takes one hour twenty minutes. | English says the word "minutes" in a duration. |
+| `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
+| `He is 6'2".` | `en-US` | He is six foot two. | |
+| `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
+| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between `a` and a noun is singular. |
+| `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
+| `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
+| `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
+| `Flight 370 leaves.` | `en-US` | Flight three seventy leaves. | A label number. |
+| `Take bus 110.` | `en-GB` | Take bus one one oh. | British English reads the digits of a bus number. |
+| `The score is 3-1.` | `en-US` | The score is three one. | |
+| `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
+| `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
+| `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price. |
+| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. |
+| `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
+
 ## Fractions
 
 A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit after a fraction keeps the fraction as written, and so does a currency sign before a mixed number with a vulgar fraction character.
@@ -130,12 +159,14 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` does not read as feet, because `ft.` also names "featuring" in a music credit. |
-| `It is 6 ft tall.` | `en-GB` | It is six ft tall. | The same rule keeps `ft` as written after a number. |
-| `A 5 µm hole.` | `en-GB` | A five micrometres hole. | A unit before a noun reads in the plural. |
+| `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` before a word with a capital does not read as feet, because `ft.` also names "featuring" in a music credit. |
+| `The 5 µm hole.` | `en-GB` | The five micrometres hole. | A unit before a noun reads in the plural unless `a` or `an` comes before the number. |
+| `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
+| `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` in the three words before it. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
 | `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |
-| `On 5 Jan II Corps attacked.` | `en-GB` | On five Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January, so a corps after a date reads as a regnal number. |
+| `Under Jan II Corps attacked.` | `en-GB` | Under Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January. |
 
 The limits that English shares with Portuguese are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.
 
@@ -203,6 +234,16 @@ A mixed number reads its whole part, "and", and its fraction: Wikipedia, "Fracti
 ### Unit words
 
 Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB and en). A symbol that cannot be a plain word, such as `km/h`, `°C` or `µm`, reads with no list. `unit_symbols` names the symbols made only of letters that read as units: the SI symbols `kg`, `g`, `mg`, `km`, `m`, `cm`, `mm` and `ml`, and `mph`, `MHz`, `GHz` and `MB`. Other CLDR symbols are also words or letters of running text, so `1 in 3`, `Plan 2 A` and `29 GB golds` read no unit. `GB` names Great Britain as often as gigabytes (`design.md#design-4-7`), and `ft.` names "featuring" in a music credit, as in `Maroon 5 ft. Cardi B`.
+
+`extra_units` holds the units of recipes, distances and timers: `mi`, `ft`, `yd`, `lb`, `oz`, `sq ft`, `tsp`, `tbsp`, `hr`, `min`, `sec`, `h`, `°` and `¢`, with the plural spellings that Wiktionary gives. They read as the CLDR 49 en names of the units. They stand outside `unit_symbols`, because a symbol of that list blocks a year in any case, and `In 2010 SEC rules changed` writes a name. `L` reads only after a decimal, because `1200 L St` writes a street. `ft` before a capital stays as written, as the [limits](#limits) say.
+
+A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
+
+### Dates, times and labels
+
+The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
+
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 
 ### Currencies
 

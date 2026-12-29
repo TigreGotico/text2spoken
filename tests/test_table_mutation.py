@@ -64,6 +64,9 @@ EN_ENTRIES = {
     "electronic_tlds": "uk", "letter_vowels": "a", "letter_onsets": "n", "letter_codas": "ng", "letter_runs": "IRS",
     "regnal_titles": "King", "regnal_names": "Henry", "apposition_marks": "[", "roman_nouns": "chapter", "roman_words": "MX",
     "roman_letter_nouns": "chapter", "letter_words": "TO", "unjoined_symbols": "CD", "mixed_word": DELETE,
+    "month_abbreviations": "Jan", "weekdays": "Mon", "weekday_words": "on", "name_suffixes": "Jr.",
+    "decimal_unit_symbols": "L", "extra_units": "mi", "fraction_units": "lbs", "time_leads": "it's",
+    "duration_words": "lap", "year_openers": "from", "date_leads": "on", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
 }
 DE_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE,

@@ -175,7 +175,7 @@ An emoji sequence is one character for every other form, with the `EMOJI` form o
 | `❤︎` | `red heart ︎` | `red heart ︎` | `❤︎` is no emoji sequence, so `SYMBOL` reads it. |
 | `🏴󠁧󠁢󠁸󠁸󠁿` | stays as written | `black flag 󠁧󠁢󠁸󠁸󠁿` | A tag sequence that Unicode does not list, here `🏴` with the tags `gbxx`, reads by the name of its first emoji. The tag characters stay, and they are invisible. |
 | `Score 3-12️⃣` | `Score three-12️⃣` | `Score three-12️⃣` | The word that an emoji sequence touches stays as written, and the text before it reads on its own. |
-| `Score 3-12😀` | Score three to twelve😀 | Score three to twelve grinning face | With `😀` after the last digit, the range reads. |
+| `Score 3-12😀` | Score three twelve😀 | Score three twelve grinning face | With `😀` after the last digit, the score reads. |
 | `Call (555) 123-45671️⃣` | stays as written | stays as written | The keycap touches the phone run, so the run stays as written. |
 | `Call (555) 123-45671😀` | stays as written | Call five five five one two three four five six seven one grinning face | With the default params, `😀` touches the phone run, so the run stays as written. With `EMOJI` on, `😀` reads as words, and the phone number reads. |
 | `5km/next1️⃣` | `five kilometres/next1️⃣` | `five kilometres/next1️⃣` | The measure reads. |

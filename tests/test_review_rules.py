@@ -329,7 +329,7 @@ def test_a_number_grouped_with_a_space_reads_the_same_on_a_second_pass(seed):
 
 @pytest.mark.parametrize(("text", "expected"), [
     ("Pay 2,51 €m.www.x.in", "symbol at claim start"),
-    ("See x.com£€ 03° and pay 2,51 €m.www.x.in", None),
+    ("See x.com£€ 03 and pay 2,51 €m.www.x.in", None),
 ])
 def test_the_symbol_at_claim_start_limit_holds_only_its_own_amounts(text, expected):
     """Both texts change on a second pass. In the second, the amount `€ 03` also reads on the second pass, and its

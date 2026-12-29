@@ -794,6 +794,86 @@ def _starts_word(text: str, start: int) -> bool:
         or before in "-\u2013" and start >= 2 and text[start - 2].isdecimal()
 
 
+def _size(number: Number) -> tuple[int, str, str]:
+    """A key that orders unsigned numbers by value, with no limit on their digits."""
+    integer = number.integer.lstrip("0")
+    return len(integer), integer, (number.fraction or "").rstrip("0")
+
+
+def number_pairs(text: str, request: Request) -> Iterator[tuple[Number, Number]]:
+    """The pairs of unsigned numbers that a mark of the `range_marks` table joins with no space, the lower one first,
+    as `10-20` in `10-20%` and in `$10-20`. A pair that a joiner and a digit continue, as in `10-20-30%`, a pair of
+    two digit sets and a number with a leading zero, as in `05-10%`, give nothing."""
+    numbers = [number for number in numbers_in(text, request) if not number.sign]
+    by_start = {number.start: number for number in numbers}
+    for low in numbers:
+        for mark in request.data.get("range_marks", ()):
+            high = by_start.get(low.end + len(mark))
+            if (high is not None and text.startswith(mark, low.end) and one_digit_set(text[low.start:high.end])
+                    and not any(_zero_padded(text, number) for number in (low, high))
+                    and _size(low) < _size(high)
+                    and _cluster_edge(text, low.start, high.end) and not _continued(text, high.end)):
+                yield low, high
+
+
+@dataclass(frozen=True)
+class PercentRange:
+    """`10-20%`: two numbers that a range mark joins and one percent sign after them, which belongs to both. The
+    `10%-20%` that writes the sign twice reads through `Percent`."""
+    name: str = "percent_range"
+    form: Form = Form.PERCENT
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for low, high in number_pairs(text, request):
+            for mark in (gap + sign for gap in number_gaps(request.data) for sign in request.data["percent"]["signs"]):
+                end = high.end + len(mark)
+                if text.startswith(mark, high.end) \
+                        and (bounds := _affixes(text, low.start, end, request.data, ())) is not None:
+                    yield Span(bounds[0], bounds[1], Form.PERCENT,
+                               FrozenMap({"amount": (low.amount(), high.amount()), "sign_position": "after",
+                                          "prefix": bounds[2], "suffix": bounds[3]}), recognizer=self.name)
+                    break
+
+
+@dataclass(frozen=True)
+class MoneyRange:
+    """`$10-20` and `10-20 €`: two numbers that a range mark joins and one currency symbol, before them or after them,
+    which belongs to both. A scale word after the second number belongs to both too, as in `$10-20 million`. A pair
+    before a percent sign is no amount, and neither is a pair with a second currency sign beside it, as in `0–2$€0`.
+    The `$10-$20` that writes the symbol twice reads through `Money`."""
+    name: str = "money_range"
+    form: Form = Form.MONEY
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        symbols = tuple(pair for pair in currency_symbols(request) if pair[0] in text)
+        gaps = number_gaps(request.data)
+        for low, high in number_pairs(text, request):
+            scale, scaled = _scale(text, high.end, sorted(request.data.get("scales", ()), key=len, reverse=True), gaps)
+            if scale.isupper() and scaled > high.end + len(scale):
+                scale, scaled = "", high.end
+            for symbol, code in symbols:
+                lead = next((symbol + gap for gap in gaps if text.endswith(symbol + gap, 0, low.start)), "")
+                if lead:
+                    start, end, written_scale = low.start - len(lead), scaled, scale
+                    if any(text.startswith(gap + sign, end) for gap in gaps
+                           for sign in request.data["percent"]["signs"]):
+                        continue
+                else:
+                    found = next(((at + len(gap + symbol), held) for at, held in ((scaled, scale), (high.end, ""))
+                                  for gap in gaps if text.startswith(gap + symbol, at)), None)
+                    if found is None:
+                        continue
+                    start, (end, written_scale) = low.start, found
+                bounds = _affixes(text, start, end, request.data, ())
+                if bounds is not None and not any(unicodedata.category(char) == "Sc"
+                                                  for char in text[max(start - 1, 0):start] + text[end:end + 1]):
+                    yield Span(bounds[0], bounds[1], Form.MONEY,
+                               FrozenMap({"amount": (low.amount(), high.amount()), "currency": code,
+                                          "written_symbol": symbol, "scale": written_scale, "prefix": bounds[2],
+                                          "suffix": bounds[3]}), recognizer=self.name)
+                    break
+
+
 @dataclass(frozen=True)
 class Percent:
     """`20%`, and `10%-20%`, where a dash alone between two percentages reads the range word. A dash right after
@@ -1573,8 +1653,13 @@ def speak_range(span: Span, context: SpanContext) -> str:
 
 
 def speak_percent(span: Span, context: SpanContext) -> str:
-    """The amount, then the word of the `percent` table."""
+    """The amount, then the word of the `percent` table. The two amounts of a range, as in `10-20%`, take the
+    `range_word` between them."""
     request = context.request
+    amounts = span.fields["amount"]
+    if isinstance(amounts, tuple):
+        words = f" {request.data['range_word']} ".join(amount_words(amount, request) for amount in amounts)
+        return f"{words} {request.data['percent']['word']}"
     return f"{amount_words(span.fields['amount'], request)} {request.data['percent']['word']}"
 
 
@@ -2053,6 +2138,6 @@ CARDINAL = Cardinal()
 RBNF_CARDINAL = RbnfCardinal()
 RBNF_DECIMAL = RbnfDecimal()
 SHARED = {r.name: r for r in (LEXICON, CARDINAL, Decimal(), Fraction(), Idiom(), Range(), DateNumeric(), TimeClock(),
-                              Percent(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
+                              PercentRange(), Percent(), MoneyRange(), Money(), KeptMoney(), Measure(), WordMeasure(), UnitFirstMeasure(), Telephone(), Expression(), Abbreviation(),
                               SpaceGroups(), SeriesRoman(), Year(), COLOR, ELECTRONIC, LETTERS, SYMBOL, EMOJI)}
 """The shared recognizers by name."""
