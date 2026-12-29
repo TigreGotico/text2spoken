@@ -611,9 +611,9 @@ _DECADE_LEADS = frozenset({"the", "my", "your", "his", "her", "our", "their", "e
 """The words right before a decade of two digits: `the 80s`, `in her 60s`, `the late 90s`, `highs in the mid 70s`."""
 _DECADE_LINKS = frozenset({" and ", " or ", " to ", ", ", ", and ", ", or "})
 """What stands between two such decades: `the 50s and 60s`."""
-_SECONDS_NOUNS = frozenset({"timer", "timers", "mark", "limit", "delay", "timeout", "countdown", "interval", "window",
+_SECONDS_NOUNS = frozenset({"timer", "mark", "limit", "delay", "timeout", "countdown", "interval", "window",
                             "clip", "video", "ad", "break", "pause", "exposure", "cooldown", "rule"})
-"""The words after a number of seconds, as in `the 30s timer`."""
+"""The words after a number of seconds, as in `the 30s timer` and `the 30s intervals`, in the singular."""
 _WORD_BEFORE = re.compile("([A-Za-z]+)[- ]$")
 _WORD_AFTER = re.compile("[- ]([a-z]+)")
 
@@ -653,7 +653,7 @@ class Decade:
         """Whether the two digits and `s` of text[start:end] are a decade and no seconds. *previous* is the end of the
         decade before them."""
         after = _WORD_AFTER.match(text, end)
-        if after is not None and after.group(1) in _SECONDS_NOUNS:
+        if after is not None and after.group(1).removesuffix("s") in _SECONDS_NOUNS:
             return False
         before = _WORD_BEFORE.search(text, max(start - 8, 0), start)
         return (before is not None and before.group(1).lower() in _DECADE_LEADS

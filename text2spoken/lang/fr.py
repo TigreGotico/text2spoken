@@ -2085,14 +2085,16 @@ class Eliding:
 _DAY_LEAD = re.compile("([A-Za-zàèé]+)[.]?" + _SPACE + "$")
 _DAY_MONTH = re.compile("([0-3]?[0-9])/(0[1-9]|1[0-2])")
 _OF_A_WHOLE = re.compile(_SPACE + "d(?:(?:e|es|u)" + _SPACE + "|['\u2019])")
-_FROM_AN_HOUR = re.compile(_SPACE + "de" + _SPACE + "[0-2]?[0-9](?:" + _SPACE + "?(?:heures|heure|h)|:[0-5][0-9])")
+_AN_HOUR = "[0-2]?[0-9](?:" + _SPACE + "?(?:heures|heure|h)(?:" + _SPACE + "?[0-5][0-9])?|:[0-5][0-9])"
+_FROM_HOUR_TO_HOUR = re.compile(_SPACE + "de" + _SPACE + "(?:" + _AN_HOUR + "|[0-2]?[0-9]|midi|minuit)" + _SPACE + "\u00e0"
+                                + _SPACE + "(?:" + _AN_HOUR + "|midi|minuit)")
 
 
 def _is_part_of_a_whole(text: str, end: int) -> bool:
     """Whether the words after the fraction text[:end] name its whole: `de la somme`, `d'un litre` and `de 120`, but not
-    the hour in `de 9h à 10h`."""
-    hour = _FROM_AN_HOUR.match(text, end)
-    return _OF_A_WHOLE.match(text, end) is not None and (hour is None or text[hour.end():hour.end() + 1].isalpha())
+    the hours of `de 9h à 10h`. One hour alone, as in `le 1/12 de 9h`, can be the whole."""
+    hours = _FROM_HOUR_TO_HOUR.match(text, end)
+    return _OF_A_WHOLE.match(text, end) is not None and (hours is None or text[hours.end():hours.end() + 1].isalpha())
 
 
 @dataclass(frozen=True)
@@ -2101,8 +2103,8 @@ class DayMonth:
     day of the week. A singular "le" and two digits on both sides write no fraction, which French counts with "les":
     `les 10/11`; and `le 2/3` and `16/9` write one digit after the slash, so they stay as they were. A day of one digit
     before the month 10, 11 or 12, as in `le 3/12`, needs "le" or a day of the week, because `au 1/10` is a scale or a
-    dilution, and no "de" after it, because `le 1/10 de la somme` and `le 1/12 de 120` are fractions; an hour after "de"
-    makes it a date, `le 3/12 de 9h à 10h`. A month with a zero, as in `du 3/04 au 5/06`, is enough, for no fraction
+    dilution, and no "de" after it, because `le 1/10 de la somme` and `le 1/12 de 120` are fractions; a range of hours after
+    "de" makes it a date, `le 3/12 de 9h à 10h`. A month with a zero, as in `du 3/04 au 5/06`, is enough, for no fraction
     writes one. With `date_order="MDY"` the order is open, so nothing reads."""
 
     name: str = "day_month"

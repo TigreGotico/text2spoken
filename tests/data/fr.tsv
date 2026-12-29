@@ -870,5 +870,7 @@ fr-876	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de do
 fr-877	fr-FR	fraction	Ajoutez −1/2 l.	Ajoutez −1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
 fr-878	fr-FR	fraction	Ajoutez +1/2 l.	Ajoutez +1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
 fr-879	fr-FR	fraction	Il a pris le 1/12 de 120.	Il a pris le un douzième de cent vingt.	text2spoken contract: a fraction of a whole, not a date	unchecked
-fr-880	fr-FR	date	Ouvert le 3/12 de 9h à 10h.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the hour after «de» leaves no fraction	unchecked
+fr-880	fr-FR	date	Ouvert le 3/12 de 9h à 10h.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
 fr-881	fr-FR	date	Fermé du 3/04 au 5/06.	Fermé du trois avril au cinq juin.	CLDR 49 fr, the numeric day and month dd/MM; a denominator has no leading zero	unchecked
+fr-882	fr-FR	fraction	Il a pris le 1/12 de 9h.	Il a pris le un douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
+fr-883	fr-FR	date	Ouvert le 3/12 de midi à 14h30.	Ouvert le trois décembre de midi à quatorze heures trente.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
