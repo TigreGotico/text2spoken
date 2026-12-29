@@ -265,7 +265,7 @@ fr-263	fr-FR	idiom	Ouvert 24h/24 ici.	Ouvert vingt-quatre heures sur vingt-quatr
 fr-264	fr-FR	idiom	Ouvert 24 h/24 ici.	Ouvert vingt-quatre heures sur vingt-quatre ici.	Académie française, Dictionnaire, 9e édition, « heure », CNRTL (Papers: tlfi_heure.html): « Vingt-quatre heures sur vingt-quatre, tout le jour, sans aucune interruption »	unchecked
 fr-265	fr-FR	idiom	Ouvert 7j/7 ici.	Ouvert sept jours sur sept ici.	Expressions courantes (Wiktionnaire), from memory	unchecked
 fr-266	fr-FR	idiom	Ouvert 50/50 ici.	Ouvert cinquante-cinquante ici.	Expressions courantes (Wiktionnaire), from memory	unchecked
-fr-267	fr-FR	none	Le format 16:9 reste.	Le format 16:9 reste.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-267	fr-FR	range	Le format 16:9 reste.	Le format seize neuvièmes reste.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
 fr-268	fr-FR	none	Voir Jean 3:16 ici.	Voir Jean 3:16 ici.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
 fr-269	fr-FR	none	Le mot #decade reste.	Le mot #decade reste.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
 fr-270	fr-FR	none	La date 13/13/2024 reste.	La date 13/13/2024 reste.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
@@ -802,7 +802,7 @@ fr-808	fr-FR	time	Le train roule de 9:20 à 10:45.	Le train roule de neuf heures
 fr-809	fr-FR	time	Venez entre 9:20 et 10:45.	Venez entre neuf heures vingt et dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
 fr-810	fr-FR	time	Rendez-vous 9:20-10:45.	Rendez-vous neuf heures vingt à dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
 fr-811	fr-FR	none	Il a couru en 05:12.	Il a couru en 05:12.	text2spoken contract: a form that cannot be read for sure stays as written: minutes and seconds here	unchecked
-fr-812	fr-FR	none	L'image est au format 16:9.	L'image est au format 16:9.	text2spoken contract: a form that cannot be read for sure stays as written: a ratio	unchecked
+fr-812	fr-FR	range	L'image est au format 16:9.	L'image est au format seize neuvièmes.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
 fr-813	fr-FR	none	Lisez Jean 3:16.	Lisez Jean 3:16.	text2spoken contract: a form that cannot be read for sure stays as written: a verse	unchecked
 fr-814	fr-FR	measure	Il fait -5 °C à Montréal.	Il fait moins cinq degrés à Montréal.	Wiktionnaire, «à l'ombre» (fetched 2026-12-29): «il faisait trente-cinq degrés à l'ombre»	unchecked
 fr-815	fr-FR	measure	Il fait 72 °F dehors.	Il fait soixante-douze degrés Fahrenheit dehors.	CLDR 49 fr, fahrenheit: «degré Fahrenheit»; the scale is not the one of the country	unchecked
@@ -840,7 +840,7 @@ fr-846	fr-FR	abbreviation	Ouvert lun.-ven. de 9h à 17h.	Ouvert lundi à vendred
 fr-847	fr-FR	none	On se voit mar. et tout.	On se voit mar. et tout.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
 fr-848	fr-FR	date	Rendez-vous le 29/12.	Rendez-vous le vingt-neuf décembre.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
 fr-849	fr-FR	date	Fermé du 24/12 au 02/01.	Fermé du vingt-quatre décembre au deux janvier.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
-fr-850	fr-FR	none	Un écran 16/9 ici.	Un écran 16/9 ici.	text2spoken contract: a form that cannot be read for sure stays as written: a ratio	unchecked
+fr-850	fr-FR	range	Un écran 16/9 ici.	Un écran seize neuvièmes ici.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
 fr-851	fr-FR	percent	Un risque de 10-20 %.	Un risque de dix à vingt pour cent.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
 fr-852	fr-FR	money	Cela coûte 10-20 €.	Cela coûte dix à vingt euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
 fr-853	fr-FR	money	Cela coûte 1,50-2 €.	Cela coûte un euro cinquante à deux euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
@@ -881,3 +881,22 @@ fr-887	fr-FR	date	Ouvert le 3/12 de 9h à une heure.	Ouvert le trois décembre d
 fr-888	fr-FR	date	Ouvert le 3/12 de neuf heures à dix heures.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «de» leaves no fraction	unchecked
 fr-889	fr-FR	date	Ouvert le 3/12 d'une heure à deux heures.	Ouvert le trois décembre d'une heure à deux heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «d'» leaves no fraction	unchecked
 fr-890	fr-FR	fraction	Il a pris le 1/12 de neuf heures.	Il a pris le douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
+fr-891	fr-FR	none	On voit 16:9 là.	On voit 16:9 là.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a ratio or a time	unchecked
+fr-892	fr-FR	range	Un rapport de 3:1.	Un rapport de trois pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
+fr-893	fr-FR	range	Le format 4:3 revient.	Le format quatre tiers revient.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
+fr-894	fr-FR	range	Un ratio de 2:1.	Un ratio de deux pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
+fr-895	fr-FR	range	Une dilution de 1:10.	Une dilution d'un pour dix.	as the row above; OQLF, BDL, « Élision avec un » for the elided « de »	unchecked
+fr-896	fr-FR	measure	Il a fini en 1:23:45.	Il a fini en une heure vingt-trois minutes et quarante-cinq secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
+fr-897	fr-FR	measure	Le film dure 2:05:09.	Le film dure deux heures cinq minutes et neuf secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
+fr-898	fr-FR	none	Le code est 1:23:45.	Le code est 1:23:45.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-899	fr-FR	fraction	Une carte au 1/25000.	Une carte au vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-900	fr-FR	fraction	Une carte au 1/50 000e.	Une carte au cinquante-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-901	fr-FR	fraction	Une carte à l'échelle 1:25 000.	Une carte à l'échelle un vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-902	fr-FR	fraction	Un 1/100e de seconde suffit.	Un centième de seconde suffit.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
+fr-903	fr-FR	fraction	Une photo prise en 1/125 s.	Une photo prise en un cent-vingt-cinquième de seconde.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
+fr-904	fr-FR	none	Tirage n 1/5000.	Tirage n 1/5000.	text2spoken contract: a form that cannot be read for sure stays as written; a number out of a total	unchecked
+fr-905	fr-FR	abbreviation	Vent NE 20 km/h.	Vent nord-est vingt kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-906	fr-FR	abbreviation	Vent du NO, rafales de O à 60 km/h.	Vent du nord-ouest, rafales d'ouest à soixante kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-907	fr-FR	abbreviation	Vents N-NE faibles.	Vents nord-nord-est faibles.	Wiktionnaire, « NNE » (fetched 2026-12-29): « Nord-nord-est »	unchecked
+fr-908	fr-FR	abbreviation	Prenez la direction SO.	Prenez la direction sud-ouest.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-909	fr-FR	none	Le NO de la ville.	Le NO de la ville.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked

@@ -67,6 +67,10 @@ EN_ENTRIES = {
     "month_abbreviations": "Jan", "weekdays": "Mon", "weekday_words": "on", "name_suffixes": "Jr.",
     "decimal_unit_symbols": "L", "extra_units": "mi", "fraction_units": "lbs", "time_leads": "it's",
     "duration_words": "lap", "year_openers": "from", "date_leads": "on", "ratio_words": "ratio", "angle_words": "angle", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
+    "ratio_nouns": "ratio", "mix_words": "mix", "verse_words": "chapter", "screen_words": "screen", "screen_shapes": "4:3",
+    "shape_word": DELETE, "span_words": "in", "record_words": "record", "possessives": "his", "street_leads": "on",
+    "street_types": "Ave", "saint_places": "Port", "saint_names": "Louis", "sentence_openers": "The",
+    "wind_words": "wind", "heading_words": "heading", "compass_points": "NE",
 }
 DE_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE,
@@ -110,6 +114,9 @@ FR_ENTRIES = {
     "mixed_word": DELETE, "mixed_half": "other",
     "month_abbreviations": "déc", "weekdays": "mar", "weekday_words": "du", "time_leads": "il est",
     "duration_words": "en", "date_leads": "le", "score_words": "gagné", "ratio_words": "ratio", "everyday_units": "kg",
+    "shape_words": "écran", "screen_shapes": "4:3", "proportion_words": "ratio", "report_words": "rapport", "proportion_link": DELETE,
+    "map_words": "échelle", "span_words": "dure", "wind_words": "vent", "heading_words": "direction",
+    "compass_points": "NE",
 }
 PT_ENTRIES = {
     "spaced_unit_symbols": "s", "plural_verb_openers": "já",

@@ -48,7 +48,7 @@ en-046	en-US	time	It starts at 10 p.m. sharp.	It starts at ten PM sharp.	Wikiped
 en-047	en-US	time	It ends at 11 p.m.	It ends at eleven PM.	Wikipedia, 12-hour clock (fetched 2026-11-06); the sentence period stays	unchecked
 en-048	en-US	time	Meet at 10:00 today.	Meet at ten o'clock today.	Wikipedia, 12-hour clock (fetched 2026-11-06): ten o'clock	unchecked
 en-049	en-US	time	The alarm rang at 00:30 again.	The alarm rang at twelve thirty AM again.	Wikipedia, 12-hour clock (fetched 2026-11-06): 00:00 is 12:00 a.m.	unchecked
-en-050	en-GB	time	The ratio is 16:9 here.	The ratio is 16:9 here.	design.md#design-4-2 rule	unchecked
+en-050	en-GB	none	We saw 16:9 there.	We saw 16:9 there.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a ratio or a time	unchecked
 en-051	en-GB	time	Read John 3:16 again.	Read John 3:16 again.	design.md#design-4-2 rule	unchecked
 en-052	en-GB	time	The lap took 05:12 overall.	The lap took 05:12 overall.	design.md#design-4-2 rule: a leading zero is not evidence	unchecked
 en-053	en-GB	money	It costs $5.	It costs five dollars.	design.md#design-15 target	unchecked
@@ -113,10 +113,10 @@ en-111	en-GB	abbreviation	See e.g. London.	See for example London.	only etc. end
 en-112	en-GB	none	2.5+3	2.5+3	design.md#design-4-2: an expression reads integers; a decimal operand stays as written	unchecked
 en-113	en-GB	ordinal	He was 1,000th.	He was thousandth.	OALD, «hundredth»: "hundredth ordinal number", with no count, as numtag #874 writes it; SILVER for 1000: the same rule extended, no source prints «thousandth» alone; the group mark is part of the number	unchecked
 en-114	en-GB	color	Text color: #333.	Text color: three three three.	design.md#design-12: a colour with no name spells the digits that the text writes	unchecked
-en-115	en-GB	none	Set the aspect ratio to 16:10.	Set the aspect ratio to 16:10.	design.md#design-4-2: to is no time evidence, so 16:10 stays as written	unchecked
+en-115	en-GB	range	Set the aspect ratio to 16:10.	Set the aspect ratio to sixteen by ten.	Wikipedia, Aspect ratio (image) (fetched 2026-12-29): 16:10 "generally named as Sixteen-by-Ten"	unchecked
 en-116	en-GB	none	Code 007 opens.	Code 007 opens.	design.md#design-4-2: digits with a leading zero and no lead stay as written	unchecked
-en-117	en-GB	none	It took 1:23:45.	It took 1:23:45.	design.md#design-4-2: a seconds field is no clock evidence, so a duration stays as written	unchecked
-en-118	en-GB	none	The lap took 0:45:10 in all.	The lap took 0:45:10 in all.	design.md#design-4-2: a seconds field is no clock evidence, so a duration stays as written	unchecked
+en-117	en-GB	measure	It took 1:23:45.	It took one hour twenty-three minutes forty-five seconds.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration	unchecked
+en-118	en-GB	measure	The lap took 0:45:10 in all.	The lap took forty-five minutes ten seconds in all.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration; a part that is zero says nothing	unchecked
 en-119	en-US	telephone	Call 911 now.	Call nine one one now.	design.md#design-4-3: a short code of short_codes that a phone word names reads digit by digit; Wikipedia, N11 code (fetched 2026-11-09): 911 is the emergency number	unchecked
 en-120	en-US	telephone	Phone: 911.	Phone: nine one one.	design.md#design-4-3: a short code of short_codes that a phone word names reads digit by digit; Wikipedia, N11 code (fetched 2026-11-09): 911 is the emergency number	unchecked
 en-121	en-GB	telephone	Tel 999	Tel nine nine nine	design.md#design-4-3: a short code of short_codes that a phone word names reads digit by digit; Wikipedia, Emergency telephone number (fetched 2026-11-09): 999 in the United Kingdom	unchecked
@@ -785,7 +785,7 @@ en-794	en-US	time	It's 21:20.	It's nine twenty PM.	Wikipedia, 12-hour clock (fet
 en-795	en-US	time	The meeting is 9:20-10:45.	The meeting is nine twenty to ten forty-five.	Wikipedia, 12-hour clock (fetched 2026-12-29): "full hours are often represented by the numbered hour followed by o'clock"; minutes as in en time rows; design.md#design-4-2	unchecked
 en-796	en-US	time	Alarm set for 06:45.	Alarm set for six forty-five.	Wikipedia, 12-hour clock (fetched 2026-12-29): "full hours are often represented by the numbered hour followed by o'clock"; minutes as in en time rows; design.md#design-4-2	unchecked
 en-797	en-US	time	Open 2-4 PM and 10:30-11:30 a.m.	Open two to four PM and ten thirty to eleven thirty AM.	Wikipedia, 12-hour clock (fetched 2026-12-29): "full hours are often represented by the numbered hour followed by o'clock"; minutes as in en time rows; design.md#design-4-2	unchecked
-en-798	en-US	none	John 3:16 and a 16:9 screen.	John 3:16 and a 16:9 screen.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-798	en-US	range	John 3:16 and a 16:9 screen.	John 3:16 and a sixteen by nine screen.	Wikipedia, Aspect ratio (image) (fetched 2026-12-29): 4:3 "generally named Four-by-Three"; the verse stays as written	unchecked
 en-799	en-US	cardinal	Room 101 or 110.	Room one oh one or one ten.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
 en-800	en-US	cardinal	Flight 370 and room 1204.	Flight three seventy and room twelve oh four.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
 en-801	en-US	cardinal	Room 200 on Highway 152.	Room two hundred on Highway one fifty-two.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
@@ -841,3 +841,30 @@ en-850	en-US	year	Highs in the mid 60s.	Highs in the mid sixties.	Wiktionary, "s
 en-851	en-US	year	Hits of the 80s and 90s.	Hits of the eighties and nineties.	Wiktionary, "sixties" (fetched 2026-12-29): "The decade of the 1860s, 1960s, etc."; the second decade follows the first	unchecked
 en-852	en-US	none	Set the 60s timer.	Set the 60s timer.	text2spoken contract: a form that cannot be read for sure stays as written; sixty seconds, not a decade	unchecked
 en-853	en-US	none	Set the 30s intervals.	Set the 30s intervals.	text2spoken contract: a form that cannot be read for sure stays as written; thirty seconds, not a decade	unchecked
+en-854	en-US	none	John 3:16 and 16:9.	John 3:16 and 16:9.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-855	en-US	range	The aspect ratio is 4:3.	The aspect ratio is four by three.	Wikipedia, Aspect ratio (image) (fetched 2026-12-29): 4:3 "generally named Four-by-Three"	unchecked
+en-856	en-US	range	The ratio is 2:1.	The ratio is two to one.	Wikipedia, Ratio (fetched 2026-12-29): "the ratio of A to B"	unchecked
+en-857	en-US	range	Mix it 3:1 with water.	Mix it three to one with water.	Wikipedia, Ratio (fetched 2026-12-29): "the ratio of A to B"	unchecked
+en-858	en-US	none	Read chapter 3:16 on the screen.	Read chapter 3:16 on the screen.	text2spoken contract: a form that cannot be read for sure stays as written; a verse	unchecked
+en-859	en-US	range	The map scale is 1:25,000.	The map scale is one to twenty-five thousand.	Wikipedia, Ratio (fetched 2026-12-29): "the ratio of A to B"	unchecked
+en-860	en-US	time	The video starts at 16:10.	The video starts at four ten PM.	Wikipedia, 12-hour clock; after "at" the shape is a clock time	unchecked
+en-861	en-US	measure	She finished in 1:23:45.	She finished in one hour twenty-three minutes forty-five seconds.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration	unchecked
+en-862	en-US	measure	His time was 2:05:09.	His time was two hours five minutes nine seconds.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration	unchecked
+en-863	en-US	measure	A world record of 2:00:35.	A world record of two hours thirty-five seconds.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration	unchecked
+en-864	en-US	none	The time was 1:23:45.	The time was 1:23:45.	text2spoken contract: a form that cannot be read for sure stays as written; a clock time or a duration	unchecked
+en-865	en-US	time	Start at 14:05:30.	Start at two oh five PM and thirty seconds.	Wikipedia, 12-hour clock: the day period follows the hour and the minutes; the seconds come last	unchecked
+en-866	en-US	abbreviation	I live on Main St.	I live on Main Street.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-867	en-US	abbreviation	Main St. is closed.	Main Street is closed.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-868	en-US	abbreviation	St. John lives on St. John St.	Saint John lives on Saint John Street.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"; Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of Saint (always capitalized)"	unchecked
+en-869	en-US	abbreviation	Port St. Lucie is near St. Louis.	Port Saint Lucie is near Saint Louis.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of Saint (always capitalized)"	unchecked
+en-870	en-US	abbreviation	I live on Main St. The shop is near.	I live on Main Street. The shop is near.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-871	en-US	abbreviation	Go to 5th Ave. and Oak Rd.	Go to fifth Avenue and Oak Road.	Wikipedia, Street suffix (fetched 2026-12-29): "they are often abbreviated; for example, St. instead of Street"; USPS Publication 28, Appendix C1	unchecked
+en-872	en-US	abbreviation	Dr. Smith lives on Elm Dr.	Doctor Smith lives on Elm Drive.	Wiktionary, "Dr." (fetched 2026-12-29): "Abbreviation of drive, a type of public roadway, when part of a specific street's name"	unchecked
+en-873	en-US	none	Thanks Dr.	Thanks Dr.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a street	unchecked
+en-874	en-US	none	The Wall St. Journal is here.	The Wall St. Journal is here.	text2spoken contract: a form that cannot be read for sure stays as written; a capital on both sides leaves street and saint	unchecked
+en-875	en-US	abbreviation	Meet at 12 N. Main St. today.	Meet at twelve North Main Street today.	USPS Publication 28, Appendix B: N, North; Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-876	en-US	cardinal	Take Hwy 101 north.	Take Highway one oh one north.	USPS Publication 28, Appendix C1: HWY, Highway; Wikipedia, English numerals: "One-oh-one" for 101	unchecked
+en-877	en-US	abbreviation	Wind NE at 20 km/h.	Wind northeast at twenty kilometers per hour.	Wiktionary, "NE" (fetched 2026-12-29): "Initialism of northeast, a cardinal point of the compass"	unchecked
+en-878	en-US	abbreviation	Winds from the W and NNW winds later.	Winds from the west and north-northwest winds later.	Wikipedia, Points of the compass (fetched 2026-12-29): "north-northeast (NNE)"	unchecked
+en-879	en-US	abbreviation	We are heading SW now.	We are heading southwest now.	Wikipedia, Points of the compass (fetched 2026-12-29): "north-northeast (NNE)"	unchecked
+en-880	en-US	none	SW Airlines winds down.	SW Airlines winds down.	text2spoken contract: a form that cannot be read for sure stays as written; a name	unchecked

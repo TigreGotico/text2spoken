@@ -378,6 +378,10 @@ A written "million" or "milliard" before a currency symbol, as in `1 million €
 
 A rate after a currency symbol, as in `5 €/mois`: see `speak_french_abbreviation`.
 
+### Ratios, durations, scales and winds
+
+`Ratio` reads a shape of `screen_shapes` near a word of `shape_words` as a fraction: `un écran 16:9` is "un écran seize neuvièmes", and so is `16/9`, the spelling that French uses most. Near a word of `proportion_words`, `2:1` is "deux pour un". `ColonDuration` reads `en 1:23:45` as "en une heure vingt-trois minutes et quarante-cinq secondes" (TLFi, "heure"). `SmallPart` reads `au 1/25 000` as "au vingt-cinq-millième", `1/100e de seconde` as "un centième de seconde" and `1/125 s` as "un cent-vingt-cinquième de seconde". No dictionary page quotes "seize neuvièmes" or "vingt-cinq-millième", so these readings are the words of the fraction. `WindPoint` reads `Vent NE` as "Vent nord-est" (Wiktionnaire, "NO": "Vent de NNO force 2 devenant NO force 3"). With no word that shows the reading, as in `Le NO de la ville`, the form stays as written.
+
 ### Test rows
 
 The rows of `tests/data/fr.tsv` give the source of each expected reading. The rows of the telephone, abbreviation, date, money and Imprimerie nationale families say that their source was not fetched.

@@ -441,6 +441,15 @@ STREET_TYPES = {
 }
 
 
+_WINDS = {"N": "nord", "S": "sud", "E": "est", "O": "ouest", "W": "ouest"}
+COMPASS_POINTS = {
+    points: "-".join(_WINDS[letter] for letter in points)
+    for west in "OW" for points in ("N", "S", "E", west, "NE", "SE", "N" + west, "S" + west, "NNE", "ENE", "ESE", "SSE",
+                                    "SS" + west, west + "S" + west, west + "N" + west, "NN" + west)}
+"""The sixteen winds and their names (Wiktionnaire, "NO": "Nord-ouest", and "NNE": "Nord-nord-est"). Weather reports
+also write `W` for west."""
+
+
 ORDINAL_MARKS = {
         "masculine": ["er", "\u1d49\u02b3"],
         "feminine": ["re", "ère", "ere", "\u02b3\u1d49"],
@@ -510,6 +519,18 @@ DATA = freeze(
         "duration_words": ["durée", "dure", "duré", "temps", "chrono", "tour", "pendant", "en", "piste"],
         "ratio_words": ["ratio", "ratios", "rapport", "rapports", "proportion", "proportions", "échelle", "dilution", "cote",
                         "score", "scores", "verset", "versets", "chapitre", "psaume", "psaumes"],
+        "shape_words": ["écran", "écrans", "format", "formats", "image", "images", "vidéo", "vidéos", "télé", "télés",
+                        "télévision", "téléviseur", "téléviseurs", "moniteur", "moniteurs", "projecteur", "affichage",
+                        "photo", "photos"],
+        "screen_shapes": ["16:9", "9:16", "16:10", "4:3", "3:4", "21:9", "32:9", "18:9", "5:4", "4:5"],
+        "report_words": ["rapport", "rapports"],
+        "proportion_words": ["ratio", "ratios", "proportion", "proportions", "dilution", "dosage"],
+        "proportion_link": "pour",
+        "map_words": ["échelle", "échelles", "carte", "cartes", "plan", "plans", "maquette", "maquettes"],
+        "span_words": ["en", "pendant", "durant", "dure", "durée", "duré", "temps", "chrono"],
+        "wind_words": ["vent", "vents", "rafale", "rafales", "brise", "brises", "houle", "houles"],
+        "heading_words": ["direction", "cap"],
+        "compass_points": COMPASS_POINTS,
         "weekday_words": ["le", "du", "au", "chaque", "dès", "jusqu'au"],
         "date_leads": ["le", "du", "au", "dès", "avant", "après", "depuis", "jusqu'au"],
         "score_words": ["score", "scores", "match", "gagne", "gagné", "gagnent", "gagner", "remporte", "remporté",
@@ -953,14 +974,16 @@ class FrenchSpeller:
     def fraction(self, numerator: str, denominator: str, features: Features, request: Request) -> str:
         """ "un demi", "deux tiers", "trois quarts", "cinq huitièmes", "un centième". The other fraction names are
         masculine nouns, but "demi" before a noun agrees through its article only: "une demi-heure" (Wiktionnaire,
-        "demi"), so a half takes the gender of `features`."""
+        "demi"), so a half takes the gender of `features`. Hyphens keep the name of the part one word, "un
+        cent-vingt-cinquième", because "cent vingt-cinquièmes" is also 100/25."""
         bottom = denominator.lstrip("0")
         top = self.cardinal(numerator, features if bottom == "2" else Features(), request)
         plural = numerator.lstrip("0") != "1"
         names = {"2": ("demi", "demis"), "3": ("tiers", "tiers"), "4": ("quart", "quarts")}.get(bottom)
         if names is not None:
             return f"{top} {names[plural]}"
-        return f"{top} {self.ordinal(denominator, Features(), request)}{'s' if plural else ''}"
+        part = self.ordinal(denominator, Features(), request).replace(" ", "-")
+        return f"{top} {part}{'s' if plural else ''}"
 
 
 SPELLER = FrenchSpeller()
@@ -1299,8 +1322,9 @@ def speak_cardinal(span: Span, context: SpanContext) -> str:
     return words
 
 
-_MASCULINE_ARTICLES = frozenset({"le", "au", "du", "ce"})
-"""The words that stand in place of "un" before a fraction of one: "le dixième de la somme", "une carte au dixième"."""
+_MASCULINE_ARTICLES = frozenset({"le", "au", "du", "ce", "un"})
+"""The words that stand in place of "un" before a fraction of one: "le dixième de la somme", "une carte au dixième" and
+"un centième de seconde", which people write `un 1/100e de seconde`."""
 
 
 def speak_fraction(span: Span, context: SpanContext) -> str:
@@ -1310,10 +1334,9 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     if span.fields["whole"]:
         return speak_mixed_half(span, context)
     symbol = context.request.memo.get(_FRACTION_UNITS, {}).get(span.start)
-    if symbol is not None:
-        return _fraction_of_unit(span.fields, symbol, context.request)
     fields, features = span.fields, Features(gender=_gender(context))
-    words = SPELLER.fraction(fields["numerator"], fields["denominator"], features, context.request)
+    words = _fraction_of_unit(fields, symbol, context.request) if symbol is not None \
+        else SPELLER.fraction(fields["numerator"], fields["denominator"], features, context.request)
     if fields["numerator"].lstrip("0") == "1" and not fields["sign"] and context.before \
             and context.before[-1].casefold() in _MASCULINE_ARTICLES:
         return words.partition(" ")[2]
@@ -1331,9 +1354,14 @@ def _fraction_of_unit(fields: FrozenMap, symbol: str, request: Request) -> str:
 
 
 def speak_range(span: Span, context: SpanContext) -> str:
-    """A range. After a label of `ordinal_nouns` both ends read as `speak_cardinal` reads a labelled number. A
+    """A range, and a ratio that `Ratio` finds, "seize neuvièmes" or "deux pour un". After a label of `ordinal_nouns` both ends read as `speak_cardinal` reads a labelled number. A
     range whose high end is a round million takes "de" before its noun, as a cardinal does."""
     request = context.request
+    link = request.memo.get(_RATIOS, {}).get(span.start)
+    if link == "":
+        return SPELLER.fraction(span.fields["low"], span.fields["high"], Features(), request)
+    if link is not None:
+        return f"{_cardinal(span.fields['low'], request)} {link} {_cardinal(span.fields['high'], request)}"
     if span.start in request.memo.get(_LABELLED, ()):
         low, high = (_invariable(_cardinal(span.fields[end], request)) for end in ("low", "high"))
         return f"{low} {request.data['range_word']} {high}"
@@ -1815,11 +1843,13 @@ class Roman:
 
 
 def speak_french_abbreviation(span: Span, context: SpanContext) -> str:
-    """An abbreviation of the tables, or a rate: `€/mois` is "euros par mois". The slash marks a division, which reads
+    """An abbreviation of the tables, the reading that `WindPoint` finds, or a rate: `€/mois` is "euros par mois". The slash marks a division, which reads
     "par" (Office québécois de la langue française, Banque de dépannage linguistique, "Signe décimal et division dans
     les unités de mesure": "Les divisions sont indiquées symboliquement par la barre oblique et littéralement par la
     préposition par (ou à)")."""
     key, data = span.fields["key"], context.request.data
+    if "reading" in span.fields:
+        return span.fields["reading"]
     if key.startswith("/"):
         word = key[1:]
         named = data["rate_words"].get(word) or _unit_record(word, context.request)["one"]
@@ -1994,6 +2024,175 @@ class FractionMeasure:
             numerator, denominator = match.group(1).split("/")
             yield Span(start, end + len(symbol), Form.FRACTION,
                        FrozenMap({"numerator": numerator, "denominator": denominator, "whole": "", "sign": ""}),
+                       recognizer=self.name)
+
+
+_PART = re.compile("([1-9][0-9]?)/([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2}|[1-9][0-9]{1,3})(?![0-9])"
+                   "((?:ièmes?|i?èmes?|emes?|es?|ᵉˢ?)(?![A-Za-zÀ-ÿ]))?")
+_SECONDS_AFTER = re.compile(_SPACE + "s(?![A-Za-zÀ-ÿ0-9/'’])")
+_MAP_SCALE = re.compile("1" + _SPACE + "?:" + _SPACE + "?([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2})(?![0-9])")
+
+
+@dataclass(frozen=True)
+class SmallPart:
+    """`une carte au 1/25 000`, `1/100e de seconde` and `1/1000 s`: a part whose name the digits give, "au
+    vingt-cinq-millième", "un centième de seconde", "un millième de seconde". The evidence is the mark of an ordinal
+    after the number, the unit `s`, or, for a round thousand, an article of `_MASCULINE_ARTICLES` before it or a word
+    of `map_words` near it. `l'échelle 1:25 000` reads as the slash does. `le n° 1/5000`, a number out of a total,
+    stays as written (Wiktionnaire, "centième": "on ne t'a vu qu'un centième de seconde")."""
+
+    name: str = "small_part"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        maps = frozenset(request.data["map_words"])
+        for pattern in (_PART, _MAP_SCALE):
+            for match in pattern.finditer(text):
+                start, end = match.span()
+                top, bottom = match.group(1, 2) if pattern is _PART else ("1", match.group(1))
+                bottom = "".join(filter(str.isdigit, bottom))
+                if not is_bounded(text, start, end) or start and text[start - 1] in _BEFORE_NO_FRACTION \
+                        or int(top) >= int(bottom) or re.match("[-–:.,/][0-9]", text[end:end + 2]):
+                    continue
+                before = [word.lower() for word in clause_window(text, words, start, end, -1, limit=4, breaks=breaks)]
+                mapped = not maps.isdisjoint(before)
+                seconds = _SECONDS_AFTER.match(text, end)
+                if pattern is _MAP_SCALE:
+                    if not mapped:
+                        continue
+                elif seconds is not None:
+                    request.memo.setdefault(_FRACTION_UNITS, {})[start] = "s"
+                    end = seconds.end()
+                elif match.group(3) is None and not (bottom.endswith("000") and (
+                        mapped or _word_before(text, start)[0].lower() in _MASCULINE_ARTICLES)):
+                    continue
+                yield Span(start, end, Form.FRACTION,
+                           FrozenMap({"numerator": top, "denominator": bottom, "whole": "", "sign": ""}),
+                           recognizer=self.name)
+
+
+_RATIOS = "fr_ratios"
+"""The key of `Request.memo` that holds the word between the two numbers of each ratio of `Ratio`, by its start, or ""
+for the shape of a screen, which reads as a fraction."""
+_RATIO = re.compile("([1-9][0-9]?)([:/])([1-9][0-9]{0,2})(?![0-9])")
+
+
+@dataclass(frozen=True)
+class Ratio:
+    """`un écran 16:9` and `un ratio de 2:1`. A shape of `screen_shapes` near a word of `shape_words` reads as a
+    fraction, "seize neuvièmes" and "quatre tiers", because French writes it as one, `16/9` and `16/9e`, with a
+    slash too when its first number is the greater. Two numbers near a word of `proportion_words` read "deux pour
+    un". "rapport" is also a report, so it reads no numbers that can be a clock time. Any other ratio, as in `Jean 3:16`, stays as written."""
+
+    name: str = "ratio"
+    form: Form = Form.RANGE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        for match in _RATIO.finditer(text):
+            start, end = match.span()
+            low, mark, high = match.groups()
+            if not is_bounded(text, start, end) or start and text[start - 1] in _BEFORE_NO_FRACTION \
+                    or re.match("[-–:.,/][0-9]|[%°]", text[end:end + 2]):
+                continue
+            near = [word.lower() for word in (*clause_window(text, words, start, end, -1, limit=4, breaks=breaks),
+                                              *clause_window(text, words, start, end, 1, limit=2, breaks=breaks))]
+            shape = f"{low}:{high}" in data["screen_shapes"] and (mark == ":" or int(low) > int(high))
+            if shape and any(word in data["shape_words"] for word in near):
+                link = ""
+            elif mark == ":" and any(word in data["proportion_words"] or word in data["report_words"]
+                                     and not (int(low) < 24 and re.fullmatch("[1-5][0-9]", high)) for word in near):
+                link = data["proportion_link"]
+            else:
+                continue
+            span = _reach_de(Span(start, end, Form.RANGE, FrozenMap({"low": low, "high": high}), recognizer=self.name),
+                             text, low == "1", request)
+            request.memo.setdefault(_RATIOS, {})[span.start] = link
+            yield span
+
+
+_COLON_DURATION = re.compile("([0-9][0-9]?):([0-5][0-9]):([0-5][0-9])")
+
+
+@dataclass(frozen=True)
+class ColonDuration:
+    """`Il a fini en 1:23:45` and `Le film dure 1:23:45`: hours, minutes and seconds near a word of `span_words`, "une
+    heure vingt-trois minutes et quarante-cinq secondes" (TLFi, "heure": "trois heures vingt-quatre minutes et trente
+    secondes"). A part that is zero says nothing, and hours and minutes alone read as `1 h 30`. After a word of
+    `time_words`, as in `à 1:23:45`, it is a clock time, and with no evidence it stays as written."""
+
+    name: str = "colon_duration"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        for match in _COLON_DURATION.finditer(text):
+            start, end = match.span()
+            before = [word.lower() for word in clause_window(text, words, start, end, -1, limit=4, breaks=breaks)]
+            if not is_bounded(text, start, end) or start and text[start - 1] in ".,:/-–+−" \
+                    or re.match("[-–:.,/][0-9]", text[end:end + 2]) or not before \
+                    or before[-1] in request.data["time_words"] or before[-1] != "en" \
+                    and not any(word in request.data["span_words"] for word in before if word != "en"):
+                continue
+            hour, minute, second = map(int, match.groups())
+            if hour and minute and not second:
+                yield _reach_de(Span(start, end, Form.TIME, _clock((hour, minute)), recognizer=self.name), text,
+                                hour == 1, request)
+                continue
+            parts = [(match.start(index), unit, value)
+                     for index, unit, value in ((1, "h", hour), (2, "min", minute), (3, "s", second)) if value]
+            for index, (at, unit, value) in enumerate(parts):
+                final = index == len(parts) - 1
+                span = Span(at if index else start, end if final else parts[index + 1][0], Form.MEASURE,
+                            FrozenMap({"amount": FrozenMap({"integer": str(value), "fraction": "", "sign": "",
+                                                            "prefix": "", "suffix": "", "script": "Latn"}),
+                                       "relation": "", "unit": unit}),
+                            trail="" if final else " et " if index == len(parts) - 2 else " ", recognizer=self.name)
+                yield span if index else _reach_de(span, text, value == 1, request)
+
+
+_POINT = re.compile("[NSEOW](?:-?[NSEOW]){0,2}")
+
+
+@dataclass(frozen=True)
+class WindPoint:
+    """`Vent NE 20 km/h`, `rafales de S-O` and `direction NNO`: a point of `compass_points` in capitals near a word of
+    `wind_words`, or right after a word of `heading_words`. One letter needs the word right beside it, or "de", "du" or
+    "à" between them. "de" elides, as in "vent d'ouest". With no such word, as in `Le NO de la ville` and `2 NE`, and
+    before a capitalised word, the letters stay as written."""
+
+    name: str = "wind_point"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        winds, points = frozenset(data["wind_words"]), data["compass_points"]
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        for match in _POINT.finditer(text):
+            start, end = match.span()
+            key = match.group().replace("-", "")
+            elided = text[max(start - 2, 0):start].lower() in ("d'", "d’")
+            if key not in points or not is_bounded(text, start, end) or start and text[start - 1] in "-'’&" and not elided \
+                    or re.match("['’&-]|[.]?[A-Z]| [A-ZÀ-Ý][a-zà-ÿ]", text[end:end + 3]):
+                continue
+            before = [word.lower() for word in clause_window(text, words, start, end, -1, limit=5, breaks=breaks)]
+            after = [word.lower() for word in clause_window(text, words, start, end, 1, limit=1, breaks=breaks)]
+            if len(key) == 1:
+                while before and before[-1] in ("de", "du", "d", "d'", "d’", "à", "au", "secteur", *map(str.lower, points)):
+                    before.pop()
+                before = before[-1:]
+            if winds.isdisjoint((*before, *after)) and not (before and before[-1] in data["heading_words"]):
+                continue
+            reading = points[key]
+            if reading[0] in "eo" and re.search("(?:^|[^A-Za-zÀ-ÿ'’-])de $", text[:start]):
+                start, reading = start - 3, "d'" + reading
+            yield Span(start, end, Form.ABBREVIATION, FrozenMap({"key": match.group(), "reading": reading}),
                        recognizer=self.name)
 
 
@@ -2400,6 +2599,8 @@ LANGUAGE = LanguageSpec(
         DateNamed(),
         SHARED["date_numeric"],
         DayMonth(),
+        Ratio(),
+        ColonDuration(),
         Eliding(FrenchTime()),
         Eliding(BareClock()),
         Telephone(spaces=GROUP_SPACES, plans=PLANS),
@@ -2412,12 +2613,14 @@ LANGUAGE = LanguageSpec(
         Eliding(SHARED["measure"]),
         Year(),
         SHARED["expression"],
+        SmallPart(),
         FractionMeasure(),
         SHARED["fraction"],
         Score(),
         FrenchRange(),
         Roman(),
         Weekday(),
+        WindPoint(),
         OrdinalMark(accept=ordinal_fits, tables=("ordinal_spellings",)),
         Abbreviation(),
         FrenchDecimal(),
@@ -2436,7 +2639,7 @@ LANGUAGE = LanguageSpec(
         Form.YEAR: speak_year,
         Form.EXPRESSION: speak_expression,
         Form.FRACTION: speak_fraction,
-        Form.RANGE: speak_range,
+        Form.RANGE: eliding(speak_range),
         Form.ROMAN: speak_roman,
         Form.ORDINAL: speak_ordinal,
         Form.ABBREVIATION: speak_french_abbreviation,

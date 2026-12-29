@@ -378,7 +378,7 @@ def test_a_bare_colon_time_needs_a_time_word():
     assert normalize("Réglée à 7:30 demain matin.", "fr") == "Réglée à sept heures trente demain matin."
 
 
-@pytest.mark.parametrize("text", ["Le format est 16:10.", "Le score est 21:15.", "Réglée pour 7:30 demain matin."])
+@pytest.mark.parametrize("text", ["Le code est 16:10.", "Le score est 21:15.", "Réglée pour 7:30 demain matin."])
 def test_a_word_that_comes_before_a_ratio_or_a_quantity_is_no_time_word(text):
     """Design section 4.2: "A word that also comes before a ratio or a quantity ... is no time word". `est` comes
     before a ratio or a score, and `pour` before a quantity, so the colon form after them stays as written."""

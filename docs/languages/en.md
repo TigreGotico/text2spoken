@@ -138,6 +138,22 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 | `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. |
 | `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
 
+### Ratios, durations, streets and winds
+
+A form with two readings reads only when a word near it shows which one it is.
+
+| Written | Spoken (`en-US`) | Note |
+| --- | --- | --- |
+| `A 16:9 monitor.` | A sixteen by nine monitor. | A shape of `screen_shapes` near a word of `screen_words`. |
+| `The ratio is 2:1.` | The ratio is two to one. | Two numbers near a word of `ratio_nouns`. |
+| `She finished in 1:23:45.` | She finished in one hour twenty-three minutes forty-five seconds. | "in" shows a duration. |
+| `The time was 1:23:45.` | stays as written | A clock time or a duration. |
+| `I live on Main St.` | I live on Main Street. | A type of street after a name. |
+| `Port St. Lucie` | Port Saint Lucie | `St.` before a capitalised name. |
+| `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
+| `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". |
+| `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
+
 ## Fractions
 
 A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit of `fraction_units`, the units that recipes and distances write so, reads after a fraction: `1/2 lbs` and `2 1/2 tbsp`. Any other unit after a fraction keeps the fraction as written, and so does a whole part with a leading zero, and a currency sign before a mixed number with a vulgar fraction character.
@@ -248,6 +264,14 @@ A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Com
 The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
 
 A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+
+### Ratios and clock durations
+
+`Ratio` reads the shape of a screen with "by" (Wikipedia, "Aspect ratio (image)": 4:3 is "generally named Four-by-Three") and any other ratio with "to" (Wikipedia, "Ratio": "the ratio of A to B"). `ColonDuration` reads `1:23:45` as hours, minutes and seconds after a word of `span_words`, near a word of `duration_words` or `record_words`, and in `his time was 1:23:45`. A clock time with seconds says the day period before them: `At 14:05:30` is "At two oh five PM and thirty seconds".
+
+### Streets, saints and winds
+
+`Street` reads the types of street of `street_types`, a part of Appendix C1 of USPS Publication 28, after the name of a street, and `St.` as "Saint" before a capitalised name (Wiktionary, "St."). A type that is another word too, such as `Dr.` or `Ct`, needs a word of `street_leads` or a house number before the name. `WindPoint` reads the sixteen points of the compass (Wikipedia, "Points of the compass") beside a word of `wind_words` or after a word of `heading_words`.
 
 ### Currencies
 
