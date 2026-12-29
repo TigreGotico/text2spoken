@@ -551,8 +551,9 @@ def test_a_lao_number_holds_no_thai_letter(tag):
 
 @pytest.mark.parametrize("tag", ["is", "is-IS"])
 def test_no_icelandic_number_reads_the_word_for_sea(tag):
-    """sjó is a form of sjór, "sea" (Íslensk nútímamálsorðabók)."""
-    for number in range(1001):
+    """sjó is a form of sjór, "sea" (Íslensk nútímamálsorðabók). No path gives the RBNF word sjóhundrað either: numtag
+    writes up to 10^18 - 1, and RBNF reads no number of 19 digits."""
+    for number in (*range(1001), 1700, 2700, 17_700, 700_000, 7 * 10**17, 10**15 + 700, 10**18 - 1):
         spoken = normalize(str(number), tag)
         assert not any(char.isdigit() for char in spoken) and "sjó" not in spoken, (number, spoken)
 
