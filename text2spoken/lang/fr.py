@@ -2094,13 +2094,17 @@ _DAY_LEAD = re.compile("([A-Za-zàèé]+)[.]?" + _SPACE + "$")
 _DAY_MONTH = re.compile("([0-3]?[0-9])/(0[1-9]|1[0-2])")
 _OF_A_WHOLE = re.compile(_SPACE + "d(?:(?:e|es|u)" + _SPACE + "|['\u2019])")
 _AN_HOUR = "[0-2]?[0-9](?:" + _SPACE + "?(?:heures|heure|h)(?:" + _SPACE + "?[0-5][0-9])?|:[0-5][0-9])"
-_FROM_HOUR_TO_HOUR = re.compile(_SPACE + "de" + _SPACE + "(?:" + _AN_HOUR + "|[0-2]?[0-9]|midi|minuit)" + _SPACE + "\u00e0"
-                                + _SPACE + "(?:" + _AN_HOUR + "|midi|minuit)")
+_HOUR_NUMERAL = ("(?:une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix(?:-(?:sept|huit|neuf))?|onze|douze|treize|quatorze|quinze"
+                 "|seize|vingt(?:[- ]et[- ]une|-(?:une|deux|trois))?)")
+_AN_HOUR_IN_WORDS = _HOUR_NUMERAL + _SPACE + "heures?|midi|minuit"
+_FROM_HOUR_TO_HOUR = re.compile(_SPACE + "(?:de" + _SPACE + "(?:" + _AN_HOUR + "|[0-2]?[0-9]|" + _AN_HOUR_IN_WORDS + "|" + _HOUR_NUMERAL
+                                + ")|d['\u2019]une" + _SPACE + "heure)" + _SPACE + "\u00e0" + _SPACE + "(?:" + _AN_HOUR + "|"
+                                + _AN_HOUR_IN_WORDS + ")")
 
 
 def _is_part_of_a_whole(text: str, end: int) -> bool:
     """Whether the words after the fraction text[:end] name its whole: `de la somme`, `d'un litre` and `de 120`, but not
-    the hours of `de 9h à 10h`. One hour alone, as in `le 1/12 de 9h`, can be the whole."""
+    the hours of `de 9h à 10h` or `de 9h à une heure`. One hour alone, as in `le 1/12 de 9h`, can be the whole."""
     hours = _FROM_HOUR_TO_HOUR.match(text, end)
     return _OF_A_WHOLE.match(text, end) is not None and (hours is None or text[hours.end():hours.end() + 1].isalpha())
 
