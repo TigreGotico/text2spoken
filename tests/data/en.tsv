@@ -695,7 +695,7 @@ en-704	en-US	none	They paid $1980s.	They paid $1980s.	design.md#design-4-2: a de
 en-705	en-GB	none	They paid $1980s.	They paid $1980s.	design.md#design-4-2: a decade right after a currency sign is no amount and no decade, so it stays as written	unchecked
 en-706	en-US	year	Hits of the 1960s-1980s.	Hits of the nineteen sixties to nineteen eighties.	Wiktionary, "eighties" (fetched 2026-11-28): "The decade of the 1880s, 1980s, etc."; a dash alone between two decades reads the range word as between two years in en-096	unchecked
 en-707	en-GB	year	Hits of the 1960s-1980s.	Hits of the nineteen sixties to nineteen eighties.	Wiktionary, "eighties" (fetched 2026-11-28): "The decade of the 1880s, 1980s, etc."; a dash alone between two decades reads the range word as between two years in en-096	unchecked
-en-708	en-US	none	Life in the 2000s.	Life in the 2000s.	design.md#design-4-2: no source read gives a reading of the decade of a thousand, so it stays as written	unchecked
+en-708	en-US	year	Life in the 2000s.	Life in the two thousands.	Wiktionary, "2000s" (fetched 2026-12-29): Pronunciation, "two thousands"	unchecked
 en-709	en-GB	none	Life in the 1000s.	Life in the 1000s.	design.md#design-4-2: no source read gives a reading of the decade of a thousand, so it stays as written	unchecked
 en-710	en-US	fraction	Rates rose 2½%.	Rates rose two and a half percent.	Unicode 17.0.0 UnicodeData.txt (fetched 2026-11-28): "00BD;VULGAR FRACTION ONE HALF;No;0;ON;<fraction> 0031 2044 0032;;;1/2"; reads as 2 1/2 reads in en-647, and % as in en-059	unchecked
 en-711	en-GB	fraction	Rates rose 2½%.	Rates rose two and a half per cent.	Unicode 17.0.0 UnicodeData.txt (fetched 2026-11-28): "00BD;VULGAR FRACTION ONE HALF;No;0;ON;<fraction> 0031 2044 0032;;;1/2"; reads as 2 1/2 reads in en-647, and % as in en-195	unchecked
@@ -835,3 +835,8 @@ en-844	en-US	measure	The angle is 6′2″ wide.	The angle is 6′2″ wide.	tex
 en-845	en-US	fraction	Add 01 1/2 lbs.	Add 01 1/2 lbs.	text2spoken contract: a form that cannot be read for sure stays as written; a leading zero, as in the shared mixed number	unchecked
 en-846	en-US	time	The ratio is 09:20.	The ratio is 09:20.	text2spoken contract: a form that cannot be read for sure stays as written; a ratio, not a time	unchecked
 en-847	en-US	time	The score was 03:02.	The score was 03:02.	text2spoken contract: a form that cannot be read for sure stays as written; a score, not a time	unchecked
+en-848	en-US	year	Music from the 60s.	Music from the sixties.	Wiktionary, "sixties" (fetched 2026-12-29): "The decade of the 1860s, 1960s, etc.", synonym "60s"	unchecked
+en-849	en-US	year	She retired in her 60s.	She retired in her sixties.	Wiktionary, "sixties" (fetched 2026-12-29): "The decade of one's life from age 60 through age 69."	unchecked
+en-850	en-US	year	Highs in the mid 60s.	Highs in the mid sixties.	Wiktionary, "sixties" (fetched 2026-12-29): "Highs in the mid sixties."	unchecked
+en-851	en-US	year	Hits of the 80s and 90s.	Hits of the eighties and nineties.	Wiktionary, "sixties" (fetched 2026-12-29): "The decade of the 1860s, 1960s, etc."; the second decade follows the first	unchecked
+en-852	en-US	none	Set the 60s timer.	Set the 60s timer.	text2spoken contract: a form that cannot be read for sure stays as written; sixty seconds, not a decade	unchecked

@@ -225,7 +225,7 @@ DATA = freeze({
                             "(?:,? ([0-9][0-9][0-9][0-9]))?",
         "days_day_first": f"([0-9][0-9]?){_ORDINAL_MARK}?([-–])([0-9][0-9]?){_ORDINAL_MARK}? {_MONTH}"
                           "(?:,? ([0-9][0-9][0-9][0-9]))?",
-        "decade": "(?:(1[0-9]|20)([0-9]0)|['’]([1-9]0))s",
+        "decade": "(?:(1[0-9]|20)([0-9]0)|['’]([1-9]0)|([2-9]0))s",
     },
 })
 
@@ -607,10 +607,22 @@ def ordinal_suffix_fits(text: str, number: Number, mark: str, request: Request) 
     return ordinal_suffix(int(number.integer[-2:])) == mark
 
 
+_DECADE_LEADS = frozenset({"the", "my", "your", "his", "her", "our", "their", "early", "mid", "late", "low", "high"})
+"""The words right before a decade of two digits: `the 80s`, `in her 60s`, `the late 90s`, `highs in the mid 70s`."""
+_DECADE_LINKS = frozenset({" and ", " or ", " to ", ", ", ", and ", ", or "})
+"""What stands between two such decades: `the 50s and 60s`."""
+_SECONDS_NOUNS = frozenset({"timer", "timers", "mark", "limit", "delay", "timeout", "countdown", "interval", "window",
+                            "clip", "video", "ad", "break", "pause", "exposure", "cooldown", "rule"})
+"""The words after a number of seconds, as in `the 30s timer`."""
+_WORD_BEFORE = re.compile("([A-Za-z]+)[- ]$")
+_WORD_AFTER = re.compile("[- ]([a-z]+)")
+
+
 @dataclass(frozen=True)
 class Decade:
-    """`1980s`, `1900s`, `'80s`: a decade, a year from 1000 to 2099 that ends in 0, or an apostrophe and its last two
-    digits, with a plural `s`."""
+    """`1980s`, `1900s`, `2000s`, `'80s`: a decade, a year from 1000 to 2099 that ends in 0, or an apostrophe and its
+    last two digits, with a plural `s`. Two digits alone, as in `the 80s` and `in her 60s`, need a word of
+    `_DECADE_LEADS` before them, or another decade and "and", because `60s` is also sixty seconds."""
     name: str = "decade"
     form: Form = Form.YEAR
 
@@ -618,19 +630,34 @@ class Decade:
         return join_ranges(self._decades(text, request), text, request)
 
     def _decades(self, text: str, request: Request) -> Iterator[Span]:
-        """A decade right after a currency sign, as in `$1980s`, and a decade of a thousand, as in `2000s`, which
-        no source reads, stay as written."""
+        """A decade right after a currency sign, as in `$1980s`, and `1000s`, which is a count as often as a time, stay
+        as written."""
+        previous = None
         for match in re.finditer(request.data["patterns"]["decade"], fold_digits(text)):
             start, end = match.span()
+            if match.group(4) and not self._is_decade(text, start, end, previous):
+                continue
             if is_bounded(text, start, end) and one_digit_set(text[start:end]):
-                digits = match.group(3) or match.group(1) + match.group(2)
+                previous = end
+                digits = match.group(4) or match.group(3) or match.group(1) + match.group(2)
                 if start and unicodedata.category(text[start - 1]) == "Sc":
                     start -= 1
                     keep = True
                 else:
-                    keep = digits.endswith("000")
+                    keep = digits == "1000"
                 yield Span(start, end, Form.YEAR, FrozenMap({"digits": digits, "suffix": "s"}),
                            recognizer=self.name, keep=keep)
+
+    @staticmethod
+    def _is_decade(text: str, start: int, end: int, previous: int | None) -> bool:
+        """Whether the two digits and `s` of text[start:end] are a decade and no seconds. *previous* is the end of the
+        decade before them."""
+        after = _WORD_AFTER.match(text, end)
+        if after is not None and after.group(1) in _SECONDS_NOUNS:
+            return False
+        before = _WORD_BEFORE.search(text, max(start - 8, 0), start)
+        return (before is not None and before.group(1).lower() in _DECADE_LEADS
+                or previous is not None and text[previous:start] in _DECADE_LINKS)
 
 
 @dataclass(frozen=True)
