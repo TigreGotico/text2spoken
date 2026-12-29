@@ -108,6 +108,8 @@ FR_ENTRIES = {
     "no_elision": "ouistiti", "no_de_participles": "versés", "inverted_pronouns": "ils", "eliding_h": "haïti",
     "imperative_pronouns": "moi", "elided_pronouns": "m",
     "mixed_word": DELETE, "mixed_half": "other",
+    "month_abbreviations": "déc", "weekdays": "mar", "weekday_words": "du", "time_leads": "il est",
+    "duration_words": "en", "date_leads": "le", "score_words": "gagné", "everyday_units": "kg",
 }
 PT_ENTRIES = {
     "spaced_unit_symbols": "s", "plural_verb_openers": "já",

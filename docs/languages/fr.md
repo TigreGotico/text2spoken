@@ -50,16 +50,16 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Il gagne 1 000 000 €.` | `fr-FR` | Il gagne un million d'euros. |
 | `Il gagne 1 million €.` | `fr-FR` | Il gagne un million d'euros. |
 | `Cela coûte 5 €/mois.` | `fr-FR` | Cela coûte cinq euros par mois. |
-| `Il fait 6 °C.` | `fr-FR` | Il fait six degrés Celsius. |
+| `Il fait 6 °C.` | `fr-FR` | Il fait six degrés. |
 | `Le réseau fournit 220 V.` | `fr-FR` | Le réseau fournit deux cent vingt volts. |
-| `Il pèse 3,5 kg.` | `fr-FR` | Il pèse trois virgule cinq kilogrammes. |
-| `Il pèse 3,14159 kg.` | `fr-FR` | Il pèse trois virgule un quatre un cinq neuf kilogrammes. |
+| `Il pèse 3,5 kg.` | `fr-FR` | Il pèse trois virgule cinq kilos. |
+| `Il pèse 3,14159 kg.` | `fr-FR` | Il pèse trois virgule un quatre un cinq neuf kilos. |
 | `Le prix monte de 50 %.` | `fr-FR` | Le prix monte de cinquante pour cent. |
 | `Le taux est de 5 ‰.` | `fr-FR` | Le taux est de cinq pour mille. |
 | `Il prend 1/2 heure.` | `fr-FR` | Il prend une demi heure. |
 | `Il y a 12 1/2.` | `fr-FR` | Il y a douze et demi. |
 | `Il mange 3/4 du gâteau.` | `fr-FR` | Il mange trois quarts du gâteau. |
-| `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilogrammes. |
+| `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilos. |
 | `Appelez le 06 12 34 56 78.` | `fr-FR` | Appelez le zéro six douze trente-quatre cinquante-six soixante-dix-huit. |
 | `Composez 112 ici.` | `fr-FR` | Composez cent douze ici. |
 | `M. Dupont et Mme Martin arrivent.` | `fr-FR` | Monsieur Dupont et Madame Martin arrivent. |
@@ -67,7 +67,29 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Lisez le n° 5.` | `fr-FR` | Lisez le numéro cinq. |
 | `César meurt en 44 av. J.-C. à Rome.` | `fr-FR` | César meurt en quarante-quatre avant Jésus-Christ à Rome. |
 | `Voir Me Dupond, bd Haussmann.` | `fr-FR` | Voir Maître Dupond, boulevard Haussmann. |
-| `Il pèse env. 3 kg (cf. p. 2).` | `fr-FR` | Il pèse environ trois kilogrammes (confer page deux). |
+| `Il pèse env. 3 kg (cf. p. 2).` | `fr-FR` | Il pèse environ trois kilos (confer page deux). |
+
+### Everyday forms
+
+Messages, timetables and recipes write short forms. French reads each one as a speaker says it.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | After an hour, French does not say *minutes*. |
+| `Le trajet dure 1 h 20 min.` | `fr-FR` | Le trajet dure une heure vingt. | A duration reads so too. |
+| `Minuterie de 9 min 20 s.` | `fr-FR` | Minuterie de neuf minutes vingt secondes. | With no hour, the minutes keep their name. |
+| `Il est 9:20 à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | `il est` names a clock time. |
+| `Ouvert de 9:20 à 10:45.` | `fr-FR` | Ouvert de neuf heures vingt à dix heures quarante-cinq. | |
+| `Fermé à partir de 1 h.` | `fr-FR` | Fermé à partir d'une heure. | *De* elides before *un* and *une*. |
+| `Elle mesure 1m70.` | `fr-FR` | Elle mesure un mètre soixante-dix. | |
+| `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
+| `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
+| `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
+| `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
+| `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
+| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. |
+| `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. | |
+| `Appelez le 3639.` | `fr-FR` | Appelez le trente-six trente-neuf. | A short number of `short_codes`. |
 
 ### Decimals
 
@@ -176,6 +198,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 | `default_gender` | `feminine`, `masculine` | `masculine` | `masculine` | `masculine` |
 | `phone_regions` | `AE`, `BE`, `BR`, `CA`, `CH`, `EG`, `ES`, `FR`, `GB`, `PT`, `SA`, `US` | `FR` | `CA` | `CH` |
 | `register` | `colloquial`, `formal` | `formal` | `formal` | `formal` |
+| `unit_names` | `everyday`, `full` | `everyday` | `everyday` | `everyday` |
 
 `clock="12h"` adds *du matin*, *de l'après-midi* or *du soir*. `minute_style="phrase"` and `register="colloquial"` say *et quart*, *et demie* and *moins le quart*.
 
@@ -186,6 +209,19 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 | Written | Spoken (`fr-CA`, `register="colloquial"`) |
 | --- | --- |
 | `Cela coûte 3,50 $.` | Cela coûte trois piastres cinquante. |
+
+### Everyday unit names
+
+`unit_names="everyday"`, the default, says three units and a length as people say them. `unit_names="full"` says the full CLDR name, for a technical text.
+
+| Written | Spoken (`fr-FR`) | Spoken (`fr-FR`, `unit_names="full"`) |
+| --- | --- | --- |
+| `Il pèse 70 kg.` | Il pèse soixante-dix kilos. | Il pèse soixante-dix kilogrammes. |
+| `Il roule à 80 km/h.` | Il roule à quatre-vingts kilomètres à l'heure. | Il roule à quatre-vingts kilomètres par heure. |
+| `Il fait 21 °C.` | Il fait vingt et un degrés. | Il fait vingt et un degrés Celsius. |
+| `Il mesure 1,80 m.` | Il mesure un mètre quatre-vingts. | Il mesure un virgule quatre-vingts mètre. |
+
+A degree Fahrenheit keeps its scale, because a French listener takes a bare degree as Celsius.
 
 ## Sources
 
@@ -199,8 +235,11 @@ French leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Il est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`. `est` and `pour` are no time words, because they also come before a ratio or a quantity. |
+| `Le rapport est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`, a phrase of `time_leads`, such as `il est`, a zero before the hour or a second time. `est` alone and `pour` are none, because they also come before a ratio or a quantity. |
 | `Réglée pour 7:30.` | `fr-FR` | stays as written | The same rule. |
+| `Il a couru en 05:12.` | `fr-FR` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `Il mesure 1,8 m.` | `fr-FR` | Il mesure un virgule huit mètre. | Only metres with two decimals read as metres and centimetres. |
+| `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage. |
 | `Il varie entre 10 %-20 %.` | `fr-FR` | Il varie entre dix pour cent à vingt pour cent. | A range after `entre` reads with *à*, where French says *entre … et …*. |
 | `Il a 2 ans 1/2.` | `fr-FR` | Il a deux ans un demi. | A half after a whole number and its noun reads apart, where French says *deux ans et demi*. |
 | `Il attend 1/4 heure.` | `fr-FR` | Il attend un quart heure. | A fraction other than a half before a noun reads with no *de*. |
@@ -277,7 +316,27 @@ Ordinals: Académie française, Questions de langue, "Deuxième, second": "seul 
 
 ### Times
 
-Times: the same "Nombres" entry ("deux heures et demie", "midi et quart"), and the SI Brochure, Table 8, for the symbol `h` of the hour.
+Times: the same "Nombres" entry ("deux heures et demie", "midi et quart"), and the SI Brochure, Table 8, for the symbol `h` of the hour. The Office québécois de la langue française, Banque de dépannage linguistique, "Écriture des heures", writes "8 heures 20" and "1 heure 40", with no "minutes" after the hour, and gives the colon form of displays and timetables, `15:30`. A course writes "Il est neuf heures vingt." (Languages Online, Victoria). With seconds, as in "4 h 2 min 16 s", each part keeps its unit.
+
+### Everyday names of units
+
+"Kilo" is "Kilogramme", also "en parlant du poids" of a person (Wiktionnaire, "kilo"). Grevisse, Le Français correct, § 1107, keeps "par" in "kilomètre par heure" for "un usage technique" and gives "à" for "un usage courant" (quoted by Wikipédia, "Kilomètre par heure"). A temperature reads in degrees: "il faisait trente-cinq degrés à l'ombre" (Wiktionnaire, "à l'ombre"). A height reads in metres and centimetres with no unit after them: "Cette athlète mesure près d'un mètre soixante-dix" (Office québécois de la langue française, Banque de dépannage linguistique, "Élision avec un").
+
+### Elision of "de" before "un"
+
+The same page: "On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral", with "à partir d'une heure", and no elision before a figure, so "de 1 à 10" is "de un à dix".
+
+### Scores
+
+A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia).
+
+### Abbreviated days and months
+
+CLDR 49 `fr` and `fr_CA`: "janv.", "févr.", "avr.", "juil.", "juill.", "sept.", "oct.", "nov.", "déc.", and "lun." to "dim.". "Sept" with no full stop is the number seven, so September needs its full stop.
+
+### Units of recipes
+
+"c. à s." is "cuillère à soupe" and "c. à c." "cuillère à café" (Wiktionnaire).
 
 ### Number marks and gaps
 

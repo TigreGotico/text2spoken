@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from functools import lru_cache
@@ -41,6 +41,7 @@ from text2spoken.core.recognizers import (
     _affixes,
     _scale,
     amount_words,
+    join_ranges,
     number_gaps,
     numbers_in,
     signed,
@@ -51,7 +52,7 @@ from text2spoken.core.recognizers import (
     speak_lexicon,
     speak_mixed_half,
 )
-from text2spoken.core.spans import Features, Span, SpanContext
+from text2spoken.core.spans import Features, Span, SpanContext, clause_breaks, clause_window, context_words
 from text2spoken.core.spellers import NumtagSpeller, spell_digits
 from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import (
@@ -86,7 +87,20 @@ MONTHS = [
     "novembre",
     "décembre",
 ]
-_MONTH = "(" + "|".join(f"[{m[0].upper()}{m[0]}]{m[1:]}" for m in MONTHS) + ")"
+MONTH_ABBREVIATIONS = {"janv": 1, "févr": 2, "fév": 2, "avr": 4, "juil": 7, "juill": 7, "sept.": 9, "oct": 10, "nov": 11,
+                       "déc": 12}
+"""The abbreviated months of CLDR 49 fr and fr-CA, whose full stop may be missing, and the shorter "fév.".
+"Sept" with no full stop is the number seven, so September keeps its full stop. The table of the language data adds
+"août" written "aout", the spelling of the 1990 rectifications."""
+
+
+def _either_case(word: str) -> str:
+    """A pattern for the word with a capital or a small first letter."""
+    return f"[{word[0].upper()}{word[0]}]{re.escape(word[1:])}"
+
+
+_MONTH = ("(" + "|".join(map(_either_case, [*MONTHS, "aout"])) + "|(?:"
+          + "|".join(_either_case(m) for m in sorted(MONTH_ABBREVIATIONS, key=len, reverse=True)) + ")[.]?)")
 _YEAR = "([0-9][0-9][0-9][0-9])"
 _DAY = "([0-9][0-9]?)(er|\u1d49\u02b3)?"
 
@@ -251,9 +265,18 @@ UNITS = {
     "m": _unit("mètre"),
     "cm": _unit("centimètre"),
     "mm": _unit("millimètre"),
+    "m2": _unit("mètre carré", other="mètres carrés", many="de mètres carrés"),
+    "km2": _unit("kilomètre carré", other="kilomètres carrés", many="de kilomètres carrés"),
+    "cm2": _unit("centimètre carré", other="centimètres carrés", many="de centimètres carrés"),
+    "m3": _unit("mètre cube", other="mètres cubes", many="de mètres cubes"),
+    "cm3": _unit("centimètre cube", other="centimètres cubes", many="de centimètres cubes"),
     "km/h": _unit("kilomètre par heure", other="kilomètres par heure", many="de kilomètres par heure"),
     "mg/ml": _unit("milligramme par millilitre", other="milligrammes par millilitre",
                    many="de milligrammes par millilitre"),
+    "km/s": _unit("kilomètre par seconde", other="kilomètres par seconde", many="de kilomètres par seconde"),
+    "lb": _unit("livre", "feminine"),
+    "pi": _unit("pied"),
+    "po": _unit("pouce"),
     "m/s": _unit("mètre par seconde", other="mètres par seconde", many="de mètres par seconde"),
     "tr/min": _unit("tour par minute", other="tours par minute", many="de tours par minute"),
     "l": _unit("litre"),
@@ -270,7 +293,14 @@ UNITS = {
     "ha": _unit("hectare"),
     "h": _unit("heure", "feminine"),
     "min": _unit("minute", "feminine"),
+    "mn": _unit("minute", "feminine"),
     "s": _unit("seconde", "feminine"),
+    "sec": _unit("seconde", "feminine"),
+    "cts": _unit("centime"),
+    **{symbol: _unit("cuillère à soupe", "feminine", "cuillères à soupe") for symbol in ("c. à soupe", "c. à s.")},
+    **{symbol: _unit("cuillère à café", "feminine", "cuillères à café") for symbol in ("c. à café", "c. à c.")},
+    "c. à thé": _unit("cuillère à thé", "feminine", "cuillères à thé"),
+    "c. à table": _unit("cuillère à table", "feminine", "cuillères à table"),
     "°C": _unit("degré Celsius", other="degrés Celsius", many="de degrés Celsius"),
     "°F": _unit("degré Fahrenheit", other="degrés Fahrenheit", many="de degrés Fahrenheit"),
     "°": _unit("degré"),
@@ -296,6 +326,8 @@ UNITS = {
     "Tio": _unit("tébioctet"),
     "kbit/s": _unit("kilobit par seconde", other="kilobits par seconde", many="de kilobits par seconde"),
     "Mbit/s": _unit("mégabit par seconde", other="mégabits par seconde", many="de mégabits par seconde"),
+    "Mb/s": _unit("mégabit par seconde", other="mégabits par seconde", many="de mégabits par seconde"),
+    "Gb/s": _unit("gigabit par seconde", other="gigabits par seconde", many="de gigabits par seconde"),
     "Gbit/s": _unit("gigabit par seconde", other="gigabits par seconde", many="de gigabits par seconde"),
     "t": _unit("tonne", "feminine"),
     "µm": _unit("micromètre"),
@@ -311,6 +343,17 @@ UNITS = {
     "kV": _unit("kilovolt"),
     "mV": _unit("millivolt"),
 }
+
+EVERYDAY_UNITS = {
+    "kg": _unit("kilo"),
+    "km/h": _unit("kilomètre à l'heure", other="kilomètres à l'heure", many="de kilomètres à l'heure"),
+    "°C": _unit("degré"),
+}
+"""The names of three units in everyday speech, which `unit_names="everyday"` says, the default. `UNITS` holds the names
+in full, which `unit_names="full"` says. "Kilo" is "Kilogramme" (Wiktionnaire, "kilo"). For "kilomètre", Grevisse, Le Français
+correct, § 1107, keeps "par heure" for "un usage technique" and gives "à l'heure" for "un usage courant". A temperature
+is said in "degrés" with no scale: "il faisait trente-cinq degrés à l'ombre" (Wiktionnaire, "à l'ombre"). A degree
+Fahrenheit keeps its scale, because a French listener takes a bare degree as Celsius."""
 
 
 def _currency(
@@ -422,6 +465,7 @@ DATA = freeze(
             "decimal_mark": ",",
             "scale": "long",
             "register": "formal",
+            "unit_names": "everyday",
         },
         "sign_words": {"-": "moins", "+": "plus"},
         "decimal_word": "virgule",
@@ -459,10 +503,22 @@ DATA = freeze(
         "dimension_marks": ["x", "×"],
         "dimension_word": "par",
         "time_words": ["à", "vers", "dès", "avant", "après", "jusqu'à", "depuis"],
+        "time_leads": ["il est", "il était", "il sera", "il est déjà", "il est maintenant", "il est presque",
+                       "il est environ", "il est exactement"],
+        "duration_words": ["durée", "dure", "duré", "temps", "chrono", "tour", "pendant", "en", "piste"],
+        "weekday_words": ["le", "du", "au", "chaque", "dès", "jusqu'au"],
+        "date_leads": ["le", "du", "au", "dès", "avant", "après", "depuis", "jusqu'au"],
+        "score_words": ["score", "scores", "match", "gagne", "gagné", "gagnent", "gagner", "remporte", "remporté",
+                        "remportent", "bat", "battu", "battent", "battus", "perd", "perdu", "perdent", "impose",
+                        "imposé", "imposés", "imposée", "imposées", "battue", "battues", "finale", "résultat", "imposent", "mène", "mènent", "menait", "victoire", "défaite", "nul",
+                        "égalité", "mi-temps", "vainqueur", "vainqueurs"],
         "day_periods": {"am": ["am", "a.m.", "AM", "A.M."], "pm": ["pm", "p.m.", "PM", "P.M."]},
         "day_part_words": {"morning": "du matin", "afternoon": "de l'après-midi", "evening": "du soir"},
         "minute_phrases": {"15": "et quart", "30": "et demie", "45": "moins le quart"},
         "months": MONTHS,
+        "month_abbreviations": {**MONTH_ABBREVIATIONS, "aout": 8},
+        "weekdays": {"lun": "lundi", "mar": "mardi", "mer": "mercredi", "jeu": "jeudi", "ven": "vendredi",
+                     "sam": "samedi", "dim": "dimanche"},
         "scales": {
             "k": "mille",
             "K": "mille",
@@ -480,6 +536,7 @@ DATA = freeze(
         "currencies": {"EUR": EURO, "USD": DOLLAR, "GBP": POUND, "CHF": FRANC, "CAD": CANADIAN},
         "percent": {"signs": ["%", "‰", "%o"], "position": "after", "word": "pour cent", "permille_word": "pour mille"},
         "units": UNITS,
+        "everyday_units": EVERYDAY_UNITS,
         "spaced_unit_symbols": ["s"],
         "symbols": {"%": "percent", "‰": "percent", "$": "money", "£": "money", "€": "money"},
         "operators": {"+": "plus", "−": "moins", "×": "fois", "÷": "divisé par", "=": "égale"},
@@ -601,7 +658,8 @@ DATA = freeze(
             "sms",
             "whatsapp",
         ],
-        "short_codes": ["15", "17", "18", "112", "114", "115", "119", "191", "196", "3615", "3919", "3939"],
+        "short_codes": ["15", "17", "18", "112", "114", "115", "119", "191", "196", "3018", "3020", "3114", "3230", "3615",
+                        "3635", "3639", "3646", "3919", "3939", "3949"],
         "list_links": ["et", "ou"],
         "phone_shapes": [],
         "phone_unit_shapes": [],
@@ -703,6 +761,8 @@ DATA = freeze(
             "Mmes": "Mesdames",
             "Mlle": "Mademoiselle",
             "Mlles": "Mesdemoiselles",
+            "Mme.": "Madame",
+            "Mlle.": "Mademoiselle",
             "Dr": "Docteur",
             "Dr.": "Docteur",
             "Pr": "Professeur",
@@ -745,7 +805,11 @@ DATA = freeze(
             "art.": "article",
             "Art.": "Article",
             "chap.": "chapitre",
+            "Chap.": "Chapitre",
             "vol.": "volume",
+            "Vol.": "Volume",
+            "fig.": "figure",
+            "Fig.": "Figure",
         },
         "ordinal_marks": ORDINAL_MARKS,
         "ordinal_spellings": tuple(mark for marks in ORDINAL_MARKS.values() for mark in marks),
@@ -1096,6 +1160,14 @@ def _counts(text: str, end: int, data: FrozenMap) -> bool:
     return lower in data["preposed_adjectives"] or _noun_gender(word, data) is not None
 
 
+def _before_noun(text: str, end: int, data: FrozenMap) -> bool:
+    """Whether a word that is no function word follows the number, as "an" in "de 1 an", so that the number is a
+    determiner and names no figure, as in "de 1 à 10"."""
+    lower = _word_after(text, end).lower()
+    return bool(lower) and lower not in _stops(tuple(data["function_words"]), tuple(data["no_de_words"]),
+                                               tuple(data["no_noun_words"]))
+
+
 def _era(text: str, end: int, data: FrozenMap) -> bool:
     """Whether an era abbreviation of `era_abbreviations` follows the number, which is then a year: the Wiktionnaire
     gives "av. J.-C." and "apr. J.-C." as "Utilisé pour nommer les années, les siècles et les millénaires", and a
@@ -1217,9 +1289,22 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     through `speak_mixed_half`."""
     if span.fields["whole"]:
         return speak_mixed_half(span, context)
+    symbol = context.request.memo.get(_FRACTION_UNITS, {}).get(span.start)
+    if symbol is not None:
+        return _fraction_of_unit(span.fields, symbol, context.request)
     fields, features = span.fields, Features(gender=_gender(context))
     words = SPELLER.fraction(fields["numerator"], fields["denominator"], features, context.request)
     return signed(words, fields["sign"], context.request)
+
+
+def _fraction_of_unit(fields: FrozenMap, symbol: str, request: Request) -> str:
+    """ "1/2 l" is "un demi litre", "1/2 h" "une demi heure", "1/4 h" "un quart d'heure" and "3/4 kg" "trois quarts de
+    kilo": a half stands before its noun, and any other fraction takes "de"."""
+    unit = _unit_record(symbol, request)
+    features = Features(gender=GrammaticalGender(unit["gender"]))
+    words = SPELLER.fraction(fields["numerator"], fields["denominator"], features, request)
+    link = "" if fields["denominator"] == "2" else "d'" if unit["many"].startswith("d'") else "de "
+    return f"{words} {link}{unit['one']}"
 
 
 def speak_range(span: Span, context: SpanContext) -> str:
@@ -1262,12 +1347,14 @@ def speak_ordinal(span: Span, context: SpanContext) -> str:
 
 def speak_date(span: Span, context: SpanContext) -> str:
     """ "10 novembre 2026" and "10/11/2026" read "dix novembre deux mille vingt-six", and the first of a month
-    reads "premier"."""
+    reads "premier". The day of `_DAY_ALONE` takes its month from the date after it, as `3` in `3-5 janvier`."""
     request, fields = context.request, span.fields
     month = request.data["months"][fields["month"] - 1]
     words = []
     if fields["day"] is not None:
         words.append("premier" if fields["day"] == 1 else _cardinal(str(fields["day"]), request))
+    if span.start in request.memo.get(_DAY_ALONE, ()):
+        return words[0]
     words.append(month)
     if fields["year"] is not None:
         words.append(SPELLER.year(str(fields["year"]), Features(), request))
@@ -1331,6 +1418,18 @@ def speak_time(span: Span, context: SpanContext) -> str:
     return words
 
 
+def _money_range(fields: FrozenMap, request: Request) -> str:
+    """ "10-20 €" is "dix à vingt euros": the currency after the second amount belongs to both. With a fraction in either
+    amount, as in "1,50-2 €", each amount reads whole: "un euro cinquante à deux euros"."""
+    low, high = fields["amount"]
+    word = request.data["range_word"]
+    whole = [_money(FrozenMap({**fields, "amount": amount}), request) for amount in (low, high)]
+    if low["fraction"] or high["fraction"]:
+        return f"{whole[0]} {word} {whole[1]}"
+    gender = MASCULINE if fields["scale"] else GrammaticalGender(_currency_record(fields, request)["gender"])
+    return f"{_amount(low, request, gender)} {word} {whole[1]}"
+
+
 def _scaled_money(fields: FrozenMap, amount: FrozenMap, currency: FrozenMap, request: Request) -> str:
     """ "2 M€" is "deux millions d'euros", "1,5 Md$" "un virgule cinq milliard de dollars", "5 k€" "cinq mille euros"
     and "1,5 k€" "mille cinq cents euros". "Mille" takes no "de" and no "un", and a million and a milliard take
@@ -1349,15 +1448,27 @@ def _scaled_money(fields: FrozenMap, amount: FrozenMap, currency: FrozenMap, req
     return f"{_amount(amount, request)} {noun}{plural} {currency['many']}"
 
 
+def _currency_record(fields: FrozenMap, request: Request) -> FrozenMap:
+    """The currency of the fields, by its `colloquial` entry, if it has one, in the colloquial register."""
+    currency = request.data["currencies"][fields["currency"]]
+    if request.params.register == "colloquial" and "colloquial" in currency:
+        return currency["colloquial"]
+    return currency
+
+
 def speak_money(span: Span, context: SpanContext) -> str:
+    """One amount as `_money` reads it, or two as `_money_range` does."""
+    if isinstance(span.fields["amount"], tuple):
+        return _money_range(span.fields, context.request)
+    return _money(span.fields, context.request)
+
+
+def _money(fields: FrozenMap, request: Request) -> str:
     """ "3,50 €" is "trois euros cinquante", "0,50 €" "cinquante centimes", "0,01 €" "un centime", "12,5 €"
     "douze euros cinquante" and "1 000 000 €" "un million d'euros". A currency with a `colloquial` entry says
     "piastres" in the colloquial register."""
-    request, fields = context.request, span.fields
     amount = FrozenMap({**fields["amount"], "sign": ""})
-    currency = request.data["currencies"][fields["currency"]]
-    if request.params.register == "colloquial" and "colloquial" in currency:
-        currency = currency["colloquial"]
+    currency = _currency_record(fields, request)
     integer, fraction = amount["integer"] or "0", amount["fraction"]
     if len(fraction) == 1:
         fraction += "0"
@@ -1383,11 +1494,38 @@ def speak_money(span: Span, context: SpanContext) -> str:
     return signed(words, fields["amount"]["sign"], request)
 
 
+def _unit_record(symbol: str, request: Request) -> FrozenMap:
+    """The names of a unit: those of `everyday_units`, if it holds the unit, unless `unit_names` is `full`."""
+    data = request.data
+    everyday = data["everyday_units"] if request.params.unit_names == "everyday" else {}
+    return everyday[symbol] if symbol in everyday else data["units"][symbol]
+
+
+def _metres(amount: FrozenMap, request: Request) -> str:
+    """ "1,80 m" and "1m80" are "un mètre quatre-vingts", "2,05 m" is "deux mètres cinq" and "0,50 m" "cinquante
+    centimètres", as a price in euros and cents reads."""
+    units, integer, cents = request.data["units"], amount["integer"].lstrip("0"), str(int(amount["fraction"]))
+    metres = f"{_cardinal(integer, request)} {_name(units['m'], request, integer)}" if integer else ""
+    if cents == "0":
+        words = metres or f"{_cardinal('0', request)} {units['m']['one']}"
+    elif metres:
+        words = f"{metres} {_cardinal(cents, request)}"
+    else:
+        words = f"{_cardinal(cents, request)} {_name(units['cm'], request, cents)}"
+    return signed(words, amount["sign"], request)
+
+
 def speak_measure(span: Span, context: SpanContext) -> str:
+    """ "70 kg" is "soixante-dix kilos", "80 km/h" "quatre-vingts kilomètres à l'heure" and "21 °C" "vingt et un degrés", by
+    `_unit_record`. Metres with two decimals read as `_metres` gives them, unless `unit_names` is `full`; the form
+    `1m80`, which `Metres` marks, always does."""
     request = context.request
     amounts = span.fields["amount"]
     amounts = amounts if isinstance(amounts, tuple) else (amounts,)
-    unit = request.data["units"][span.fields["unit"]]
+    if span.fields["unit"] == "m" and len(amounts) == 1 and len(amounts[0]["fraction"]) == 2 and (
+            request.params.unit_names == "everyday" or span.start in request.memo.get(_METRES, ())):
+        return _metres(amounts[0], request)
+    unit = _unit_record(span.fields["unit"], request)
     link = request.data["range_word" if span.fields["relation"] == "range" else "dimension_word"]
     joined = f" {link} ".join(_amount(a, request, GrammaticalGender(unit["gender"])) for a in amounts)
     return f"{joined} {_name(unit, request, written_amount(amounts[-1]))}"
@@ -1397,7 +1535,9 @@ def speak_percent(span: Span, context: SpanContext) -> str:
     """ "50 %" is "cinquante pour cent", and "5 ‰" or "5 %o" is "cinq pour mille" (`sign_position` is `permille`)."""
     request = context.request
     word = request.data["percent"]["permille_word" if span.fields["sign_position"] == "permille" else "word"]
-    return f"{_amount(span.fields['amount'], request)} {word}"
+    amounts = span.fields["amount"]
+    amounts = amounts if isinstance(amounts, tuple) else (amounts,)
+    return f" {request.data['range_word']} ".join(_amount(amount, request) for amount in amounts) + f" {word}"
 
 
 def _pair(pair: str, request: Request) -> str:
@@ -1493,7 +1633,8 @@ class FrenchCardinal(Cardinal):
             if _labelled(text, span.start, request.data, tuple(request.data["number_abbreviations"].values())):
                 yield span
                 continue
-            yield _count(span, text, request, _round_million(span.fields["digits"]))
+            one = span.fields["digits"] == "1" and not span.fields["sign"] and _before_noun(text, span.end, data)
+            yield _reach_de(_count(span, text, request, _round_million(span.fields["digits"])), text, one, request)
 
 
 @dataclass(frozen=True)
@@ -1642,7 +1783,10 @@ def speak_french_abbreviation(span: Span, context: SpanContext) -> str:
     key, data = span.fields["key"], context.request.data
     if key.startswith("/"):
         word = key[1:]
-        return f" par {data['rate_words'][word] if word in data['rate_words'] else data['units'][word]['one']}"
+        named = data["rate_words"].get(word) or _unit_record(word, context.request)["one"]
+        return f" par {named}"
+    if (day := data["weekdays"].get(key.lower())) is not None:
+        return day.capitalize() if key[0].isupper() else day
     return speak_abbreviation(span, context)
 
 
@@ -1663,14 +1807,24 @@ class FrenchTime(TimeClock):
     The `clock_marks` table gives the colon form, which needs a time word before it, as in `à 14:30`, as in the
     shared recognizer. The letter `h` is evidence enough: `21 h` is "vingt et une heures" as a time and as a
     duration. A time that cannot be one, such as `25 h 99`, `12 h 60` or `24 h 30`, stays as written with a
-    warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader, and so is an
-    hour and minutes that `min` or `s` follows, as in `1 h 30 min`. Minutes that a digit continues are no minutes,
+    warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader. The symbol `min` or
+    `mn` after the minutes of an hour, as in `9 h 20 min`, says nothing, because French says "neuf heures vingt" for the
+    time and for the duration alike (OQLF, "Écriture des heures": "8 heures 20", "1 heure 40"). Seconds after it, as in
+    `4 h 2 min 16 s`, make three measures. Minutes that a digit continues are no minutes,
     so `4h 305` reads the hour alone and then the number."""
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         yield from super()._times(text, tokens, request)
         pattern = re.compile(request.data["patterns"]["clock_hour"])
         folded = fold_digits(text)
+        for match in _HOUR_MINUTES.finditer(folded):
+            start, end = match.span()
+            hour, minute = int(match.group(1)), int(match.group(2))
+            if (_clock_edge(text, start, end) and is_bounded(text, start, end) and one_digit_set(text[start:end])
+                    and hour <= 24 and minute <= 59 and not _THEN_SECONDS.match(folded, end)):
+                yield Span(start, end, Form.TIME,
+                           FrozenMap({"hour": hour, "minute": minute, "second": None, "period": None}),
+                           recognizer=self.name)
         for match in pattern.finditer(folded):
             start = match.start()
             ends = [match.end()]
@@ -1683,7 +1837,7 @@ class FrenchTime(TimeClock):
             hour = int(match.group(1))
             minute = None if end < match.end() or match.group(2) is None else int(match.group(2))
             rest = text[end:].lstrip(GROUP_SPACES)
-            if next((w for w in ("min", "s") if rest.startswith(w) and is_bounded(rest, 0, len(w))), None):
+            if next((w for w in ("min", "mn", "s") if rest.startswith(w) and is_bounded(rest, 0, len(w))), None):
                 continue
             valid = hour <= 24 and (minute is None or (minute <= 59 and (hour < 24 or minute == 0)))
             if not valid and minute is None:
@@ -1691,6 +1845,277 @@ class FrenchTime(TimeClock):
             yield Span(start, end, Form.TIME,
                        FrozenMap({"hour": hour, "minute": minute or 0, "second": None, "period": None}),
                        recognizer=self.name, keep=not valid)
+
+
+_HOUR_MINUTES = re.compile("([0-9][0-9]?)" + _SPACE + "?[hH]" + _SPACE + "?([0-9][0-9]?)" + _SPACE + "?(?:min|mn)")
+_THEN_SECONDS = re.compile(_SPACE + "?[0-9][0-9]?" + _SPACE + "?s")
+_ZERO_HOUR = re.compile("0[0-9]:[0-5][0-9]")
+_TWO_CLOCKS = re.compile("([01]?[0-9]|2[0-3]):([0-5][0-9])( ?[-–] ?| à | et )([01]?[0-9]|2[0-3]):([0-5][0-9])")
+
+
+@dataclass(frozen=True)
+class BareClock:
+    """`09:20`, `9:20-10:45` and `de 9:20 à 10:45`: a colon time that its own shape gives away, a zero before the hour, or
+    two times, the earlier one first, that a range mark, "à" after "de", or "et" after "entre" joins. A ratio and a
+    verse, `16:9` and `3:16`, write neither, and two times that both start with `1:` can be two scales, as in
+    `de 1:20 à 1:50`, so they stay as written. Near a word of `duration_words`, as in `Il a fini en 05:12`, the two
+    numbers are minutes and seconds, so they stay as written too."""
+
+    name: str = "bare_clock"
+    form: Form = Form.TIME
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        stops = frozenset(request.data["duration_words"])
+
+        def free(start: int, end: int) -> bool:
+            near = clause_window(text, words, start, end, -1, limit=2, breaks=breaks)
+            return (is_bounded(text, start, end) and not any(word.lower() in stops for word in near)
+                    and not (start and text[start - 1] in ".,:/-–")
+                    and not re.match("[-–:.,/][0-9]", text[end:end + 2]))
+
+        for match in _TWO_CLOCKS.finditer(text):
+            first, second = (tuple(map(int, match.group(*pair))) for pair in ((1, 2), (4, 5)))
+            link = match.group(3).strip()
+            before = _word_before(text, match.start())[0].lower()
+            linked = before == {"à": "de", "et": "entre"}.get(link, before)
+            if first < second and not first[0] == second[0] == 1 and linked and free(*match.span()):
+                dash = link not in ("à", "et")
+                stop = match.start(4) if dash else match.end(2)
+                yield Span(match.start(), stop, Form.TIME, _clock(first),
+                           trail=f" {request.data['range_word']} " if dash else "", recognizer=self.name)
+                yield Span(match.start(4), match.end(), Form.TIME, _clock(second), recognizer=self.name)
+        for match in _ZERO_HOUR.finditer(text):
+            if free(*match.span()):
+                yield Span(*match.span(), Form.TIME, _clock(tuple(map(int, match.group().split(":")))),
+                           recognizer=self.name)
+
+
+def _clock(time: tuple[int, int]) -> FrozenMap:
+    """The fields of an hour and minutes."""
+    return FrozenMap({"hour": time[0], "minute": time[1], "second": None, "period": None})
+
+
+_METRES = "fr_metres"
+"""The key of `Request.memo` that holds the starts of the spans of `Metres`, which read as metres and centimetres under
+every `unit_names`."""
+_METRES_AND_CENTIMETRES = re.compile("([0-9][0-9]?)" + _SPACE + "?m" + _SPACE + "?([0-9][0-9])")
+
+
+@dataclass(frozen=True)
+class Metres:
+    """`1m80` and `1 m 80`: metres and centimetres, as `_metres` reads them."""
+
+    name: str = "metres"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        folded = fold_digits(text)
+        for match in _METRES_AND_CENTIMETRES.finditer(folded):
+            start, end = match.span()
+            if (is_bounded(text, start, end) and one_digit_set(text[start:end])
+                    and not (start and text[start - 1] in ".,:/-–") and not re.match("[-–:.,/ ][0-9]", text[end:end + 2])
+                    and not re.match(" ?(?:c?m|%|€|[$])", text[end:end + 3])):
+                request.memo.setdefault(_METRES, set()).add(start)
+                yield Span(start, end, Form.MEASURE,
+                           FrozenMap({"amount": FrozenMap({"integer": match.group(1), "fraction": match.group(2),
+                                                           "sign": "", "prefix": "", "suffix": "", "script": "Latn"}),
+                                      "relation": "", "unit": "m"}), recognizer=self.name)
+
+
+_FRACTION_UNITS = "fr_fraction_units"
+"""The key of `Request.memo` that maps the start of a span of `FractionMeasure` to the symbol of its unit."""
+_SMALL_FRACTION = re.compile("(1/2|1/3|2/3|1/4|3/4)" + _SPACE + "?")
+
+
+@dataclass(frozen=True)
+class FractionMeasure:
+    """`1/2 l`, `1/4 h` and `3/4 kg`: a half, a third or a quarter of a unit, as recipes and durations write them. No
+    digit stands before the fraction, so `2 1/2 h` stays as written."""
+
+    name: str = "fraction_measure"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        symbols = sorted(request.data["units"], key=len, reverse=True)
+        for match in _SMALL_FRACTION.finditer(text):
+            start, end = match.span()
+            before = text[max(start - 2, 0):start].rstrip(GROUP_SPACES)[-1:]
+            symbol = next((symbol for symbol in symbols if text.startswith(symbol, end)
+                           and is_bounded(text, end, end + len(symbol))), None)
+            if symbol is None or before.isdigit() or start and (is_word_char(text[start - 1])
+                                                                or text[start - 1] in "/.,:-–") \
+                    or text[end + len(symbol):end + len(symbol) + 1] in tuple("/'\u2019"):
+                continue
+            request.memo.setdefault(_FRACTION_UNITS, {})[start] = symbol
+            numerator, denominator = match.group(1).split("/")
+            yield Span(start, end + len(symbol), Form.FRACTION,
+                       FrozenMap({"numerator": numerator, "denominator": denominator, "whole": "", "sign": ""}),
+                       recognizer=self.name)
+
+
+_SCORE = re.compile("(1?[0-9]?[0-9])[-–](1?[0-9]?[0-9])")
+
+
+@dataclass(frozen=True)
+class Score:
+    """`Le score est de 3-1` and `gagné 6-4, 6-3`: two numbers up to 199 that a range mark joins, with a word of
+    `score_words` in the four words before them, or a score and a comma. It reads as a range, "trois à un", which also
+    is what French says: "s'impose sur le score de trois à un"."""
+
+    name: str = "score"
+    form: Form = Form.RANGE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        data = request.data
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+        scored = None
+        for match in _SCORE.finditer(text):
+            start, end = match.span()
+            before = clause_window(text, words, start, end, -1, limit=4, breaks=breaks)
+            follows = scored is not None and text[scored:start] in (", ", " et ")
+            named = any(part in data["score_words"] for word in before
+                        for part in word.lower().replace("\u2019", "'").split("'"))
+            if (not is_bounded(text, start, end) or start and text[start - 1] in ".,:/-–#$£€"
+                    or before and before[-1].lower() in ("du", "le")
+                    or re.match(" ?[%°€$£]|[-–:.,/][0-9]", text[end:end + 2]) or not (follows or named)):
+                continue
+            scored = end
+            yield Span(start, end, Form.RANGE, FrozenMap({"low": match.group(1), "high": match.group(2)}),
+                       recognizer=self.name)
+
+
+_ELIDED = "fr_elided_de"
+"""The key of `Request.memo` that maps the start of a span that `_reach_de` moved to the "de " that it took in."""
+
+
+def _reach_de(span: Span, text: str, one: bool, request: Request) -> Span:
+    """The span from the "de" before it, when its words can start with "un" or "une" (`one`). `eliding` then elides:
+    "On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral", as in "à partir d'une
+    heure" and "près d'un mètre soixante-dix" (Office québécois de la langue française, Banque de dépannage linguistique,
+    "Élision avec un")."""
+    start = span.start - 3
+    if not one or span.lead or start < 0 or text[start:span.start] not in ("de ", "De ") \
+            or start and (is_word_char(text[start - 1]) or text[start - 1] in "-'\u2019"):
+        return span
+    request.memo.setdefault(_ELIDED, {})[start] = text[start:span.start]
+    for key in (_METRES, _LABELLED):
+        if span.start in request.memo.get(key, ()):
+            request.memo[key].add(start)
+    return replace(span, start=start)
+
+
+def eliding(speak: Callable[[Span, SpanContext], str]) -> Callable[[Span, SpanContext], str]:
+    """`speak`, with the "de" that `_reach_de` took into the span before its words, elided before "un" and "une"."""
+    def spoken(span: Span, context: SpanContext) -> str:
+        words = speak(span, context)
+        de = context.request.memo.get(_ELIDED, {}).get(span.start)
+        if de is None:
+            return words
+        return (de[0] + "'" if words.split(" ", 1)[0] in ("un", "une") else de) + words
+    return spoken
+
+
+def _is_one(span: Span) -> bool:
+    """Whether the words of a time or of a single unsigned amount can start with "un" or "une"."""
+    if span.form is Form.TIME:
+        return span.fields["hour"] in (1, 13)
+    amount = span.fields["amount"]
+    amount = amount[0] if isinstance(amount, tuple) else amount
+    return amount["integer"].lstrip("0") == "1" and not amount["sign"] and not span.fields.get("prefix")
+
+
+@dataclass(frozen=True)
+class Eliding:
+    """The spans of a recognizer of times, measures or money, from the "de" before them where `_reach_de` gives it."""
+
+    inner: object
+
+    @property
+    def name(self) -> str:
+        return self.inner.name
+
+    @property
+    def form(self) -> Form:
+        return self.inner.form
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in self.inner.find(text, tokens, request):
+            yield span if span.keep else _reach_de(span, text, _is_one(span), request)
+
+
+_DAY_LEAD = re.compile("([A-Za-zàèé]+)[.]?" + _SPACE + "$")
+_DAY_MONTH = re.compile("([0-3][0-9])/(0[1-9]|1[0-2])")
+
+
+@dataclass(frozen=True)
+class DayMonth:
+    """`le 29/12` and `du 24/12 au 02/01`: a day and a month in two digits each, right after a word of `date_leads` or a
+    day of the week. A singular "le" and two digits on both sides write no fraction, which French counts with "les":
+    `les 10/11`; and `le 2/3` and `16/9` write one digit on a side, so they stay as they were. With
+    `date_order="MDY"` the order is open, so nothing reads."""
+
+    name: str = "day_month"
+    form: Form = Form.DATE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.date_order != "DMY":
+            return
+        data = request.data
+        leads = (*data["date_leads"], *data["weekdays"].values(), *data["weekdays"])
+        for match in _DAY_MONTH.finditer(text):
+            start, end = match.span()
+            day, month = int(match.group(1)), int(match.group(2))
+            before = _DAY_LEAD.search(text, max(start - 12, 0), start)
+            if (is_bounded(text, start, end) and not text.startswith("/", end) and before is not None and before.group(1).lower() in leads
+                    and not re.match("[-–.,:][0-9]", text[end:end + 2])
+                    and is_valid(None, month, day)):
+                yield Span(start, end, Form.DATE,
+                           FrozenMap({"year": None, "month": month, "day": day, "month_written": "digits", "era": ""}),
+                           recognizer=self.name)
+
+
+_THEN_DATE = re.compile("[.]?,? (?:le )?[0-9][0-9]?(?:er)? " + _MONTH + "|[.]?,? (?:le )?[0-3][0-9]/[01][0-9]")
+_THEN_HOUR = re.compile("[.] (?:à |de )?[0-9][0-9]? ?h")
+_WEEKDAY = re.compile("[LMJVSDlmjvsd][a-z][a-z]")
+
+
+@dataclass(frozen=True)
+class Weekday:
+    """`mar. 29 déc.`, `Lun. 4 janvier` and `lun.-ven.`: a day of the `weekdays` table with evidence that it is a day: a
+    date after it, or, with its full stop, an hour after it, a word of `weekday_words` before it, as in `du lun. au
+    ven.`, or a range mark between it and another such day. `Sam` with a capital and no full stop is a name."""
+
+    name: str = "weekday"
+    form: Form = Form.ABBREVIATION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return join_ranges(self._days(text, request), text, request)
+
+    def _days(self, text: str, request: Request) -> Iterator[Span]:
+        data = request.data
+        marks = data["range_marks"]
+        days = [match for match in _WEEKDAY.finditer(text)
+                if match.group().lower() in data["weekdays"] and is_bounded(text, *match.span())]
+        starts = {day.start() for day in days if text.startswith(".", day.end())}
+        ends = {day.end() + 1 for day in days if text.startswith(".", day.end())}
+        for day in days:
+            start, end = day.span()
+            stop = end + text.startswith(".", end)
+            joined = start in starts and any(
+                text.startswith(mark, stop) and stop + len(mark) in starts
+                or text.endswith(mark, 0, start) and start - len(mark) in ends for mark in marks)
+            date = _THEN_DATE.match(text, end)
+            dated = (date is not None and (stop > end or day.group() != "Sam")
+                     and not (date.end() < len(text) and is_word_char(text[date.end()])))
+            named = stop > end and _word_before(text, start)[0].lower() in data["weekday_words"]
+            if joined or dated or named or _THEN_HOUR.match(text, end):
+                following = next_visible(text, stop)
+                ends_sentence = stop > end and (following in ("", ".") or following.isupper())
+                yield Span(start, stop, Form.ABBREVIATION, FrozenMap({"key": day.group()}),
+                           trail="." if ends_sentence else "", recognizer=self.name)
 
 
 @dataclass(frozen=True)
@@ -1717,7 +2142,8 @@ class Abbreviation:
                     if position and is_word_char(text[position - 1]):
                         ok = False
                     elif table == "titles":
-                        ok = self._name_follows(text, end, particles) and self._title_fits(text, position, key, data)
+                        ok = (self._name_follows(text, end, particles) or self._title_follows(text, end, data)) \
+                            and self._title_fits(text, position, key, data)
                     elif table == "number_abbreviations":
                         ok = following.isdigit()
                         trail = " " if text[end:end + 1].isdigit() else ""
@@ -1802,6 +2228,14 @@ class Abbreviation:
             position = text.find("/", position + 1)
 
     @staticmethod
+    def _title_follows(text: str, end: int, data: FrozenMap) -> bool:
+        """Whether "et" and another title follow text[:end], which share one name, as in `M. et Mme Dupont`."""
+        link = next((link for link in (" et ", "\u00a0et ") if text.startswith(link, end)), "")
+        at = end + len(link)
+        return bool(link) and any(text.startswith(title, at) and is_bounded(text, at, at + len(title))
+                                  for title in ("M.", "Mme", "Mmes", "Mlle", "Mlles", "Dr") if title in data["titles"])
+
+    @staticmethod
     def _name_follows(text: str, end: int, particles: tuple[str, ...]) -> bool:
         """Whether a capitalised word, or a particle and more text, or a hyphen and a capital, follows text[:end]."""
         if end < len(text) and text[end].isalpha():
@@ -1825,9 +2259,15 @@ class Abbreviation:
         return text[index].isupper() and not (len(word) == 1 and text.startswith(".", stop))
 
 
+_DAY_ALONE = "fr_day_alone"
+"""The key of `Request.memo` that holds the starts of the first days of `DateNamed` that a range mark joins to a date."""
+_DAY_OPENS = re.compile("([0-9][0-9]?)[-–]$")
+
+
 @dataclass(frozen=True)
 class DateNamed:
-    """`10 novembre 2026`, `1er novembre`, `10 novembre`, `novembre 2026`: a date with a month name."""
+    """`10 novembre 2026`, `1er nov.`, `10 novembre`, `novembre 2026`: a date with the name or the abbreviation of a
+    month, whose full stop also ends a sentence. In `3-5 janvier` the first day is a span too, which reads alone."""
 
     name: str = "date_named"
     form: Form = Form.DATE
@@ -1847,13 +2287,39 @@ class DateNamed:
                         continue
                 else:
                     day, month_name, year = None, match.group(1), match.group(2)
-                month = [m.lower() for m in request.data["months"]].index(month_name.lower()) + 1
+                month = _month_number(month_name, request.data)
+                if month is None:
+                    continue
+                trail = ""
+                if year is None and month_name.endswith(".") and (
+                        next_visible(text, end) == "" or next_visible(text, end).isupper()):
+                    trail = "."
                 year_value = int(year) if year is not None else None
+                opens = _DAY_OPENS.search(folded, max(start - 3, 0), start) if day is not None else None
+                if opens is not None and 0 < int(opens.group(1)) < int(day) \
+                        and is_bounded(text, opens.start(), start - 1) and is_valid(year_value, month, int(day)) \
+                        and not (opens.start() and text[opens.start() - 1] in ".,:/-–"):
+                    request.memo.setdefault(_DAY_ALONE, set()).add(opens.start())
+                    yield Span(opens.start(), start, Form.DATE,
+                               FrozenMap({"year": None, "month": month, "day": int(opens.group(1)),
+                                          "month_written": "name", "era": ""}),
+                               trail=f" {request.data['range_word']} ", recognizer=self.name)
                 if day is not None and not is_valid(year_value, month, int(day)):
                     continue
                 yield Span(start, end, Form.DATE,
                            FrozenMap({"year": year_value, "month": month, "day": int(day) if day else None,
-                                      "month_written": "name", "era": ""}), recognizer=self.name)
+                                      "month_written": "name", "era": ""}), trail=trail, recognizer=self.name)
+
+
+def _month_number(name: str, data: FrozenMap) -> int | None:
+    """The number of a month by its name or by its abbreviation, with or without the full stop that the table leaves
+    out. "Sept" needs its full stop."""
+    lower = name.lower()
+    names = [month.lower() for month in data["months"]]
+    if lower in names:
+        return names.index(lower) + 1
+    table = data["month_abbreviations"]
+    return table.get(lower) or table.get(lower.removesuffix("."))
 
 
 LANGUAGE = LanguageSpec(
@@ -1867,17 +2333,25 @@ LANGUAGE = LanguageSpec(
         SHARED["idiom"],
         DateNamed(),
         SHARED["date_numeric"],
-        FrenchTime(),
+        DayMonth(),
+        Eliding(FrenchTime()),
+        Eliding(BareClock()),
         Telephone(spaces=GROUP_SPACES, plans=PLANS),
-        FrenchMoney(),
+        Eliding(SHARED["money_range"]),
+        Eliding(FrenchMoney()),
         SHARED["kept_money"],
+        SHARED["percent_range"],
         FrenchPercent(),
-        SHARED["measure"],
+        Eliding(Metres()),
+        Eliding(SHARED["measure"]),
         Year(),
         SHARED["expression"],
+        FractionMeasure(),
         SHARED["fraction"],
+        Score(),
         FrenchRange(),
         Roman(),
+        Weekday(),
         OrdinalMark(accept=ordinal_fits, tables=("ordinal_spellings",)),
         Abbreviation(),
         FrenchDecimal(),
@@ -1888,11 +2362,11 @@ LANGUAGE = LanguageSpec(
         Form.COLOR: speak_color,
         Form.IDIOM: speak_idiom,
         Form.DATE: speak_date,
-        Form.TIME: speak_time,
+        Form.TIME: eliding(speak_time),
         Form.TELEPHONE: speak_telephone,
-        Form.MONEY: speak_money,
+        Form.MONEY: eliding(speak_money),
         Form.PERCENT: speak_percent,
-        Form.MEASURE: speak_measure,
+        Form.MEASURE: eliding(speak_measure),
         Form.YEAR: speak_year,
         Form.EXPRESSION: speak_expression,
         Form.FRACTION: speak_fraction,
@@ -1901,7 +2375,7 @@ LANGUAGE = LanguageSpec(
         Form.ORDINAL: speak_ordinal,
         Form.ABBREVIATION: speak_french_abbreviation,
         Form.DECIMAL: speak_french_decimal,
-        Form.CARDINAL: speak_cardinal,
+        Form.CARDINAL: eliding(speak_cardinal),
     },
     writers=("numtag",),
     spellers={
@@ -1923,6 +2397,7 @@ LANGUAGE = LanguageSpec(
         "register": frozenset({"formal", "colloquial"}),
         "default_gender": frozenset({"masculine", "feminine"}),
         "phone_regions": frozenset(PLANS),
+        "unit_names": frozenset({"everyday", "full"}),
     },
-    not_applicable=frozenset(READING_OPTIONS),
+    not_applicable=frozenset(READING_OPTIONS) - {"unit_names"},
 )

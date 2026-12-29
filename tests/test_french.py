@@ -69,7 +69,7 @@ def test_belgium_and_switzerland_say_septante_and_nonante_with_et_un():
 @pytest.mark.parametrize("tag", ALL_TAGS)
 def test_a_time_a_date_and_a_measure_read_in_every_region(tag):
     assert normalize("Le 10 novembre 2026 à 14 h 30, il fait 6 °C.", tag) == (
-        "Le dix novembre deux mille vingt-six à quatorze heures trente, il fait six degrés Celsius."
+        "Le dix novembre deux mille vingt-six à quatorze heures trente, il fait six degrés."
     )
 
 
@@ -262,7 +262,7 @@ def test_clock_times(written, spoken):
         ("il dort 100 h", "il dort cent heures"),
         ("il dort 21 h", "il dort vingt et une heures"),
         ("il dort 12 h 30", "il dort douze heures trente"),
-        ("il dort 1 h 30 min", "il dort une heure trente minutes"),
+        ("il dort 1 h 30 min", "il dort une heure trente"),
     ],
 )
 def test_a_duration_never_reads_midi_or_minuit(written, spoken):
@@ -447,8 +447,8 @@ def test_a_gender_that_french_lacks_raises():
 
 def test_a_unit_carries_its_own_gender():
     assert normalize("21 h, 21 min, 21 s, 21 kg, 21 l, 21 °C", "fr") == (
-        "vingt et une heures, vingt et une minutes, vingt et une secondes, vingt et un kilogrammes, "
-        "vingt et un litres, vingt et un degrés Celsius"
+        "vingt et une heures, vingt et une minutes, vingt et une secondes, vingt et un kilos, "
+        "vingt et un litres, vingt et un degrés"
     )
 
 
@@ -642,10 +642,10 @@ def test_decimals(written, spoken):
 @pytest.mark.parametrize(
     "written,spoken",
     [
-        ("0,5 kg", "zéro virgule cinq kilogramme"),
-        ("1,5 kg", "un virgule cinq kilogramme"),
-        ("1,99 kg", "un virgule quatre-vingt-dix-neuf kilogramme"),
-        ("2,0 kg", "deux virgule zéro kilogrammes"),
+        ("0,5 kg", "zéro virgule cinq kilo"),
+        ("1,5 kg", "un virgule cinq kilo"),
+        ("1,99 kg", "un virgule quatre-vingt-dix-neuf kilo"),
+        ("2,0 kg", "deux virgule zéro kilos"),
         ("1,5 €", "un euro cinquante"),
         ("2,5 %", "deux virgule cinq pour cent"),
     ],
@@ -678,7 +678,8 @@ def test_fractions(written, spoken):
 
 @pytest.mark.parametrize(
     "written,spoken",
-    [("Il a attendu 1/2 heure.", "Il a attendu une demi heure."), ("Il a bu 1/2 verre.", "Il a bu un demi verre.")],
+    [("Il a attendu 1/2 heure.", "Il a attendu une demi heure."), ("Il a bu 1/2 verre.", "Il a bu un demi verre."),
+     ("Il a bu 1/2 l.", "Il a bu un demi litre."), ("Il attend 1/2 h.", "Il attend une demi heure.")],
 )
 def test_a_half_before_a_noun_takes_the_gender_of_the_noun(written, spoken):
     """Wiktionnaire, "demi", Notes: "Demi [...] reste invariable quand il le précède", with the example "Une
@@ -686,7 +687,7 @@ def test_a_half_before_a_noun_takes_the_gender_of_the_noun(written, spoken):
     assert normalize(written, "fr") == spoken
 
 
-@pytest.mark.parametrize("written", ["3/2", "1/1", "1/0", "1/2 kg", "1/2 l", "$1/2", "2/2"])
+@pytest.mark.parametrize("written", ["3/2", "1/1", "1/0", "$1/2", "2/2"])
 def test_a_fraction_that_is_not_one_stays_as_written(written):
     assert written in normalize(f"Il reste {written} ici.", "fr")
 
@@ -735,18 +736,18 @@ def test_a_range_that_does_not_go_up_stays_as_written(written):
 @pytest.mark.parametrize(
     "written,spoken",
     [
-        ("0 °C", "zéro degré Celsius"),
-        ("-0,5 °C", "moins zéro virgule cinq degré Celsius"),
-        ("100 °C", "cent degrés Celsius"),
+        ("0 °C", "zéro degré"),
+        ("-0,5 °C", "moins zéro virgule cinq degré"),
+        ("100 °C", "cent degrés"),
         ("451 °F", "quatre cent cinquante et un degrés Fahrenheit"),
         ("-3°", "moins trois degrés"),
         ("3°", "trois degrés"),
-        ("15-25 °C", "quinze à vingt-cinq degrés Celsius"),
-        ("1 000 000 °C", "un million de degrés Celsius"),
+        ("15-25 °C", "quinze à vingt-cinq degrés"),
+        ("1 000 000 °C", "un million de degrés"),
         ("1 km", "un kilomètre"),
         ("0,3 km", "zéro virgule trois kilomètre"),
         ("2 000 000 km", "deux millions de kilomètres"),
-        ("120 km/h", "cent vingt kilomètres par heure"),
+        ("120 km/h", "cent vingt kilomètres à l'heure"),
         ("3 tr/min", "trois tours par minute"),
         ("12 m²", "douze mètres carrés"),
         ("1 m³", "un mètre cube"),
@@ -968,7 +969,7 @@ def test_the_examples_of_the_readme():
         "Rendez-vous le dix novembre deux mille vingt-six à quatorze heures trente, pour trois euros cinquante "
         "ou vingt et une heures cinq."
     )
-    assert normalize("Il a 71 ans et 6 °C.", "fr-BE") == "Il a septante et un ans et six degrés Celsius."
+    assert normalize("Il a 71 ans et 6 °C.", "fr-BE") == "Il a septante et un ans et six degrés."
 
 
 @pytest.mark.parametrize(
