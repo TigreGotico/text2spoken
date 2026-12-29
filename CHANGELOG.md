@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a347](https://github.com/TigreGotico/text2spoken/tree/0.0.2a347) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a346...0.0.2a347)
+
+**Merged pull requests:**
+
+- fix: Tamil and Icelandic read through numtag, with dates and ordinals in Icelandic [\#1247](https://github.com/TigreGotico/text2spoken/pull/1247) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a346](https://github.com/TigreGotico/text2spoken/tree/0.0.2a346) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a345...0.0.2a346)
@@ -105,7 +113,6 @@
 
 - fix\(mwl\): read the quarter past the hour \(:15\) as hour i quinze [\#1201](https://github.com/TigreGotico/text2spoken/pull/1201) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(sk\): read Slovak decimals, ordinals and date words [\#1150](https://github.com/TigreGotico/text2spoken/pull/1150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs\(nl\): the rules and their sources move to the language page [\#1124](https://github.com/TigreGotico/text2spoken/pull/1124) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a332](https://github.com/TigreGotico/text2spoken/tree/0.0.2a332) (2026-12-22)
 
@@ -114,7 +121,6 @@
 **Merged pull requests:**
 
 - fix\(it\): read a bare range of two whole numbers [\#1145](https://github.com/TigreGotico/text2spoken/pull/1145) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs\(el\): the rules and their sources move to the language page [\#1125](https://github.com/TigreGotico/text2spoken/pull/1125) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a331](https://github.com/TigreGotico/text2spoken/tree/0.0.2a331) (2026-12-22)
 
