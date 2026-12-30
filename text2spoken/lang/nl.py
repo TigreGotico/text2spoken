@@ -585,6 +585,16 @@ class KeptRateFraction(Fraction):
             yield span
 
 
+def word_before(text: str, end: int) -> str:
+    """The letters before the spaces that end at *end*, or an empty string."""
+    while text[end - 1:end] == " ":
+        end -= 1
+    start = end
+    while text[start - 1:start].isalpha():
+        start -= 1
+    return text[start:end]
+
+
 def attached_end(text: str, at: int) -> int:
     """The end of the letters and digits at *at*, also after a hyphen, an apostrophe or a low line."""
     while True:
@@ -710,7 +720,7 @@ class RegnalNumber:
             if re.match(rf",?[ ]*(?:(?:{verses})\b|:\S)", rest) \
                     or len(numeral) == 1 and re.match(r"[.][ ]*[^\W\d_]", rest):
                 continue
-            title = re.search(r"([^\W\d_]*)[ ]*$", text[:match.start()])[1].lower()
+            title = word_before(text, match.start()).lower()
             if name in data["titled_names"] and title not in data["ruler_titles"]:
                 continue
             next_word = re.match(r"[- ]?([^\W\d_]*)", rest)[1]

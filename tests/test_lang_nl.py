@@ -197,8 +197,9 @@ def test_a_sentence_with_initialisms_between_lowercase_words_is_not_shouted():
     lambda size: "Neem ¾ liter melk en brood. " * size,
     lambda size: "1" * (8 * size) + " a ½",
     lambda size: "¾" * (8 * size),
+    lambda size: "Karel V, " * (2 * size),
 ])
-def test_vulgar_fractions_take_linear_time(make):
+def test_fractions_and_rulers_take_linear_time(make):
     normalize(make(1), "nl-NL")
 
     def seconds(size: int) -> float:
