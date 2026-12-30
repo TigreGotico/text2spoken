@@ -139,6 +139,7 @@ When a speller refuses a number, the span stays as written. A correction of a sp
 
 A pass finds the tokens, lets each recognizer claim spans in the order that the language file lists, and then lets each verbalizer speak its span. A recognizer sees only the text that no span has claimed.
 A form is read once, a pass never reads the output of another pass, and text outside a span does not change.
+A reading can end in the fraction of a decimal, read digit by digit. When only spaces part it from a number that reads next, the mark `decimal_break` of the language file goes after the fraction, so that the digits of the two numbers do not join: `de-DE` reads `0,5 2` as "null Komma fünf, zwei". `de`, `en`, `fr`, `it` and `nl` give the mark.
 
 <a id="design-5-6"></a>
 

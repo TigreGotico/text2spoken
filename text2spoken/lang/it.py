@@ -64,6 +64,7 @@ DATA = freeze({
     "letter_code_letters": ["l", "s", "c", "t", "d"],
     "digit_words": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
     "decimal_word": "virgola",
+    "decimal_break": ",",
     "leads": {"pag. ": "pagina"},
     "percent": {"signs": ["%"], "position": "after", "word": "per cento"},
     "currency_symbols": ["EUR", "USD", "GBP", "CHF"],

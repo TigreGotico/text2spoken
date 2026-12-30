@@ -196,3 +196,4 @@ de-202	de-DE	measure	Das ist 1 cl.	Das ist ein Zentiliter.	CLDR 49 de units (Pap
 de-203	de-DE	measure	Gib 3 dl dazu.	Gib drei Deziliter dazu.	CLDR 49 de units (Papers: cldr49_de_units.json): volume-deciliter unitPattern-count-other {0} Deziliter, gender masculine	unchecked
 de-204	de-DE	measure	Es enthält 350 mg/ml.	Es enthält dreihundertfünfzig Milligramm pro Milliliter.	CLDR 49 de units (Papers: cldr49_de_units.json): mass-milligram {0} Milligramm + volume-milliliter Milliliter joined by per.compoundUnitPattern {0} pro {1}	unchecked
 de-205	de-DE	cardinal	CL 5	CL fünf	policy: guard: capital CL is not the unit cl	unchecked
+de-206	de-DE	decimal	Werte: 0,5 2 und 3	Werte: null Komma fünf, zwei und drei	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked

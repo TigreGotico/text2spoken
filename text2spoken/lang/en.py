@@ -76,6 +76,7 @@ DATA = freeze({
                  "scale": "short"},
     "sign_words": {"-": "minus", "+": "plus"},
     "decimal_word": "point",
+    "decimal_break": ",",
     "digit_words": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
     "leads": {"#": "number", "-": ""},
     "fraction_names": {"2": ["half", "halves"], "4": ["quarter", "quarters"]},

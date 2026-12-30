@@ -425,6 +425,7 @@ DATA = freeze(
         },
         "sign_words": {"-": "moins", "+": "plus"},
         "decimal_word": "virgule",
+        "decimal_break": ",",
         "digit_words": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"],
         "leads": {"#": "numéro", "-": ""},
         "idioms": {

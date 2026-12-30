@@ -137,6 +137,7 @@ SHAPES: dict[str, Shape] = {
     "day_periods": map_of(word, WORDS),
     "defaults": map_of(one_of(*OPTIONS), text),
     "digit_words": list_of(word, length=10),
+    "decimal_break": character,
     "dimension_marks": WORDS,
     "elision_marks": list_of(character),
     "electronic_labels": map_of(word, one_of("word", "letters")),
@@ -274,7 +275,7 @@ READERS: dict[str, frozenset[str]] = {
     "speak_abbreviation": frozenset({"titles", "abbreviations", "number_abbreviations"}),
     "speak_idiom": frozenset({"idioms"}),
     "speak_color": frozenset({"colors", "digit_words"}),
-    "render": frozenset({"symbols", "punctuation_names"}),
+    "render": frozenset({"symbols", "punctuation_names", "decimal_break", "digit_words"}),
     "effective_params": frozenset({"defaults"}),
 }
 """The keys that each shared recognizer reads, by its name in `SHARED`. Then the keys that each shared verbalizer
@@ -300,7 +301,7 @@ OPTIONAL = frozenset({
     "unnamed_letters", "letter_runs", "letter_free_consonants", "letter_words", "letter_label_nouns", "unjoined_symbols",
     "decimal_unit_symbols", "unit_aliases", "extra_units", "spaced_unit_symbols",
     "symbol_names", "function_words", "electronic_tlds", "electronic_schemes",
-    "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators",
+    "colors", "number_gaps", "elision_marks", "mixed_half", "mixed_word", "fraction_denominators", "decimal_break",
 })
 """Keys whose absence means that the language has none, so a file that uses their reader may leave them out.
 Design section 4.2 lets a language have no range word: "A language that marks a range with case endings has no
