@@ -259,6 +259,7 @@
    "money",
    "ordinal",
    "percent",
+   "roman",
    "symbol",
    "telephone",
    "time",

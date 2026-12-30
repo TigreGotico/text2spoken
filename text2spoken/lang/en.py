@@ -25,7 +25,8 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, DateNumeric, OrdinalMark, Telephone, Year, amount_words,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, VULGAR_FRACTIONS, DateNumeric, OrdinalMark, Telephone, Year,
+                                          amount_words,
                                           join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal,
                                           speak_decimal,
                                           speak_expression, speak_fraction as core_speak_fraction, speak_idiom,
@@ -383,14 +384,6 @@ def speak_year(span: Span, context: SpanContext) -> str:
     if span.end - span.start == 2 and words.startswith(century):
         return words[len(century):]
     return words
-
-
-VULGAR_FRACTIONS = {"¼": ("1", "4"), "½": ("1", "2"), "¾": ("3", "4"), "⅐": ("1", "7"), "⅑": ("1", "9"),
-                    "⅒": ("1", "10"), "⅓": ("1", "3"), "⅔": ("2", "3"), "⅕": ("1", "5"), "⅖": ("2", "5"),
-                    "⅗": ("3", "5"), "⅘": ("4", "5"), "⅙": ("1", "6"), "⅚": ("5", "6"), "⅛": ("1", "8"),
-                    "⅜": ("3", "8"), "⅝": ("5", "8"), "⅞": ("7", "8")}
-"""The vulgar fractions of Unicode 17.0 `UnicodeData.txt` with a numerator above zero, as their decompositions
-give them: `00BD;VULGAR FRACTION ONE HALF;...;<fraction> 0031 2044 0032`."""
 
 
 @dataclass(frozen=True)
