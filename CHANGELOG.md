@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a349](https://github.com/TigreGotico/text2spoken/tree/0.0.2a349) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a348...0.0.2a349)
+
+**Merged pull requests:**
+
+- fix: keep a number apart from a decimal fraction read digit by digit [\#1253](https://github.com/TigreGotico/text2spoken/pull/1253) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a348](https://github.com/TigreGotico/text2spoken/tree/0.0.2a348) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a347...0.0.2a348)
