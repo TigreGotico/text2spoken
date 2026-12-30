@@ -37,7 +37,7 @@ from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
 RATE_SIGNS = ("%", "\u2030")
 """The percent sign and the per mille sign."""
 
-LIST_AFTER = re.compile(r"(?:[ ]*[,/&\u2013-][ ]*|[ ]+(?:en|of|tot|t/m)[ ]+)[IVX]+(?![^\W_])")
+LIST_AFTER = re.compile(r"([ ]*[,/&\u2013-][ ]*|[ ]+(en|of|tot|t/m)[ ]+)[IVX]+")
 """A second Roman numeral that a list mark or word joins to the numeral of a ruler, as in `Willem I, II en III`."""
 
 _VULGAR_CHARS = "".join(VULGAR_FRACTIONS)
@@ -704,7 +704,10 @@ class RegnalNumber:
             if numeral not in _ROMAN_VALUES or not is_bounded(text, *match.span()):
                 continue
             rest = text[match.end():]
-            if LIST_AFTER.match(rest) or re.match(rf",?[ ]*(?:(?:{verses})\b|:\S)", rest) \
+            listed = LIST_AFTER.match(rest)
+            if listed and not rest[listed.end():listed.end() + 1].isalnum():
+                continue
+            if re.match(rf",?[ ]*(?:(?:{verses})\b|:\S)", rest) \
                     or len(numeral) == 1 and re.match(r"[.][ ]*[^\W\d_]", rest):
                 continue
             title = re.search(r"([^\W\d_]*)[ ]*$", text[:match.start()])[1].lower()
