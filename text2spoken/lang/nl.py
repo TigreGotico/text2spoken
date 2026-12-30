@@ -42,10 +42,11 @@ LIST_AFTER = re.compile(r"(?:[ ]*[,/&\u2013-][ ]*|[ ]+(?:en|of|tot|t/m)[ ]+)[IVX
 
 _VULGAR_CHARS = "".join(VULGAR_FRACTIONS)
 VULGAR = re.compile(f"⅟[0-9]*|[{_VULGAR_CHARS}]")
-ATTACHED = re.compile(f"(?:-?[^\\W_]|[{_VULGAR_CHARS}])*")
-"""A word, a hyphenated word or a second vulgar fraction with no space before it."""
-NUMBER_BEFORE = re.compile("(?:[0-9]+(?:[.,\u00a0\u202f ][0-9]+)*[ \u00a0\u202f]?)?$")
-"""The number right before a vulgar fraction, with no space or one space between them, or nothing."""
+ATTACHED = re.compile(f"(?:[-'\u2019_]?[^\\W_]|[{_VULGAR_CHARS}])*")
+"""A word, also after a hyphen, an apostrophe or a low line, or a second vulgar fraction with no space before it."""
+NUMBER_AFTER = re.compile(f"[ \u00a0\u202f]*[-+\u2212€$£¥(]*[ \u00a0\u202f]?[0-9⅟{_VULGAR_CHARS}]")
+"""A number after a vulgar fraction, with a sign, a currency sign or a bracket before it or none."""
+WALL = "qqq"
 
 FRACTION_ONE = "een"
 """The numerator 1 of a fraction, as Onze Taal writes "een derde"."""
@@ -586,48 +587,90 @@ class KeptRateFraction(Fraction):
             yield span
 
 
-def slash_text(text: str) -> tuple[str, list[int]]:
+def number_start(text: str, end: int) -> int:
+    """The start of the number right before `end`, with no space or one space between them, or `end` with none. Digit
+    groups that one space or mark joins are one number."""
+    start = end - 1 if end and text[end - 1] in GROUP_SPACES else end
+    if not (start and text[start - 1].isdecimal()):
+        return end
+    while start and (text[start - 1].isdecimal()
+                     or text[start - 1] in ".," + GROUP_SPACES and start > 1 and text[start - 2].isdecimal()):
+        start -= 1
+    return start
+
+
+def own_number(text: str, start: int, end: int) -> bool:
+    """Whether the number from `start`, one space before the vulgar fraction at `end`, is no whole part of it: a year
+    or another number of four digits or more in a row, a number with a mark, as `3.30`, or the minutes of a time."""
+    if start == end or text[end - 1] not in GROUP_SPACES:
+        return False
+    number = text[start:end - 1]
+    return bool(re.search("[.,]|[0-9]{4}", number)) or text[start - 1:start] == ":"
+
+
+def slash_text(text: str) -> tuple[str, list[int], dict[int, int]]:
     """The text with each vulgar fraction written with a slash, after a space when a digit comes before it, so that
-    `1½` gives `1 1/2`, and the position in `text` of each character of the result."""
-    written, positions = [], []
-    for position, char in enumerate(text):
-        if char == "⅟":
-            part = "1/"
-        elif char in VULGAR_FRACTIONS:
-            part = "/".join(VULGAR_FRACTIONS[char])
-        else:
-            part = char
-        if part != char and position and text[position - 1].isdecimal():
+    `1½` gives `1 1/2`. The second value is the position in `text` of each character of the result, and the third is
+    the position of each slash fraction in the result by the position of its vulgar fraction.
+
+    `WALL`, a word that no rule reads, parts a fraction from a number that is not its own: a number before it that is
+    no whole part (`own_number`), and a number after it, which would make `2 3/4 3` of `2¾ 3`. A half needs no wall
+    after it, because it reads only before a word that the file knows."""
+    written, positions, fractions = [], [], {}
+    done = 0
+    for match in VULGAR.finditer(text):
+        start, end = match.span()
+        fraction = VULGAR_FRACTIONS.get(match[0])
+        part = "/".join(fraction) if fraction else "1/" + match[0][1:]
+        if own_number(text, number_start(text, start), start):
+            part = f"{WALL} {part}"
+        elif start and text[start - 1].isdecimal():
             part = " " + part
+        offset = len(part) - len(part.lstrip(" " + WALL))
+        if fraction != ("1", "2") and NUMBER_AFTER.match(text, end):
+            part = f"{part} {WALL}"
+        written.append(text[done:start])
+        positions.extend(range(done, start))
+        fractions[start] = len(positions) + offset
         written.append(part)
-        positions.extend([position] * len(part))
-    return "".join(written), positions
+        positions.extend([start] * (len(part) - 1) + [end - 1])
+        done = end
+    written.append(text[done:])
+    positions.extend(range(done, len(text)))
+    return "".join(written), positions, fractions
 
 
 @dataclass(frozen=True)
 class VulgarFraction:
     """A vulgar fraction, as `½` and `2¾`, reads as the same text written with a slash, `1/2` and `2 3/4`. It stays
     as written with the number before it where the fraction recognizer does not claim that number and the slash form
-    together, and where a word or a hyphenated word is attached to it, so that no part of it reads alone."""
+    together, and where a word is attached to it, also after a hyphen, an apostrophe or a low line, so that no part
+    of it reads alone."""
     name: str = "vulgar_fraction"
     form: Form = Form.FRACTION
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        written, positions = slash_text(text)
-        if written == text:
+        written, positions, fractions = slash_text(text)
+        if not fractions:
             return
         spans = list(KeptRateFraction().find(written, tokens, request))
+        index = claimed = 0
         for match in VULGAR.finditer(text):
-            at = positions.index(match.start())
-            at += written[at] == " "
-            span = next((s for s in spans if s.start <= at < s.end), None)
-            end = ATTACHED.match(text, match.end()).end()
-            start = NUMBER_BEFORE.search(text, 0, match.start()).start()
-            if span is not None and end == match.end() and (span.fields["whole"] or start == match.start()):
+            if match.start() < claimed:
+                continue
+            at = fractions[match.start()]
+            while index < len(spans) and spans[index].end <= at:
+                index += 1
+            span = spans[index] if index < len(spans) and spans[index].start <= at else None
+            claimed = ATTACHED.match(text, match.end()).end()
+            start = number_start(text, match.start())
+            if own_number(text, start, match.start()):
+                start = match.start()
+            if span is not None and claimed == match.end() and (span.fields["whole"] or start == match.start()):
                 yield replace(span, start=positions[span.start], end=positions[span.end - 1] + 1,
                               recognizer=self.name)
             else:
-                yield Span(start, end, Form.FRACTION,
+                yield Span(start, claimed, Form.FRACTION,
                            FrozenMap({"whole": "", "numerator": "", "denominator": "", "sign": ""}),
                            recognizer=self.name, keep=True)
 

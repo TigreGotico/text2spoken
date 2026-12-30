@@ -1,5 +1,7 @@
 """Dutch readings outside the sentence rows: text with a line break or a tab, which a row of tests/data/nl.tsv
 cannot hold."""
+import time
+
 import pytest
 
 from text2spoken import Form, NormalizationParams, SayAs, normalize
@@ -189,3 +191,20 @@ def test_exclamations_and_a_name_in_gh_stay_words(text):
 
 def test_a_sentence_with_initialisms_between_lowercase_words_is_not_shouted():
     assert normalize("De KLM, NS en VVD", "nl-NL", LETTERS) == "De kaa el em, en es en vee vee dee"
+
+
+@pytest.mark.parametrize("make", [
+    lambda size: "Neem ¾ liter melk en brood. " * size,
+    lambda size: "1" * (8 * size) + " a ½",
+    lambda size: "¾" * (8 * size),
+])
+def test_vulgar_fractions_take_linear_time(make):
+    normalize(make(1), "nl-NL")
+
+    def seconds(size: int) -> float:
+        start = time.perf_counter()
+        normalize(make(size), "nl-NL")
+        return time.perf_counter() - start
+
+    small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
+    assert large < 20 * small, (small, large)
