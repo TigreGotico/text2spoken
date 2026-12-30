@@ -48,7 +48,7 @@ reaches and tests/test_lang_pt.py checks), or a default that equals the order wh
 
 # One entry of each table of a language file; DELETE removes a table that holds one value.
 EN_ENTRIES = {
-    "number_marks": "Latn", "defaults": "clock", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zero", "leads": "#",
+    "number_marks": "Latn", "defaults": "clock", "sign_words": "-", "decimal_word": DELETE, "decimal_break": DELETE, "digit_words": "zero", "leads": "#",
     "fraction_names": "2", "idioms": "24/7", "range_word": DELETE, "dimension_marks": "x", "dimension_word": DELETE,
     "operators": "+", "time_words": "at", "day_periods": "pm", "spoken_periods": "pm", "minute_phrases": "0",
     "months": "March", "numeric_date_reading": "full", "currencies": "USD", "currency_symbols": "CHF",
@@ -73,7 +73,7 @@ EN_ENTRIES = {
     "wind_words": "wind", "heading_words": "heading", "compass_points": "NE",
 }
 DE_ENTRIES = {
-    "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE,
+    "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "decimal_break": DELETE,
     "digit_words": "null", "leads": "#", "half": DELETE, "mixed_suffix": DELETE, "idioms": "24/7",
     "range_word": DELETE, "range_marks": "-",
     "time_suffixes": " Uhr",
@@ -93,7 +93,7 @@ DE_ENTRIES = {
 FR_ENTRIES = {
     "fraction_denominators": "1000",
     "spaced_unit_symbols": "s",
-    "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "digit_words": "zéro",
+    "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "decimal_break": DELETE, "digit_words": "zéro",
     "leads": "-", "idioms": "24h/24", "range_word": DELETE, "range_marks": "-", "dimension_marks": "x",
     "dimension_word": DELETE, "time_words": "à", "months": "novembre", "currencies": "EUR", "percent": "word",
     "units": "kg", "titles": "M.", "name_particles": "le", "abbreviations": "etc.", "sentence_final": "etc.",
@@ -224,7 +224,7 @@ ENTRIES = {
         "fraction_denominators": "1000",
         "spaced_unit_symbols": "s",
         "number_word_units": "mm", "unit_first_symbols": "mm",
-        "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "leads": "pag. ",
+        "number_marks": "Latn", "sign_words": "-", "digit_words": "zero", "decimal_word": DELETE, "decimal_break": DELETE, "leads": "pag. ",
         "percent": "word", "currency_symbols": "CHF", "currencies": "EUR",
         "scales": "milioni", "unit_symbols": "kg", "unit_aliases": "mcg", "range_words": "giorni", "code_words": "tel.", "weekdays": "sabato", "glued_ordinal_suffixes": "esima", "age_suffixes": "enne", "dimension_marks": "×", "dimension_word": DELETE, "operators": "+",
         "ordinal_marks": "ª", "noun_ordinal_marks": "°", "ordinal_nouns": "piano", "lo_onsets": "z",
@@ -263,10 +263,14 @@ ENTRIES = {
         "gender_suffixes": freeze(["a", "feminine"]), "function_words": "a",
     },
     "nl": {
-        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "leads": "nr. ",
+        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "decimal_break": DELETE, "leads": "nr. ",
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
         "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",
+        "final_titles": "dr.", "sentence_starters": "Hij", "regnal_names": "Leopold", "cardinal_numerals": "Willem",
+        "street_words": "laan", "one_and_half_nouns": "week",
+        "titled_names": "Frans", "ruler_titles": "koning", "other_ranks": "graaf", "home_country": DELETE,
+        "verse_words": "vers",
         "currency_words": "euro", "year_words": "in het jaar", "year_prepositions": "in", "mixed_word": DELETE, "mixed_half": "other",
         "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",

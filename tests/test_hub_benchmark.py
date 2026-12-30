@@ -19,7 +19,6 @@ BENCHMARK_REVISION = "e31cfe2748578ecd6e2cfdbe78b5e38aa996fee8"
 
 # Rows that `supports(tag).forms` claims but that fail, with the issue or the pull request that tracks each defect.
 KNOWN_BENCH_FAILURES: dict[str, str] = {
-    "nl-10": "#876",
 }
 
 

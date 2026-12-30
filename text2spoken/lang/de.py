@@ -93,6 +93,7 @@ DATA = freeze({
                  "scale": "long"},
     "sign_words": {"-": "minus", "+": "plus"},
     "decimal_word": "Komma",
+    "decimal_break": ",",
     "digit_words": ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"],
     "leads": {"#": "Nummer", "-": ""},
     "half": "halb",
