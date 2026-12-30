@@ -586,7 +586,9 @@ class KeptRateFraction(Fraction):
 
 
 def word_before(text: str, end: int) -> str:
-    """The letters before the spaces that end at *end*, or an empty string."""
+    """The letters before the spaces, or before the line break, that end at *end*, or an empty string."""
+    if text[end - 1:end] == "\n":
+        end -= 1
     while text[end - 1:end] == " ":
         end -= 1
     start = end

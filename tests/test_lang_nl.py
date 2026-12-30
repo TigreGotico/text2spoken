@@ -209,3 +209,7 @@ def test_fractions_and_rulers_take_linear_time(make):
 
     small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
     assert large < 20 * small, (small, large)
+
+
+def test_a_title_at_the_end_of_a_line_counts_for_the_ruler_on_the_next_line():
+    assert normalize("De Duitse keizer\nWillem II vluchtte.", "nl-NL") == "De Duitse keizer\nWillem de Tweede vluchtte."
