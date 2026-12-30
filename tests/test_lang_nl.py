@@ -93,13 +93,12 @@ def test_the_default_params_keep_initialisms():
 
 @pytest.mark.parametrize("text", [
     "NA DE OORLOG", "GA AL AF", "HA PA EN MA", "HÉ, kom.", "Aan het IJ.", "De IJ-tunnel.", "Mevrouw Cao belt.",
-    "info@NOS.nl", "Zie https://www.site.nl/PDF", "Open rapport.PDF", "Johannes XXIII",
+    "info@NOS.nl", "Zie https://www.site.nl/PDF", "Open rapport.PDF",
     "Zie hoofdstuk XXIV.", "OOGST KORPS SFEER SJAAL HOOGST", "VONDST TRIOMF ERWTEN WERELDS", "QUIZ CLUBS SNACKS FILMS",
     "CURAÇAO, ESPAÑA en FRANÇOIS",
 ])
 def test_words_headings_addresses_and_numerals_stay_as_written(text):
-    """Wiktionary gives IJ /ɛi/. Taaladvies.net, "Romeinse cijfers", reads a numeral after a name as an ordinal, which
-    the file cannot write."""
+    """Wiktionary gives IJ /ɛi/."""
     assert normalize(text, "nl-NL", LETTERS) == text
 
 
@@ -110,10 +109,12 @@ def test_words_headings_addresses_and_numerals_stay_as_written(text):
     ("Tv kijken. Cd kopen!\nDvd erbij.", "tee vee kijken. cee dee kopen!\ndee vee dee erbij."),
     ("CD, CV, MC en XL", "cee dee, cee vee, em cee en iks el"),
     ("Dr. Cao belt.", "Doctor Cao belt."),
+    ("Johannes XXIII", "Johannes de Drieëntwintigste"),
 ])
 def test_initialisms_read_letter_by_letter(text, expected):
     """Wiktionary: SOS /ˌɛsoˈɛs/, aed /ˌaʔeˈde/, WOZ-waarde /ˌweʔoˈzɛtwardə/, UWV /yweˈve/, OVSE /ˌoveʔɛsˈe/, IMF
-    "initiaalwoord". Team Taaladvies, "Spelling van initiaalwoorden", lists SUV."""
+    "initiaalwoord". Team Taaladvies, "Spelling van initiaalwoorden", lists SUV. Taaladvies.net reads the numeral of
+    a ruler as an ordinal after "de"."""
     assert normalize(text, "nl-NL", LETTERS) == expected
 
 

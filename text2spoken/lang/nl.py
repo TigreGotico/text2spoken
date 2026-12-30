@@ -18,8 +18,8 @@ from text2spoken.core.currencies import currency_name, currency_symbols, currenc
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.letters import Letters, reading, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, OrdinalMark, Telephone, TimeClock,
-                                          amount_words, digit_run_matches,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, Fraction, OrdinalMark, Telephone,
+                                          TimeClock, amount_words, digit_run_matches,
                                           numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_spoken_date, speak_telephone)
@@ -33,6 +33,12 @@ from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded
 from text2spoken.core.units import unit_reading, units_at
 from text2spoken.errors import DeclinedReading
 from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
+
+RATE_SIGNS = ("%", "\u2030")
+"""The percent sign and the per mille sign."""
+
+LIST_AFTER = re.compile(r"(?:[ ]*[,/&\u2013-][ ]*|[ ]+(?:en|of|tot|t/m)[ ]+)[IVX]+(?![^\W_])")
+"""A second Roman numeral that a list mark or word joins to the numeral of a ruler, as in `Willem I, II en III`."""
 
 FRACTION_ONE = "een"
 """The numerator 1 of a fraction, as Onze Taal writes "een derde"."""
@@ -116,14 +122,19 @@ DATA = freeze({
                       "ca.": "circa", "evt.": "eventueel"},
     "sentence_final": ["enz."],
     "final_titles": ["dr.", "Dr.", "drs.", "Drs.", "ir.", "Ir.", "ing.", "Ing.", "prof.", "Prof.", "mr."],
-    "sentence_starters": ["Daarna", "Daarom", "Dat", "Dit", "En", "Er", "Hij", "Ik", "Je", "Jij", "Maar", "Nu", "Ook",
-                          "Toen", "Wij", "We", "Ze", "Zij"],
+    "sentence_starters": ["Daarna", "Daarom", "Dat", "Dit", "En", "Er", "Het", "Hij", "Ik", "Je", "Jij", "Maar", "Nu",
+                          "Ook", "Toen", "Wat", "Wij", "We", "Ze", "Zij", "Zijn"],
     "regnal_names": ["Albert", "Alexander", "Benedictus", "Bonifatius", "Boudewijn", "Christiaan", "Clemens",
                      "Edward", "Elisabeth", "Elizabeth", "Ferdinand", "Filip", "Filips", "Frans", "Frederik",
                      "George", "Gregorius", "Gustaaf", "Hendrik", "Innocentius", "Johannes", "Julius", "Karel",
                      "Leo", "Leopold", "Lodewijk", "Maximiliaan", "Napoleon", "Nicolaas", "Paulus", "Pius",
                      "Ramses", "Richard", "Rudolf", "Sixtus", "Urbanus", "Willem"],
     "cardinal_numerals": {"Willem": ["I", "II", "III"]},
+    "titled_names": ["Frans"],
+    "ruler_titles": ["keizer", "keizerin", "koning", "koningin", "paus"],
+    "other_ranks": ["graaf", "hertog", "keizer", "prins"],
+    "home_country": "Nederland",
+    "verse_words": ["hoofdstuk", "vers", "verzen"],
     "street_words": ["laan", "lei", "plein", "straat"],
     "one_and_half_nouns": {"jaar": "anderhalf", "miljoen": "anderhalf", "uur": "anderhalf",
                            "bladzijde": "anderhalve", "maand": "anderhalve", "meter": "anderhalve",
@@ -170,8 +181,8 @@ DATA = freeze({
     "time_suffixes": [" uur"],
     "time_words": ["om"],
     "time_leads": ["het is"],
-    "time_vetoes": ["per", "procent", "procentpunt", "euro", "Euro", "EURO", "cent", "EUR", "kg", "g", "km", "m",
-                    "cm", "mm", "l", "ml"],
+    "time_vetoes": ["per", "procent", "procentpunt", "percent", "promille", "euro", "Euro", "EURO", "cent", "EUR",
+                    "kg", "g", "km", "m", "cm", "mm", "l", "ml"],
     "phone_shapes": [],
     "phone_unit_shapes": [],
     "phone_kept_shapes": [],
@@ -525,8 +536,9 @@ class Abbreviation(CoreAbbreviation):
     """The shared abbreviations. A title of `final_titles` keeps its full stop at the end of the text and before a
     word of `sentence_starters`, which starts a sentence and is no name.
 
-    A key that one mark joins to a word or a number before it, as in `0-blz.` and `4_Dr.`, stays as written. A key joined to a digit would wait on the digit while the number waits on the key,
-    and a second pass, which reads the number as a word, would read both."""
+    A key that one mark joins to a word or a number before it, as in `0-blz.` and `4_Dr.`, stays as written. A key
+    joined to a digit would wait on the digit while the number waits on the key, and a second pass, which reads the
+    number as a word, would read both."""
 
     def refuses(self, text: str, position: int, table: str, data) -> bool:
         return position >= 2 and not text[position - 1].isspace() and not is_word_char(text[position - 1]) \
@@ -537,44 +549,69 @@ class Abbreviation(CoreAbbreviation):
         for span in super().find(text, tokens, request):
             if span.fields["key"] in data["final_titles"]:
                 rest = text[span.end:].lstrip()
-                word = re.match(r"[^\W\d_]*", rest).group()
-                if not rest or word in data["sentence_starters"]:
+                word = re.match(r"([^\W\d_]*)([-'\u2019][^\W\d_])?", rest)
+                if not rest or word[2] is None and word[1] in data["sentence_starters"]:
                     span = replace(span, trail=".")
             yield span
 
 
 @dataclass(frozen=True)
 class ClockBeforePercent(TimeClock):
-    """The shared clock times, without a number before a percent sign, as in `het is 3.30%`."""
+    """The shared clock times, without a number before a percent or per mille sign, as in `het is 3.30%`."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for span in super().find(text, tokens, request):
-            if not text[span.end:].lstrip(GROUP_SPACES).startswith("%"):
+            if not text[span.end:].lstrip(GROUP_SPACES).startswith(RATE_SIGNS):
                 yield span
 
 
 @dataclass(frozen=True)
+class KeptRateFraction(Fraction):
+    """The shared fractions, where one and a half or a number and three quarters before a percent or per mille sign,
+    as in `1 1/2 %`, stays as written, as it does with no space before the sign."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            fields = span.fields
+            if (fields["whole"] == "1" or fields["whole"] and fields["numerator"] == "3") \
+                    and text[span.end:].lstrip(GROUP_SPACES).startswith(RATE_SIGNS):
+                span = replace(span, keep=True)
+            yield span
+
+
+@dataclass(frozen=True)
 class RegnalNumber:
-    """A Roman numeral from I to XXXIX after a name of `regnal_names`, as in `Leopold II`: an ordinal after "de", and a
-    cardinal for a pair of `cardinal_numerals`, as `Willem III`. Before a word of `street_words`, with a space or a
-    hyphen, it reads as a cardinal. Another hyphen, an apostrophe or a capitalised word after the numeral can make it
-    part of the name of a thing, so there it stays as written, except for a pair of `cardinal_numerals`, which reads
-    as a cardinal before a capitalised word too. A single letter with a full stop before a word can be an initial."""
+    """A Roman numeral from I to XXXIX after a name of `regnal_names`, as in `Leopold II`: an ordinal after "de". A
+    name of `titled_names`, also a common noun, reads only right after a word of `ruler_titles`, as `koning Frans I`.
+    A pair of `cardinal_numerals`, as `Willem III`, is a cardinal, for the Dutch kings: not after a word of
+    `other_ranks`, nor before "van" and a place other than `home_country`.
+
+    Before a word of `street_words`, with a space or a hyphen, the numeral is a cardinal. Another hyphen, an apostrophe
+    or a capitalised word after the numeral can make it part of the name of a thing, so there it stays as written,
+    except for a cardinal pair, which reads before a capitalised word too. A list of numerals, a Bible reference and a
+    single letter with a full stop before a word, which can be an initial, stay as written."""
     name: str = "regnal_number"
     form: Form = Form.ROMAN
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         names = "|".join(data["regnal_names"])
+        verses = "|".join(data["verse_words"])
         for match in re.finditer(f"({names}) ([IVX]+)", text):
             name, numeral = match.groups()
             if numeral not in _ROMAN_VALUES or not is_bounded(text, *match.span()):
                 continue
             rest = text[match.end():]
-            if len(numeral) == 1 and re.match(r"[.][ ]*[^\W\d_]", rest):
+            if LIST_AFTER.match(rest) or re.match(rf",?[ ]*(?:(?:{verses})\b|:[0-9])", rest) \
+                    or len(numeral) == 1 and re.match(r"[.][ ]*[^\W\d_]", rest):
                 continue
-            next_word = re.match(r"[- ]?([^\W\d_]*)", rest).group(1)
-            cardinal = numeral in data["cardinal_numerals"].get(name, ())
+            title = re.search(r"([^\W\d_]*)[ ]*$", text[:match.start()])[1].lower()
+            if name in data["titled_names"] and title not in data["ruler_titles"]:
+                continue
+            next_word = re.match(r"[- ]?([^\W\d_]*)", rest)[1]
+            place = re.match(r"[ ]van[ ]([A-Z][^\W\d_]*)", rest)
+            cardinal = numeral in data["cardinal_numerals"].get(name, ()) and title not in data["other_ranks"] \
+                and (place is None or place[1] == data["home_country"])
             if next_word in data["street_words"]:
                 cardinal = True
             elif rest[:1] in ("-", "'", "\u2019") or next_word[:1].isupper() and not cardinal:
@@ -660,10 +697,13 @@ def speak_fraction(span: Span, context: SpanContext) -> str:
     """The fraction, except 1/2: its word "half" takes the form "halve" before some nouns, and the file does not know
     the noun. A mixed number reads through the core reading, which reads only a half with no word after it. One
     and a half is one word: "anderhalf" with no word after it, and the form of `one_and_half_nouns` before a noun of
-    that table."""
+    that table. A whole number and three quarters reads the number and "en driekwart"."""
+    if span.fields["whole"] and (span.fields["numerator"], span.fields["denominator"]) == ("3", "4"):
+        whole = SPELLER.cardinal(span.fields["whole"], Features(), context.request)
+        return signed(f"{whole} {context.request.data['mixed_word']} driekwart", span.fields["sign"], context.request)
     if span.fields["whole"] == "1":
         if (span.fields["numerator"], span.fields["denominator"]) != ("1", "2"):
-            raise DeclinedReading("no source gives a reading of this mixed number")
+            raise DeclinedReading("the file reads only a half or three quarters after a whole number 1")
         noun = context.after[0] if context.after and context.after[0][:1].isalpha() else None
         word = "anderhalf" if noun is None else context.request.data["one_and_half_nouns"].get(noun)
         if word is None:
@@ -740,7 +780,8 @@ LANGUAGE = LanguageSpec(
     data=DATA,
     recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
-                 ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], SHARED["fraction"], OrdinalMark(accept=ordinal_ending_fits),
+                 ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
+                 OrdinalMark(accept=ordinal_ending_fits),
                  Year(), Abbreviation(), RegnalNumber(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
     verbalizers={
