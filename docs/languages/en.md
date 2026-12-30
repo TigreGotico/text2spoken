@@ -149,9 +149,9 @@ A form with two readings reads only when a word near it shows which one it is.
 | `She finished in 1:23:45.` | She finished in one hour twenty-three minutes forty-five seconds. | "in" shows a duration. |
 | `The time was 1:23:45.` | stays as written | A clock time or a duration. |
 | `I live on Main St.` | I live on Main Street. | A type of street after a name. |
-| `Port St. Lucie` | Port Saint Lucie | `St.` before a capitalised name. |
+| `Port St. Lucie` | Port Saint Lucie | `St.` after a word of `saint_places`, such as "Port", or before a name of `saint_names`, such as "Louis". |
 | `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
-| `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". |
+| `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". `Church St. Station` stays for the same reason. |
 | `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
 
 ## Fractions
@@ -180,7 +180,7 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `The 5 µm hole.` | `en-GB` | The five micrometres hole. | A unit before a noun reads in the plural unless `a` or `an` comes before the number. |
 | `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
 | `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
-| `The ratio is 09:20.` | `en-GB` | stays as written | Near a word of `ratio_words` the two numbers are a ratio, a score or a verse. |
+| `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `The ratio is 9:20.` reads "nine to twenty". |
 | `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
 | `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
 | `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` in the three words before it. |
@@ -263,7 +263,7 @@ A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Com
 
 The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
 
-A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads the number after "bus" and "route" by its digits, and `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 
 ### Ratios and clock durations
 

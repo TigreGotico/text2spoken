@@ -117,7 +117,7 @@ A language that offers the `COLOR` form, such as German, English, French or Port
 
 ## Limits
 
-These limits hold in English and in Portuguese. The limits of one language are on the [English](languages/en.md#limits) and [Portuguese](languages/pt.md#limits) pages.
+Each limit holds for the tag of its row. The limits of one language are on the [English](languages/en.md#limits) and [Portuguese](languages/pt.md#limits) pages.
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
