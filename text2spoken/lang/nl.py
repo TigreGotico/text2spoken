@@ -589,14 +589,14 @@ class KeptRateFraction(Fraction):
 
 def number_start(text: str, end: int) -> int:
     """The start of the number right before `end`, with no space or one space between them, or `end` with none. Digit
-    groups that one space or mark joins are one number."""
+    groups that one space or mark joins are one number. The digits after `⅟` are its denominator, no number."""
     start = end - 1 if end and text[end - 1] in GROUP_SPACES else end
     if not (start and text[start - 1].isdecimal()):
         return end
     while start and (text[start - 1].isdecimal()
                      or text[start - 1] in ".," + GROUP_SPACES and start > 1 and text[start - 2].isdecimal()):
         start -= 1
-    return start
+    return end if text[start - 1:start] == "⅟" else start
 
 
 def own_number(text: str, start: int, end: int) -> bool:
@@ -627,13 +627,12 @@ def slash_text(text: str) -> tuple[str, list[int], dict[int, int]]:
         elif start and text[start - 1].isdecimal():
             part = " " + part
         offset = len(part) - len(part.lstrip(" " + WALL))
-        if fraction != ("1", "2") and NUMBER_AFTER.match(text, end):
-            part = f"{part} {WALL}"
+        wall = f" {WALL}" if fraction != ("1", "2") and NUMBER_AFTER.match(text, end) else ""
         written.append(text[done:start])
         positions.extend(range(done, start))
         fractions[start] = len(positions) + offset
-        written.append(part)
-        positions.extend([start] * (len(part) - 1) + [end - 1])
+        written.append(part + wall)
+        positions.extend([start] * (len(part) - 1) + [end - 1] * (1 + len(wall)))
         done = end
     written.append(text[done:])
     positions.extend(range(done, len(text)))
