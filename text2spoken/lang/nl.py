@@ -18,8 +18,8 @@ from text2spoken.core.currencies import currency_name, currency_symbols, currenc
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.letters import Letters, reading, speak_letters
 from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, Fraction, OrdinalMark, Telephone,
-                                          TimeClock, amount_words, digit_run_matches,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, VULGAR_FRACTIONS, Fraction, OrdinalMark,
+                                          Telephone, TimeClock, amount_words, digit_run_matches,
                                           numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
                                           speak_expression, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_spoken_date, speak_telephone)
@@ -39,6 +39,13 @@ RATE_SIGNS = ("%", "\u2030")
 
 LIST_AFTER = re.compile(r"(?:[ ]*[,/&\u2013-][ ]*|[ ]+(?:en|of|tot|t/m)[ ]+)[IVX]+(?![^\W_])")
 """A second Roman numeral that a list mark or word joins to the numeral of a ruler, as in `Willem I, II en III`."""
+
+_VULGAR_CHARS = "".join(VULGAR_FRACTIONS)
+VULGAR = re.compile(f"⅟[0-9]*|[{_VULGAR_CHARS}]")
+ATTACHED = re.compile(f"(?:-?[^\\W_]|[{_VULGAR_CHARS}])*")
+"""A word, a hyphenated word or a second vulgar fraction with no space before it."""
+NUMBER_BEFORE = re.compile("(?:[0-9]+(?:[.,\u00a0\u202f ][0-9]+)*[ \u00a0\u202f]?)?$")
+"""The number right before a vulgar fraction, with no space or one space between them, or nothing."""
 
 FRACTION_ONE = "een"
 """The numerator 1 of a fraction, as Onze Taal writes "een derde"."""
@@ -579,6 +586,52 @@ class KeptRateFraction(Fraction):
             yield span
 
 
+def slash_text(text: str) -> tuple[str, list[int]]:
+    """The text with each vulgar fraction written with a slash, after a space when a digit comes before it, so that
+    `1½` gives `1 1/2`, and the position in `text` of each character of the result."""
+    written, positions = [], []
+    for position, char in enumerate(text):
+        if char == "⅟":
+            part = "1/"
+        elif char in VULGAR_FRACTIONS:
+            part = "/".join(VULGAR_FRACTIONS[char])
+        else:
+            part = char
+        if part != char and position and text[position - 1].isdecimal():
+            part = " " + part
+        written.append(part)
+        positions.extend([position] * len(part))
+    return "".join(written), positions
+
+
+@dataclass(frozen=True)
+class VulgarFraction:
+    """A vulgar fraction, as `½` and `2¾`, reads as the same text written with a slash, `1/2` and `2 3/4`. It stays
+    as written with the number before it where the fraction recognizer does not claim that number and the slash form
+    together, and where a word or a hyphenated word is attached to it, so that no part of it reads alone."""
+    name: str = "vulgar_fraction"
+    form: Form = Form.FRACTION
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        written, positions = slash_text(text)
+        if written == text:
+            return
+        spans = list(KeptRateFraction().find(written, tokens, request))
+        for match in VULGAR.finditer(text):
+            at = positions.index(match.start())
+            at += written[at] == " "
+            span = next((s for s in spans if s.start <= at < s.end), None)
+            end = ATTACHED.match(text, match.end()).end()
+            start = NUMBER_BEFORE.search(text, 0, match.start()).start()
+            if span is not None and end == match.end() and (span.fields["whole"] or start == match.start()):
+                yield replace(span, start=positions[span.start], end=positions[span.end - 1] + 1,
+                              recognizer=self.name)
+            else:
+                yield Span(start, end, Form.FRACTION,
+                           FrozenMap({"whole": "", "numerator": "", "denominator": "", "sign": ""}),
+                           recognizer=self.name, keep=True)
+
+
 @dataclass(frozen=True)
 class RegnalNumber:
     """A Roman numeral from I to XXXIX after a name of `regnal_names`, as in `Leopold II`: an ordinal after "de". A
@@ -778,7 +831,7 @@ LANGUAGE = LanguageSpec(
     code="nl",
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
+    recognizers=(SHARED["lexicon"], VulgarFraction(), Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
                  ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
