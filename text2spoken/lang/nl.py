@@ -42,8 +42,6 @@ LIST_AFTER = re.compile(r"(?:[ ]*[,/&\u2013-][ ]*|[ ]+(?:en|of|tot|t/m)[ ]+)[IVX
 
 _VULGAR_CHARS = "".join(VULGAR_FRACTIONS)
 VULGAR = re.compile(f"⅟[0-9]*|[{_VULGAR_CHARS}]")
-ATTACHED = re.compile(f"(?:[-'\u2019_]?[^\\W_]|[{_VULGAR_CHARS}])*")
-"""A word, also after a hyphen, an apostrophe or a low line, or a second vulgar fraction with no space before it."""
 NUMBER_AFTER = re.compile(f"[ \u00a0\u202f]*[-+\u2212€$£¥(]*[ \u00a0\u202f]?[0-9⅟{_VULGAR_CHARS}]")
 """A number after a vulgar fraction, with a sign, a currency sign or a bracket before it or none."""
 WALL = "qqq"
@@ -587,6 +585,15 @@ class KeptRateFraction(Fraction):
             yield span
 
 
+def attached_end(text: str, at: int) -> int:
+    """The end of the letters and digits at *at*, also after a hyphen, an apostrophe or a low line."""
+    while True:
+        joiner = text[at:at + 1] in ("-", "'", "\u2019", "_")
+        if not text[at + joiner:at + joiner + 1].isalnum():
+            return at
+        at += joiner + 1
+
+
 def number_start(text: str, end: int) -> int:
     """The start of the number right before `end`, with no space or one space between them, or `end` with none. Digit
     groups that one space or mark joins are one number. The digits after `⅟` are its denominator, no number."""
@@ -661,7 +668,7 @@ class VulgarFraction:
             while index < len(spans) and spans[index].end <= at:
                 index += 1
             span = spans[index] if index < len(spans) and spans[index].start <= at else None
-            claimed = ATTACHED.match(text, match.end()).end()
+            claimed = attached_end(text, match.end())
             start = number_start(text, match.start())
             if own_number(text, start, match.start()):
                 start = match.start()
