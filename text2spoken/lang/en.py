@@ -115,7 +115,7 @@ DATA = freeze({
     "dimension_word": "by",
     "operators": {"+": "plus", "−": "minus", "×": "times", "÷": "divided by", "=": "equals"},
     "time_words": ["at", "from", "until", "till", "since", "before", "after", "around"],
-    "time_leads": ["it's", "it’s", "it is", "it was", "time is", "it's now", "it’s now", "it is now"],
+    "time_leads": ["it's", "it’s", "it s", "it is", "it was", "time is", "it's now", "it’s now", "it s now", "it is now"],  # the default tokenizer splits "it’s"
     "year_words": ["in", "since", "until", "till", "during", "circa", "year", "early", "mid", "late", "spring", "summer",
                    "autumn", "fall", "winter", "q1", "q2", "q3", "q4"],
     "year_links": ["and", "or", "to"],
@@ -1390,6 +1390,8 @@ class Ratio:
 _STREET_TYPE = re.compile(" (" + "|".join(sorted(STREET_TYPES, key=len, reverse=True)) + ")")
 _SAINT = re.compile("St[.]? [A-Z][a-z]")
 _STREET_NAME = re.compile("[A-Z][a-z][A-Za-z’'-]*|[A-Z]|[1-9][0-9]{0,2}(?:st|nd|rd|th)|Jr[.]?")
+_ON_A_STREET = frozenset({"Station", "Bridge", "Market", "Pier"})
+"""The words after `St.` that name a place on a street, as in `Church St. Station`, and no saint."""
 _NEXT_WORD = re.compile("[.]? ([A-Z][A-Za-z]*(?:['’]s)?)")
 _HOUSE_NUMBER = re.compile("[1-9][0-9]{0,4}[A-Za-z]?")
 _POINT_AFTER = re.compile(" (NE|NW|SE|SW|N|S|E|W)")
@@ -1461,7 +1463,7 @@ class Street:
                 continue
             name = self._name_before(text, start, data)[0]
             if word in openers or word in data["months"] or name and not (
-                    name in openers or name in data["saint_places"] or word.endswith(("'s", "’s"))
+                    name in openers or name in data["saint_places"] and word not in _ON_A_STREET or word.endswith(("'s", "’s"))
                     or word in data["saint_names"]):
                 continue
             yield self._span(start, end, _SAINT_KEY + text[start:end], "")

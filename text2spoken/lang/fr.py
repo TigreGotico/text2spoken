@@ -2024,9 +2024,9 @@ class FractionMeasure:
                 continue
             request.memo.setdefault(_FRACTION_UNITS, {})[start] = symbol
             numerator, denominator = match.group(1).split("/")
-            yield Span(start, end + len(symbol), Form.FRACTION,
-                       FrozenMap({"numerator": numerator, "denominator": denominator, "whole": "", "sign": ""}),
-                       recognizer=self.name)
+            yield _reach_de(Span(start, end + len(symbol), Form.FRACTION, FrozenMap({
+                "numerator": numerator, "denominator": denominator, "whole": "", "sign": ""}), recognizer=self.name),
+                text, numerator == "1", request)
 
 
 _PART = re.compile("([1-9][0-9]?)/([1-9][0-9]{0,2}(?:[" + GROUP_SPACES + ".]?000){1,2}|[1-9][0-9]{1,3})"
