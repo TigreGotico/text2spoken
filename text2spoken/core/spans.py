@@ -655,6 +655,16 @@ def _ends_in_digits(written: str, spoken: str, request: Request) -> bool:
     return head != written and head.endswith((",", ".")) and spoken.endswith(spell_digits(written[len(head):], request))
 
 
+def _number_first(written: str) -> bool:
+    """Whether the reading of the written text starts with a number: nothing stands before its first numeric
+    character but a decimal mark, or a currency sign with the letters of its code, as in `US$5` and `$.5`."""
+    for index, char in enumerate(written):
+        if char.isnumeric():
+            head = written[:index].rstrip(".," + GROUP_SPACES)
+            return not head or (unicodedata.category(head[-1]) == "Sc" and (len(head) == 1 or head[:-1].isalpha()))
+    return False
+
+
 def render(analysis: Analysis, hints: Mapping[int, Features] | None = None) -> str:
     """The spoken text of an analysis. With `LETTERS` on, a run of capitals in the reading of another form reads
     as the `LETTERS` form reads it, so a second pass leaves the reading unchanged (design.md#design-11). When the
@@ -718,7 +728,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
             if mark:
                 gap = analysis.text[position:span.start]
                 if previous is not None and gap and not gap.strip(SPACES + GROUP_SPACES) \
-                        and written[0].isdigit() and spoken != written:
+                        and spoken != written and _number_first(written):
                     out[previous] += mark
                 if not trail and _ends_in_digits(written, spoken, request):
                     digits_end = len(out) - 1

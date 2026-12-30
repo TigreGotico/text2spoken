@@ -706,3 +706,7 @@ en-715	en-US	none	It cost £1½.	It cost £1½.	design.md#design-4-2: a currency
 en-716	en-US	fraction	Rates rose 3½ %.	Rates rose three and a half percent.	Unicode 17.0.0 UnicodeData.txt (fetched 2026-11-28): "00BD;VULGAR FRACTION ONE HALF;No;0;ON;<fraction> 0031 2044 0032;;;1/2"; reads as 2 1/2 reads in en-647, and % as in en-059; a space before % reads as 3 % reads	unchecked
 en-717	en-GB	fraction	Rates rose 3½ %.	Rates rose three and a half per cent.	Unicode 17.0.0 UnicodeData.txt (fetched 2026-11-28): "00BD;VULGAR FRACTION ONE HALF;No;0;ON;<fraction> 0031 2044 0032;;;1/2"; reads as 2 1/2 reads in en-647, and % as in en-195; a space before % reads as 3 % reads	unchecked
 en-718	en-US	decimal	0.125 3 times	zero point one two five, three times	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+en-719	en-GB	decimal	2.5 $5 bills	two point five, five dollars bills	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+en-720	en-GB	decimal	2.5 US$5	two point five, five dollars	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+en-721	en-GB	decimal	2.5 .5	two point five, zero point five	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+en-722	en-GB	decimal	2.5 ½	two point five, one-half	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
