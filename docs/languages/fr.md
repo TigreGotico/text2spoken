@@ -242,7 +242,7 @@ French leaves these forms as written or reads them in a limited way:
 | `Il a couru en 05:12.` | `fr-FR` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
 | `Le ratio est de 09:20.` | `fr-FR` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `Le ratio est de 9:20.` reads *neuf pour vingt*. |
 | `Il mesure 1,8 m.` | `fr-FR` | Il mesure un virgule huit mètre. | Only metres with two decimals read as metres and centimetres. |
-| `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage. |
+| `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage or before a fraction of a written noun, as in `de 1/2 heure`. |
 | `Il varie entre 10 %-20 %.` | `fr-FR` | Il varie entre dix pour cent à vingt pour cent. | A range after `entre` reads with *à*, where French says *entre … et …*. |
 | `Il a 2 ans 1/2.` | `fr-FR` | Il a deux ans un demi. | A half after a whole number and its noun reads apart, where French says *deux ans et demi*. |
 | `Il a pris le 1/10 de la somme.` | `fr-FR` | Il a pris le dixième de la somme. | After *le*, *au*, *du* or *ce*, a fraction of one has no *un*. |
