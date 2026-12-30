@@ -786,3 +786,7 @@ fr-792	fr-FR	measure	Dura 30 s.	Dura trente secondes.	policy: guard: the unit s 
 fr-793	fr-FR	measure	Il contient 350 mg/ml.	Il contient trois cent cinquante milligrammes par millilitre.	CLDR 49 fr units (Papers: cldr49_fr_units.json): mass-milligram {0} milligrammes + volume-milliliter millilitre joined by per.compoundUnitPattern {0} par {1}	unchecked
 fr-794	fr-FR	measure	Il contient 1 mg/ml.	Il contient un milligramme par millilitre.	CLDR 49 fr units (Papers: cldr49_fr_units.json): mass-milligram unitPattern-count-one {0} milligramme, per.compoundUnitPattern {0} par {1}	unchecked
 fr-795	fr-FR	cardinal	CL 5	CL cinq	policy: guard: capital CL is not the unit cl	unchecked
+fr-796	fr-FR	decimal	2,5 3 fois	deux virgule cinq, trois fois	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+fr-797	fr-FR	decimal	0,12345 3 fois	zéro virgule un deux trois quatre cinq, trois fois	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+fr-798	fr-FR	decimal	2,5 €5	deux virgule cinq, cinq euros	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+fr-799	fr-FR	decimal	2,5 ,5	deux virgule cinq, zéro virgule cinq	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked

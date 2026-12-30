@@ -101,6 +101,7 @@ DATA = freeze({
     "sign_words": {"-": "min", "+": "plus"},
     "digit_words": ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen"],
     "decimal_word": "komma",
+    "decimal_break": ",",
     "mixed_word": "en",
     "mixed_half": {"other": "een half"},
     "leads": {"nr. ": "nummer", "Nr. ": "Nummer"},
@@ -380,7 +381,7 @@ class KeptGroups:
             start, end = match.span()
             script = digit_script(text[start:end])
             integer, comma, _ = match.group().partition(",")
-            leading_zero = bool(comma) and len(re.sub("[^0-9]", "", integer)) > 1
+            leading_zero = bool(comma)
             if script is None or not is_group_run(folded, start, end, leading_zero):
                 continue
             yield Span(start, end, Form.CARDINAL,
