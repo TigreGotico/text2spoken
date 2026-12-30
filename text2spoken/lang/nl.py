@@ -132,7 +132,7 @@ DATA = freeze({
     "cardinal_numerals": {"Willem": ["I", "II", "III"]},
     "titled_names": ["Frans"],
     "ruler_titles": ["keizer", "keizerin", "koning", "koningin", "paus"],
-    "other_ranks": ["graaf", "hertog", "keizer", "prins"],
+    "other_ranks": ["aartshertog", "graaf", "hertog", "keizer", "prins", "stadhouder"],
     "home_country": "Nederland",
     "verse_words": ["hoofdstuk", "vers", "verzen"],
     "street_words": ["laan", "lei", "plein", "straat"],
@@ -602,7 +602,7 @@ class RegnalNumber:
             if numeral not in _ROMAN_VALUES or not is_bounded(text, *match.span()):
                 continue
             rest = text[match.end():]
-            if LIST_AFTER.match(rest) or re.match(rf",?[ ]*(?:(?:{verses})\b|:[0-9])", rest) \
+            if LIST_AFTER.match(rest) or re.match(rf",?[ ]*(?:(?:{verses})\b|:\S)", rest) \
                     or len(numeral) == 1 and re.match(r"[.][ ]*[^\W\d_]", rest):
                 continue
             title = re.search(r"([^\W\d_]*)[ ]*$", text[:match.start()])[1].lower()
