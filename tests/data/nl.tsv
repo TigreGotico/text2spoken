@@ -336,3 +336,5 @@ nl-334	nl-NL	decimal	2,5 3 keer	twee komma vijf, drie keer	design.md#design-5-5:
 nl-335	nl-NL	none	Het is -0,264 7.	Het is -0,264 7.	docs/languages/nl.md: a run of groups whose first group starts with 0 and that has a decimal comma stays as written; design.md#design-4-2: a wrong reading is worse than none	unchecked
 nl-336	nl-NL	decimal	2,5 €5	twee komma vijf, vijf euro	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 nl-337	nl-NL	decimal	2,5 ¾	twee komma vijf, driekwart	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+nl-349	nl-NL	cardinal	Het kost 10 000 euro.	Het kost tienduizend euro.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
+nl-350	nl-NL	cardinal	Het kost 10 000 euro.	Het kost tienduizend euro.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
