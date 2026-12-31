@@ -154,14 +154,14 @@ A form with two readings reads only when a word near it shows which one it is.
 | `The time was 1:23:45.` | stays as written | A clock time or a duration. |
 | `I live on Main St.` | I live on Main Street. | A type of street after a name. `St.` also needs a word such as "on" or "down", a house number, an ordinal or a name of `street_names`, such as "Main". |
 | `Ohio St. beat Michigan.` | stays as written | A state before `St.` names a university too. |
-| `Port St. Lucie` | Port Saint Lucie | `St.` after a word of `saint_places`, such as "Port", or before a name of `saint_names`, such as "Louis", with no word such as "on" before both. |
+| `Port St. Lucie` | Port Saint Lucie | `St.` reads "Saint" after a word of `saint_places`, such as "Port". Elsewhere it needs a name of `saint_names`, such as "Louis", after it. With a word such as "on" or "at" before another name, as in `at Bury St Edmunds`, it stays as written. |
 | `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
-| `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". `Church St. Station` stays for the same reason. |
+| `The Wall St. Journal` | stays as written | Between two words with a capital, `St.` can mean "Street" or "Saint", so it stays as written. `Church St. Station` stays for the same reason. |
 | `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
 
 ## Fractions
 
-A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit of `fraction_units`, the units that recipes and distances write so, reads after a fraction: `1/2 lbs` and `2 1/2 tbsp`. Any other unit after a fraction keeps the fraction as written, and so does a whole part with a leading zero, and a currency sign before a mixed number with a vulgar fraction character.
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit of `fraction_units`, the units that recipes and distances write so, reads after a fraction: `1/2 lbs` and `2 1/2 tbsp`. Any other unit after a fraction, such as `kg` or `ml`, keeps the fraction as written, and so does a whole part with a leading zero, and a currency sign before a mixed number with a vulgar fraction character.
 
 | Written | Spoken (`en-GB`) | Note |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers can be minutes and seconds. Only three numbers, as in `1:23:45`, read as a duration. |
 | `Set an alarm for 7:30.` | `en-US` | stays as written | "for" shows no clock time. `7:30 AM` reads. |
 | `The party is 12/31.` | `en-US` | The party is twelve thirty-firsts. | With no word such as `on` before it, a month and a day read as a fraction. |
-| `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `The ratio is 9:20.` reads "nine to twenty". |
+| `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` can be a ratio or a clock time, so it stays as written. `The ratio is 9:20.` reads "nine to twenty". |
 | `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
 | `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
 | `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` in the three words before it. |
@@ -270,9 +270,9 @@ A unit or a currency between a determiner and a noun is singular, except a price
 
 ### Dates, times and labels
 
-The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
+The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. The number after "for", as in `Set an alarm for 07:30`, stays as written unless a word such as `set` or `scheduled` stands right before "for". A ratio and a verse, `16:9` and `3:16`, write none of these.
 
-A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads a number of three digits after "bus" and "route" by its digits, and `Room 101` as a cardinal. Four digits read in pairs in both varieties. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads a number of three digits after "bus" and "route" by its digits, and `Room 101` as a cardinal. Four digits after these two nouns read in pairs in both varieties. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 
 ### Ratios and clock durations
 

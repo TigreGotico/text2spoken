@@ -87,7 +87,7 @@ Messages, timetables and recipes write short forms. French reads most of them as
 | `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, or a second day, as in `du lun. au jeu.` |
 | `Fermé du 24-26 déc.` | `fr-FR` | Fermé du vingt-quatre au vingt-six décembre. | After *du*, the second day takes *au*. `les 24-25 novembre` stays as written: two days or a period. |
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
-| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 10 to 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Any other pair reads as a fraction. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. `le 8/10` is also a mark, so it needs a day of the week, an hour or `au matin` to read as a date. |
+| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 11 and 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Before month 10, a day up to 10 needs a day of the week before it, or an hour or `au matin` after it, because `8/10` is also a mark. Any other pair reads as a fraction. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
 | `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
 | `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
 | `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
@@ -242,7 +242,7 @@ French leaves these forms as written or reads them in a limited way:
 | `Le rapport est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`, a phrase of `time_leads`, such as `il est`, a zero before the hour or a second time. `est` alone and `pour` are none, because they also come before a ratio or a quantity. |
 | `Réglée pour 7:30.` | `fr-FR` | stays as written | The same rule. |
 | `Il a couru en 05:12.` | `fr-FR` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
-| `Le ratio est de 09:20.` | `fr-FR` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `Le ratio est de 9:20.` reads *neuf pour vingt*. |
+| `Le ratio est de 09:20.` | `fr-FR` | stays as written | A number with a leading zero near a word of `ratio_words` can be a ratio or a clock time, so it stays as written. `Le ratio est de 9:20.` reads *neuf pour vingt*. |
 | `Il mesure 1,8 m.` | `fr-FR` | Il mesure un virgule huit mètre. | Only metres with two decimals read as metres and centimetres. |
 | `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage or before a fraction of a written noun, as in `de 1/2 heure`. |
 | `Il varie entre 10 %-20 %.` | `fr-FR` | Il varie entre dix pour cent à vingt pour cent. | A range after `entre` reads with *à*, where French says *entre … et …*. |
