@@ -1609,3 +1609,4 @@ pt-2730	pt-PT	abbreviation	Veio 1 Sr. idoso.	Veio um Senhor idoso.	Priberam, "Sr
 pt-2731	pt-BR	abbreviation	Veio 1 Sr. idoso.	Veio um Senhor idoso.	Priberam, "Sr.": "Abreviatura de senhor"; the number 1 reads as um, which agrees with the title	unchecked
 pt-2732	pt-PT	abbreviation	Veio 1 Sra. idosa.	Veio uma Senhora idosa.	Priberam, "Sr.ª": "Abreviatura de senhora"; the number 1 reads as uma, which agrees with the title	unchecked
 pt-2733	pt-BR	abbreviation	Veio 1 Sra. idosa.	Veio uma Senhora idosa.	Priberam, "Sr.ª": "Abreviatura de senhora"; the number 1 reads as uma, which agrees with the title	unchecked
+pt-2734	pt-PT	money	Custa 10 000 euros.	Custa dez mil euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked

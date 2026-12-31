@@ -347,6 +347,8 @@ nl-345	nl-NL	none	31-02-2024	31-02-2024	design.md#design-4-2: a wrong reading is
 nl-346	nl-NL	none	12-13-2024	12-13-2024	Onze Taal, Datumnotatie (https://onzetaal.nl/taalloket/datumnotatie): "schrijfwijze met schuine strepen voor: 1/5/2024"; "In het Nederlands is de volgorde dag, maand, jaar"; no month 13	unchecked
 nl-347	nl-NL	none	12-03-24	12-03-24	Taaladvies.net, Datumnotatie (https://taaladvies.net/datumnotatie/): "Het jaartal bestaat uit vier cijfers"	unchecked
 nl-348	nl-NL	none	Versie 1.2.2024 is uit.	Versie 1.2.2024 is uit.	design.md#design-4-2: a wrong reading is worse than none; a number after versie is a version number	unchecked
+nl-349	nl-NL	cardinal	Het kost 10 000 euro.	Het kost tienduizend euro.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
+nl-350	nl-NL	cardinal	Het kost 10 000 euro.	Het kost tienduizend euro.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
 nl-351	nl-NL	year	Op 1 mei 1998	Op één mei negentienhonderdachtennegentig	Taaladvies.net, Uitspraak 2020 (https://taaladvies.net/uitspraak-2020-twintig-twintig-of-tweeduizend-twintig/): "1914 als ‘negentienhonderdveertien’"	unchecked
 nl-352	nl-BE	year	Op 1 mei 1998	Op één mei negentienhonderdachtennegentig	Taaladvies.net, Uitspraak 2020 (https://taaladvies.net/uitspraak-2020-twintig-twintig-of-tweeduizend-twintig/): "1914 als ‘negentienhonderdveertien’"	unchecked
 nl-353	nl-NL	year	12 Maart 1998	twaalf Maart negentienhonderdachtennegentig	Taaladvies.net, Uitspraak 2020 (https://taaladvies.net/uitspraak-2020-twintig-twintig-of-tweeduizend-twintig/): "1914 als ‘negentienhonderdveertien’"	unchecked
