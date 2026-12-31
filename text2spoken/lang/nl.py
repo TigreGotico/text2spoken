@@ -88,7 +88,7 @@ LETTER_CODAS = sorted({*_CODAS,
 each with the s or the st that a word adds, as in `werelds` and `vondst`."""
 
 _LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
-    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "enn", "oo", "pee", "kuu",
     "err", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
 _MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
            ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
@@ -768,19 +768,19 @@ ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[
 
 @dataclass(frozen=True)
 class DutchLetters(Letters):
-    """The runs of capital letters. A shouted sentence, an address and a path, as `info@NOS.nl`, read as with no
-    `LETTERS` form. A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
+    """The runs of capital letters. An address and a path, as `info@NOS.nl`, read as with no `LETTERS` form, and so
+    does a shouted sentence, but for its initialisms (`_is_initialism`). A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
         abbreviated = _abbreviated(data)
         shouted = list(_shouted_sentences(text, data))
-        skipped = [*addresses, *shouted]
         for span in super().find(text, tokens, request):
-            if any(start <= span.start < end for start, end in skipped):
-                continue
             run = text[span.start:span.end]
+            if any(start <= span.start < end for start, end in addresses) or (
+                    not _is_initialism(run, data) and any(start <= span.start < end for start, end in shouted)):
+                continue
             if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
                 span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
             yield span
@@ -792,9 +792,21 @@ def _abbreviated(data) -> frozenset[str]:
     return frozenset(key.strip().lower() for key in keys)
 
 
+def _is_initialism(run: str, data) -> bool:
+    """Whether a run of capitals can be no shouted word: the file lists it as an initialism, it has two
+    letters and is no word of the file, or it has no vowel."""
+    letters = run.strip("0123456789")
+    if (len(letters) < 2 or reading(run, data) != "letters" or letters in data["letter_words"]
+            or letters.lower() + "." in _abbreviated(data)):
+        return False
+    return (len(letters) == 2 or data["letter_runs"].get(letters) == "letters" or letters.lower() in data["letter_initialisms"]
+            or not set(letters.lower()) & set("".join(data["letter_vowels"])))
+
+
 def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
     """The start and the end of each shouted sentence: the words in capitals that stay words are two or more, and
-    more than the words with a lowercase letter. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
+    more than the words with a lowercase letter. An initialism counts as the lowercase words that it reads as, so
+    that a second pass counts the same. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
     a space, but not at the full stop of an abbreviation."""
     abbreviated = _abbreviated(data)
     short = frozenset(data["letter_words"])
@@ -806,7 +818,9 @@ def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
         end = len(text) if stop is None else stop.end()
         words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
         capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
-        if capitals > 1 and capitals > sum(word != word.upper() for word in words):
+        lowercase = sum(len(word) if _is_initialism(word, data) or word in data["letter_initialisms"]
+                        else word != word.upper() for word in words)
+        if capitals > 1 and capitals > lowercase:
             yield start, end
         start = end
 
@@ -832,15 +846,13 @@ class LowercaseInitialisms:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         listed = request.data["letter_initialisms"]
-        shouted = list(_shouted_sentences(text, request.data))
         for chunk in re.finditer("[^ \t\r\n]+", text):
             if ADDRESS_CHUNK.search(chunk.group()):
                 continue
             for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
                 word = match.group()
                 if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
-                        and (word.islower() or _starts_sentence(text, match.start(), request.data)) \
-                        and not any(start <= match.start() < end for start, end in shouted):
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)):
                     yield Span(*match.span(), Form.LETTERS,
                                FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
 

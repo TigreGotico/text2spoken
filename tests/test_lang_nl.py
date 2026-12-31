@@ -43,7 +43,7 @@ def test_om_before_a_clock_time_still_reads_the_time():
 
 @pytest.mark.parametrize(("letter", "name"), [
     ("A", "aa"), ("B", "bee"), ("C", "cee"), ("D", "dee"), ("E", "ee"), ("F", "ef"), ("G", "gee"), ("H", "haa"),
-    ("I", "ie"), ("J", "jee"), ("K", "kaa"), ("L", "el"), ("M", "em"), ("N", "en"), ("O", "oo"), ("P", "pee"),
+    ("I", "ie"), ("J", "jee"), ("K", "kaa"), ("L", "el"), ("M", "em"), ("N", "enn"), ("O", "oo"), ("P", "pee"),
     ("Q", "kuu"), ("R", "err"), ("S", "es"), ("T", "tee"), ("U", "uu"), ("V", "vee"), ("W", "wee"), ("X", "iks"),
     ("Y", "Griekse ij"), ("Z", "zet"),
 ])
@@ -58,7 +58,7 @@ def test_each_letter_reads_by_its_name(letter, name):
     ("de cao", "de cee aa oo"),
     ("de CAO", "de cee aa oo"),
     ("de VOF", "de vee oo ef"),
-    ("DE TREIN VAN DE NS RIJDT NIET", "DE TREIN VAN DE NS RIJDT NIET"),
+    ("DE TREIN VAN DE NS RIJDT NIET", "DE TREIN VAN DE enn es RIJDT NIET"),
     ("HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT", "HIJ HEEFT ZELFS GEZEGD WAAR HIJ THUIS WOONT"),
     ("WORDT VRIENDSCHAP FANTASTISCH", "WORDT VRIENDSCHAP FANTASTISCH"),
     ("OK", "OK"),
@@ -68,7 +68,7 @@ def test_each_letter_reads_by_its_name(letter, name):
     ("de AOW", "de aa oo wee"),
     ("de URL", "de uu err el"),
     ("het ISS", "het ie es es"),
-    ("het NAP", "het en aa pee"),
+    ("het NAP", "het enn aa pee"),
     ("de WHO", "de wee haa oo"),
     ("HET HERFSTFEEST IS IN DE TUIN", "HET HERFSTFEEST IS IN DE TUIN"),
     ("de CIA", "de cee ie aa"),
@@ -86,7 +86,7 @@ def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
     SERV as a letterwoord. Taaladvies.net gives vof as an initialism. A heading of ordinary words stays as
     written, and Dutch ⟨ij⟩ is one vowel. Taaladvies.net gives "oké" for OK, which the form cannot write.
     Wiktionary and Team Taaladvies give EHBO, ICT, AOW, URL, ISS and NAP letter by letter. An address stays as
-    written. A shouted sentence reads as with no form."""
+    written."""
     assert normalize(text, "nl-NL", LETTERS) == expected
 
 
@@ -126,10 +126,10 @@ def test_initialisms_read_letter_by_letter(text, expected):
     "JA, DAT KAN", 'Hij riep: "JA!"', "ZO'N DAG", "Ik wil DE beste zijn.", "Dat is ZO mooi.", "Jan DE BOER",
     "HÉ, JA!", "Ik zag de AF.", "1E 2E 2DE 19E 20STE", "Op de 1E dag", "DR. MR. DHR. NR. ST. BLZ. ENZ.",
     "MR. de Vries", "ERWT BURCHT INFARCT SFINX", "Zie de ERWT, de BURCHT en de SFINX.", "/home/BTW/pdf",
-    "Open ./NOS/CV nu", "DE TREIN VAN DE NS RIJDT NIET", "BRR! HET IS KOUD!", "OW! MIJN VOET!", "Hm, PFF.", "Dat IS mooi.", "Wat IS dat?", "Vraag het OM en ME.", "SHH, stil.",
+    "Open ./NOS/CV nu", "BRR! HET IS KOUD!", "OW! MIJN VOET!", "Hm, PFF.", "Dat IS mooi.", "Wat IS dat?", "Vraag het OM en ME.", "SHH, stil.",
 ])
 def test_capital_words_ordinals_abbreviations_and_paths_stay_as_written(text):
-    """A shouted sentence reads as with no form. Wiktionary gives the two-letter words as Dutch words.
+    """Wiktionary gives the two-letter words as Dutch words.
     Onze Taal, "d, t of dt", gives the stem plus t of a verb, a cluster that closes a syllable."""
     assert normalize(text, "nl-NL", LETTERS) == text
 
@@ -146,33 +146,38 @@ def test_a_capital_word_stays_next_to_another_form_on_both_passes(text, expected
 
 
 @pytest.mark.parametrize(("text", "expected"), [
-    ("DE PRIJS IS BTW INBEGREPEN", "DE PRIJS IS BTW INBEGREPEN"),
-    ("DE EU EN DE VS PRATEN OVER DE BTW.", "DE EU EN DE VS PRATEN OVER DE BTW."),
-    ("PRINT DE PDF VAN KLM OP A4.", "PRINT DE PDF VAN KLM OP A4."),
-    ("STUUR DE BTW PDF NAAR KLM", "STUUR DE BTW PDF NAAR KLM"),
-    ("DE NOS MELDT HET.", "DE NOS MELDT HET."),
-    ("KIJK nou: DE TV STAAT AAN.", "KIJK nou: DE TV STAAT AAN."),
-    ("IK STA OM 7 UUR OP", "IK STA OM zeven UUR OP"),
-    ("DE WINKEL OPENT OM 9 UUR MET BTW EN EU KORTING.", "DE WINKEL OPENT OM negen UUR MET BTW EN EU KORTING."),
-    ("Zie de tv. DE EU EN DE VS PRATEN. De NS rijdt.",
-     "Zie de tee vee. DE EU EN DE VS PRATEN. De en es rijdt."),
+    ("DE PRIJS IS BTW INBEGREPEN", "DE PRIJS IS bee tee wee INBEGREPEN"),
+    ("DE EU EN DE VS PRATEN OVER DE BTW.", "de ee uu en de vee es PRATEN OVER de bee tee wee."),
+    ("PRINT DE PDF VAN KLM OP A4.", "PRINT de pee dee ef VAN kaa el em op aa vier."),
+    ("KIJK nou: DE TV STAAT AAN.", "KIJK nou: DE tee vee STAAT AAN."),
+    ("DE WINKEL OPENT OM 9 UUR MET BTW EN EU KORTING.",
+     "DE WINKEL OPENT OM negen UUR MET bee tee wee EN ee uu KORTING."),
+    ("DE BTW IS 21%", "de bee tee wee is eenentwintig procent"),
+    ("WK 2026 IN DE VS", "wee kaa tweeduizend zesentwintig in de vee es"),
+    ("ING, ABN AMRO, SNS, KPN en NOS", "ING, aa bee enn AMRO, es enn es, kaa pee enn en enn oo es"),
+    ("IBAN NL91 ABNA 0417 1643 00", "IBAN enn el eenennegentig ABNA nul vier één zeven één zes vier drie nul nul"),
+    ("BREAKING: NCSC WAARSCHUWT VOOR HACKERS", "BREAKING: enn cee es cee WAARSCHUWT VOOR HACKERS"),
 ])
-def test_a_shouted_sentence_reads_as_with_no_form_on_both_passes(text, expected):
-    """Design 17.7: a second pass changes nothing. A sentence with more words in capitals than words with a
-    lowercase letter is shouted. docs/second-pass.md lists the exception for a number with many words."""
+def test_an_initialism_in_a_shouted_sentence_reads_letter_by_letter_on_both_passes(text, expected):
+    """Design 17.7: a second pass changes nothing."""
     assert normalize(text, "nl-NL", LETTERS) == expected
     assert normalize(expected, "nl-NL", LETTERS) == expected
 
 
-@pytest.mark.parametrize("text, once, twice", [
-    ("DE BTW IS 21%", "DE BTW IS eenentwintig procent", "DE bee tee wee IS eenentwintig procent"),
-    ("WK 2026 IN DE VS", "WK tweeduizend zesentwintig IN DE VS",
-     "wee kaa tweeduizend zesentwintig IN DE vee es"),
+@pytest.mark.parametrize(("text", "expected"), [
+    ("DE BANK VAN JOHN SLUIT", "DE BANK VAN JOHN SLUIT"), ("DR JANSEN IS ER", "DR JANSEN IS ER"),
+    ("IK STA OM 7 UUR OP", "IK STA OM zeven UUR OP"), ("MA EN PA GAAN MEE", "MA EN PA GAAN MEE"),
 ])
-def test_a_number_with_many_words_ends_a_shouted_sentence(text, once, twice):
+def test_the_other_words_of_a_shouted_sentence_stay_as_written(text, expected):
+    assert normalize(text, "nl-NL", LETTERS) == expected
+    assert normalize(expected, "nl-NL", LETTERS) == expected
+
+
+def test_a_number_with_many_words_ends_a_shouted_sentence():
     """The known limit of docs/second-pass.md."""
-    assert normalize(text, "nl-NL", LETTERS) == once
-    assert normalize(once, "nl-NL", LETTERS) == twice
+    once = "JOHN PAKT DE eenentwintig procent"
+    assert normalize("JOHN PAKT DE 21%", "nl-NL", LETTERS) == once
+    assert normalize(once, "nl-NL", LETTERS) == "jee oo haa enn PAKT DE eenentwintig procent"
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -192,7 +197,7 @@ def test_exclamations_and_a_name_in_gh_stay_words(text):
 
 
 def test_a_sentence_with_initialisms_between_lowercase_words_is_not_shouted():
-    assert normalize("De KLM, NS en VVD", "nl-NL", LETTERS) == "De kaa el em, en es en vee vee dee"
+    assert normalize("De KLM, NS en VVD", "nl-NL", LETTERS) == "De kaa el em, enn es en vee vee dee"
 
 
 @pytest.mark.parametrize("make", [
@@ -255,6 +260,6 @@ def test_digit_groups_parted_by_spaces_take_linear_time(unit):
 
 
 def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_themselves():
-    assert normalize("Het NCSC en de NAVO.", "nl-NL") == "Het en cee es cee en de NAVO."
+    assert normalize("Het NCSC en de NAVO.", "nl-NL") == "Het enn cee es cee en de NAVO."
     assert normalize("Het NCSC en de NAVO.", "nl-NL", NormalizationParams()) == "Het NCSC en de NAVO."
     assert effective_params("nl-NL").forms - effective_params("en-GB").forms == {Form.LETTERS}

@@ -67,13 +67,13 @@ A four-digit year from 1000 to 2099 right after `in het jaar` or `anno`, with on
 
 ## Runs of capital letters
 
-A call with no params has the `LETTERS` form on. A call with its own `NormalizationParams` has it on only with `plus(Form.LETTERS)`. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter, except in a shouted sentence. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use a call with no params.
+A call with no params has the `LETTERS` form on. A call with its own `NormalizationParams` has it on only with `plus(Form.LETTERS)`. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter. In a shouted sentence only an initialism does. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use a call with no params.
 
 | Written | Tag | Spoken, `LETTERS` on | Note |
 | --- | --- | --- | --- |
-| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met en es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
+| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met enn es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
 | `De NAVO steunt UNICEF.` | `nl-NL` | stays as written | The runs split into syllables. |
-| `De NOS meldt het.` | `nl-NL` | De en oo es meldt het. | The table spells a run that the syllables read wrong. |
+| `De NOS meldt het.` | `nl-NL` | De enn oo es meldt het. | The table spells a run that the syllables read wrong. |
 | `Stuur het als pdf.` | `nl-NL` | Stuur het als pee dee ef. | A lowercase initialism of the list. |
 | `Tv kijken met je cd's.` | `nl-NL` | tee vee kijken met je cee dee's. | A capital is allowed at the start of a sentence only. The names are in lowercase. |
 | `Print het op A4 in 3D.` | `nl-NL` | Print het op aa vier in drie dee. | One letter with digits. |
@@ -81,9 +81,9 @@ A call with no params has the `LETTERS` form on. A call with its own `Normalizat
 
 No source gives a table of Dutch syllable onsets and codas in spelling, so this library chooses them. The list of runs that read against these tables is in the language file.
 
-The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, err, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety. The name of r is "er" in Dutch. The file writes "err", because "er" is also a pronoun, and speech engines such as espeak read that word with a schwa.
+The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, enn, oo, pee, kuu, err, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety. The name of r is "er" in Dutch. The file writes "err", because "er" is also a pronoun, and speech engines such as espeak read that word with a schwa. The name of n is "en", and the file writes "enn", because "en" is also the conjunction, which has no stress.
 
-A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence the form changes nothing: no run of capitals and no lowercase initialism reads letter by letter. The count is of this kind because the first pass reads numbers as words in lowercase. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
+A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence only an initialism reads letter by letter: a run that the file lists as one, a run of two letters that is no Dutch word, and a run with no vowel, as `NCSC`. Any other run, as `JOHN`, stays as written. The count takes an initialism as the lowercase words that it reads as, so a second pass counts the same. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
 
 A capital ordinal, as `1E`, `2DE` or `20STE`, stays as written. A capital abbreviation with its full stop, as `DR.`, `MR.`, `NR.`, `ST.`, `BLZ.` or `ENZ.`, stays as written. A path that starts with `/`, `./`, `../` or `~/` stays as written.
 
@@ -102,10 +102,9 @@ Limits of the form:
 | `De API en de USD.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
 | `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
-| `DE BTW EN DE EU.` | `nl-NL` | stays as written | An initialism in a shouted sentence stays as written. |
-| `HAVO, MAVO en VWO` | `nl-NL` | stays as written | A short list or headline with more words in capitals than other words counts as shouted. |
-| `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa en! | One word in capitals that stays a word does not make a shouted sentence. |
-| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa en. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
+| `DE BANK VAN JOHN SLUIT` | `nl-NL` | stays as written | A name in a shouted sentence stays as written. |
+| `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa enn! | One word in capitals that stays a word does not make a shouted sentence. |
+| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa enn. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
 
 ## Varieties
