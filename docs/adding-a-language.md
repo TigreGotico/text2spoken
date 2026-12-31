@@ -376,6 +376,7 @@ The stub language [`tests/fixtures/qac.py`](../tests/fixtures/qac.py) is another
 | `context_words` | `False` when no verbalizer reads the words around a span, as for a script with no word boundaries |
 | `options` | The values that each option of `NormalizationParams` can take in the language |
 | `not_applicable` | The options that change nothing in the language |
+| `default_forms` | Optional. The forms that a call with no params reads. The default is `DEFAULT_FORMS`, every form except `LETTERS` and `EMOJI`. A file whose letter tables are complete can add `LETTERS` |
 | `attach`, `join_range` | Optional. How a prefix and a suffix join the spoken words, and how two spans join into a range |
 
 ### The shared recognizers and verbalizers

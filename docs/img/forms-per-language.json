@@ -249,6 +249,7 @@
   "nl": [
    "abbreviation",
    "cardinal",
+   "date",
    "decimal",
    "emoji",
    "expression",
@@ -259,6 +260,7 @@
    "money",
    "ordinal",
    "percent",
+   "range",
    "roman",
    "symbol",
    "telephone",

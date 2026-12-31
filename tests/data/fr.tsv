@@ -790,120 +790,121 @@ fr-796	fr-FR	decimal	2,5 3 fois	deux virgule cinq, trois fois	design.md#design-5
 fr-797	fr-FR	decimal	0,12345 3 fois	zéro virgule un deux trois quatre cinq, trois fois	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-798	fr-FR	decimal	2,5 €5	deux virgule cinq, cinq euros	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-799	fr-FR	decimal	2,5 ,5	deux virgule cinq, zéro virgule cinq	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
-fr-800	fr-FR	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
-fr-801	fr-FR	time	Il est 9 h 20 à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
-fr-802	fr-FR	time	Le trajet dure 1 h 20 min.	Le trajet dure une heure vingt.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
-fr-803	fr-FR	time	Le trajet dure 1h30min.	Le trajet dure une heure trente.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
-fr-804	fr-FR	time	Il reste 1 h 5 mn.	Il reste une heure cinq.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour; Wiktionnaire, «mn»: used for «min»	unchecked
-fr-805	fr-FR	measure	Le tour dure 4 h 2 min 16 s.	Le tour dure quatre heures deux minutes seize secondes.	OQLF, BDL, «Écriture des nombres exprimant une durée» (fetched 2026-12-29): «4 h 2 min 16 s»; SI unit names	unchecked
-fr-806	fr-FR	measure	Minuterie de 9 min 20 s.	Minuterie de neuf minutes vingt secondes.	SI unit names in French; no hour stands before the minutes	unchecked
-fr-807	fr-FR	measure	Encore 20 min.	Encore vingt minutes.	SI unit names in French; no hour stands before the minutes	unchecked
-fr-808	fr-FR	time	Il est 9:20 à Montréal.	Il est neuf heures vingt à Montréal.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-809	fr-FR	time	Il est maintenant 18:45.	Il est maintenant dix-huit heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-810	fr-FR	time	Il est 09:20.	Il est neuf heures vingt.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-811	fr-FR	time	Réveil pour 07:30.	Réveil pour sept heures trente.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables; the zero before the hour writes a clock time	unchecked
-fr-812	fr-FR	time	Le train roule de 9:20 à 10:45.	Le train roule de neuf heures vingt à dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-813	fr-FR	time	Venez entre 9:20 et 10:45.	Venez entre neuf heures vingt et dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-814	fr-FR	time	Rendez-vous 9:20-10:45.	Rendez-vous neuf heures vingt à dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
-fr-815	fr-FR	none	Il a couru en 05:12.	Il a couru en 05:12.	text2spoken contract: a form that cannot be read for sure stays as written: minutes and seconds here	unchecked
-fr-816	fr-FR	range	L'image est au format 16:9.	L'image est au format seize neuvièmes.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
-fr-817	fr-FR	none	Lisez Jean 3:16.	Lisez Jean 3:16.	text2spoken contract: a form that cannot be read for sure stays as written: a verse	unchecked
-fr-818	fr-FR	measure	Il fait -5 °C à Montréal.	Il fait moins cinq degrés à Montréal.	Wiktionnaire, «à l'ombre» (fetched 2026-12-29): «il faisait trente-cinq degrés à l'ombre»	unchecked
-fr-819	fr-FR	measure	Il fait 72 °F dehors.	Il fait soixante-douze degrés Fahrenheit dehors.	CLDR 49 fr, fahrenheit: «degré Fahrenheit»; the scale is not the one of the country	unchecked
-fr-820	fr-FR	measure	Il pèse 70 kg.	Il pèse soixante-dix kilos.	Wiktionnaire, «kilo» (fetched 2026-12-29): «Kilogramme», the everyday name	unchecked
-fr-821	fr-FR	measure	Il roule à 80 km/h.	Il roule à quatre-vingts kilomètres à l'heure.	Wikipédia, «Kilomètre par heure» (fetched 2026-12-29): Grevisse, Le Français correct, § 1107: «à» «pour un usage courant»	unchecked
-fr-822	fr-FR	measure	Il mesure 1,80 m.	Il mesure un mètre quatre-vingts.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
-fr-823	fr-FR	measure	Il mesure 1m80.	Il mesure un mètre quatre-vingts.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
-fr-824	fr-FR	measure	Elle mesure près de 1,70 m.	Elle mesure près d'un mètre soixante-dix.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
-fr-825	fr-FR	measure	Un mur de 2,05 m.	Un mur de deux mètres cinq.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»; 0,05 m = 5 cm	unchecked
-fr-826	fr-FR	measure	Une corde de 0,50 m.	Une corde de cinquante centimètres.	SI prefixes: 0,50 m = 50 cm	unchecked
-fr-827	fr-FR	measure	Une table de 2,00 m.	Une table de deux mètres.	2,00 m = 2 m	unchecked
-fr-828	fr-FR	measure	Un loft de 120 m2.	Un loft de cent vingt mètres carrés.	CLDR 49 fr, square-meter: «mètre carré»; m2 writes m²	unchecked
-fr-829	fr-FR	measure	Un débit de 100 Mb/s.	Un débit de cent mégabits par seconde.	CLDR 49 fr, megabit: «mégabit»; b is the bit	unchecked
-fr-830	fr-FR	measure	Attendez 45 sec.	Attendez quarante-cinq secondes.	CLDR 49 fr, second: «seconde»	unchecked
-fr-831	fr-FR	measure	Il manque 50 cts.	Il manque cinquante centimes.	Wiktionnaire, «cts» (fetched 2026-12-29): «Centimes»	unchecked
-fr-832	fr-FR	measure	Ajoutez 2 c. à soupe d'huile.	Ajoutez deux cuillères à soupe d'huile.	Wiktionnaire, «c. à s.» and «c. à c.» (fetched 2026-12-29): «cuillère à soupe», «cuillère à café»	unchecked
-fr-833	fr-FR	measure	Ajoutez 1 c. à c. de sel.	Ajoutez une cuillère à café de sel.	Wiktionnaire, «c. à s.» and «c. à c.» (fetched 2026-12-29): «cuillère à soupe», «cuillère à café»	unchecked
-fr-834	fr-FR	time	Fermé à partir de 1 h.	Fermé à partir d'une heure.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
-fr-835	fr-FR	time	Minuterie de 1h30.	Minuterie d'une heure trente.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
-fr-836	fr-FR	measure	Minuteur de 1 min.	Minuteur d'une minute.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
-fr-837	fr-FR	money	Une pièce de 1 €.	Une pièce d'un euro.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
-fr-838	fr-FR	cardinal	Un enfant de 1 an.	Un enfant d'un an.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
-fr-839	fr-FR	cardinal	Comptez de 1 à 10.	Comptez de un à dix.	OQLF, BDL, «Élision avec un»: no elision before a figure	unchecked
-fr-840	fr-FR	range	Le score est de 3-1.	Le score est de trois à un.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
-fr-841	fr-FR	range	Montréal a gagné 4-2 hier.	Montréal a gagné quatre à deux hier.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
-fr-842	fr-FR	range	Elle a gagné 6-4, 6-3.	Elle a gagné six à quatre, six à trois.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
-fr-843	fr-FR	none	Le match du 12-10.	Le match du 12-10.	text2spoken contract: a form that cannot be read for sure stays as written: a day and a month in an open order	unchecked
-fr-844	fr-FR	date	Rendez-vous le 3 janv. 2027.	Rendez-vous le trois janvier deux mille vingt-sept.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
-fr-845	fr-FR	date	Fermé le 14 juill. à midi.	Fermé le quatorze juillet à midi.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
-fr-846	fr-FR	date	On part le 3 déc.	On part le trois décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; the full stop also ends the sentence	unchecked
-fr-847	fr-FR	date	Fermé du 24-26 déc.	Fermé du vingt-quatre à vingt-six décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; range rule of the file	unchecked
-fr-848	fr-FR	abbreviation	On part mar. 29 déc. à midi.	On part mardi vingt-neuf décembre à midi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
-fr-849	fr-FR	abbreviation	Ouvert du lun. au ven.	Ouvert du lundi au vendredi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
-fr-850	fr-FR	abbreviation	Ouvert lun.-ven. de 9h à 17h.	Ouvert lundi à vendredi de neuf heures à dix-sept heures.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
-fr-851	fr-FR	none	On se voit mar. et tout.	On se voit mar. et tout.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
-fr-852	fr-FR	date	Rendez-vous le 29/12.	Rendez-vous le vingt-neuf décembre.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
-fr-853	fr-FR	date	Fermé du 24/12 au 02/01.	Fermé du vingt-quatre décembre au deux janvier.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
-fr-854	fr-FR	range	Un écran 16/9 ici.	Un écran seize neuvièmes ici.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
-fr-855	fr-FR	percent	Un risque de 10-20 %.	Un risque de dix à vingt pour cent.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
-fr-856	fr-FR	money	Cela coûte 10-20 €.	Cela coûte dix à vingt euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
-fr-857	fr-FR	money	Cela coûte 1,50-2 €.	Cela coûte un euro cinquante à deux euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
-fr-858	fr-FR	fraction	Ajoutez 1/2 l de lait.	Ajoutez un demi litre de lait.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «un quart d'heure», «trois quarts d'heure»; «demi»: «reste invariable quand il le précède»	unchecked
-fr-859	fr-FR	fraction	Attendez 3/4 h.	Attendez trois quarts d'heure.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «un quart d'heure», «trois quarts d'heure»; «demi»: «reste invariable quand il le précède»	unchecked
-fr-860	fr-FR	telephone	Appelez le 3639.	Appelez le trente-six trente-neuf.	Wikipédia, «Plan de numérotation en France» (fetched 2026-12-29) lists the number; read in pairs as 3919 is	unchecked
-fr-861	fr-FR	abbreviation	M. et Mme Dupont arrivent.	Monsieur et Madame Dupont arrivent.	Lexique des règles typographiques en usage à l'Imprimerie nationale, «M.» and «Mme»; the two titles share the name	unchecked
-fr-862	fr-FR	abbreviation	Voir Fig. 2 ici.	Voir Figure deux ici.	Wiktionnaire, «fig.» (fetched 2026-12-29): «Abréviation de figure»	unchecked
-fr-863	fr-CA	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
-fr-864	fr-CA	measure	Il fait -5 °C à Montréal.	Il fait moins cinq degrés à Montréal.	Wiktionnaire, «à l'ombre» (fetched 2026-12-29): «il faisait trente-cinq degrés à l'ombre»	unchecked
-fr-865	fr-CA	measure	Il roule à 80 km/h.	Il roule à quatre-vingts kilomètres à l'heure.	Wikipédia, «Kilomètre par heure» (fetched 2026-12-29): Grevisse, Le Français correct, § 1107: «à» «pour un usage courant»	unchecked
-fr-866	fr-CA	measure	Il achète 5 lb de patates.	Il achète cinq livres de patates.	CLDR 49 fr, pound: «lb», «livre»	unchecked
-fr-867	fr-CA	measure	Il mesure 6 pi 2 po.	Il mesure six pieds deux pouces.	CLDR 49 fr, foot: «pi», «pied»; inch: «po», «pouce»	unchecked
-fr-868	fr-FR	measure	Elle va à 8 km/s.	Elle va à huit kilomètres par seconde.	SI Brochure: kilometre per second; the slash reads «par» as in m/s	unchecked
-fr-869	fr-FR	time	Le ratio est de 09:20.	Le ratio est de 09:20.	text2spoken contract: a form that cannot be read for sure stays as written; a ratio, not a time	unchecked
-fr-870	fr-FR	measure	Il dure 24 h 30 min.	Il dure vingt-quatre heures trente minutes.	text2spoken contract: hour 24 has no minutes, so the two units are a duration	unchecked
-fr-871	fr-FR	cardinal	Une ville de 1 million habitants.	Une ville d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
-fr-872	fr-FR	cardinal	Plus de 1 000 000 habitants.	Plus d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
-fr-873	fr-FR	cardinal	Plus de 1 milliard personnes.	Plus d'un milliard de personnes.	OQLF, Banque de dépannage linguistique, « Écriture de million et de milliard »: a masculine noun	unchecked
-fr-874	fr-FR	percent	Un taux de 5-10 ‰.	Un taux de cinq à dix pour mille.	CLDR 49 fr, concentr-permille: «pour mille»	unchecked
-fr-875	fr-FR	date	Rendez-vous le 3/12.	Rendez-vous le trois décembre.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
-fr-876	fr-FR	date	Fermé le 1/10 au matin.	Fermé le premier octobre au matin.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
-fr-877	fr-FR	date	Rendez-vous lundi 4/01.	Rendez-vous lundi quatre janvier.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
-fr-878	fr-FR	fraction	Il a pris le 1/10 de la somme.	Il a pris le dixième de la somme.	text2spoken contract: a fraction of a whole, not a date	unchecked
-fr-879	fr-FR	money	Cela coûte 10-20 M€.	Cela coûte dix à vingt millions d'euros.	range rule of the file: «dix à vingt»; the scale before the sign belongs to both numbers, as in «10-20 Md €»	unchecked
-fr-880	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de dollars.	range rule of the file: «dix à vingt»; the scale after the second number belongs to both, as in «$10 M»	unchecked
-fr-881	fr-FR	fraction	Ajoutez −1/2 l.	Ajoutez −1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
-fr-882	fr-FR	fraction	Ajoutez +1/2 l.	Ajoutez +1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
-fr-883	fr-FR	fraction	Il a pris le 1/12 de 120.	Il a pris le douzième de cent vingt.	text2spoken contract: a fraction of a whole, not a date	unchecked
-fr-884	fr-FR	date	Ouvert le 3/12 de 9h à 10h.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
-fr-885	fr-FR	date	Fermé du 3/04 au 5/06.	Fermé du trois avril au cinq juin.	CLDR 49 fr, the numeric day and month dd/MM; a denominator has no leading zero	unchecked
-fr-886	fr-FR	fraction	Il a pris le 1/12 de 9h.	Il a pris le douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
-fr-887	fr-FR	date	Ouvert le 3/12 de midi à 14h30.	Ouvert le trois décembre de midi à quatorze heures trente.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
-fr-888	fr-FR	fraction	Une carte au 1/10 ici.	Une carte au dixième ici.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
-fr-889	fr-CA	fraction	La part du 1/4 de la somme.	La part du quart de la somme.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
-fr-890	fr-FR	date	Ouvert le 3/12 à 9h ici.	Ouvert le trois décembre à neuf heures ici.	CLDR 49 fr, the numeric day and month dd/MM; «à» and an hour after it leave no fraction	unchecked
-fr-891	fr-FR	date	Ouvert le 3/12 de 9h à une heure.	Ouvert le trois décembre de neuf heures à une heure.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de», its end in words, leaves no fraction	unchecked
-fr-892	fr-FR	date	Ouvert le 3/12 de neuf heures à dix heures.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «de» leaves no fraction	unchecked
-fr-893	fr-FR	date	Ouvert le 3/12 d'une heure à deux heures.	Ouvert le trois décembre d'une heure à deux heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «d'» leaves no fraction	unchecked
-fr-894	fr-FR	fraction	Il a pris le 1/12 de neuf heures.	Il a pris le douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
-fr-895	fr-FR	none	On voit 16:9 là.	On voit 16:9 là.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a ratio or a time	unchecked
-fr-896	fr-FR	range	Un rapport de 3:1.	Un rapport de trois pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
-fr-897	fr-FR	range	Le format 4:3 revient.	Le format quatre tiers revient.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
-fr-898	fr-FR	range	Un ratio de 2:1.	Un ratio de deux pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
-fr-899	fr-FR	range	Une dilution de 1:10.	Une dilution d'un pour dix.	as the row above; OQLF, BDL, « Élision avec un » for the elided « de »	unchecked
-fr-900	fr-FR	measure	Il a fini en 1:23:45.	Il a fini en une heure vingt-trois minutes et quarante-cinq secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
-fr-901	fr-FR	measure	Le film dure 2:05:09.	Le film dure deux heures cinq minutes et neuf secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
-fr-902	fr-FR	none	Le code est 1:23:45.	Le code est 1:23:45.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
-fr-903	fr-FR	fraction	Une carte au 1/25000.	Une carte au vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
-fr-904	fr-FR	fraction	Une carte au 1/50 000e.	Une carte au cinquante-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
-fr-905	fr-FR	fraction	Une carte à l'échelle 1:25 000.	Une carte à l'échelle un vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
-fr-906	fr-FR	fraction	Un 1/100e de seconde suffit.	Un centième de seconde suffit.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
-fr-907	fr-FR	fraction	Une photo prise en 1/125 s.	Une photo prise en un cent-vingt-cinquième de seconde.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
-fr-908	fr-FR	none	Tirage n 1/5000.	Tirage n 1/5000.	text2spoken contract: a form that cannot be read for sure stays as written; a number out of a total	unchecked
-fr-909	fr-FR	abbreviation	Vent NE 20 km/h.	Vent nord-est vingt kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
-fr-910	fr-FR	abbreviation	Vent du NO, rafales de O à 60 km/h.	Vent du nord-ouest, rafales d'ouest à soixante kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
-fr-911	fr-FR	abbreviation	Vents N-NE faibles.	Vents nord-nord-est faibles.	Wiktionnaire, « NNE » (fetched 2026-12-29): « Nord-nord-est »	unchecked
-fr-912	fr-FR	abbreviation	Prenez la direction SO.	Prenez la direction sud-ouest.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
-fr-913	fr-FR	none	Le NO de la ville.	Le NO de la ville.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
-fr-914	fr-FR	fraction	L'échelle est de 1:25 000.	L'échelle est d'un vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
-fr-915	fr-FR	fraction	Une pose de 1/1000 s.	Une pose d'un millième de seconde.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
-fr-916	fr-FR	fraction	Un plan à l'échelle 1:500.	Un plan à l'échelle un cinq-centième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-800	fr-FR	money	Il coûte 10 000 euros.	Il coûte dix mille euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
+fr-801	fr-FR	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-802	fr-FR	time	Il est 9 h 20 à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-803	fr-FR	time	Le trajet dure 1 h 20 min.	Le trajet dure une heure vingt.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-804	fr-FR	time	Le trajet dure 1h30min.	Le trajet dure une heure trente.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-805	fr-FR	time	Il reste 1 h 5 mn.	Il reste une heure cinq.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour; Wiktionnaire, «mn»: used for «min»	unchecked
+fr-806	fr-FR	measure	Le tour dure 4 h 2 min 16 s.	Le tour dure quatre heures deux minutes seize secondes.	OQLF, BDL, «Écriture des nombres exprimant une durée» (fetched 2026-12-29): «4 h 2 min 16 s»; SI unit names	unchecked
+fr-807	fr-FR	measure	Minuterie de 9 min 20 s.	Minuterie de neuf minutes vingt secondes.	SI unit names in French; no hour stands before the minutes	unchecked
+fr-808	fr-FR	measure	Encore 20 min.	Encore vingt minutes.	SI unit names in French; no hour stands before the minutes	unchecked
+fr-809	fr-FR	time	Il est 9:20 à Montréal.	Il est neuf heures vingt à Montréal.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-810	fr-FR	time	Il est maintenant 18:45.	Il est maintenant dix-huit heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-811	fr-FR	time	Il est 09:20.	Il est neuf heures vingt.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-812	fr-FR	time	Réveil pour 07:30.	Réveil pour sept heures trente.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables; the zero before the hour writes a clock time	unchecked
+fr-813	fr-FR	time	Le train roule de 9:20 à 10:45.	Le train roule de neuf heures vingt à dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-814	fr-FR	time	Venez entre 9:20 et 10:45.	Venez entre neuf heures vingt et dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-815	fr-FR	time	Rendez-vous 9:20-10:45.	Rendez-vous neuf heures vingt à dix heures quarante-cinq.	Languages Online, Victoria (fetched 2026-12-29): «Il est neuf heures vingt.»; OQLF, BDL, «Écriture des heures»: 15:30 on displays and timetables	unchecked
+fr-816	fr-FR	none	Il a couru en 05:12.	Il a couru en 05:12.	text2spoken contract: a form that cannot be read for sure stays as written: minutes and seconds here	unchecked
+fr-817	fr-FR	range	L'image est au format 16:9.	L'image est au format seize neuvièmes.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
+fr-818	fr-FR	none	Lisez Jean 3:16.	Lisez Jean 3:16.	text2spoken contract: a form that cannot be read for sure stays as written: a verse	unchecked
+fr-819	fr-FR	measure	Il fait -5 °C à Montréal.	Il fait moins cinq degrés à Montréal.	Wiktionnaire, «à l'ombre» (fetched 2026-12-29): «il faisait trente-cinq degrés à l'ombre»	unchecked
+fr-820	fr-FR	measure	Il fait 72 °F dehors.	Il fait soixante-douze degrés Fahrenheit dehors.	CLDR 49 fr, fahrenheit: «degré Fahrenheit»; the scale is not the one of the country	unchecked
+fr-821	fr-FR	measure	Il pèse 70 kg.	Il pèse soixante-dix kilos.	Wiktionnaire, «kilo» (fetched 2026-12-29): «Kilogramme», the everyday name	unchecked
+fr-822	fr-FR	measure	Il roule à 80 km/h.	Il roule à quatre-vingts kilomètres à l'heure.	Wikipédia, «Kilomètre par heure» (fetched 2026-12-29): Grevisse, Le Français correct, § 1107: «à» «pour un usage courant»	unchecked
+fr-823	fr-FR	measure	Il mesure 1,80 m.	Il mesure un mètre quatre-vingts.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
+fr-824	fr-FR	measure	Il mesure 1m80.	Il mesure un mètre quatre-vingts.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
+fr-825	fr-FR	measure	Elle mesure près de 1,70 m.	Elle mesure près d'un mètre soixante-dix.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»	unchecked
+fr-826	fr-FR	measure	Un mur de 2,05 m.	Un mur de deux mètres cinq.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «mesure près d'un mètre soixante-dix»; 0,05 m = 5 cm	unchecked
+fr-827	fr-FR	measure	Une corde de 0,50 m.	Une corde de cinquante centimètres.	SI prefixes: 0,50 m = 50 cm	unchecked
+fr-828	fr-FR	measure	Une table de 2,00 m.	Une table de deux mètres.	2,00 m = 2 m	unchecked
+fr-829	fr-FR	measure	Un loft de 120 m2.	Un loft de cent vingt mètres carrés.	CLDR 49 fr, square-meter: «mètre carré»; m2 writes m²	unchecked
+fr-830	fr-FR	measure	Un débit de 100 Mb/s.	Un débit de cent mégabits par seconde.	CLDR 49 fr, megabit: «mégabit»; b is the bit	unchecked
+fr-831	fr-FR	measure	Attendez 45 sec.	Attendez quarante-cinq secondes.	CLDR 49 fr, second: «seconde»	unchecked
+fr-832	fr-FR	measure	Il manque 50 cts.	Il manque cinquante centimes.	Wiktionnaire, «cts» (fetched 2026-12-29): «Centimes»	unchecked
+fr-833	fr-FR	measure	Ajoutez 2 c. à soupe d'huile.	Ajoutez deux cuillères à soupe d'huile.	Wiktionnaire, «c. à s.» and «c. à c.» (fetched 2026-12-29): «cuillère à soupe», «cuillère à café»	unchecked
+fr-834	fr-FR	measure	Ajoutez 1 c. à c. de sel.	Ajoutez une cuillère à café de sel.	Wiktionnaire, «c. à s.» and «c. à c.» (fetched 2026-12-29): «cuillère à soupe», «cuillère à café»	unchecked
+fr-835	fr-FR	time	Fermé à partir de 1 h.	Fermé à partir d'une heure.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
+fr-836	fr-FR	time	Minuterie de 1h30.	Minuterie d'une heure trente.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
+fr-837	fr-FR	measure	Minuteur de 1 min.	Minuteur d'une minute.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
+fr-838	fr-FR	money	Une pièce de 1 €.	Une pièce d'un euro.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
+fr-839	fr-FR	cardinal	Un enfant de 1 an.	Un enfant d'un an.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral», «à partir d'une heure»	unchecked
+fr-840	fr-FR	cardinal	Comptez de 1 à 10.	Comptez de un à dix.	OQLF, BDL, «Élision avec un»: no elision before a figure	unchecked
+fr-841	fr-FR	range	Le score est de 3-1.	Le score est de trois à un.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
+fr-842	fr-FR	range	Montréal a gagné 4-2 hier.	Montréal a gagné quatre à deux hier.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
+fr-843	fr-FR	range	Elle a gagné 6-4, 6-3.	Elle a gagné six à quatre, six à trois.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»	unchecked
+fr-844	fr-FR	none	Le match du 12-10.	Le match du 12-10.	text2spoken contract: a form that cannot be read for sure stays as written: a day and a month in an open order	unchecked
+fr-845	fr-FR	date	Rendez-vous le 3 janv. 2027.	Rendez-vous le trois janvier deux mille vingt-sept.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
+fr-846	fr-FR	date	Fermé le 14 juill. à midi.	Fermé le quatorze juillet à midi.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
+fr-847	fr-FR	date	On part le 3 déc.	On part le trois décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; the full stop also ends the sentence	unchecked
+fr-848	fr-FR	date	Fermé du 24-26 déc.	Fermé du vingt-quatre à vingt-six décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; range rule of the file	unchecked
+fr-849	fr-FR	abbreviation	On part mar. 29 déc. à midi.	On part mardi vingt-neuf décembre à midi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-850	fr-FR	abbreviation	Ouvert du lun. au ven.	Ouvert du lundi au vendredi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-851	fr-FR	abbreviation	Ouvert lun.-ven. de 9h à 17h.	Ouvert lundi à vendredi de neuf heures à dix-sept heures.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-852	fr-FR	none	On se voit mar. et tout.	On se voit mar. et tout.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-853	fr-FR	date	Rendez-vous le 29/12.	Rendez-vous le vingt-neuf décembre.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
+fr-854	fr-FR	date	Fermé du 24/12 au 02/01.	Fermé du vingt-quatre décembre au deux janvier.	CLDR 49 fr, the numeric day and month dd/MM; a date reads as day and month	unchecked
+fr-855	fr-FR	range	Un écran 16/9 ici.	Un écran seize neuvièmes ici.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
+fr-856	fr-FR	percent	Un risque de 10-20 %.	Un risque de dix à vingt pour cent.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-857	fr-FR	money	Cela coûte 10-20 €.	Cela coûte dix à vingt euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-858	fr-FR	money	Cela coûte 1,50-2 €.	Cela coûte un euro cinquante à deux euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-859	fr-FR	fraction	Ajoutez 1/2 l de lait.	Ajoutez un demi litre de lait.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «un quart d'heure», «trois quarts d'heure»; «demi»: «reste invariable quand il le précède»	unchecked
+fr-860	fr-FR	fraction	Attendez 3/4 h.	Attendez trois quarts d'heure.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «un quart d'heure», «trois quarts d'heure»; «demi»: «reste invariable quand il le précède»	unchecked
+fr-861	fr-FR	telephone	Appelez le 3639.	Appelez le trente-six trente-neuf.	Wikipédia, «Plan de numérotation en France» (fetched 2026-12-29) lists the number; read in pairs as 3919 is	unchecked
+fr-862	fr-FR	abbreviation	M. et Mme Dupont arrivent.	Monsieur et Madame Dupont arrivent.	Lexique des règles typographiques en usage à l'Imprimerie nationale, «M.» and «Mme»; the two titles share the name	unchecked
+fr-863	fr-FR	abbreviation	Voir Fig. 2 ici.	Voir Figure deux ici.	Wiktionnaire, «fig.» (fetched 2026-12-29): «Abréviation de figure»	unchecked
+fr-864	fr-CA	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-865	fr-CA	measure	Il fait -5 °C à Montréal.	Il fait moins cinq degrés à Montréal.	Wiktionnaire, «à l'ombre» (fetched 2026-12-29): «il faisait trente-cinq degrés à l'ombre»	unchecked
+fr-866	fr-CA	measure	Il roule à 80 km/h.	Il roule à quatre-vingts kilomètres à l'heure.	Wikipédia, «Kilomètre par heure» (fetched 2026-12-29): Grevisse, Le Français correct, § 1107: «à» «pour un usage courant»	unchecked
+fr-867	fr-CA	measure	Il achète 5 lb de patates.	Il achète cinq livres de patates.	CLDR 49 fr, pound: «lb», «livre»	unchecked
+fr-868	fr-CA	measure	Il mesure 6 pi 2 po.	Il mesure six pieds deux pouces.	CLDR 49 fr, foot: «pi», «pied»; inch: «po», «pouce»	unchecked
+fr-869	fr-FR	measure	Elle va à 8 km/s.	Elle va à huit kilomètres par seconde.	SI Brochure: kilometre per second; the slash reads «par» as in m/s	unchecked
+fr-870	fr-FR	time	Le ratio est de 09:20.	Le ratio est de 09:20.	text2spoken contract: a form that cannot be read for sure stays as written; a ratio, not a time	unchecked
+fr-871	fr-FR	measure	Il dure 24 h 30 min.	Il dure vingt-quatre heures trente minutes.	text2spoken contract: hour 24 has no minutes, so the two units are a duration	unchecked
+fr-872	fr-FR	cardinal	Une ville de 1 million habitants.	Une ville d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
+fr-873	fr-FR	cardinal	Plus de 1 000 000 habitants.	Plus d'un million d'habitants.	OQLF, Banque de dépannage linguistique, « Élision avec un » and « Écriture de million et de milliard »	unchecked
+fr-874	fr-FR	cardinal	Plus de 1 milliard personnes.	Plus d'un milliard de personnes.	OQLF, Banque de dépannage linguistique, « Écriture de million et de milliard »: a masculine noun	unchecked
+fr-875	fr-FR	percent	Un taux de 5-10 ‰.	Un taux de cinq à dix pour mille.	CLDR 49 fr, concentr-permille: «pour mille»	unchecked
+fr-876	fr-FR	date	Rendez-vous le 3/12.	Rendez-vous le trois décembre.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-877	fr-FR	date	Fermé le 1/10 au matin.	Fermé le premier octobre au matin.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-878	fr-FR	date	Rendez-vous lundi 4/01.	Rendez-vous lundi quatre janvier.	CLDR 49 fr, the numeric day and month dd/MM; the first of the month reads « premier »	unchecked
+fr-879	fr-FR	fraction	Il a pris le 1/10 de la somme.	Il a pris le dixième de la somme.	text2spoken contract: a fraction of a whole, not a date	unchecked
+fr-880	fr-FR	money	Cela coûte 10-20 M€.	Cela coûte dix à vingt millions d'euros.	range rule of the file: «dix à vingt»; the scale before the sign belongs to both numbers, as in «10-20 Md €»	unchecked
+fr-881	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de dollars.	range rule of the file: «dix à vingt»; the scale after the second number belongs to both, as in «$10 M»	unchecked
+fr-882	fr-FR	fraction	Ajoutez −1/2 l.	Ajoutez −1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
+fr-883	fr-FR	fraction	Ajoutez +1/2 l.	Ajoutez +1/2 l.	text2spoken contract: a form that cannot be read for sure stays as written; a signed fraction of a unit	unchecked
+fr-884	fr-FR	fraction	Il a pris le 1/12 de 120.	Il a pris le douzième de cent vingt.	text2spoken contract: a fraction of a whole, not a date	unchecked
+fr-885	fr-FR	date	Ouvert le 3/12 de 9h à 10h.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
+fr-886	fr-FR	date	Fermé du 3/04 au 5/06.	Fermé du trois avril au cinq juin.	CLDR 49 fr, the numeric day and month dd/MM; a denominator has no leading zero	unchecked
+fr-887	fr-FR	fraction	Il a pris le 1/12 de 9h.	Il a pris le douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
+fr-888	fr-FR	date	Ouvert le 3/12 de midi à 14h30.	Ouvert le trois décembre de midi à quatorze heures trente.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de» leaves no fraction	unchecked
+fr-889	fr-FR	fraction	Une carte au 1/10 ici.	Une carte au dixième ici.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
+fr-890	fr-CA	fraction	La part du 1/4 de la somme.	La part du quart de la somme.	TLFi, « cinquième », CNRTL (Papers: tlfi_cinquieme.html): « La cinquième partie; le/un cinquième »	unchecked
+fr-891	fr-FR	date	Ouvert le 3/12 à 9h ici.	Ouvert le trois décembre à neuf heures ici.	CLDR 49 fr, the numeric day and month dd/MM; «à» and an hour after it leave no fraction	unchecked
+fr-892	fr-FR	date	Ouvert le 3/12 de 9h à une heure.	Ouvert le trois décembre de neuf heures à une heure.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours after «de», its end in words, leaves no fraction	unchecked
+fr-893	fr-FR	date	Ouvert le 3/12 de neuf heures à dix heures.	Ouvert le trois décembre de neuf heures à dix heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «de» leaves no fraction	unchecked
+fr-894	fr-FR	date	Ouvert le 3/12 d'une heure à deux heures.	Ouvert le trois décembre d'une heure à deux heures.	CLDR 49 fr, the numeric day and month dd/MM; the range of hours in words after «d'» leaves no fraction	unchecked
+fr-895	fr-FR	fraction	Il a pris le 1/12 de neuf heures.	Il a pris le douzième de neuf heures.	text2spoken contract: a fraction of a whole, not a date; one hour is a duration, two are a range	unchecked
+fr-896	fr-FR	none	On voit 16:9 là.	On voit 16:9 là.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a ratio or a time	unchecked
+fr-897	fr-FR	range	Un rapport de 3:1.	Un rapport de trois pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
+fr-898	fr-FR	range	Le format 4:3 revient.	Le format quatre tiers revient.	Futura-Sciences, « 16/9e » (searched 2026-12-29): the format is written as a fraction, 16/9e; numtag gives the words of the fraction	unchecked
+fr-899	fr-FR	range	Un ratio de 2:1.	Un ratio de deux pour un.	numtag words of the two numbers; « pour » links the parts of a proportion, as in « un pour cent »	unchecked
+fr-900	fr-FR	range	Une dilution de 1:10.	Une dilution d'un pour dix.	as the row above; OQLF, BDL, « Élision avec un » for the elided « de »	unchecked
+fr-901	fr-FR	measure	Il a fini en 1:23:45.	Il a fini en une heure vingt-trois minutes et quarante-cinq secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
+fr-902	fr-FR	measure	Le film dure 2:05:09.	Le film dure deux heures cinq minutes et neuf secondes.	TLFi, « heure », CNRTL (Papers: tlfi_heure.html): « trois heures vingt-quatre minutes et trente secondes »	unchecked
+fr-903	fr-FR	none	Le code est 1:23:45.	Le code est 1:23:45.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-904	fr-FR	fraction	Une carte au 1/25000.	Une carte au vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-905	fr-FR	fraction	Une carte au 1/50 000e.	Une carte au cinquante-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-906	fr-FR	fraction	Une carte à l'échelle 1:25 000.	Une carte à l'échelle un vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-907	fr-FR	fraction	Un 1/100e de seconde suffit.	Un centième de seconde suffit.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
+fr-908	fr-FR	fraction	Une photo prise en 1/125 s.	Une photo prise en un cent-vingt-cinquième de seconde.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »	unchecked
+fr-909	fr-FR	none	Tirage n 1/5000.	Tirage n 1/5000.	text2spoken contract: a form that cannot be read for sure stays as written; a number out of a total	unchecked
+fr-910	fr-FR	abbreviation	Vent NE 20 km/h.	Vent nord-est vingt kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-911	fr-FR	abbreviation	Vent du NO, rafales de O à 60 km/h.	Vent du nord-ouest, rafales d'ouest à soixante kilomètres à l'heure.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-912	fr-FR	abbreviation	Vents N-NE faibles.	Vents nord-nord-est faibles.	Wiktionnaire, « NNE » (fetched 2026-12-29): « Nord-nord-est »	unchecked
+fr-913	fr-FR	abbreviation	Prenez la direction SO.	Prenez la direction sud-ouest.	Wiktionnaire, « NO » (fetched 2026-12-29): « Nord-ouest », « Vent de NNO force 2 devenant NO force 3 »	unchecked
+fr-914	fr-FR	none	Le NO de la ville.	Le NO de la ville.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-915	fr-FR	fraction	L'échelle est de 1:25 000.	L'échelle est d'un vingt-cinq-millième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-916	fr-FR	fraction	Une pose de 1/1000 s.	Une pose d'un millième de seconde.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked
+fr-917	fr-FR	fraction	Un plan à l'échelle 1:500.	Un plan à l'échelle un cinq-centième.	Wiktionnaire, « centième » (fetched 2026-12-29): « on ne t’a vu qu’un centième de seconde »; the ordinal of the denominator names the part	unchecked

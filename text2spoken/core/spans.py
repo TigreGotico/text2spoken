@@ -13,7 +13,8 @@ from dataclasses import KW_ONLY, dataclass, replace
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from text2spoken.core.emoji import emoji_view, sequences_in
-from text2spoken.core.numbers import GROUP_SPACES, SPACE_GROUPS, WHOLE_GROUPS, number_marks
+from text2spoken.core.numbers import (GROUP_SPACES, SPACE_GROUPS, THIN_SPACES, WHOLE_GROUPS, group_view,
+                                      number_marks)
 from text2spoken.core.tokens import (EMOJI_MARKS, Token, context_word, fold_digits, is_mark, is_punctuation,
                                      is_word_char, next_visible)
 from text2spoken.errors import (ArgumentTypeError, DeclinedReading, HintWarning, Text2SpokenError,
@@ -297,6 +298,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
     (`written_text`). A sequence joins as one character when it holds U+FE0E, U+FE0F or U+20E3, and with `EMOJI` on,
     any sequence does.
     """
+    text = group_view(text)
     emoji = Form.EMOJI in request.params.forms
     sequences = [(start, end) for start, end in sequences_in(text, request.memo)
                  if emoji or any(char in EMOJI_MARKS for char in text[start:end])]
@@ -727,7 +729,7 @@ def _render(analysis: Analysis, hints: Mapping[int, Features] | None, unread_run
             mark = request.data.get("decimal_break")
             if mark:
                 gap = analysis.text[position:span.start]
-                if previous is not None and gap and not gap.strip(SPACES + GROUP_SPACES) \
+                if previous is not None and gap and not gap.strip(SPACES + GROUP_SPACES + THIN_SPACES) \
                         and spoken != written and _number_first(written):
                     out[previous] += mark
                 if not trail and _ends_in_digits(written, spoken, request):
