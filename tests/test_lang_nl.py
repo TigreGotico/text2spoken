@@ -5,7 +5,7 @@ import time
 import pytest
 
 from tests.contract import request_for
-from text2spoken import Form, NormalizationParams, SayAs, normalize
+from text2spoken import Form, NormalizationParams, SayAs, effective_params, normalize
 from text2spoken.core import language as loader
 
 LETTERS = NormalizationParams().plus(Form.LETTERS)
@@ -90,9 +90,9 @@ def test_a_run_reads_as_a_word_or_letter_by_letter(text, expected):
     assert normalize(text, "nl-NL", LETTERS) == expected
 
 
-def test_the_default_params_keep_initialisms():
+def test_params_with_no_letters_form_keep_initialisms():
     text = "De btw, de tv en de NS."
-    assert normalize(text, "nl-NL") == text
+    assert normalize(text, "nl-NL", NormalizationParams()) == text
 
 
 @pytest.mark.parametrize("text", [
@@ -252,3 +252,9 @@ def test_digit_groups_parted_by_spaces_take_linear_time(unit):
 
     small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
     assert large < 20 * small, (small, large)
+
+
+def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_themselves():
+    assert normalize("Het NCSC en de NAVO.", "nl-NL") == "Het en cee es cee en de NAVO."
+    assert normalize("Het NCSC en de NAVO.", "nl-NL", NormalizationParams()) == "Het NCSC en de NAVO."
+    assert effective_params("nl-NL").forms - effective_params("en-GB").forms == {Form.LETTERS}

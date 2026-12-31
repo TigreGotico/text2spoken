@@ -43,7 +43,7 @@ The output depends only on the text, the tag, the params and the tokenizer. A se
 
 <!-- agent-hint: the forms of one language come from its file, so read supports(lang).forms and not this table. -->
 
-Each written form has a `Form` value. `NormalizationParams().forms` holds every form except `LETTERS` and `EMOJI`, which are off by default. A language reads only the forms that its file offers. `supports(lang).forms` lists them, and each language page names them. Each character of the text belongs to one form at most. When two forms find the same characters, the form whose recognizer comes first in the language file claims them, and the other form does not read them.
+Each written form has a `Form` value. `NormalizationParams().forms` holds every form except `LETTERS` and `EMOJI`, which are off by default. A call with no params reads the default forms of the language, and Dutch adds `LETTERS` to them. A language reads only the forms that its file offers. `supports(lang).forms` lists them, and each language page names them. Each character of the text belongs to one form at most. When two forms find the same characters, the form whose recognizer comes first in the language file claims them, and the other form does not read them.
 
 | Form | What it reads | Default |
 | --- | --- | --- |

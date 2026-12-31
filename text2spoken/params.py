@@ -93,7 +93,8 @@ class Form(StrEnum):
 
 DEFAULT_FORMS = frozenset(Form) - {Form.LETTERS, Form.EMOJI}
 """The forms that `NormalizationParams()` reads: every form except `LETTERS` and `EMOJI`, which a caller turns on with
-`NormalizationParams().plus(Form.LETTERS)` and `NormalizationParams().plus(Form.EMOJI)`."""
+`NormalizationParams().plus(Form.LETTERS)` and `NormalizationParams().plus(Form.EMOJI)`. A call with no params reads
+the `default_forms` of the language file, which can hold more."""
 
 
 class GrammaticalGender(StrEnum):

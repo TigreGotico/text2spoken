@@ -33,7 +33,7 @@ from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char, one_digit_set
 from text2spoken.core.units import unit_reading, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
+from text2spoken.params import DEFAULT_FORMS, OPTIONS, FrozenMap, Form, freeze
 
 RATE_SIGNS = ("%", "\u2030")
 """The percent sign and the per mille sign."""
@@ -195,7 +195,7 @@ DATA = freeze({
                                      "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
                                      "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
                     **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
-                                     "DÉ", "DÚ", *_ROMAN), "word"),
+                                     "DÉ", "DÚ", "NÚ", *_ROMAN), "word"),
                     **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
                                      "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
                                      "ZO"), "word"),
@@ -708,11 +708,21 @@ BETWEEN = "year_range_between"
 
 def _words_before(text: str, end: int, count: int) -> list[str]:
     """The last `count` words of the line before `end`, nearest first, in lower case and without the marks around them.
-    The list ends at the first word that is not only letters and hyphens: a number reads as several words, so a word before it
-    would leave the list on a second pass."""
+    The list ends at a word that is not only letters and hyphens, and at a word that `LETTERS` spells: a number or a
+    spelled run reads as several words, so a word before it would leave the list on a second pass."""
     line = text[max(0, end - 60):end].split("\n")[-1]
-    words = [word.strip(":.,;()").lower() for word in reversed(line.split()[-count:])]
-    return words[:next((place for place, word in enumerate(words) if word and not word.replace("-", "").isalpha()), count)]
+    words = []
+    for written in reversed(line.split()[-count:]):
+        word = written.strip(":.,;()")
+        parts = word.split("-")
+        if word and not "".join(parts).isalpha():
+            break
+        spelled = any(reading(part, DATA) == "letters" or part.lower() in DATA["letter_initialisms"] for part in parts)
+        if len(parts) > 1 or not spelled:
+            words.append(word.lower())
+        if spelled:
+            break
+    return words
 
 
 @dataclass(frozen=True)
@@ -1244,6 +1254,7 @@ LANGUAGE = LanguageSpec(
     code="nl",
     varieties=VARIETIES,
     data=DATA,
+    default_forms=DEFAULT_FORMS | {Form.LETTERS},
     recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
                  YearTelephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),

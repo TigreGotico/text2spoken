@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from text2spoken.errors import (DeclinedReading, InvalidLexiconError, InvalidParameterError,
                                 ParameterNotHonouredWarning, UnsupportedParameterError, require_type)
-from text2spoken.params import OPTIONS, Animacy, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
+from text2spoken.params import DEFAULT_FORMS, OPTIONS, Animacy, FrozenMap, Form, GrammaticalGender, NormalizationParams, freeze
 
 if TYPE_CHECKING:
     from text2spoken.core.say_as import ResolvedSayAs, SayAs
@@ -68,6 +68,8 @@ class LanguageSpec:
     context_words: bool
     options: Mapping[str, frozenset[str]]
     not_applicable: frozenset[str]
+    default_forms: frozenset[Form] = DEFAULT_FORMS
+    """The forms that a call with no params reads."""
     attach: Callable[[str, str, str], str] = concatenate
     join_range: Callable[[Span, Span, str], tuple[Span, Span]] = infix_range
 
@@ -543,6 +545,11 @@ def resolve(lang: str, params: NormalizationParams, say_as: SayAs | None = None)
     return request
 
 
+def default_params(lang: str) -> NormalizationParams:
+    """The params of a call that gives none."""
+    return NormalizationParams(forms=select(lang)[1].default_forms)
+
+
 def supports(lang: str) -> Support:
     require_type(lang, "lang", str)
     tag, language, _ = select(lang)
@@ -558,4 +565,4 @@ def effective_params(lang: str, params: NormalizationParams | None = None) -> No
     if params is not None:
         require_type(params, "params", NormalizationParams)
     tag, language, variety = select(lang)
-    return _effective(tag, language, variety, params or NormalizationParams())
+    return _effective(tag, language, variety, params or NormalizationParams(forms=language.default_forms))

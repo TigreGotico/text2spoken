@@ -23,7 +23,7 @@ This page shows how to tune the reading: turn a form off or on, pick a variety, 
 ```
 
 1. Find the `Form` value of the written form. [How it reads text](how-it-reads.md#the-forms) lists every form.
-2. Start from `NormalizationParams()`. Every form except `LETTERS` and `EMOJI` is on by default.
+2. Start from `NormalizationParams()`. Every form except `LETTERS` and `EMOJI` is on by default. To keep the default forms of the language, start from `effective_params(tag)` and change it with `dataclasses.replace`.
 3. Call `without` to turn one form off, `plus` to turn one on, or `only` to keep the forms that you name.
 4. Give the params to `normalize` as the third argument.
 

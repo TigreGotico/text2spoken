@@ -49,12 +49,12 @@ def test_the_form_is_off_by_default():
 
 @pytest.mark.parametrize("spec", [EN, PT, NL], ids=["en", "pt", "nl"])
 def test_with_the_form_off_every_row_reads_as_in_a_file_without_the_form(monkeypatch, spec):
-    """The text of every row of every row file, in each variety, with the default params, against the same file with
+    """The text of every row of every row file, in each variety, with params that hold no `LETTERS`, against the same file with
     the recognizer and the verbalizer of `LETTERS` removed."""
     texts = [(row["text"], variety.tag) for code in ROW_FILES for row in rows(code) for variety in spec.varieties]
-    with_form = [normalize(text, tag) for text, tag in texts]
+    with_form = [normalize(text, tag, NormalizationParams()) for text, tag in texts]
     _registry(monkeypatch, _without_letters(spec))
-    assert [normalize(text, tag) for text, tag in texts] == with_form
+    assert [normalize(text, tag, NormalizationParams()) for text, tag in texts] == with_form
 
 
 @pytest.mark.parametrize("code", ["de", "ru", "fr"])
