@@ -790,7 +790,7 @@ fr-796	fr-FR	decimal	2,5 3 fois	deux virgule cinq, trois fois	design.md#design-5
 fr-797	fr-FR	decimal	0,12345 3 fois	zéro virgule un deux trois quatre cinq, trois fois	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-798	fr-FR	decimal	2,5 €5	deux virgule cinq, cinq euros	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-799	fr-FR	decimal	2,5 ,5	deux virgule cinq, zéro virgule cinq	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
-fr-800	fr-FR	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-800	fr-FR	money	Il coûte 10 000 euros.	Il coûte dix mille euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
 fr-801	fr-FR	time	Il est 9 h 20 à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
 fr-802	fr-FR	time	Le trajet dure 1 h 20 min.	Le trajet dure une heure vingt.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
 fr-803	fr-FR	time	Le trajet dure 1h30min.	Le trajet dure une heure trente.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
@@ -910,3 +910,4 @@ fr-916	fr-FR	fraction	Un plan à l'échelle 1:500.	Un plan à l'échelle un cinq
 fr-917	fr-FR	fraction	Une pause de 1/2 h.	Une pause d'une demi heure.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral»; Wiktionnaire, «demi»: «reste invariable quand il le précède»	unchecked
 fr-918	fr-FR	fraction	Un sac de 1/2 kg.	Un sac d'un demi kilo.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral»; Wiktionnaire, «demi»: «reste invariable quand il le précède»	unchecked
 fr-919	fr-FR	fraction	Un délai de 3/4 h.	Un délai de trois quarts d'heure.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «trois quarts d'heure»; no «un» after «de»	unchecked
+fr-920	fr-FR	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked

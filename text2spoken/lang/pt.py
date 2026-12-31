@@ -1156,7 +1156,7 @@ class SpacedMoney(Money):
         for match in _SPACE_GROUPS.finditer(fold_digits(text)):
             start, end = match.span()
             if is_bounded(text, start, end) and one_digit_set(text[start:end]) \
-                    and not any(phone.start < end and start < phone.end for phone in phones):
+                    and not _overlaps(phones, start, end):
                 integer, _, fraction = re.sub("[ \u00a0\u202f]", "", match.group()).partition(",")
                 found.append(Number(start, end, "", integer, fraction or None, digit_script(text[start:end])))
         return found
@@ -1321,12 +1321,20 @@ def _phones(text: str, tokens: Sequence[Token], request: Request) -> list[Span]:
     return [span for span in TELEPHONE.find(text, tokens, request) if not span.keep]
 
 
+def _overlaps(phones: Sequence[Span], start: int, end: int) -> bool:
+    """Whether a span of `phones`, which are in text order and do not overlap, shares a character with
+    text[start:end]."""
+    index = bisect_right(phones, start, key=lambda phone: phone.end)
+    return index < len(phones) and phones[index].start < end
+
+
 def _spaced(pattern: re.Pattern[str], text: str, tokens: Sequence[Token], request: Request) -> Iterator[re.Match[str]]:
     """The matches of `pattern` where the variety writes the space as its group mark (`space_group_money`), with no
     sign, digit or mark between digits next to them (`+351 912 000`, `1.200 000`), no digit and space before them
     (`3 1 500`), and no telephone run over them."""
     if not request.data.get("space_group_money"):
         return
+    phones = _phones(text, tokens, request)
     for match in pattern.finditer(fold_digits(text)):
         start, end = match.span()
         after = text[end:end + 2]
@@ -1335,7 +1343,7 @@ def _spaced(pattern: re.Pattern[str], text: str, tokens: Sequence[Token], reques
                 or (after[:1] and after[:1] in ".,:/-–" and after[1:2].isdigit()) \
                 or not one_digit_set(text[start:end]):
             continue
-        if not any(phone.start < end and start < phone.end for phone in _phones(text, tokens, request)):
+        if not _overlaps(phones, start, end):
             yield match
 
 
