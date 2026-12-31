@@ -449,7 +449,8 @@ class DutchMeasure(Measure):
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         for span in super().find(text, tokens, request):
             if not (_POSTCODE_NUMBER.fullmatch(text, span.start, span.end)
-                    and (_POSTCODE.match(text, span.start + 4) or text[:span.start].lower().endswith(("postcode ", "postcode: ")))):
+                    and (_POSTCODE.match(text, span.start + 4)
+                         or text[max(0, span.start - 12):span.start].lower().endswith(_POSTCODE_LEADS))):
                 yield span
 
 
@@ -595,6 +596,7 @@ _NEXT_WORD = re.compile(f"[ \u00a0\u202f]({_LETTERS}(?:['\u2019-]{_LETTERS})*)")
 _POSTCODE = re.compile(" [A-Z]{2} [A-Z][a-z]")
 """The letters of a postcode before a place name, as in `1234 AB Ede`."""
 _POSTCODE_NUMBER = re.compile("[1-9][0-9]{3} [A-Z]{2}")
+_POSTCODE_LEADS = ("postcode ", "postcode: ", "postcode is ")
 _NO_ADJECTIVE = frozenset({
     "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "beide", "sommige", "vele", "twee", "drie", "elfde", "eerste",
     "tweede", "derde", "vierde", "vijfde", "zesde", "zevende", "achtste", "negende", "tiende", "twaalfde", "dertiende",

@@ -278,6 +278,7 @@ def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_
     ("1024 MB geheugen", "duizend vierentwintig megabyte geheugen"),
     ("1017 GB Amsterdam", "duizend zeventien gee bee Amsterdam"),
     ("Postcode 1017 GB", "Postcode duizend zeventien gee bee"),
+    ("Mijn postcode is 1017 KM.", "Mijn postcode is duizend zeventien kaa em."),
     ("1500 KM fietsen", "duizend vijfhonderd kilometer fietsen"),
 ])
 def test_a_unit_symbol_in_a_postcode_reads_as_letters(text, spoken):
