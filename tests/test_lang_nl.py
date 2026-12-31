@@ -231,6 +231,18 @@ def test_years_take_linear_time(unit):
     assert large < 20 * small, (small, large)
 
 
+@pytest.mark.parametrize("text, first", [
+    ("Ajax 1995\n1996-1998", "duizend negenhonderdvijfennegentig\n"), ("Bestuur 2001\n2001-2005: Jan", "tweeduizend een\n")])
+def test_a_number_at_the_end_of_a_line_does_not_hide_the_range_on_the_next_line(text, first):
+    spoken = normalize(text, "nl-NL")
+    assert first in spoken and "tot en met" in spoken
+    assert normalize(spoken, "nl-NL") == spoken
+
+
+def test_say_as_characters_reads_no_range_of_years():
+    assert "tot en met" not in normalize("1998-2001", "nl-NL", say_as=SayAs("characters"))
+
+
 @pytest.mark.parametrize("unit", ["10 000 euro ", "Bel 020 123 4567. "], ids=["grouped amounts", "phone numbers"])
 def test_digit_groups_parted_by_spaces_take_linear_time(unit):
     money = next(r for r in loader._registry()["nl"].recognizers if r.form is Form.MONEY)

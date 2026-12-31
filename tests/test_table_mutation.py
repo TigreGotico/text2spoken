@@ -261,7 +261,7 @@ ENTRIES = {
         "titled_names": "Frans", "ruler_titles": "koning", "other_ranks": "graaf", "home_country": DELETE,
         "verse_words": "vers",
         "currency_words": "euro", "year_words": "in het jaar", "year_prepositions": "in", "mixed_word": DELETE, "mixed_half": "other",
-        "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar", "not_plurals": "was", "count_words": "man", "month_abbreviations": "jan.", "year_range_marks": "-", "year_range_word": "tot en met", "measure_words": "uur",
+        "phone_words": "fax", "short_codes": "112", "list_links": "of", "function_words": "naar", "not_plurals": "was", "count_words": "man", "month_abbreviations": "jan.", "year_range_marks": "-", "year_range_word": "tot en met", "year_range_between": "tussen", "year_range_blockers": "factuur", "year_range_endings": "nummer", "measure_words": "uur",
         "clock_marks": freeze({"mark": ".", "seconds": False, "needs": "evidence"}), "time_suffixes": " uur",
         "time_words": "om", "time_vetoes": "per", "time_leads": "het is",
         "letter_names": "z", "letter_vowels": "ij", "letter_onsets": "vr", "letter_codas": "f", "letter_runs": "NOS",
