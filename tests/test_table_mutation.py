@@ -72,6 +72,8 @@ EN_ENTRIES = {
     "shape_word": DELETE, "span_words": "in", "record_words": "record", "possessives": "his", "street_leads": "on",
     "street_types": "Ave", "saint_places": "Port", "saint_names": "Louis", "sentence_openers": "The",
     "wind_words": "wind", "heading_words": "heading", "compass_points": "NE",
+    "words_after_duration": "left", "verse_books": "John", "state_names": "Ohio", "street_names": "Main", "label_verbs": "leaves", "count_nouns": "years",
+    "scale_nouns": "scale",
 }
 DE_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "decimal_break": DELETE,
@@ -116,7 +118,7 @@ FR_ENTRIES = {
     "month_abbreviations": "déc", "weekdays": "mar", "weekday_words": "du", "time_leads": "il est",
     "duration_words": "en", "date_leads": "le", "score_words": "gagné", "ratio_words": "ratio", "everyday_units": "kg",
     "shape_words": "écran", "screen_shapes": "4:3", "proportion_words": "ratio", "report_words": "rapport", "proportion_link": DELETE,
-    "map_words": "échelle", "span_words": "dure", "wind_words": "vent", "heading_words": "direction",
+    "verse_books": "Jean", "map_words": "échelle", "span_words": "dure", "wind_words": "vent", "heading_words": "direction",
     "compass_points": "NE",
 }
 PT_ENTRIES = {
