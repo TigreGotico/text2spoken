@@ -251,7 +251,7 @@ ENTRIES = {
         "gender_suffixes": freeze(["a", "feminine"]), "function_words": "a",
     },
     "nl": {
-        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "decimal_break": DELETE, "leads": "nr. ",
+        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "decimal_break": DELETE, "version_words": "versie", "leads": "nr. ",
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
         "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",

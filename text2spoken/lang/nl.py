@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
@@ -112,6 +113,7 @@ DATA = freeze({
     "subunits": {"EUR": "cent"},
     "currency_words": {"euro": "EUR", "Euro": "EUR", "EURO": "EUR"},
     "year_words": ["in het jaar", "anno"],
+    "version_words": ["versie", "versienummer", "release"],
     "year_prepositions": ["in"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
@@ -389,10 +391,52 @@ class KeptGroups:
                                   "script": script}), recognizer=self.name, keep=True)
 
 
+def version_before(text: str, start: int, request: Request) -> bool:
+    """Whether a word of `version_words`, with an optional colon, stands right before `start`."""
+    end = start
+    while end and text[end - 1] in " :":
+        end -= 1
+    begin = end
+    while begin and text[begin - 1].isalpha():
+        begin -= 1
+    return text[begin:end].lower() in request.data["version_words"]
+
+
+@dataclass(frozen=True)
+class NumericDate:
+    """A numeric date in the order day, month, year, or year, month, day: `12-03-2024`, `12/3/2024`, `12.03.2024`
+    and `2024-03-12` (Taaladvies.net, "Datumnotatie"; Onze Taal, "Datumnotatie"). A date that fits the order
+    month, day, year only, a number with full stops after a word of `version_words` and a run that reads as a phone
+    number, as in `Bel 12-03-2024`, are no dates."""
+    name: str = "date_numeric"
+    form: Form = Form.DATE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        phones = [(phone.start, phone.end) for phone in Telephone(plans=PLANS).find(text, tokens, request)
+                  if not phone.keep]
+        for span in SHARED["date_numeric"].find(text, tokens, request):
+            written = text[span.start:span.end]
+            if span.fields["written_order"] == "MDY" or "." in written and version_before(text, span.start, request):
+                continue
+            index = bisect_left(phones, (span.end,))
+            if index and phones[index - 1][1] > span.start:
+                continue
+            yield span
+
+
+def speak_date(span: Span, context: SpanContext) -> str:
+    """The day and the month as `chronologia` reads them, then the year as this file reads a year."""
+    year = span.fields["year"]
+    if year is None or span.fields["month"] is None:
+        return speak_spoken_date(span, context)
+    words = speak_spoken_date(replace(span, fields=FrozenMap({**span.fields, "year": None})), context)
+    return f"{words} {SPELLER.year(str(year), Features(), context.request)}"
+
+
 @dataclass(frozen=True)
 class KeptDate:
-    """A numeric date such as `12-03-2024`, kept as written: no source of the file gives its words, so the span
-    keeps its digits from the cardinal recognizer, as the core language does (design.md#design-6-1)."""
+    """A numeric date that `NumericDate` refuses, as `12-13-2024`, kept as written: the span keeps its digits from
+    the cardinal recognizer, as the core language does (design.md#design-6-1)."""
     name: str = "kept_date"
     form: Form = Form.CARDINAL
 
@@ -896,7 +940,8 @@ LANGUAGE = LanguageSpec(
     code="nl",
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], VulgarFraction(), Telephone(declines=True, plans=PLANS), Telephone(plans=PLANS), Money(),
+    recognizers=(SHARED["lexicon"], VulgarFraction(), Telephone(declines=True, plans=PLANS), NumericDate(),
+                 Telephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
                  ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
@@ -908,7 +953,7 @@ LANGUAGE = LanguageSpec(
         Form.FRACTION: speak_fraction,
         Form.ORDINAL: speak_ordinal, Form.ROMAN: speak_roman, Form.ABBREVIATION: speak_abbreviation,
         Form.DECIMAL: speak_decimal,
-        Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_spoken_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
+        Form.CARDINAL: speak_cardinal, Form.YEAR: speak_year, Form.DATE: speak_date, Form.TIME: speak_time, Form.SYMBOL: speak_symbol, Form.EMOJI: speak_emoji,
         Form.LETTERS: speak_letters,
     },
     writers=("numtag", "unicode-rbnf", parsers.DATES),

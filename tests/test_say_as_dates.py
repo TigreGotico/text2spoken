@@ -341,8 +341,9 @@ def test_a_catalan_quantity_is_no_day(text, spoken):
     assert normalize(text, "ca-ES") == spoken
 
 
-def test_a_dutch_date_with_no_markup_stays_as_written():
-    assert normalize("Op 09-11-2026 begint het.", "nl-NL") == "Op 09-11-2026 begint het."
+def test_a_dutch_date_with_no_markup_reads_as_day_month_year():
+    """Onze Taal, "Datumnotatie": "In het Nederlands is de volgorde dag, maand, jaar"."""
+    assert normalize("Op 09-11-2026 begint het.", "nl-NL") == "Op negen november tweeduizend zesentwintig begint het."
 
 
 @pytest.mark.parametrize("tag", sorted(NO_DATE))
