@@ -932,3 +932,18 @@ fr-938	fr-FR	cardinal	Un angle de 2 pi radians.	Un angle de deux pi radians.	tex
 fr-939	fr-FR	measure	Il a fait le tour en 2 m 30 s.	Il a fait le tour en deux mètres trente secondes.	rule of the file: a second unit ends the metres	unchecked
 fr-940	fr-FR	fraction	Une 1/2 h plus tard.	Une demi heure plus tard.	Wiktionnaire, «demi»: «Une demi-heure»	unchecked
 fr-941	fr-FR	date	Fermé du 6/12 au 22/04.	Fermé du six décembre au vingt-deux avril.	rule of the file: a day and a month after a word of date_leads	unchecked
+fr-942	fr-FR	cardinal	Les règles du jeu. 2 h suffisent.	Les règles du jeu. deux heures suffisent.	text2spoken contract: a form that cannot be read for sure stays as written: jeu is also a noun	unchecked
+fr-943	fr-FR	none	Franchement, ce resto, c'est du 10/10 !	Franchement, ce resto, c'est du 10/10 !	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-944	fr-FR	none	Le clip (03:45) a fait un million de vues.	Le clip (03:45) a fait un million de vues.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-945	fr-FR	none	La dernière 1/2 h du film est géniale.	La dernière 1/2 h du film est géniale.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-946	fr-FR	none	Faire revenir les oignons 2/3 min.	Faire revenir les oignons 2/3 min.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-947	fr-FR	none	Les 1/16e de finale ont lieu mardi.	Les 1/16e de finale ont lieu mardi.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-948	fr-FR	none	Un meuble du 17/18e siècle.	Un meuble du 17/18e siècle.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-949	fr-FR	none	LA DIRECTION NE S'ENGAGE PAS EN CAS DE VOL.	LA DIRECTION NE S'ENGAGE PAS EN CAS DE VOL.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-950	fr-FR	none	Grève prévue samedi et dimanche 12-13 avril.	Grève prévue samedi et dimanche 12-13 avril.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-951	fr-FR	none	Photo de classe : 16:10, cour principale.	Photo de classe : 16:10, cour principale.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-952	fr-FR	range	Défaite 1-0 des filles hier soir.	Défaite un à zéro des filles hier soir.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»; the numbers name no noun, so they are masculine	unchecked
+fr-953	fr-FR	percent	Baisse de 1-2 %.	Baisse d'un à deux pour cent.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): elision before «un» as a number	unchecked
+fr-954	fr-FR	fraction	Plus d'une 1/2 h de retard.	Plus d'une demi heure de retard.	Wiktionnaire, «demi»: «Une demi-heure»	unchecked
+fr-955	fr-FR	year	Un riesling 2019 sec et fruité.	Un riesling deux mille dix-neuf sec et fruité.	text2spoken contract: a form that cannot be read for sure stays as written: sec is also an adjective	unchecked
+fr-956	fr-FR	cardinal	La potion coûte 50 po chez le marchand.	La potion coûte cinquante po chez le marchand.	text2spoken contract: a form that cannot be read for sure stays as written: po is the inch in fr-CA only	unchecked
