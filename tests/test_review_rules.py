@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.contract import request_for
 from tests.known_limits import known_limit
 from text2spoken import (Animacy, Features, FrozenMap, InvalidLexiconError, NormalizationParams,
                          ParameterNotHonouredWarning, SayAs, Token, TokenizerError, UnsupportedParameterError, analyze,
@@ -21,7 +22,7 @@ from text2spoken.core.numbers import find_numbers
 from text2spoken.core.recognizers import _DATE, _FRACTION, SHARED, SPACE_GROUPS, digit_run_matches
 from text2spoken.core.spans import Span, _group_spaces, _inside, _joined, _sides, check_features, splits_token
 from text2spoken.core.tokens import check_tokens, context_word, fold_digits, join_split_words, protect_blocks
-from text2spoken.lang import nl
+from text2spoken.lang import nl, pt
 from text2spoken.lang.en import LANGUAGE as EN
 from text2spoken.params import Form, freeze, thaw
 
@@ -1351,3 +1352,18 @@ def test_a_number_that_a_mark_joins_to_a_number_abbreviation_reads_the_same_on_a
     digit, so the abbreviation does not wait on the number before it."""
     once = normalize(text, lang)
     assert normalize(once, lang) == once
+
+
+def test_portuguese_spaced_amounts_take_linear_time():
+    spec = loader._registry()["pt"]
+
+    def seconds(size: int) -> float:
+        text = "10 000 euro " * size
+        request = request_for(spec)
+        start = time.perf_counter()
+        list(pt._spaced(pt._SPACED_NUMBER, text, (), request))
+        return time.perf_counter() - start
+
+    seconds(1)
+    small, large = min(seconds(250) for _ in range(3)), min(seconds(4000) for _ in range(3))
+    assert large < 40 * small, (small, large)

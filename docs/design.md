@@ -75,6 +75,8 @@ The table of forms in [How it reads text](how-it-reads.md) gives the evidence fo
 A run of digits is a phone number only with evidence: a leading `+` or `00` and a country code, a trunk prefix of a region, or a word before the run that names a phone or a code. Without evidence, a run stays a quantity.
 A run with evidence reads digit by digit only when nothing joins it to other text. Otherwise the run stays as written.
 
+A thin space (U+2009) or a figure space (U+2007) between two digits reads the same as a narrow no-break space (U+202F) in that language. Unicode Standard Annex #14 gives the figure space as "the preferred space to use in numbers". The SI Brochure (9th edition, section 5.4.4) divides digits into groups of three "by a space". Text that no span claims keeps its own space characters.
+
 <a id="design-4-4"></a>
 
 ## 4.4 The fields of each form

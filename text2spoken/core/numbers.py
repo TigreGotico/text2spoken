@@ -21,6 +21,21 @@ _CLUSTER_JOINERS = frozenset(":/")
 GROUP_SPACES = " \u00a0\u202f"
 """The space, the no-break space and the narrow no-break space, which group the digits of a number."""
 
+THIN_SPACES = "\u2007\u2009"
+"""The figure space and the thin space, which `group_view` reads between two digits as a narrow no-break space."""
+
+
+def group_view(text: str) -> str:
+    """The text with each thin space and figure space between two digits as a narrow no-break space, so that every
+    recognizer reads it as that group space (design.md#design-4-3). The offsets do not change."""
+    if not any(space in text for space in THIN_SPACES):
+        return text
+    chars = list(text)
+    for index in range(1, len(text) - 1):
+        if text[index] in THIN_SPACES and text[index - 1].isdecimal() and text[index + 1].isdecimal():
+            chars[index] = "\u202f"
+    return "".join(chars)
+
 WHOLE_GROUPS = re.compile(f"[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{3}})+")
 """Digits in groups of three with a space, a no-break space or a narrow no-break space between them, after a first
 group of one to three digits: `36 524`."""

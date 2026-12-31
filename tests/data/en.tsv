@@ -710,3 +710,4 @@ en-719	en-GB	decimal	2.5 $5 bills	two point five, five dollars bills	design.md#d
 en-720	en-GB	decimal	2.5 US$5	two point five, five dollars	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 en-721	en-GB	decimal	2.5 .5	two point five, zero point five	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 en-722	en-GB	decimal	2.5 ½	two point five, one-half	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
+en-723	en-GB	none	It costs 10 000 euros.	It costs 10 000 euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked

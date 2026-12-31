@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 from text2spoken.core.currencies import currency_name, currency_symbols, currency_table
 from text2spoken.core.language import LanguageSpec, Request, Variety, drop_affixes, plural_category
 from text2spoken.core.letters import Letters, reading, speak_letters
-from text2spoken.core.numbers import GROUP_SPACES, SIGNS, Number, written_amount
+from text2spoken.core.numbers import GROUP_SPACES, SIGNS, THIN_SPACES, Number, written_amount
 from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, VULGAR_FRACTIONS, Fraction, OrdinalMark,
                                           Telephone, TimeClock, amount_words, digit_run_matches,
                                           numbers_in, signed, speak_abbreviation, speak_cardinal, speak_decimal,
@@ -61,6 +61,10 @@ word to a word, as in `euro's` and `euro-cent`."""
 DIGIT_BEFORE = re.compile("[0-9][ \u00a0\u202f/:.,–-]?$")
 DIGIT_AFTER = re.compile("[ \u00a0\u202f/:.,–-]?[0-9]")
 """A digit run that continues a number of groups after one space or one mark, as in a phone number."""
+
+DATE_SHAPE = re.compile("(?<![0-9])(?<![0-9][/.–-])(?:[0-9]{1,2}([/.-])[0-9]{1,2}\\1[0-9]{4}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})"
+                        "(?![/.–-]?[0-9])")
+"""The shape of a numeric date, as `12-03-2024` and `2024-03-12`."""
 
 KEPT_GROUPS = re.compile(f"[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{3}})+"
                          f"(?:,[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{1,3}})*)?"
@@ -307,11 +311,17 @@ class DutchSpeller:
 SPELLER = DutchSpeller()
 
 
+def group_text(text: str) -> str:
+    """The text with its digits folded and the digits of each numeric date as `x`, so that the number after or before
+    a date, as in `12-03-2024 10 000 euro`, is no part of a longer run of groups. The offsets do not change."""
+    return DATE_SHAPE.sub(lambda match: "x" * len(match[0]), fold_digits(text))
+
+
 def is_group_run(folded: str, start: int, end: int, leading_zero: bool = False) -> bool:
     """Whether the run of digit groups from `start` to `end` is one number: no digit run continues it, and its first
     group does not start with 0, as the phone number `020 123 4567` does, unless `leading_zero` is true. The groups of
     another run read alone."""
-    return (leading_zero or folded[start] != "0") and not DIGIT_BEFORE.search(folded, 0, start) \
+    return (leading_zero or folded[start] != "0") and not DIGIT_BEFORE.search(folded, max(start - 3, 0), start) \
         and not DIGIT_AFTER.match(folded, end)
 
 
@@ -319,7 +329,7 @@ def spaced_numbers(text: str, leading_zero: bool = False) -> tuple[Number, ...]:
     """The numbers written with a space between groups of three digits, as in `12 000`, and with a decimal comma
     after the groups, as in `12 000,50`. A sign right before the digits belongs to the number. With `leading_zero`,
     a run whose first group starts with 0, as in `012 000`, is a number too."""
-    folded = fold_digits(text)
+    folded = group_text(text)
     found = []
     for match in digit_run_matches(SPACE_GROUPS, folded):
         start, end = match.span()
@@ -413,7 +423,7 @@ class KeptGroups:
     form: Form = Form.CARDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        folded = fold_digits(text)
+        folded = group_text(text)
         for match in digit_run_matches(KEPT_GROUPS, folded):
             start, end = match.span()
             script = digit_script(text[start:end])
@@ -430,7 +440,7 @@ def version_before(text: str, start: int, request: Request) -> bool:
     """Whether an entry of `version_words`, with an optional colon, stands right before `start`: a word, `§`, or `v`
     with or without its full stop."""
     end = start
-    while end and text[end - 1] in " :":
+    while end and text[end - 1] in f":{GROUP_SPACES}{THIN_SPACES}":
         end -= 1
     if text.endswith("§", 0, end):
         return "§" in request.data["version_words"]
@@ -974,12 +984,15 @@ class Money(CoreMoney):
     def numbers(self, text: str, tokens: Sequence[Token], request: Request) -> Sequence[Number]:
         """The numbers of the text, where a number with a space between its groups replaces the numbers of its
         groups, also when its first group starts with 0, as in `€ 012 000`."""
-        folded = fold_digits(text)
+        folded = group_text(text)
         runs = [match.span() for match in digit_run_matches(SPACE_GROUPS, folded)
                 if is_group_run(folded, *match.span(), leading_zero=True)]
-        return (*(number for number in numbers_in(text, request)
-                  if not any(start < number.end and number.start < end for start, end in runs)),
-                *spaced_numbers(text, leading_zero=True))
+        outside = []
+        for number in numbers_in(text, request):
+            index = bisect_left(runs, (number.end,))
+            if not index or runs[index - 1][1] <= number.start:
+                outside.append(number)
+        return (*outside, *spaced_numbers(text, leading_zero=True))
 
     def _words(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         """`2,50 euro`: an amount and a currency word of `currency_words` after it, with one space between them. When

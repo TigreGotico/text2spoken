@@ -4,7 +4,9 @@ import time
 
 import pytest
 
+from tests.contract import request_for
 from text2spoken import Form, NormalizationParams, SayAs, normalize
+from text2spoken.core import language as loader
 
 LETTERS = NormalizationParams().plus(Form.LETTERS)
 
@@ -223,6 +225,21 @@ def test_years_take_linear_time(unit):
     def seconds(size: int) -> float:
         start = time.perf_counter()
         normalize(unit * size, "nl-NL")
+        return time.perf_counter() - start
+
+    small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
+    assert large < 20 * small, (small, large)
+
+
+@pytest.mark.parametrize("unit", ["10 000 euro ", "Bel 020 123 4567. "], ids=["grouped amounts", "phone numbers"])
+def test_digit_groups_parted_by_spaces_take_linear_time(unit):
+    money = next(r for r in loader._registry()["nl"].recognizers if r.form is Form.MONEY)
+    request = request_for(loader._registry()["nl"])
+
+    def seconds(size: int) -> float:
+        text = unit * size
+        start = time.perf_counter()
+        money.numbers(text, (), request)
         return time.perf_counter() - start
 
     small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
