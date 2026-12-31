@@ -1904,7 +1904,7 @@ class FrenchTime(TimeClock):
     warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader. The symbol `min` or
     `mn` after the minutes of an hour, as in `9 h 20 min`, says nothing, because French says "neuf heures vingt" for the
     time and for the duration alike (OQLF, "Écriture des heures": "8 heures 20", "1 heure 40"). Seconds after it, as in
-    `4 h 2 min 16 s`, make three measures, and `24 h 30 min` is a duration, which makes two. Minutes that a digit continues are no minutes,
+    `4 h 2 min 16 s`, make three measures, `2 h 1 min` keeps "une minute", and `24 h 30 min` is a duration, which makes two. Minutes that a digit continues are no minutes,
     so `4h 305` reads the hour alone and then the number."""
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
@@ -1915,7 +1915,7 @@ class FrenchTime(TimeClock):
             start, end = match.span()
             hour, minute = int(match.group(1)), int(match.group(2))
             if (_clock_edge(text, start, end) and is_bounded(text, start, end) and one_digit_set(text[start:end])
-                    and (hour < 24 or hour == 24 and minute == 0) and minute <= 59 and not _THEN_SECONDS.match(folded, end)):
+                    and (hour < 24 or hour == 24 and minute == 0) and minute <= 59 and minute != 1 and not _THEN_SECONDS.match(folded, end)):
                 yield Span(start, end, Form.TIME,
                            FrozenMap({"hour": hour, "minute": minute, "second": None, "period": None}),
                            recognizer=self.name)
@@ -2379,6 +2379,7 @@ _AT_AN_HOUR = re.compile(_SPACE + "(?:(?:à|de|dès)" + _SPACE + "(?:[0-2]?[0-9]
 _COUNTED = frozenset({"min", "mn", "h", "s", "sec", "j", "jours", "minutes", "heures", "cm", "mm", "m", "km", "g", "kg", "ml", "cl",
                       "avenue", "rue", "boulevard", "bd", "place", "quai", "impasse", "chemin", "allée", "route"})
 """What a pair of numbers counts or numbers, as in `10/12 min` and `au 10/12 avenue Foch`."""
+_FROM_A_DAY = re.compile("[0-9]/[01][0-9]" + _SPACE + "au" + _SPACE + "$")
 _TO_A_DAY = re.compile(_SPACE + "au" + _SPACE + "[0-3]?[0-9]/[01]?[0-9]")
 _OF_A_WHOLE = re.compile(_SPACE + "d(?:(?:e|es|u)" + _SPACE + "|['\u2019])")
 _AN_HOUR = "[0-2]?[0-9](?:" + _SPACE + "?(?:heures|heure|h)(?:" + _SPACE + "?[0-5][0-9])?|:[0-5][0-9])"
@@ -2424,6 +2425,7 @@ class DayMonth:
             lead = before.group(1).lower() if before is not None else ""
             if len(match.group(1)) == 1 and match.group(2)[0] == "1" and (
                     lead in data["date_leads"] and lead != "le" and _TO_A_DAY.match(text, end) is None
+                    and (lead != "au" or _FROM_A_DAY.search(text, max(start - 10, 0), start) is None)
                     or lead in _NOUN_DAYS or _is_part_of_a_whole(text, end)):
                 continue
             word = _word_after(text, end).lower()

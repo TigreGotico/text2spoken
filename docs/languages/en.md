@@ -111,14 +111,14 @@ The limits that English shares with Portuguese are on the [Addresses, letters an
 
 ## Everyday forms
 
-Lists, messages, recipes and alerts write short forms. English reads each one as a speaker says it.
+Lists, messages, recipes and alerts write short forms. English reads most of them as a speaker says them, and the notes name those that stay as written. A name such as `time_words` is a word list of the language data: `python -m text2spoken.export en` prints every list.
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
-| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A day of the week needs evidence: a date, a clock time, a range or a word such as `on`. A word before `Sun` is no evidence, because `on Sun` can name a star or a company. |
+| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A short day reads right before a date or a clock time, in a range, or right after a word such as `on`, `next` or `every`. `Sun` needs the date, the time or the range, because `on Sun` can name a star or a company. |
 | `Closed January 5-7.` | `en-US` | Closed January fifth to seventh. | Two days of one month. |
-| `In Dec. 12 people left.` | `en-US` | In Dec. twelve people left. | A number that counts the next word is no day. |
-| `It's 9:20 in Montreal.` | `en-US` | It's nine twenty in Montreal. | `it's` names a clock time. |
+| `In Dec. 12 people left.` | `en-US` | In Dec. twelve people left. | After a short month name, a number that counts the next word is no day. After a full month name it still reads as a day. |
+| `It's 9:20 in Montreal.` | `en-US` | It's nine twenty in Montreal. | `it's`, or a word of `time_words` such as `at` or `until`, names a clock time. |
 | `The meeting is 9:20-10:45.` | `en-US` | The meeting is nine twenty to ten forty-five. | Two times in one range. |
 | `Open 2-4 PM.` | `en-US` | Open two to four PM. | One day period belongs to both times. |
 | `Timer for 9 min 20 s.` | `en-US` | Timer for nine minutes twenty seconds. | |
@@ -126,20 +126,20 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 | `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
 | `He is 6'2".` | `en-US` | He is six foot two. | |
 | `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
-| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between a determiner, such as `a` or `the`, and a noun is singular. |
+| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit is singular before a noun when a determiner, such as `a` or `the`, stands right before the number. |
 | `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
 | `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
 | `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
 | `Flight 370 leaves.` | `en-US` | Flight three seventy leaves. | A label number. |
 | `We are building 250 homes.` | `en-US` | We are building two hundred fifty homes. | A number that counts the next word is no label. |
 | `Take bus 110.` | `en-GB` | Take bus one one oh. | British English reads the digits of a bus number of three digits. A number of four digits reads in pairs: bus 1204 is "twelve oh four". |
-| `The score is 3-1.` | `en-US` | The score is three one. | A round ten and one digit take "to": `won 30-7` is "won thirty to seven". |
+| `The score is 3-1.` | `en-US` | The score is three one. | A round ten and one digit take "to": `won 30-7` is "won thirty to seven". So does a score with a number of three digits. |
 | `They won 3-4 in a row.` | `en-US` | They won three to four in a row. | A lower first number makes a range, except beside another score. |
 | `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
 | `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
 | `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price and before a word of `rate_words`. |
 | `It costs $10-20/month.` | `en-US` | It costs ten to twenty dollars per month. | A range of prices and a scale letter take the rate too. |
-| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. |
+| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. The date needs a word such as `on`, `due` or `until`, or a short day name, right before it. |
 | `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
 
 ### Ratios, durations, streets and winds
@@ -181,12 +181,14 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `She works at Rosewood St.` | `en-US` | stays as written | After "at", "to", "of" or "from", `St.` also ends the name of a university, so only a name of `street_names` or an ordinal reads as a street. |
+| `She works at Rosewood St.` | `en-US` | stays as written | After "at", "to", "of" or "from", `St.` also ends the name of a university, so only a house number, a name of `street_names` or an ordinal shows a street. |
 | `We stayed at Bury St Edmunds.` | `en-GB` | stays as written | `St` between two capitalised names is "Street" or "Saint". |
 | `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` before a word with a capital does not read as feet, because `ft.` also names "featuring" in a music credit. |
 | `In 5 µm holes.` | `en-GB` | In five micrometres holes. | A unit before a noun reads in the plural unless an article or another determiner comes before the number. |
 | `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
-| `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers can be minutes and seconds. Only three numbers, as in `1:23:45`, read as a duration. |
+| `Set an alarm for 7:30.` | `en-US` | stays as written | "for" shows no clock time. `7:30 AM` reads. |
+| `The party is 12/31.` | `en-US` | The party is twelve thirty-firsts. | With no word such as `on` before it, a month and a day read as a fraction. |
 | `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `The ratio is 9:20.` reads "nine to twenty". |
 | `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
 | `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
@@ -270,7 +272,7 @@ A unit or a currency between a determiner and a noun is singular, except a price
 
 The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
 
-A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads the number after "bus" and "route" by its digits, and `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads a number of three digits after "bus" and "route" by its digits, and `Room 101` as a cardinal. Four digits read in pairs in both varieties. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 
 ### Ratios and clock durations
 

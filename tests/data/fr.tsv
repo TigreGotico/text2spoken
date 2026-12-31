@@ -947,3 +947,5 @@ fr-953	fr-FR	percent	Baisse de 1-2 %.	Baisse d'un à deux pour cent.	OQLF, BDL, 
 fr-954	fr-FR	fraction	Plus d'une 1/2 h de retard.	Plus d'une demi heure de retard.	Wiktionnaire, «demi»: «Une demi-heure»	unchecked
 fr-955	fr-FR	year	Un riesling 2019 sec et fruité.	Un riesling deux mille dix-neuf sec et fruité.	text2spoken contract: a form that cannot be read for sure stays as written: sec is also an adjective	unchecked
 fr-956	fr-FR	cardinal	La potion coûte 50 po chez le marchand.	La potion coûte cinquante po chez le marchand.	text2spoken contract: a form that cannot be read for sure stays as written: po is the inch in fr-CA only	unchecked
+fr-957	fr-FR	measure	Le film dure 2 h 1 min.	Le film dure deux heures une minute.	TLFi, «heure»: «trois heures vingt-quatre minutes et trente secondes»; rule of the file: one minute keeps its name	unchecked
+fr-958	fr-FR	date	Fermé du 3/12 au 5/12.	Fermé du trois décembre au cinq décembre.	rule of the file: a day and a month after a word of date_leads	unchecked

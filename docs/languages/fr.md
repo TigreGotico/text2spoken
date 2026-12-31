@@ -71,27 +71,27 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 
 ### Everyday forms
 
-Messages, timetables and recipes write short forms. French reads each one as a speaker says it.
+Messages, timetables and recipes write short forms. French reads most of them as a speaker says them, and the notes name those that stay as written. A name such as `date_leads` is a word list of the language data: `python -m text2spoken.export fr` prints every list.
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
-| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | After an hour, French does not say *minutes*. |
+| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | After an hour, French does not say *minutes*. `2 h 1 min` keeps *une minute*. |
 | `Le trajet dure 1 h 20 min.` | `fr-FR` | Le trajet dure une heure vingt. | A duration reads so too. |
 | `Minuterie de 9 min 20 s.` | `fr-FR` | Minuterie de neuf minutes vingt secondes. | With no hour, the minutes keep their name. |
 | `Il est 9:20 à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | `il est` names a clock time. |
 | `Ouvert de 9:20 à 10:45.` | `fr-FR` | Ouvert de neuf heures vingt à dix heures quarante-cinq. | |
-| `Fermé à partir de 1 h.` | `fr-FR` | Fermé à partir d'une heure. | *De* elides before *un* and *une*. |
+| `Fermé à partir de 1 h.` | `fr-FR` | Fermé à partir d'une heure. | *De* elides before *un* and *une* in a time, a measure, a sum of money and a counted noun. |
 | `Elle mesure 1m70.` | `fr-FR` | Elle mesure un mètre soixante-dix. | |
 | `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
 | `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
 | `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, or a second day, as in `du lun. au jeu.` |
 | `Fermé du 24-26 déc.` | `fr-FR` | Fermé du vingt-quatre au vingt-six décembre. | After *du*, the second day takes *au*. `les 24-25 novembre` stays as written: two days or a period. |
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
-| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 10 to 12, a day of one digit needs `le` or a day of the week before it. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. `le 8/10` is also a mark, so it needs a day of the week, an hour or `au matin` to read as a date. |
+| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 10 to 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Any other pair reads as a fraction. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. `le 8/10` is also a mark, so it needs a day of the week, an hour or `au matin` to read as a date. |
 | `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
 | `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
 | `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
-| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. `2/3 min` stays as written, because people write it for "two or three" too. |
+| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. `2/3` reads before `l` and `kg` only, because people write `2/3 min` for "two or three" too. |
 | `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. | |
 | `Appelez le 3639.` | `fr-FR` | Appelez le trente-six trente-neuf. | A short number of `short_codes`. |
 
@@ -334,7 +334,7 @@ The same page: "On fait généralement l'élision devant un lorsqu'il est employ
 
 ### Scores
 
-A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia). Its numbers name no noun, so they are masculine: `1-0 face à Lyon` is "un à zéro".
+A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia). Its numbers name no noun, so they are masculine: `L'OM s'impose 1-0 face à Lyon` is "un à zéro". The word of `score_words` stands in the four words before the numbers.
 
 ### Abbreviated days and months
 
