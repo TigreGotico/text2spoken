@@ -8,7 +8,7 @@ verify: `python scripts/check_doc_page.py docs/addresses-letters-and-emoji.md`
 see: api.md, languages/en.md, languages/pt.md
 -->
 
-This page shows how text2spoken reads e-mail and web addresses, runs of capital letters, abbreviations and emoji. Runs of capital letters and emoji are off by default.
+This page shows how text2spoken reads e-mail and web addresses, runs of capital letters, abbreviations and emoji. Runs of capital letters and emoji are off by default, except that Dutch reads runs of capital letters in a call with no params.
 
 ## E-mail and web addresses
 
@@ -27,7 +27,7 @@ The closing punctuation at the end of the word stays with the sentence, as `?!` 
 
 ## Runs of capital letters
 
-The `LETTERS` form reads a run of capital letters, such as `NATO`, `BMW` or `MP3`. The form is off by default, so a run stays as written and a phonemizer reads it. Turn it on with `plus`:
+The `LETTERS` form reads a run of capital letters, such as `NATO`, `BMW` or `MP3`. The form is off by default, so a run stays as written and a phonemizer reads it. A Dutch call with no params has it on. Turn it on with `plus`:
 
 ```python
 >>> from text2spoken import Form, NormalizationParams, normalize

@@ -33,7 +33,7 @@ from text2spoken.core.symbols import speak_emoji, speak_symbol
 from text2spoken.core.tokens import Token, digit_script, fold_digits, is_bounded, is_word_char, one_digit_set
 from text2spoken.core.units import unit_reading, units_at
 from text2spoken.errors import DeclinedReading
-from text2spoken.params import OPTIONS, FrozenMap, Form, freeze
+from text2spoken.params import DEFAULT_FORMS, OPTIONS, FrozenMap, Form, freeze
 
 RATE_SIGNS = ("%", "\u2030")
 """The percent sign and the per mille sign."""
@@ -1244,6 +1244,7 @@ LANGUAGE = LanguageSpec(
     code="nl",
     varieties=VARIETIES,
     data=DATA,
+    default_forms=DEFAULT_FORMS | {Form.LETTERS},
     recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
                  YearTelephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),

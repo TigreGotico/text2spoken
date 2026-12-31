@@ -67,7 +67,7 @@ A four-digit year from 1000 to 2099 right after `in het jaar` or `anno`, with on
 
 ## Runs of capital letters
 
-The `LETTERS` form is off by default. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter, except in a shouted sentence. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use `NormalizationParams().plus(Form.LETTERS)`.
+A call with no params has the `LETTERS` form on. A call with its own `NormalizationParams` has it on only with `plus(Form.LETTERS)`. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter, except in a shouted sentence. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use a call with no params.
 
 | Written | Tag | Spoken, `LETTERS` on | Note |
 | --- | --- | --- | --- |
