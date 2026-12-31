@@ -268,3 +268,19 @@ def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_
     assert normalize("Het NCSC en de NAVO.", "nl-NL") == "Het enn cee es cee en de NAVO."
     assert normalize("Het NCSC en de NAVO.", "nl-NL", NormalizationParams()) == "Het NCSC en de NAVO."
     assert effective_params("nl-NL").forms - effective_params("en-GB").forms == {Form.LETTERS}
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("512 MB en 2 TB", "vijfhonderdtwaalf megabyte en twee terabyte"),
+    ("1,5 TB", "één komma vijf terabyte"),
+    ("500 KB", "vijfhonderd kilobyte"),
+    ("10 000 GB", "tienduizend gigabyte"),
+    ("1024 MB geheugen", "duizend vierentwintig megabyte geheugen"),
+    ("1017 GB Amsterdam", "duizend zeventien gee bee Amsterdam"),
+    ("Postcode 1017 GB", "Postcode duizend zeventien gee bee"),
+    ("1500 KM fietsen", "duizend vijfhonderd kilometer fietsen"),
+])
+def test_a_unit_symbol_in_a_postcode_reads_as_letters(text, spoken):
+    """CLDR 49 names the units; the letters of a postcode are the letters of `1234 AB Ede` (row nl-386)."""
+    assert normalize(text, "nl-NL") == spoken
+    assert normalize(spoken, "nl-NL") == spoken

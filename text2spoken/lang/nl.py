@@ -25,7 +25,7 @@ from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, VUL
                                           speak_expression, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_spoken_date, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
-from text2spoken.core.recognizers import Money as CoreMoney, speak_fraction as core_speak_fraction
+from text2spoken.core.recognizers import Measure, Money as CoreMoney, speak_fraction as core_speak_fraction
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core import parsers
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller, bounded_integer, spell_digits
@@ -141,9 +141,9 @@ DATA = freeze({
     "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
                "november", "december"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
+    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml", "MB", "GB", "TB"],
     "unit_aliases": {"km/h": "km/u", "KM": "km", "KG": "kg", "CM": "cm", "MM": "mm",
-                     "KM/U": "km/u", "KM/H": "km/u"},
+                     "KM/U": "km/u", "KM/H": "km/u", "KB": "kB"},
     "dimension_marks": ["x", "×"],
     "operators": {"+": "plus", "−": "min", "=": "is"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−=] ?[-−+]*[0-9]+)+"},
@@ -442,6 +442,18 @@ class SpacedMeasure:
 
 
 @dataclass(frozen=True)
+class DutchMeasure(Measure):
+    """The measures, but for a postcode whose letters are a unit symbol: four digits, a space and two capitals before
+    a place name, as in `1017 GB Amsterdam`, or after the word postcode."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            if not (_POSTCODE_NUMBER.fullmatch(text, span.start, span.end)
+                    and (_POSTCODE.match(text, span.start + 4) or text[:span.start].lower().endswith(("postcode ", "postcode: ")))):
+                yield span
+
+
+@dataclass(frozen=True)
 class SpacedCardinal:
     """`12 000`, `1 000 000`: a whole number with a space between its groups, with no letter after it and no sign of
     the `symbols` table next to it. A currency sign before it is the exception: an amount reads that sign, as in
@@ -582,6 +594,7 @@ _LETTERS = "[A-Za-zÀ-ÖØ-öø-ÿ]+"
 _NEXT_WORD = re.compile(f"[ \u00a0\u202f]({_LETTERS}(?:['\u2019-]{_LETTERS})*)")
 _POSTCODE = re.compile(" [A-Z]{2} [A-Z][a-z]")
 """The letters of a postcode before a place name, as in `1234 AB Ede`."""
+_POSTCODE_NUMBER = re.compile("[1-9][0-9]{3} [A-Z]{2}")
 _NO_ADJECTIVE = frozenset({
     "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "beide", "sommige", "vele", "twee", "drie", "elfde", "eerste",
     "tweede", "derde", "vierde", "vijfde", "zesde", "zevende", "achtste", "negende", "tiende", "twaalfde", "dertiende",
@@ -1272,7 +1285,7 @@ LANGUAGE = LanguageSpec(
     recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
                  YearTelephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
-                 ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
+                 ClockBeforePercent(), SHARED["percent"], DutchMeasure(), SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
                  YearRange(), Year(), Abbreviation(), RegnalNumber(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),
