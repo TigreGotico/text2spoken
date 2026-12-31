@@ -200,12 +200,12 @@ A year right after `in het jaar` or `anno` (`year_words`), with one space, one n
 
 ### Years in running text
 
-A number from 1000 to 2099 right after a month name reads as a year, in any case of the month, as in `in mei 1998` and `sinds januari 1985`. A number from 1100 to 2099 also reads as a year after one of these words and one space: `in`, `sinds`, `sedert`, `uit`, `van`, `tussen`, `rond`, `omstreeks`, `voor`, `na`, `tot`, `tot en met`, `t/m`, `vanaf`, `begin`, `eind`, `medio`, `jaar`, `jaren`, `zomer`, `winter`, `herfst`, `lente`, `voorjaar` and `najaar`. A year that `en`, `of`, a comma or a range word joins to a year before it needs no word of its own, as in `in 1998 en 1999`. The first of two years that `t/m` or `tot en met` joins needs none either.
+A number from 1000 to 2099 right after a month name reads as a year, in any case of the month, as in `in mei 1998` and `sinds januari 1985`. With a day before the month, as in `1 mei 1998`, only a unit, a currency, a scale word or `uur` after the number makes it a count, so `Op 1 mei 1998 trokken zij weg` reads a year. A number from 1100 to 2099 also reads as a year after one of these words and one space: `in`, `sinds`, `sedert`, `uit`, `van`, `tussen`, `rond`, `omstreeks`, `voor`, `na`, `tot`, `tot en met`, `t/m`, `vanaf`, `begin`, `eind`, `medio`, `jaar`, `jaren`, `zomer`, `winter`, `herfst`, `lente`, `voorjaar` and `najaar`. A year that `en`, `of`, a comma or a range word joins to a year before it needs no word of its own, as in `in 1998 en 1999`. The first of two years that `t/m` or `tot en met` joins needs none either.
 
 The number is a count when one of these follows it:
 
 - a unit, a currency or a word of `time_vetoes`;
-- a word of `count_words`, as `man`, `keer`, `jaar` and `uur`;
+- a word of `count_words` or `measure_words`, as `man`, `keer`, `jaar` and `uur`;
 - a lowercase word in -en or -s that is not in `not_plurals`, as `huizen`, `bezoekers` and `auto's`;
 - such a word after a word in -e, as in `in 1200 nieuwe huizen`;
 - the letters of a postcode and a place name, as in `1234 AB Ede`.
@@ -216,12 +216,15 @@ A count after a link makes the number before the link a count too, as in `tussen
 
 The year form is the default after these words because the two errors do not have the same cost. From 2000, the year form and the cardinal are the same words. From 1100 to 1999, a count in hundreds is normal Dutch: e-ANS 7.1.1.1.2 says "Veelvouden van 100 tussen 1000 en 2000 worden meestal uitgedrukt zonder de vorm duizend". Onze Taal, "Hoe spreek je 2026 uit?", accepts both "negentienhonderdveertig euro" and "duizend negenhonderdveertig euro", and calls the short year form "negentien-veertig" the standard for years. Taaladvies.net, "Uitspraak 2020: twintig twintig / tweeduizend twintig", gives the year form: "1914 als ‘negentienhonderdveertien’".
 
-Two years with a hyphen and no space, the second later, read as a range.
+Two years with a hyphen or an en dash and no space, the second later, read as a range.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `De oorlog (1940-1945) was zwaar.` | `nl-NL` | De oorlog (negentienhonderdveertig tot negentienhonderdvijfenveertig) was zwaar. |
- Onze Taal, "kort streepje (-) of lang streepje (–)", gives the hyphen the sense "‘tussen ... en’ of ‘tot en met’". The range stays as written after a word of `phone_words`, before a count, and with an en dash.
+| `De oorlog (1940-1945) was zwaar.` | `nl-NL` | De oorlog (negentienhonderdveertig tot en met negentienhonderdvijfenveertig) was zwaar. |
+
+Onze Taal, "kort streepje (-) of lang streepje (–)", gives the hyphen in `1940-1945` the sense "‘tussen ... en’ of ‘tot en met’". For the en dash, Nederlands Taalbureau says "Zo kan het dienen in plaats van “tot en met” of “tegen” tussen twee waarden of namen". The range stays as written after a word of `phone_words` and before a count. A range of amounts, as `€ 5-€ 10`, is not read by this rule.
+
+A year after a word of the list above, a month name or a year word is no part of a number in groups that follows it, so `sinds 1985 25 000 euro` reads both numbers. With no such word before it, a year and a number in groups stay as written.
 
 The month abbreviations `jan.`, `feb.`, `mrt.`, `apr.`, `jun.`, `jul.`, `aug.`, `sep.`, `sept.`, `okt.`, `nov.` and `dec.` read as the month after a day, as in `1 jan. 1998`. A capital abbreviation reads only when a year follows it, because `Jan.` is also a name. With no day, an abbreviation stays as written. Onze Taal, "afkortingen van namen van dagen en maanden", lists them.
 
@@ -276,7 +279,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no identifiers, idioms, colours or web and email addresses. A range reads only when it is two years with a hyphen. A Roman numeral reads only as the number of a ruler. A date reads when it is numeric, or with an SSML say-as `date`. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", and the numerator 3 then gives the one word "driekwart". `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no identifiers, idioms, colours or web and email addresses. A range reads only when it is two years with a hyphen or an en dash. A Roman numeral reads only as the number of a ruler. A date reads when it is numeric, or with an SSML say-as `date`. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", and the numerator 3 then gives the one word "driekwart". `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |

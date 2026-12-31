@@ -122,16 +122,18 @@ DATA = freeze({
     "year_prepositions": ["in", "sinds", "sedert", "uit", "van", "tussen", "rond", "omstreeks", "voor", "na", "tot",
                           "tot en met", "t/m", "vanaf", "begin", "eind", "medio", "jaar", "jaren", "zomer", "winter",
                           "herfst", "lente", "voorjaar", "najaar"],
-    "range_marks": ["-"],
-    "range_word": "tot",
+    "year_range_marks": ["-", "–"],
+    "year_range_word": "tot en met",
     "month_abbreviations": {written: full for short, month in (
         ("jan", "januari"), ("feb", "februari"), ("mrt", "maart"), ("apr", "april"), ("jun", "juni"), ("jul", "juli"),
         ("aug", "augustus"), ("sep", "september"), ("sept", "september"), ("okt", "oktober"), ("nov", "november"),
         ("dec", "december")) for written, full in ((f"{short}.", month), (f"{short.title()}.", month.title()))},
     "count_words": ["man", "kind", "vrouw", "persoon", "stuk", "paar", "keer", "maal", "x", "jaar", "maand", "week",
-                    "dag", "uur", "kwartier", "minuut", "seconde", "meter", "kilometer", "centimeter", "millimeter",
-                    "mijl", "voet", "kilo", "kilogram", "gram", "ton", "liter", "hectare", "watt", "volt", "dollar",
-                    "pond", "gulden", "frank", "yen", "duizend", "miljoen", "miljard"],
+                    "dag"],
+    "measure_words": ["uur", "kwartier", "minuut", "seconde", "meter", "meters", "kilometer", "kilometers",
+                      "centimeter", "millimeter", "mijl", "voet", "kilo", "kilogram", "gram", "ton", "liter", "liters",
+                      "hectare", "watt", "volt", "dollar", "dollars", "euro's", "pond", "gulden", "frank", "franken",
+                      "yen", "duizend", "miljoen", "miljoenen", "miljard"],
     "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
                "november", "december"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
@@ -311,10 +313,29 @@ class DutchSpeller:
 SPELLER = DutchSpeller()
 
 
+_YEAR_BEFORE_GROUP = re.compile(f"(?:1[0-9]{{3}}|20[0-9]{{2}})[{GROUP_SPACES}][1-9][0-9]{{0,2}}[{GROUP_SPACES}][0-9]{{3}}")
+_YEAR_AND = re.compile("[12][0-9]{3} (?:en|of|tot)$")
+
+
 def group_text(text: str) -> str:
-    """The text with its digits folded and the digits of each numeric date as `x`, so that the number after or before
-    a date, as in `12-03-2024 10 000 euro`, is no part of a longer run of groups. The offsets do not change."""
-    return DATE_SHAPE.sub(lambda match: "x" * len(match[0]), fold_digits(text))
+    """The text with its digits folded and the digits of each numeric date and of each year before a number in groups
+    as `x`, so that the number after or before them, as in `12-03-2024 10 000 euro` and `sinds 1985 25 000 euro`, is
+    no part of a longer run of groups. The offsets do not change."""
+    folded = DATE_SHAPE.sub(lambda match: "x" * len(match[0]), fold_digits(text))
+    return _YEAR_BEFORE_GROUP.sub(lambda match: _hidden_year(match), folded)
+
+
+def _hidden_year(match: re.Match) -> str:
+    """The match with its year as `x` when a word of `year_prepositions`, `year_words` or `months`, or a year and a
+    word of `list_links`, stands right before it."""
+    start = match.start()
+    before = match.string[max(0, start - 20):start - 1].lower()
+    cues = (*DATA["year_prepositions"], *DATA["year_words"], *DATA["months"])
+    if match.string[max(0, start - 1):start] in tuple(GROUP_SPACES) \
+            and (any(before == cue or before.endswith(cue) and not before[-len(cue) - 1].isalnum() for cue in cues)
+                 or _YEAR_AND.search(before)):
+        return "xxxx" + match[0][4:]
+    return match[0]
 
 
 def is_group_run(folded: str, start: int, end: int, leading_zero: bool = False) -> bool:
@@ -409,6 +430,18 @@ class SpacedCardinal:
             yield Span(number.start, number.end, Form.CARDINAL,
                        FrozenMap({"digits": number.integer, "sign": number.sign, "lead": "",
                                   "script": number.script}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class YearTelephone(Telephone):
+    """The shared telephone numbers, where a run that stays as written does not take a year and the number in groups
+    after it, as in `In 1998 10 000 bezoekers`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            year = span.keep and _YEAR_BEFORE_GROUP.match(text, span.start)
+            if not year or _hidden_year(year) == year[0]:
+                yield span
 
 
 @dataclass(frozen=True)
@@ -516,28 +549,31 @@ _NO_ADJECTIVE = frozenset({"de", "ze", "we", "je", "me"})
 _YEAR_RANGE = re.compile("([0-9]{4})([^0-9 ])([0-9]{4})")
 
 
-def _counted_word(word: str, data) -> bool:
-    """Whether `word` after a number shows a count: a word of `count_words` or `time_vetoes`, or the shape of a plural
-    noun, a lowercase word in -en or -s that is not in `not_plurals`."""
-    return word in data["time_vetoes"] or word in data["count_words"] \
-        or word.islower() and word.endswith(("en", "s")) and word not in data["not_plurals"]
+def _counted_word(word: str, data, after_day: bool) -> bool:
+    """Whether `word` after a number shows a count: a unit, a currency, a scale word or `uur`, from `measure_words` or
+    `time_vetoes`. With no day before the number, also a word of `count_words`, or the shape of a plural noun, a
+    lowercase word in -en or -s that is not in `not_plurals`. `per` of `time_vetoes` is no unit."""
+    if word in data["measure_words"] or word in data["time_vetoes"] and not (after_day and word == "per"):
+        return True
+    return not after_day and (word in data["count_words"]
+                              or word.islower() and word.endswith(("en", "s")) and word not in data["not_plurals"])
 
 
-def count_follows(text: str, end: int, request: Request) -> bool:
+def count_follows(text: str, end: int, request: Request, after_day: bool = False) -> bool:
     """Whether the words after the number at `end` show a count, as in `1998 huizen`, `1200 nieuwe huizen` and
     `2000 euro`, or the number stands before the letters of a postcode. An adjective ends in -e, so the word after
-    such a word counts too."""
+    such a word counts too. After a day and a month name, `after_day`, the number is a year but for a measure."""
     if _POSTCODE.match(text, end):
         return True
     word = _NEXT_WORD.match(text, end)
     if word is None:
         return False
-    if _counted_word(word[1], request.data):
+    if _counted_word(word[1], request.data, after_day):
         return True
     if not word[1].endswith("e") or word[1] in _NO_ADJECTIVE:
         return False
     following = _NEXT_WORD.match(text, word.end())
-    return following is not None and _counted_word(following[1], request.data)
+    return following is not None and _counted_word(following[1], request.data, after_day)
 
 
 def day_before(text: str, end: int) -> bool:
@@ -555,7 +591,7 @@ def day_before(text: str, end: int) -> bool:
 def month_year(text: str, start: int, end: int, request: Request) -> bool:
     """Whether text[start:end] is the year of a date with a month name, in any case, as in `1 mei 1998` and
     `mei 1998`, or with a day and a month abbreviation, as in `1 jan. 1998`. The number can be a count, as
-    `count_follows` finds it."""
+    `count_follows` finds it; after a day, only a measure makes it one."""
     month = start - 1
     if month < 1 or text[month] not in GROUP_SPACES:
         return False
@@ -570,7 +606,7 @@ def month_year(text: str, start: int, end: int, request: Request) -> bool:
             return False
     elif text[first:month].lower() not in request.data["months"]:
         return False
-    return not count_follows(text, end, request)
+    return not count_follows(text, end, request, after_day=day_before(text, first))
 
 
 def _after_word(text: str, end: int) -> int:
@@ -628,7 +664,7 @@ class Year:
 
 @dataclass(frozen=True)
 class YearRange:
-    """Two years with a mark of `range_marks` and no space, the second later, as in `1940-1945`, but not after a word of
+    """Two years with a mark of `year_range_marks` and no space, the second later, as in `1940-1945`, but not after a word of
     `phone_words` and not before a count."""
     name: str = "year_range"
     form: Form = Form.RANGE
@@ -639,7 +675,7 @@ class YearRange:
             start, end = match.span()
             low, mark, high = match.groups()
             before = _after_word(text, start)
-            if mark not in data["range_marks"] or not 1000 <= int(low) < int(high) <= 2099 \
+            if mark not in data["year_range_marks"] or not 1000 <= int(low) < int(high) <= 2099 \
                     or not is_bounded(text, start, end) or not one_digit_set(text[start:end]) \
                     or count_follows(text, end, request) \
                     or any(text[max(0, before - len(word)):before].lower() == word
@@ -1085,9 +1121,9 @@ def speak_year(span: Span, context: SpanContext) -> str:
 
 
 def speak_year_range(span: Span, context: SpanContext) -> str:
-    """The two years, with `range_word` between them."""
+    """The two years, with `year_range_word` between them."""
     low, high = (SPELLER.year(span.fields[end], Features(), context.request) for end in ("low", "high"))
-    return f"{low} {context.request.data['range_word']} {high}"
+    return f"{low} {context.request.data['year_range_word']} {high}"
 
 
 def speak_dutch_abbreviation(span: Span, context: SpanContext) -> str:
@@ -1126,8 +1162,8 @@ LANGUAGE = LanguageSpec(
     code="nl",
     varieties=VARIETIES,
     data=DATA,
-    recognizers=(SHARED["lexicon"], VulgarFraction(), Telephone(declines=True, plans=PLANS), NumericDate(),
-                 Telephone(plans=PLANS), Money(),
+    recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
+                 YearTelephone(plans=PLANS), Money(),
                  SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
                  ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
