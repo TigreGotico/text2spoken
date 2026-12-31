@@ -29,7 +29,7 @@ NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "
           "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "version_words",
                  "no_date_words", "no_date_after", "date_cues_dash",
                  "punctuation_names"},
-          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "unnamed_letters"},
+          "nl": {"phone_shapes", "phone_unit_shapes", "phone_kept_shapes", "unnamed_letters", "defaults"},
           "zh": {"leads", "scales", "dimension_marks"}}
 """Tables that no row of the language shows: the shared readers need the key and the language leaves it empty
 (the phone shape tables, the Dutch `unnamed_letters`, which only the say-as `characters` reads and
@@ -42,7 +42,8 @@ French, which only the say-as `address` reads and tests/test_say_as_address.py c
 the
 params `letter_code` and `numeric_date` reach and tests/test_lang_it_transcript.py checks, and the Italian `punctuation_names`, which only the
 param `punctuation` reaches and tests/test_punctuation_spoken.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
-which tests/test_french.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
+which tests/test_french.py checks, the Dutch `defaults`, which only a `date_order` param reaches and
+tests/test_say_as_dates.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
 reaches and tests/test_lang_pt.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
 `DMY` date order of Tetun Dili)."""
 
@@ -251,7 +252,7 @@ ENTRIES = {
         "gender_suffixes": freeze(["a", "feminine"]), "function_words": "a",
     },
     "nl": {
-        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "decimal_break": DELETE, "leads": "nr. ",
+        "number_marks": "Latn", "sign_words": "-", "digit_words": "nul", "decimal_word": DELETE, "decimal_break": DELETE, "months": "mei", "version_words": "versie", "leads": "nr. ",
         "ordinal_marks": "ste", "percent": "word", "currency_symbols": "EUR", "currencies": "JPY", "subunits": "EUR",
         "scales": "miljoen", "unit_symbols": "km", "unit_aliases": "km/h", "dimension_marks": "×", "operators": "=", "patterns": "expression",
         "titles": "ing.", "abbreviations": "dr.", "sentence_final": "enz.", "number_abbreviations": "blz.",

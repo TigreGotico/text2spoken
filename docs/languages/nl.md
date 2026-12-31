@@ -12,7 +12,7 @@ The file `text2spoken/lang/nl.py` reads Dutch. Its cardinals and ordinals come f
 
 ## What it reads
 
-The file reads cardinals, ordinals, decimals, fractions, the Roman numerals of rulers, expressions, telephone numbers, money, measures, percentages, years, clock times, abbreviations, runs of capital letters, lowercase initialisms, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
+The file reads cardinals, ordinals, decimals, fractions, the Roman numerals of rulers, expressions, telephone numbers, money, measures, percentages, numeric dates, years, clock times, abbreviations, runs of capital letters, lowercase initialisms, symbols, emoji and lexicon entries. Dutch has no grammatical gender that changes a number word, so the file declares none.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
@@ -202,9 +202,15 @@ A year right after `in het jaar` or `anno` (`year_words`), with one space, one n
 
 A number from 1100 to 2099 after the preposition `in` (`year_prepositions`) reads as a year too, as in `Dat was in 1914.` Taaladvies.net, "Uitspraak 2020: twintig twintig / tweeduizend twintig", reads these years as years: "Jaartallen uit de twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal [...] 1914 als ‘negentienhonderdveertien’", and "2001 (’tweeduizend (en) een’)". After `in`, a number is also a count, as in `in 1914 gevallen`, `in 1993 huizen` and `in 2000 euro`. Thus a lowercase word that is not in `function_words`, or a word of `time_vetoes`, after the number makes it a cardinal.
 
+A number from 1000 to 2099 right after a month name reads as a year too, in any case of the month, as in `in mei 1998` and `sinds januari 1985`. With a day before the month, as in `1 mei 1998`, it is a date, so the number reads as a year unless a word of `time_vetoes` follows it. With no day, a lowercase word that is not in `function_words`, or a word of `time_vetoes`, after the number makes it a count, as after `in`. Thus `in mei 1998 bezoekers` reads a cardinal, and `mei 1998 was koud` does too. A month abbreviation, as `jan.`, stays as written, and the number after it reads as a cardinal. Taaladvies.net, "Uitspraak 2020: twintig twintig / tweeduizend twintig", gives the year form: "1914 als ‘negentienhonderdveertien’". Onze Taal, "Hoe spreek je 2026 uit?", says that the same number reads in full in other contexts.
+
 ### Dates
 
-A numeric date stays as written, because the plain reading has no evidence of its field order. With an SSML say-as `date`, the markup gives that evidence, and the date reads through `chronologia.spoken.spoken_date`: `09-11-2026` reads as "negen november tweeduizend zesentwintig".
+A numeric date reads in the order day, month, year, or year, month, day. `12-03-2024`, `12-3-2024`, `12/03/2024`, `12.03.2024` and `2024-03-12` all read as "twaalf maart tweeduizend vierentwintig". The day and the month read through `chronologia.spoken.spoken_date`, and a year from 1100 to 2099 reads as the file reads a year, so `1-5-1998` reads as "één mei negentienhonderdachtennegentig". Any other year reads as a cardinal, as in `01-01-2150`. The year has four digits.
+
+Onze Taal, "Datumnotatie", gives the order ("In het Nederlands is de volgorde dag, maand, jaar") and the slash form. Taaladvies.net, "Datumnotatie", gives the hyphen, the full stop and the reverse order: "De verkorte notatie krijgt streepjes of punten: 14-04-2011, 14.04.2011" and "is de volgorde omgekeerd: 20110414, 2011-04-14".
+
+A date stays as written when it has no such day or month, as `31-02-2024` and `12-13-2024`, when its year has two digits, or when it has full stops and follows `versie`, `versies`, `versienummer`, `release`, `v`, `v.`, `artikel`, `paragraaf` or `§`. A run that reads as a phone number, as in `Bel 12-03-2024`, reads as a phone number. The form `20240312` with no separator reads as a number.
 
 ### Clock times
 
@@ -249,7 +255,7 @@ Each row in `tests/data/nl.tsv` cites a source. Guard rows pin text that the fil
 
 ## Limits
 
-The file reads no ranges, dates, identifiers, idioms, colours or web and email addresses. A Roman numeral reads only as the number of a ruler. A date reads only with an SSML say-as `date`, through chronologia. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", and the numerator 3 then gives the one word "driekwart". `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
+The file reads no ranges, identifiers, idioms, colours or web and email addresses. A Roman numeral reads only as the number of a ruler. A date reads when it is numeric, or with an SSML say-as `date`. A clock time reads with `uur` after it, `om` or `het is` before it, or an SSML say-as `time`. With no `uur` written, an hour of 1 to 11 reads :15 as "kwart over" the hour and :30 as "half" and the next hour, as in `Het is 2:30` ("Het is halfdrie"). A fraction with the denominator 4 reads "kwart", and the numerator 3 then gives the one word "driekwart". `supports("nl")` lists the forms it reads. Dutch also leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
@@ -258,7 +264,7 @@ The file reads no ranges, dates, identifiers, idioms, colours or web and email a
 | `Het kost $ 2,50.` | `nl-NL` | Het kost twee komma vijf nul dollar. | Only an amount in euros reads its cents, because the source gives the spoken form for the euro only. |
 | `Hij is 1,80 m lang.` | `nl-NL` | Hij is één komma acht nul meter lang. | Each digit after the decimal comma reads alone, as the CLDR spell-out rule of Dutch gives. |
 | `In 1998.` | `nl-NL` | In negentienhonderdachtennegentig. | A number from 1100 to 2099 after `in` reads as a year, as Taaladvies.net reads a year of the twelfth to the twentieth century. A count noun after the number, as in `in 1998 huizen`, makes it a cardinal. |
-| `Op 12-03-2024 om 14.30 uur.` | `nl-NL` | Op 12-03-2024 om veertien uur dertig. | A numeric date stays as written, because the plain text does not show the order of its fields. |
+| `Op 12-13-2024 om 14.30 uur.` | `nl-NL` | Op 12-13-2024 om veertien uur dertig. | There is no month 13, and Dutch writes the day before the month. |
 | `Het is nu 14:30 precies.` | `nl-NL` | stays as written | A clock time with no `uur` after it and no `om` before it stays as written, because `16:9` and `3:16` have the same shape. |
 | `De meting stopt om 17:03:16.` | `nl-NL` | stays as written | No source gives a reading of the seconds of a clock time. |
 | `Een groei van 12 000 %.` | `nl-NL` | stays as written | A number with spaces between its groups stays as written before a percent sign or a dimension mark. |
