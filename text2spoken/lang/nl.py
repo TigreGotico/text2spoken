@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
@@ -274,7 +275,7 @@ def is_group_run(folded: str, start: int, end: int, leading_zero: bool = False) 
     """Whether the run of digit groups from `start` to `end` is one number: no digit run continues it, and its first
     group does not start with 0, as the phone number `020 123 4567` does, unless `leading_zero` is true. The groups of
     another run read alone."""
-    return (leading_zero or folded[start] != "0") and not DIGIT_BEFORE.search(folded, 0, start) \
+    return (leading_zero or folded[start] != "0") and not DIGIT_BEFORE.search(folded, max(start - 3, 0), start) \
         and not DIGIT_AFTER.match(folded, end)
 
 
@@ -772,9 +773,12 @@ class Money(CoreMoney):
         folded = fold_digits(text)
         runs = [match.span() for match in digit_run_matches(SPACE_GROUPS, folded)
                 if is_group_run(folded, *match.span(), leading_zero=True)]
-        return (*(number for number in numbers_in(text, request)
-                  if not any(start < number.end and number.start < end for start, end in runs)),
-                *spaced_numbers(text, leading_zero=True))
+        outside = []
+        for number in numbers_in(text, request):
+            index = bisect_left(runs, (number.end,))
+            if not index or runs[index - 1][1] <= number.start:
+                outside.append(number)
+        return (*outside, *spaced_numbers(text, leading_zero=True))
 
     def _words(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         """`2,50 euro`: an amount and a currency word of `currency_words` after it, with one space between them. When
