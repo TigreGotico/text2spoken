@@ -939,3 +939,7 @@ en-948	en-US	measure	Simmer 1 hr. 30 min. until thick.	Simmer one hour thirty mi
 en-949	en-US	cardinal	Rooms 101 to 110 are being cleaned.	Rooms one oh one to one ten are being cleaned.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
 en-950	en-US	cardinal	She crossed the English Channel 120 times.	She crossed the English Channel one hundred twenty times.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
 en-951	en-US	cardinal	My iPhone 4 s still works.	My iPhone four s still works.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-952	en-GB	cardinal	The bus 110 leaves now.	The bus one one oh leaves now.	Wikipedia, English numerals: "One-one-oh" for 110 on a bus	unchecked
+en-953	en-US	cardinal	At least 12 Ohio St. students were hurt.	At least twelve Ohio St. students were hurt.	design.md#design-4-2: a form with two readings stays as written: Ohio St. is also a university	unchecked
+en-954	en-US	abbreviation	He drove from East St. Louis.	He drove from East Saint Louis.	Wiktionary, St.: abbreviation of Saint; East St. Louis is a city	unchecked
+en-955	en-US	none	That track runs 05:12.	That track runs 05:12.	design.md#design-4-2: a form with two readings stays as written	unchecked

@@ -67,12 +67,12 @@ EN_ENTRIES = {
     "roman_letter_nouns": "chapter", "letter_words": "TO", "unjoined_symbols": "CD", "mixed_word": DELETE,
     "month_abbreviations": "Jan", "weekdays": "Mon", "weekday_words": "on", "name_suffixes": "Jr.",
     "decimal_unit_symbols": "L", "extra_units": "mi", "fraction_units": "lbs", "time_leads": "it's",
-    "duration_words": "lap", "year_openers": "from", "date_leads": "on", "ratio_words": "ratio", "angle_words": "angle", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
+    "duration_words": "track", "year_openers": "from", "date_leads": "on", "ratio_words": "ratio", "angle_words": "angle", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE, "label_nouns": "bus", "label_reading": DELETE,
     "ratio_nouns": "ratio", "mix_words": "mix", "verse_words": "chapter", "screen_words": "screen", "screen_shapes": "4:3",
     "shape_word": DELETE, "span_words": "in", "record_words": "record", "possessives": "his", "street_leads": "on",
-    "street_types": "Ave", "saint_places": "Port", "saint_names": "Louis", "sentence_openers": "The",
+    "street_types": "Ave", "saint_places": "East", "saint_names": "Louis", "sentence_openers": "The",
     "wind_words": "wind", "heading_words": "heading", "compass_points": "NE",
-    "words_after_duration": "left", "verse_books": "John", "state_names": "Ohio", "street_names": "Main", "label_verbs": "leaves", "count_nouns": "years",
+    "words_after_duration": "left", "verse_books": "John", "state_names": "Ohio", "street_names": "Main", "label_verbs": "leaves", "count_nouns": "times",
     "scale_nouns": "scale",
 }
 DE_ENTRIES = {
