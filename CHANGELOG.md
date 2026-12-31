@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a353](https://github.com/TigreGotico/text2spoken/tree/0.0.2a353) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a352...0.0.2a353)
+
+**Merged pull requests:**
+
+- feat\(nl\): read a year in running text as a year [\#1265](https://github.com/TigreGotico/text2spoken/pull/1265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a352](https://github.com/TigreGotico/text2spoken/tree/0.0.2a352) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a351...0.0.2a352)
@@ -373,10 +381,6 @@
 ## [0.0.2a304](https://github.com/TigreGotico/text2spoken/tree/0.0.2a304) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a303...0.0.2a304)
-
-**Merged pull requests:**
-
-- docs\(fr\): the number words come from the numtag writer, not CLDR [\#1138](https://github.com/TigreGotico/text2spoken/pull/1138) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a303](https://github.com/TigreGotico/text2spoken/tree/0.0.2a303) (2026-12-07)
 
