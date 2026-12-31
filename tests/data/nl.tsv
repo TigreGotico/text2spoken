@@ -420,3 +420,4 @@ nl-426	nl-NL	range	Tel. 112: 1998-2001	Tel. één één twee: negentienhonderdac
 nl-427	nl-NL	range	Zijn model uit 1998-2001.	Zijn model uit negentienhonderdachtennegentig tot en met tweeduizend één.	Onze Taal, kort streepje (-) of lang streepje (–) (https://onzetaal.nl/taalloket/streepje-kort-of-lang): "‘tussen ... en’ of ‘tot en met’", with the example 1940-1945	unchecked
 nl-428	nl-NL	money	Voor 1500 € 3 nachten.	Voor duizend vijfhonderd euro drie nachten.	docs/languages/nl.md: the symbol after a number before a counted noun belongs to the number before it	unchecked
 nl-429	nl-NL	money	van 1500 € 2000 €	van duizend vijfhonderd euro tweeduizend euro	docs/languages/nl.md: an amount with the symbol after it leaves the symbol before it to the other number	unchecked
+nl-430	nl-NL	none	KvK-nummer 1998-2001	KvK-nummer 1998-2001	docs/languages/nl.md: a number after a word that ends in nummer is no range of years	unchecked

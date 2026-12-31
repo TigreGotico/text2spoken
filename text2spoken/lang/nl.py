@@ -708,11 +708,11 @@ BETWEEN = "year_range_between"
 
 def _words_before(text: str, end: int, count: int) -> list[str]:
     """The last `count` words of the line before `end`, nearest first, in lower case and without the marks around them.
-    The list ends at the first word that is not only letters: a number reads as several words, so a word before it
+    The list ends at the first word that is not only letters and hyphens: a number reads as several words, so a word before it
     would leave the list on a second pass."""
     line = text[max(0, end - 60):end].split("\n")[-1]
     words = [word.strip(":.,;()").lower() for word in reversed(line.split()[-count:])]
-    return words[:next((place for place, word in enumerate(words) if word and not word.isalpha()), count)]
+    return words[:next((place for place, word in enumerate(words) if word and not word.replace("-", "").isalpha()), count)]
 
 
 @dataclass(frozen=True)
