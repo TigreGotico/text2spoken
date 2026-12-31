@@ -616,8 +616,8 @@ _POSTCODE = re.compile("[ \u00a0][A-Z]{2}[ \u00a0]{1,2}(?:[A-Z][a-zà-ÿ]|IJ[a-z
 """The letters of a postcode before a place name, as in `1234 AB Ede` and `1975 GB IJmuiden`."""
 _POSTCODE_NUMBER = re.compile("[1-9][0-9]{3}[ \u00a0][A-Z]{2}")
 _POSTCODE_LEAD = re.compile("(?:[Pp]ostcodes?|POSTCODES?)(?: is| was)?[ \u00a0\n:=(\"'\u2018\u201c]+$")
-_HOUSE_NUMBER = re.compile("(?:straat|laan|weg|plein|gracht|kade|dijk|singel|steeg|hof|pad|dreef|markt|park|plantsoen|wal"
-                           "|boulevard)[ \u00a0][0-9]{1,5}(?:[- ]?[a-z0-9]{1,3})?,?[ \u00a0\n]+$")
+_HOUSE_NUMBER = re.compile("(?:straat|laan|weg|plein|gracht|kade|dijk|singel|steeg|hof|dreef|markt|park|plantsoen|wal"
+                           "|boulevard)[ \u00a0][0-9]{1,5}(?:-[a-z0-9]{1,3}| ?(?:[a-z]|bis|hs|i{2,3}))?,?[ \u00a0\n]+$")
 _BYTES = re.compile("[ \u00a0\u202f]?([KMGT]B)")
 _BYTES_TOUCH = ("-", "\u2013", "/", "'", "\u2019")
 _BEFORE_BYTES = " \u00a0\u202f\t\n(\"'[\u2018\u201c\u00ab"
