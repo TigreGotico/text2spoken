@@ -115,6 +115,8 @@ DATA = freeze({
     "year_words": ["in het jaar", "anno"],
     "version_words": ["versie", "versienummer", "release"],
     "year_prepositions": ["in"],
+    "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
+               "november", "december"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
     "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
     "unit_aliases": {"km/h": "km/u", "KM": "km", "KG": "kg", "CM": "cm", "MM": "mm",
@@ -463,10 +465,35 @@ def counted(text: str, end: int, request: Request) -> bool:
     return word in request.data["time_vetoes"] or word.islower() and word not in request.data["function_words"]
 
 
+def month_year(text: str, start: int, end: int, request: Request) -> bool:
+    """Whether text[start:end] is the year of a date with a month name, in any case, as in `1 mei 1998` and
+    `mei 1998`. A day of 1 to 31 before the month shows a date. With no day, the number can be a count, as `counted`
+    finds it; with a day, only a word of `time_vetoes` after it makes it one."""
+    month = start - 1
+    if month < 1 or text[month] not in GROUP_SPACES:
+        return False
+    first = month
+    while first and text[first - 1].isalpha():
+        first -= 1
+    if text[first:month].lower() not in request.data["months"] or not is_bounded(text, first, month):
+        return False
+    day = first - 1
+    if day > 0 and text[day] in GROUP_SPACES:
+        stop = next((day - len(ending) for ending in ("ste", "de", "e") if text.endswith(ending, 0, day)), day)
+        begin = stop
+        while begin and stop - begin < 3 and text[begin - 1].isdecimal():
+            begin -= 1
+        if begin < stop and 1 <= int(text[begin:stop]) <= 31 and is_bounded(text, begin, day):
+            after = re.match(" ([^\\W\\d_]*)", text[end:end + 16])
+            return after is None or after[1] not in request.data["time_vetoes"]
+    return not counted(text, end, request)
+
+
 @dataclass(frozen=True)
 class Year:
     """A year from 1000 to 2099 right after an entry of the `year_words` table, in any case, with one space, one
-    no-break space or one narrow no-break space between them, as in `in het jaar 1998` and `Anno 1650`. After `jaar`
+    no-break space or one narrow no-break space between them, as in `in het jaar 1998` and `Anno 1650`, or right after
+    a month name, as `month_year` finds it. After `jaar`
     alone, after another preposition, after a mark, after a line break or after two spaces, a number is often a count,
     as in `vorig jaar 1450 verkeersdoden`, `gedurende het jaar 1450 bezoekers` and `het jaar, 1450 mensen`, so it
     reads as a cardinal."""
@@ -482,6 +509,9 @@ class Year:
                     and any(text[max(0, number.start - len(phrase) - 1):number.start - 1].lower() == phrase
                             and is_bounded(text, number.start - len(phrase) - 1, number.start - 1)
                             for phrase in request.data["year_words"]):
+                yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
+                           recognizer=self.name)
+            elif month_year(text, number.start, number.end, request):
                 yield Span(number.start, number.end, Form.YEAR, FrozenMap({"digits": number.integer}),
                            recognizer=self.name)
             elif 1100 <= int(number.integer) and text[number.start - 1:number.start] == " " \
