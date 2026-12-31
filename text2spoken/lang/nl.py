@@ -26,7 +26,7 @@ from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, VUL
                                           speak_spoken_date, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
 from text2spoken.core.recognizers import Money as CoreMoney, speak_fraction as core_speak_fraction
-from text2spoken.core.spans import SAY_AS_VALUE, Features, Span, SpanContext
+from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core import parsers
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller, bounded_integer, spell_digits
 from text2spoken.core.symbols import speak_emoji, speak_symbol
@@ -124,9 +124,9 @@ DATA = freeze({
                           "herfst", "lente", "voorjaar", "najaar"],
     "year_range_marks": ["-", "–"],
     "year_range_word": "tot en met",
-    "year_range_between": {"after": ["tussen", "tussen de", "tussen de jaren"], "word": "en"},
-    "year_range_blockers": ["pincode", "factuur", "model", "iso", "dossier", "uitslag", "stand", "score", "nummer",
-                            "code"],
+    "year_range_between": ["tussen", "tussen de", "tussen de jaren"],
+    "year_range_between_word": "en",
+    "year_range_blockers": ["pincode", "factuur", "model", "iso", "dossier", "uitslag", "stand", "score"],
     "year_range_endings": ["nummer", "code"],
     "month_abbreviations": {written: full for short, month in (
         ("jan", "januari"), ("feb", "februari"), ("febr", "februari"), ("mrt", "maart"), ("apr", "april"), ("jun", "juni"), ("jul", "juli"),
@@ -313,7 +313,9 @@ class DutchSpeller:
             hundreds, rest = divmod(year, 100)
             # The cardinal of 100 + rest is "honderd" plus the compound form of rest ("honderdeen", not "één").
             return self.cardinal(str(hundreds), features, request) + self.cardinal(str(100 + rest), features, request)
-        return space_after_thousand(self.rbnf.year(digits, features, request))
+        words = space_after_thousand(self.rbnf.year(digits, features, request))
+        # The numeral that stands alone has its accents, as in the cardinal, so that it is not read as the article.
+        return re.sub(" een$", " één", words)
 
     def decimal(self, integer: str, fraction: str, features: Features, request: Request) -> str:
         whole = self.cardinal(integer or "0", features, request)
@@ -719,8 +721,6 @@ class YearRange:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
-        if request.memo.get(SAY_AS_VALUE) == "characters":
-            return
         for match in _YEAR_RANGE.finditer(fold_digits(text)):
             start, end = match.span()
             low, mark, high = match.groups()
@@ -732,7 +732,7 @@ class YearRange:
                 continue
             words = _words_before(text, start, 3)
             between = any(words[:len(cue)] == cue
-                          for cue in (after.split()[::-1] for after in data["year_range_between"]["after"]))
+                          for cue in (after.split()[::-1] for after in data["year_range_between"]))
             yield Span(start, end, Form.RANGE, FrozenMap({"low": low, "high": high, "prefix": "", "suffix": ""}),
                        recognizer=BETWEEN if between else self.name)
 
@@ -1184,11 +1184,10 @@ def speak_year(span: Span, context: SpanContext) -> str:
 
 
 def speak_year_range(span: Span, context: SpanContext) -> str:
-    """The two years with `year_range_word` between them, or with the word of `year_range_between` after `tussen`."""
+    """The two years with `year_range_word` between them, or `year_range_between_word` after `tussen`."""
     request = context.request
     low, high = (SPELLER.year(span.fields[end], Features(), request) for end in ("low", "high"))
-    link = request.data["year_range_between"]["word"] if span.recognizer == BETWEEN \
-        else request.data["year_range_word"]
+    link = request.data["year_range_between_word" if span.recognizer == BETWEEN else "year_range_word"]
     return f"{low} {link} {high}"
 
 

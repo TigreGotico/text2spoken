@@ -250,8 +250,6 @@ def _in_clause(span: Span, other: bytearray) -> bool:
 
 SAY_AS_SPANS = "say_as_spans"
 """The `Request.memo` key of the offsets of the spans that the recognizers of the say-as claim."""
-SAY_AS_VALUE = "say_as_value"
-"""The `Request.memo` key of the value of the say-as, in the request that reads the rest of the text."""
 
 
 def classify(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]], request: Request) -> tuple[Span, ...]:
@@ -320,8 +318,7 @@ def _claim(text: str, tokens: Sequence[Token], blocks: Sequence[tuple[int, int]]
         if groups else bytearray(len(view))
     first, others = [], request
     if say_as is not None:
-        others = replace(request, params=say_as.plain, say_as=None,
-                         memo={("written", view): text, SAY_AS_VALUE: say_as.value})
+        others = replace(request, params=say_as.plain, memo={("written", view): text}, say_as=None)
         first = [span for span in found(say_as.recognizers(request.language), request) if say_as.fits(span)]
     before = {end: start for start, end in sequences}
     after = dict(sequences)
