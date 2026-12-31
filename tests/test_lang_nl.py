@@ -213,3 +213,17 @@ def test_fractions_and_rulers_take_linear_time(make):
 
 def test_a_title_at_the_end_of_a_line_counts_for_the_ruler_on_the_next_line():
     assert normalize("De Duitse keizer\nWillem II vluchtte.", "nl-NL") == "De Duitse keizer\nWillem de Tweede vluchtte."
+
+
+@pytest.mark.parametrize("unit", ["in 1998 en ", "(1940-1945) ", "1 jan. 1998 ", "van 1500 mensen "],
+                         ids=["coordinated years", "ranges", "month abbreviations", "counts"])
+def test_years_take_linear_time(unit):
+    normalize(unit, "nl-NL")
+
+    def seconds(size: int) -> float:
+        start = time.perf_counter()
+        normalize(unit * size, "nl-NL")
+        return time.perf_counter() - start
+
+    small, large = min(seconds(250) for _ in range(3)), min(seconds(2000) for _ in range(3))
+    assert large < 20 * small, (small, large)

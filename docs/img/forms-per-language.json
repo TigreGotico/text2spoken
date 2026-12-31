@@ -260,6 +260,7 @@
    "money",
    "ordinal",
    "percent",
+   "range",
    "roman",
    "symbol",
    "telephone",
