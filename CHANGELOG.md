@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a352](https://github.com/TigreGotico/text2spoken/tree/0.0.2a352) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a351...0.0.2a352)
+
+**Merged pull requests:**
+
+- feat\(nl\): read a numeric date as a date [\#1256](https://github.com/TigreGotico/text2spoken/pull/1256) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a351](https://github.com/TigreGotico/text2spoken/tree/0.0.2a351) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a350...0.0.2a351)
@@ -362,10 +370,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a304...0.0.2a305)
 
-**Merged pull requests:**
-
-- docs: figures as one white PNG each [\#1136](https://github.com/TigreGotico/text2spoken/pull/1136) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a304](https://github.com/TigreGotico/text2spoken/tree/0.0.2a304) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a303...0.0.2a304)
@@ -389,10 +393,6 @@
 ## [0.0.2a301](https://github.com/TigreGotico/text2spoken/tree/0.0.2a301) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a300...0.0.2a301)
-
-**Merged pull requests:**
-
-- test\(sl\): Slovenian decimals read through numtag, the agreement of "cel" waits for numtag\#742 [\#1135](https://github.com/TigreGotico/text2spoken/pull/1135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a300](https://github.com/TigreGotico/text2spoken/tree/0.0.2a300) (2026-12-07)
 
