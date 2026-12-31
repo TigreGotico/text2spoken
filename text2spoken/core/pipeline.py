@@ -5,7 +5,7 @@ import unicodedata
 from dataclasses import replace
 
 from text2spoken.core.emoji import emoji_view
-from text2spoken.core.language import resolve
+from text2spoken.core.language import default_params, resolve
 from text2spoken.core.numbers import declared_marks
 from text2spoken.core.say_as import SayAs
 from text2spoken.core.spans import LOG, Analysis, UnreadRun, classify, find_unread, render
@@ -22,7 +22,7 @@ def analyze(text: str, lang: str, params: NormalizationParams | None = None,
     in strict mode."""
     require_type(text, "text", str)
     require_type(lang, "lang", str)
-    params = NormalizationParams() if params is None else params
+    params = default_params(lang) if params is None else params
     require_type(params, "params", NormalizationParams)
     if tokenizer is not None and not callable(tokenizer):
         raise ArgumentTypeError(f"tokenizer must be callable, not {type(tokenizer).__name__}")

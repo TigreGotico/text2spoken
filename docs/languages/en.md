@@ -13,7 +13,7 @@ The file `text2spoken/lang/en.py` reads English. It needs no extra, because its 
 ## What it reads
 
 The file reads cardinals, ordinals, decimals, fractions, ranges, expressions, dates, times, years, money, measures, percentages, telephone numbers, runs of capital letters, abbreviations, idioms, Roman numerals, colours, e-mail and web addresses, symbols, emoji and lexicon entries.
-The file reads no identifiers. The `LETTERS` and `EMOJI` forms are off by default, as in every language, so a letter code such as `GPS` or `X5` stays as written unless the `LETTERS` form is on.
+The file reads no identifiers. The `LETTERS` and `EMOJI` forms are off by default, so a letter code such as `GPS` or `X5` stays as written unless the `LETTERS` form is on.
 
 | Written | Tag | Spoken |
 | --- | --- | --- |

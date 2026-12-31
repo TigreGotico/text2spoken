@@ -278,7 +278,7 @@ Every language reads through `text2spoken`, `linguatag` (the tag rules), `quebra
 
 | Field | Values |
 | --- | --- |
-| `forms` | The `Form` values to read. The default holds every form except `LETTERS` and `EMOJI`. `params.only(Form.CARDINAL)`, `params.without(Form.TIME)` and `params.plus(Form.LETTERS)` give a changed copy |
+| `forms` | The `Form` values to read. The default holds every form except `LETTERS` and `EMOJI`. A call with no params reads the default forms of the language, and Dutch adds `LETTERS` to them. `params.only(Form.CARDINAL)`, `params.without(Form.TIME)` and `params.plus(Form.LETTERS)` give a changed copy |
 | `date_order` | `DMY`, `MDY`, `YMD`: the order of an ambiguous date such as `12/03/2024` |
 | `clock` | `12h`, `24h` |
 | `minute_style` | `number`, `phrase`: `2:30` as "two thirty" or "half past two" |

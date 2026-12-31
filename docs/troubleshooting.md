@@ -50,7 +50,7 @@ The logger `text2spoken` writes one warning for each digit run that stays as wri
 
 ### Step 4: ask whether the call turned the form off
 
-The params of the call hold the forms that are on. `LETTERS` and `EMOJI` are off by default, and a call that uses `without` or `only` turns more off:
+The params of the call hold the forms that are on. `LETTERS` and `EMOJI` are off by default (a Dutch call with no params has `LETTERS` on), and a call that uses `without` or `only` turns more off:
 
 ```python
 >>> params = NormalizationParams().without(Form.CARDINAL)
