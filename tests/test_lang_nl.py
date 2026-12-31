@@ -157,6 +157,7 @@ def test_a_capital_word_stays_next_to_another_form_on_both_passes(text, expected
     ("ING, ABN AMRO, SNS, KPN en NOS", "ING, aa bee enn AMRO, es enn es, kaa pee enn en enn oo es"),
     ("IBAN NL91 ABNA 0417 1643 00", "IBAN enn el eenennegentig ABNA nul vier één zeven één zes vier drie nul nul"),
     ("BREAKING: NCSC WAARSCHUWT VOOR HACKERS", "BREAKING: enn cee es cee WAARSCHUWT VOOR HACKERS"),
+    ("Btw IS NIET HIER JOHN", "bee tee wee IS NIET HIER jee oo haa enn"),
 ])
 def test_an_initialism_in_a_shouted_sentence_reads_letter_by_letter_on_both_passes(text, expected):
     """Design 17.7: a second pass changes nothing."""
@@ -167,6 +168,10 @@ def test_an_initialism_in_a_shouted_sentence_reads_letter_by_letter_on_both_pass
 @pytest.mark.parametrize(("text", "expected"), [
     ("DE BANK VAN JOHN SLUIT", "DE BANK VAN JOHN SLUIT"), ("DR JANSEN IS ER", "DR JANSEN IS ER"),
     ("IK STA OM 7 UUR OP", "IK STA OM zeven UUR OP"), ("MA EN PA GAAN MEE", "MA EN PA GAAN MEE"),
+    ("SSSSSST STIL ZIJN", "SSSSSST STIL ZIJN"), ("GRRRRR IK BEN BOOS", "GRRRRR IK BEN BOOS"),
+    ("KSST KOM HIER EENS", "KSST KOM HIER EENS"), ("MIJN ZUS JO KOMT MORGEN", "MIJN ZUS JO KOMT MORGEN"),
+    ("DI OPEN VAN 9 TOT 17 UUR", "DI OPEN VAN negen TOT zeventien UUR"), ("MW JANSEN KOMT", "MW JANSEN KOMT"),
+    ("NO TIME TO DIE", "NO TIME TO DIE"),
 ])
 def test_the_other_words_of_a_shouted_sentence_stay_as_written(text, expected):
     assert normalize(text, "nl-NL", LETTERS) == expected

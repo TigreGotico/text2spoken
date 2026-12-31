@@ -83,7 +83,7 @@ No source gives a table of Dutch syllable onsets and codas in spelling, so this 
 
 The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, enn, oo, pee, kuu, err, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety. The name of r is "er" in Dutch. The file writes "err", because "er" is also a pronoun, and speech engines such as espeak read that word with a schwa. The name of n is "en", and the file writes "enn", because "en" is also the conjunction, which has no stress.
 
-A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence only an initialism reads letter by letter: a run that the file lists as one, a run of two letters that is no Dutch word, and a run with no vowel, as `NCSC`. Any other run, as `JOHN`, stays as written. The count takes an initialism as the lowercase words that it reads as, so a second pass counts the same. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
+A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence only an initialism reads letter by letter: a run that the file lists as one, as `EU`, and a run with no vowel, as `NCSC`. A run that stretches a letter, as `GRRRRR`, and any other run, as `JOHN`, stay as written. The count takes an initialism as the lowercase words that it reads as, so a second pass counts the same. A letter with digits, as `A4`, is outside this count. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
 
 A capital ordinal, as `1E`, `2DE` or `20STE`, stays as written. A capital abbreviation with its full stop, as `DR.`, `MR.`, `NR.`, `ST.`, `BLZ.` or `ENZ.`, stays as written. A path that starts with `/`, `./`, `../` or `~/` stays as written.
 
@@ -103,6 +103,7 @@ Limits of the form:
 | `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
 | `DE BANK VAN JOHN SLUIT` | `nl-NL` | stays as written | A name in a shouted sentence stays as written. |
+| `VOLGENS HET ANP IS HET WAAR` | `nl-NL` | stays as written | An initialism with a vowel that the file does not list stays as written in a shouted sentence. |
 | `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa enn! | One word in capitals that stays a word does not make a shouted sentence. |
 | `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa enn. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
@@ -253,14 +254,14 @@ A run of three letters or more that splits into Dutch syllables reads as a word,
 
 `letter_runs` holds the runs that the syllables read wrong:
 
-- Wiktionary gives the letter-by-letter pronunciation of AAW, ABS, ADD, AED, AEK, AEX, AOV, AOW, AWW, BLEU, CAO, CIA, CIZ, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, OVSE, SOS, UWV, VAE, WAO, WHO and WOZ (as in "WOZ-waarde").
+- Wiktionary gives the letter-by-letter pronunciation of AAW, ABS, ADD, AED, AEK, AEX, AOV, AOW, AWW, BLEU, CAO, CIA, CIZ, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, OVSE, SOS, UWV, VAE, WAO, WHO and WOZ (as in "WOZ-waarde"). It gives the same for AZ, EK, EO, EU, OV and WWW, which are in the list for a shouted sentence.
 - Wiktionary gives ECS and IMF as initialisms ("initiaalwoord").
 - Team Taaladvies, "Spelling van initiaalwoorden", lists CEO, EHBO, SUV and URL.
 - Onze Taal, "Spelling geregeld", lists ICT and TIA. Onze Taal 1997 notes "[ennoowes]" for NOS next to "[nos]".
 - VOF: Taaladvies.net, "N.V. / NV / n.v. / nv", names it with nv, which it says letter by letter.
 - IJ is a word: Wiktionary gives /ɛi/. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon woord uitgesproken".
 - OK stays as written: Taaladvies.net, "okay / OK / O.K. / o.k. / okee / oké", gives "Correct zijn oké en OK", Wiktionary gives /oˈke/, and the tables cannot write "oké". MEVR stays as written too, because it is the abbreviation "mevr.".
-- HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ and DÚ stay words: each is a Dutch word with an accent.
+- HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ, DÚ and NÚ stay words: each is a Dutch word with an accent. HMPF, KSST and TSK stay as written, as the other exclamations do.
 - BRR, GRR, HM, MM, PFF, PST and SST stay words: the Dutch Wiktionary gives each as an exclamation. HMM, OW, PSST, SHH, SSST and TSS stay words too, and so do longer spellings such as HMMM, BRRR and GRRR. No source was found for these six, so they are the choice of this library.
 - A Roman numeral from II to XXXIX stays as written. The file reads it only after the name of a ruler ([Rulers](#rulers)). The limit at XXXIX is the choice of this library: a numeral with L, C, D or M reads as a run, because CD, CV and MC are initialisms.
 

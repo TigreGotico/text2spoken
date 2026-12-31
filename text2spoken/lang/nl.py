@@ -193,9 +193,10 @@ DATA = freeze({
     "letter_runs": {**dict.fromkeys(("AAW", "ABS", "ADD", "AED", "AEK", "AEX", "AOV", "AOW", "AWW", "BLEU", "CAO",
                                      "CEO", "CIA", "CIZ", "COC", "DAC", "ECS", "EEG", "EHBO", "IAU", "ICAO", "ICT",
                                      "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
-                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
+                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ", "AZ", "EK", "EO", "EU", "OV", "WWW"),
+                                    "letters"),
                     **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
-                                     "DÉ", "DÚ", "NÚ", *_ROMAN), "word"),
+                                     "DÉ", "DÚ", "NÚ", "KSST", "HMPF", "TSK", *_ROMAN), "word"),
                     **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
                                      "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
                                      "ZO"), "word"),
@@ -205,7 +206,7 @@ DATA = freeze({
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
                      "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
-                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES"],
+                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES", "MN", "MW", "VR", "ZN"],
     "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
                            "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
                            "vzw", "wc", "zzp"],
@@ -779,7 +780,7 @@ class DutchLetters(Letters):
         for span in super().find(text, tokens, request):
             run = text[span.start:span.end]
             if any(start <= span.start < end for start, end in addresses) or (
-                    not _is_initialism(run, data) and any(start <= span.start < end for start, end in shouted)):
+                    not _is_initialism(run, data, abbreviated) and any(start <= span.start < end for start, end in shouted)):
                 continue
             if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
                 span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
@@ -792,15 +793,16 @@ def _abbreviated(data) -> frozenset[str]:
     return frozenset(key.strip().lower() for key in keys)
 
 
-def _is_initialism(run: str, data) -> bool:
-    """Whether a run of capitals can be no shouted word: the file lists it as an initialism, it has two
-    letters and is no word of the file, or it has no vowel."""
+def _is_initialism(run: str, data, abbreviated: frozenset[str]) -> bool:
+    """Whether a run of capitals can be no shouted word: the file lists it as an initialism, or it has no vowel. A
+    run with no vowel is a word when `letter_words` holds it or when it stretches a letter, as `GRRRR`."""
     letters = run.strip("0123456789")
-    if (len(letters) < 2 or reading(run, data) != "letters" or letters in data["letter_words"]
-            or letters.lower() + "." in _abbreviated(data)):
+    if len(letters) < 2 or reading(run, data) != "letters" or letters.lower() + "." in abbreviated:
         return False
-    return (len(letters) == 2 or data["letter_runs"].get(letters) == "letters" or letters.lower() in data["letter_initialisms"]
-            or not set(letters.lower()) & set("".join(data["letter_vowels"])))
+    if data["letter_runs"].get(letters) == "letters" or letters.lower() in data["letter_initialisms"]:
+        return True
+    return (letters not in data["letter_words"] and not any(3 * letter in letters for letter in set(letters))
+            and not set(letters.lower()) & set("".join(data["letter_vowels"])))
 
 
 def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
@@ -818,7 +820,7 @@ def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
         end = len(text) if stop is None else stop.end()
         words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
         capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
-        lowercase = sum(len(word) if _is_initialism(word, data) or word in data["letter_initialisms"]
+        lowercase = sum(len(word) if _is_initialism(word, data, abbreviated) or word.lower() in data["letter_initialisms"]
                         else word != word.upper() for word in words)
         if capitals > 1 and capitals > lowercase:
             yield start, end
