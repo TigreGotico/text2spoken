@@ -141,9 +141,9 @@ DATA = freeze({
     "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
                "november", "december"],
     "scales": {"miljoen": "miljoen", "miljard": "miljard"},
-    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml", "MB", "GB", "TB"],
+    "unit_symbols": ["kg", "g", "km", "m", "cm", "mm", "l", "ml"],
     "unit_aliases": {"km/h": "km/u", "KM": "km", "KG": "kg", "CM": "cm", "MM": "mm",
-                     "KM/U": "km/u", "KM/H": "km/u", "KB": "kB"},
+                     "KM/U": "km/u", "KM/H": "km/u"},
     "dimension_marks": ["x", "×"],
     "operators": {"+": "plus", "−": "min", "=": "is"},
     "patterns": {"expression": "[-−+]?[0-9]+(?: ?[+−=] ?[-−+]*[0-9]+)+"},
@@ -442,16 +442,35 @@ class SpacedMeasure:
 
 
 @dataclass(frozen=True)
-class DutchMeasure(Measure):
-    """The measures, but for a postcode whose letters are a unit symbol: four digits, a space and two capitals before
-    a place name, as in `1017 GB Amsterdam`, or after the word postcode."""
+class ByteMeasure:
+    """`500 GB`: a number with `KB`, `MB`, `GB` or `TB` after a space. The number touches no mark, so the letters of
+    `8/16 GB` and `8-16 GB` stay letters. The letters of a postcode are no unit."""
+    name: str = "byte_measure"
+    form: Form = Form.MEASURE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
-        for span in super().find(text, tokens, request):
-            if not (_POSTCODE_NUMBER.fullmatch(text, span.start, span.end)
-                    and (_POSTCODE.match(text, span.start + 4)
-                         or text[max(0, span.start - 12):span.start].lower().endswith(_POSTCODE_LEADS))):
-                yield span
+        spaced = spaced_numbers(text)
+        ends = {number.end for number in spaced}
+        for number in (*spaced, *(n for n in numbers_in(text, request) if n.end not in ends)):
+            unit = _BYTES.match(text, number.end)
+            if unit is None:
+                continue
+            after = text[unit.end():unit.end() + 1] or " "
+            if (after in _BYTES_TOUCH or is_word_char(after)
+                    or number.start and text[number.start - 1] not in _BEFORE_BYTES
+                    or is_postcode(text, number.start, unit.end())):
+                continue
+            yield Span(number.start, unit.end(), Form.MEASURE,
+                       FrozenMap({"amount": number.amount(), "relation": "",
+                                  "unit": "kB" if unit[1] == "KB" else unit[1]}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class DutchMeasure(Measure):
+    """The measures, but for a postcode whose letters are a unit symbol, as in `1017 KM Amsterdam`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return (span for span in super().find(text, tokens, request) if not is_postcode(text, span.start, span.end))
 
 
 @dataclass(frozen=True)
@@ -593,10 +612,25 @@ class KeptDate:
 
 _LETTERS = "[A-Za-zÀ-ÖØ-öø-ÿ]+"
 _NEXT_WORD = re.compile(f"[ \u00a0\u202f]({_LETTERS}(?:['\u2019-]{_LETTERS})*)")
-_POSTCODE = re.compile(" [A-Z]{2} [A-Z][a-z]")
-"""The letters of a postcode before a place name, as in `1234 AB Ede`."""
-_POSTCODE_NUMBER = re.compile("[1-9][0-9]{3} [A-Z]{2}")
-_POSTCODE_LEADS = ("postcode ", "postcode: ", "postcode is ")
+_POSTCODE = re.compile("[ \u00a0][A-Z]{2}[ \u00a0]{1,2}(?:[A-Z][a-zà-ÿ]|IJ[a-z]|['\u2019][st][- ][A-Z])")
+"""The letters of a postcode before a place name, as in `1234 AB Ede` and `1975 GB IJmuiden`."""
+_POSTCODE_NUMBER = re.compile("[1-9][0-9]{3}[ \u00a0][A-Z]{2}")
+_POSTCODE_LEAD = re.compile("(?:[Pp]ostcodes?|POSTCODES?)(?: is| was)?[ \u00a0\n:=(\"'\u2018\u201c]+$")
+_HOUSE_NUMBER = re.compile("[A-Z][A-Za-zà-ÿ]+ [0-9]{1,4}[A-Za-z]?,?[ \n]$")
+_BYTES = re.compile("[ \u00a0\u202f]?([KMGT]B)")
+_BYTES_TOUCH = ("-", "\u2013", "/", "'", "\u2019")
+_BEFORE_BYTES = " \u00a0\u202f\t\n(\"'[\u2018\u201c\u00ab"
+
+
+def is_postcode(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] is a postcode: four digits and two capitals, before a place name, after the word
+    postcode, or after a street and a house number, as in `Kerkstraat 5, 1017 GB`."""
+    if not _POSTCODE_NUMBER.fullmatch(text, start, end):
+        return False
+    before = text[max(0, start - 40):start]
+    return bool(_POSTCODE.match(text, start + 4) or _POSTCODE_LEAD.search(before) or _HOUSE_NUMBER.search(before))
+
+
 _NO_ADJECTIVE = frozenset({
     "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "beide", "sommige", "vele", "twee", "drie", "elfde", "eerste",
     "tweede", "derde", "vierde", "vijfde", "zesde", "zevende", "achtste", "negende", "tiende", "twaalfde", "dertiende",
@@ -1286,7 +1320,7 @@ LANGUAGE = LanguageSpec(
     default_forms=DEFAULT_FORMS | {Form.LETTERS},
     recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
                  YearTelephone(plans=PLANS), Money(),
-                 SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
+                 SHARED["kept_money"], SpacedMeasure(), ByteMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
                  ClockBeforePercent(), SHARED["percent"], DutchMeasure(), SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
                  YearRange(), Year(), Abbreviation(), RegnalNumber(), DutchLetters(), LowercaseInitialisms(),

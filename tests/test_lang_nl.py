@@ -280,6 +280,20 @@ def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_
     ("Postcode 1017 GB", "Postcode duizend zeventien gee bee"),
     ("Mijn postcode is 1017 KM.", "Mijn postcode is duizend zeventien kaa em."),
     ("1500 KM fietsen", "duizend vijfhonderd kilometer fietsen"),
+    ("1975 GB IJmuiden", "duizend negenhonderdvijfenzeventig gee bee IJmuiden"),
+    ("2514 GB 's-Gravenhage", "tweeduizend vijfhonderdveertien gee bee 's-Gravenhage"),
+    ("7031 GB \u2019t Goy", "zevenduizend eenendertig gee bee \u2019t Goy"),
+    ("1017 GB  Amsterdam", "duizend zeventien gee bee  Amsterdam"),
+    ("1017\u00a0GB Amsterdam", "duizend zeventien\u00a0gee bee Amsterdam"),
+    ("Kerkstraat 5, 1017 GB.", "Kerkstraat vijf, duizend zeventien gee bee."),
+    ("Postcode:1017 GB", "Postcode:duizend zeventien gee bee"),
+    ("De postcode was 1017 GB.", "De postcode was duizend zeventien gee bee."),
+    ("postcode (1017 GB)", "postcode (duizend zeventien gee bee)"),
+    ("8/16 GB", "acht zestiende gee bee"),
+    ("8-16 GB geheugen", "8-16 gee bee geheugen"),
+    ("2 x 16 GB geheugen", "twee x zestien gigabyte geheugen"),
+    ("500KB", "vijfhonderd kilobyte"),
+    ("100 MB/s", "honderd em bee/s"),
 ])
 def test_a_unit_symbol_in_a_postcode_reads_as_letters(text, spoken):
     """CLDR 49 names the units; the letters of a postcode are the letters of `1234 AB Ede` (row nl-386)."""
