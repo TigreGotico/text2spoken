@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a355](https://github.com/TigreGotico/text2spoken/tree/0.0.2a355) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a354...0.0.2a355)
+
+**Merged pull requests:**
+
+- fix\(nl\): initialisms in a sentence of capitals, and the stress of the letter N [\#1272](https://github.com/TigreGotico/text2spoken/pull/1272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a354](https://github.com/TigreGotico/text2spoken/tree/0.0.2a354) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a353...0.0.2a354)
