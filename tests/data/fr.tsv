@@ -837,7 +837,7 @@ fr-843	fr-FR	none	Le match du 12-10.	Le match du 12-10.	text2spoken contract: a 
 fr-844	fr-FR	date	Rendez-vous le 3 janv. 2027.	Rendez-vous le trois janvier deux mille vingt-sept.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
 fr-845	fr-FR	date	Fermé le 14 juill. à midi.	Fermé le quatorze juillet à midi.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.	unchecked
 fr-846	fr-FR	date	On part le 3 déc.	On part le trois décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; the full stop also ends the sentence	unchecked
-fr-847	fr-FR	date	Fermé du 24-26 déc.	Fermé du vingt-quatre à vingt-six décembre.	CLDR 49 fr, abbreviated months: janv., févr., avr., juil., sept., oct., nov., déc.; fr_CA juill.; range rule of the file	unchecked
+fr-847	fr-FR	date	Fermé du 24-26 déc.	Fermé du vingt-quatre au vingt-six décembre.	Office québécois de la langue française, Vitrine linguistique, «Répétition du déterminant défini avec des dates coordonnées» (fetched 2026-12-31): «Le festival se tiendra du 6 au 29 mars»; CLDR 49 fr, abbreviated months	unchecked
 fr-848	fr-FR	abbreviation	On part mar. 29 déc. à midi.	On part mardi vingt-neuf décembre à midi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
 fr-849	fr-FR	abbreviation	Ouvert du lun. au ven.	Ouvert du lundi au vendredi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
 fr-850	fr-FR	abbreviation	Ouvert lun.-ven. de 9h à 17h.	Ouvert lundi à vendredi de neuf heures à dix-sept heures.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
@@ -911,3 +911,24 @@ fr-917	fr-FR	fraction	Une pause de 1/2 h.	Une pause d'une demi heure.	OQLF, BDL,
 fr-918	fr-FR	fraction	Un sac de 1/2 kg.	Un sac d'un demi kilo.	OQLF, BDL, «Élision avec un» (fetched 2026-12-29): «On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral»; Wiktionnaire, «demi»: «reste invariable quand il le précède»	unchecked
 fr-919	fr-FR	fraction	Un délai de 3/4 h.	Un délai de trois quarts d'heure.	Wiktionnaire, «quart d’heure» (fetched 2026-12-29): «trois quarts d'heure»; no «un» after «de»	unchecked
 fr-920	fr-FR	time	Il est 9 h 20 min à Montréal.	Il est neuf heures vingt à Montréal.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29): «8 heures 20», «1 heure 40»: no «minutes» after an hour	unchecked
+fr-921	fr-FR	none	Les règles du jeu.	Les règles du jeu.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-922	fr-FR	none	Il aime le jeu. Elle aussi.	Il aime le jeu. Elle aussi.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-923	fr-FR	none	Réunion les 24-25 novembre.	Réunion les 24-25 novembre.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-924	fr-FR	none	LE VENT SE LÈVE.	LE VENT SE LÈVE.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-925	fr-FR	none	LE VENT NE SOUFFLE PAS.	LE VENT NE SOUFFLE PAS.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-926	fr-FR	none	La chanson fait 04:33.	La chanson fait 04:33.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-927	fr-FR	none	Lisez Jean 3:16-4:10.	Lisez Jean 3:16-4:10.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-928	fr-FR	none	Une amende imposée par l'article 121-3 du Code pénal.	Une amende imposée par l'article 121-3 du Code pénal.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-929	fr-FR	none	Bravo pour le 10/10 en maths !	Bravo pour le 10/10 en maths !	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-930	fr-FR	none	Voici les photos du 16/9.	Voici les photos du 16/9.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+fr-931	fr-FR	date	Fait à Boulogne-sur-Mer, le 12 mai 2024.	Fait à Boulogne-sur-Mer, le douze mai deux mille vingt-quatre.	text2spoken contract: a form that cannot be read for sure stays as written: mer is also a noun	unchecked
+fr-932	fr-FR	date	Nous sommes arrivés au bord de la mer le 14 juillet.	Nous sommes arrivés au bord de la mer le quatorze juillet.	text2spoken contract: a form that cannot be read for sure stays as written: mer is also a noun	unchecked
+fr-933	fr-FR	abbreviation	Ouvert du lun. au jeu.	Ouvert du lundi au jeudi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-934	fr-FR	abbreviation	On part le mer. 13 mai à midi.	On part le mercredi treize mai à midi.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-935	fr-FR	abbreviation	Rendez-vous mar. 3/12.	Rendez-vous mardi trois décembre.	CLDR 49 fr, abbreviated days: lun., mar., mer., jeu., ven., sam., dim.	unchecked
+fr-936	fr-FR	range	L'OM s'impose 1-0 face à Lyon.	L'OM s'impose un à zéro face à Lyon.	Wikipédia (fetched 2026-12-29): «s'impose sur le score de trois à un»; the numbers name no noun, so they are masculine	unchecked
+fr-937	fr-FR	time	La vidéo commence à 16:10.	La vidéo commence à seize heures dix.	OQLF, BDL, «Écriture des heures» (fetched 2026-12-29)	unchecked
+fr-938	fr-FR	cardinal	Un angle de 2 pi radians.	Un angle de deux pi radians.	text2spoken contract: a form that cannot be read for sure stays as written: «pi» is also the number, so only fr-CA reads it as «pied»	unchecked
+fr-939	fr-FR	measure	Il a fait le tour en 2 m 30 s.	Il a fait le tour en deux mètres trente secondes.	rule of the file: a second unit ends the metres	unchecked
+fr-940	fr-FR	fraction	Une 1/2 h plus tard.	Une demi heure plus tard.	Wiktionnaire, «demi»: «Une demi-heure»	unchecked
+fr-941	fr-FR	date	Fermé du 6/12 au 22/04.	Fermé du six décembre au vingt-deux avril.	rule of the file: a day and a month after a word of date_leads	unchecked

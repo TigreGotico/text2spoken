@@ -84,6 +84,8 @@ Messages, timetables and recipes write short forms. French reads each one as a s
 | `Elle mesure 1m70.` | `fr-FR` | Elle mesure un mètre soixante-dix. | |
 | `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
 | `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
+| `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, or a second day, as in `du lun. au jeu.` |
+| `Fermé du 24-26 déc.` | `fr-FR` | Fermé du vingt-quatre au vingt-six décembre. | After *du*, the second day takes *au*. `les 24-25 novembre` stays as written: two days or a period. |
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
 | `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 10 to 12, a day of one digit needs `le` or a day of the week before it. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
 | `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
@@ -214,7 +216,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 
 ### Everyday unit names
 
-`unit_names="everyday"`, the default, says three units and a length as people say them. `unit_names="full"` says the full CLDR name, for a technical text.
+`unit_names="everyday"`, the default, says three units and a length as people say them. `unit_names="full"` says the full CLDR name, for a technical text. The option changes these three units and the reading of metres with two decimals. Every other everyday form reads the same under both values.
 
 | Written | Spoken (`fr-FR`) | Spoken (`fr-FR`, `unit_names="full"`) |
 | --- | --- | --- |
@@ -332,11 +334,15 @@ The same page: "On fait généralement l'élision devant un lorsqu'il est employ
 
 ### Scores
 
-A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia).
+A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia). Its numbers name no noun, so they are masculine: `1-0 face à Lyon` is "un à zéro".
 
 ### Abbreviated days and months
 
-CLDR 49 `fr` and `fr_CA`: "janv.", "févr.", "avr.", "juil.", "juill.", "sept.", "oct.", "nov.", "déc.", and "lun." to "dim.". "Sept" with no full stop is the number seven, so September needs its full stop.
+CLDR 49 `fr` and `fr_CA`: "janv.", "févr.", "avr.", "juil.", "juill.", "sept.", "oct.", "nov.", "déc.", and "lun." to "dim.". "Sept" with no full stop is the number seven, so September needs its full stop. "Le festival se tiendra du 6 au 29 mars" (Office québécois de la langue française, Vitrine linguistique, "Répétition du déterminant défini avec des dates coordonnées") gives the *au* of `du 24-26 déc.`
+
+### Feet and inches
+
+`pi` is also the number, so only `fr-CA` reads it as *pied*: `6 pi` is "six pieds" there.
 
 ### Units of recipes
 
