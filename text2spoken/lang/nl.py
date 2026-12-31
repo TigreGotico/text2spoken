@@ -112,8 +112,9 @@ DATA = freeze({
     "currencies": {"JPY": {"symbols": ["¥"]}},
     "subunits": {"EUR": "cent"},
     "currency_words": {"euro": "EUR", "Euro": "EUR", "EURO": "EUR"},
+    "defaults": {"date_order": "DMY"},
     "year_words": ["in het jaar", "anno"],
-    "version_words": ["versie", "versienummer", "release"],
+    "version_words": ["versie", "versies", "versienummer", "release", "v", "artikel", "paragraaf", "§"],
     "year_prepositions": ["in"],
     "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
                "november", "december"],
@@ -394,9 +395,14 @@ class KeptGroups:
 
 
 def version_before(text: str, start: int, request: Request) -> bool:
-    """Whether a word of `version_words`, with an optional colon, stands right before `start`."""
+    """Whether an entry of `version_words`, with an optional colon, stands right before `start`: a word, `§`, or `v`
+    with or without its full stop."""
     end = start
     while end and text[end - 1] in " :":
+        end -= 1
+    if text.endswith("§", 0, end):
+        return "§" in request.data["version_words"]
+    if text[max(0, end - 2):end].lower() == "v.":
         end -= 1
     begin = end
     while begin and text[begin - 1].isalpha():
@@ -427,12 +433,17 @@ class NumericDate:
 
 
 def speak_date(span: Span, context: SpanContext) -> str:
-    """The day and the month as `chronologia` reads them, then the year as this file reads a year."""
+    """The day and the month as `chronologia` reads them, then the year. A year from 1100 to 2099 reads in the year
+    form of this file, and any other year as a cardinal."""
     year = span.fields["year"]
-    if year is None or span.fields["month"] is None:
+    if year is None:
         return speak_spoken_date(span, context)
-    words = speak_spoken_date(replace(span, fields=FrozenMap({**span.fields, "year": None})), context)
-    return f"{words} {SPELLER.year(str(year), Features(), context.request)}"
+    spell = SPELLER.year if 1100 <= year <= 2099 else SPELLER.cardinal
+    words = spell(str(year), Features(), context.request)
+    if span.fields["month"] is None:
+        return words
+    day_month = speak_spoken_date(replace(span, fields=FrozenMap({**span.fields, "year": None})), context)
+    return f"{day_month} {words}"
 
 
 @dataclass(frozen=True)

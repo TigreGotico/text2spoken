@@ -412,3 +412,20 @@ def test_a_hungarian_number_over_2000_that_is_no_year_keeps_its_hyphen():
     """A magyar helyesírás szabályai, 12th ed., point 291 a): "Kétezren felül (kivéve az évszámokat) [...]
     kötőjelet teszünk", so the cardinal 2026 reads "kétezer-huszonhat" while the year reads "kétezerhuszonhat"."""
     assert normalize("2026", "hu-HU") == "kétezer-huszonhat"
+
+
+@pytest.mark.parametrize("text,spoken", [("2150-01-01", "één januari tweeduizend honderdvijftig"),
+                                         ("1998-03-12", "twaalf maart negentienhonderdachtennegentig")])
+def test_a_dutch_date_reads_the_year_form_from_1100_to_2099(text, spoken):
+    """docs/languages/nl.md: a year from 1100 to 2099 reads in the year form, and any other year as a cardinal."""
+    assert say(text, "nl-NL") == spoken
+
+
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("fields", [None, {}], ids=["plain", "say-as"])
+def test_the_date_order_changes_nothing_in_dutch(fields, strict):
+    """docs/languages/nl.md: `date_order` changes nothing, so `12-03-2024` stays 12 March."""
+    params = NormalizationParams(date_order="MDY", strict=strict)
+    spoken = normalize("12-03-2024", "nl-NL", params) if fields is None else say("12-03-2024", "nl-NL", params)
+    assert spoken == "twaalf maart tweeduizend vierentwintig"
+

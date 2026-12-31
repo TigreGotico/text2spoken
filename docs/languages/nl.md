@@ -206,11 +206,11 @@ A number from 1000 to 2099 right after a month name reads as a year too, in any 
 
 ### Dates
 
-A numeric date reads in the order day, month, year, or year, month, day. `12-03-2024`, `12-3-2024`, `12/03/2024`, `12.03.2024` and `2024-03-12` all read as "twaalf maart tweeduizend vierentwintig". The day and the month read through `chronologia.spoken.spoken_date`, and the year reads as the file reads a year, so `1-5-1998` reads as "één mei negentienhonderdachtennegentig". The year has four digits.
+A numeric date reads in the order day, month, year, or year, month, day. `12-03-2024`, `12-3-2024`, `12/03/2024`, `12.03.2024` and `2024-03-12` all read as "twaalf maart tweeduizend vierentwintig". The day and the month read through `chronologia.spoken.spoken_date`, and a year from 1100 to 2099 reads as the file reads a year, so `1-5-1998` reads as "één mei negentienhonderdachtennegentig". Any other year reads as a cardinal, as in `01-01-2150`. The year has four digits.
 
 Onze Taal, "Datumnotatie", gives the order ("In het Nederlands is de volgorde dag, maand, jaar") and the slash form. Taaladvies.net, "Datumnotatie", gives the hyphen, the full stop and the reverse order: "De verkorte notatie krijgt streepjes of punten: 14-04-2011, 14.04.2011" and "is de volgorde omgekeerd: 20110414, 2011-04-14".
 
-A date stays as written when it has no such day or month, as `31-02-2024` and `12-13-2024`, when its year has two digits, or when it has full stops and follows `versie`, `versienummer` or `release`. A run that reads as a phone number, as in `Bel 12-03-2024`, reads as a phone number. The form `20240312` with no separator reads as a number.
+A date stays as written when it has no such day or month, as `31-02-2024` and `12-13-2024`, when its year has two digits, or when it has full stops and follows `versie`, `versies`, `versienummer`, `release`, `v`, `v.`, `artikel`, `paragraaf` or `§`. A run that reads as a phone number, as in `Bel 12-03-2024`, reads as a phone number. The form `20240312` with no separator reads as a number.
 
 ### Clock times
 

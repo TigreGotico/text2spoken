@@ -474,10 +474,15 @@ def _effective(tag: str, language: LanguageSpec, variety: Variety, params: Norma
     defaults = merged_data(language.data, variety.data).get("defaults", FrozenMap())
     changes = {}
     for option in OPTIONS:
-        if option in language.not_applicable or option == "default_gender":
+        if option == "default_gender":
             continue
         asked = getattr(params, option)
         default = defaults.get(option)
+        if option in language.not_applicable:
+            # A language that gives a default for an option with no choice reads by that default.
+            if default is not None:
+                changes[option] = default
+            continue
         if option == "phone_regions":
             region = subtags(tag)[2]
             default = frozenset({region}) if region in language.options[option] else frozenset()
