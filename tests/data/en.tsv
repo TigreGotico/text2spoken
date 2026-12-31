@@ -881,3 +881,39 @@ en-890	en-US	time	It’s 9:20 in Montreal.	It’s nine twenty in Montreal.	Wikip
 en-891	en-US	none	The Church St. Station is open.	The Church St. Station is open.	text2spoken contract: a form that cannot be read for sure stays as written; a station can stand on a street or bear the name of a saint	unchecked
 en-892	en-US	none	Meet me at Lake St. Station.	Meet me at Lake St. Station.	text2spoken contract: a form that cannot be read for sure stays as written; a station can stand on a street or bear the name of a saint	unchecked
 en-893	en-US	date	Your flight is on Dec 29 at 6 PM.	Your flight is on December twenty-ninth at six PM.	CLDR 49 cldr-dates-full en and en-GB months format abbreviated (fetched 2026-12-29): Jan, Feb, Mar, Apr, Jun, Jul, Aug, Sep, Sept, Oct, Nov, Dec; read as the full name reads in en-037 and en-038	unchecked
+en-894	en-US	cardinal	The company is building 250 homes in Leeds.	The company is building two hundred fifty homes in Leeds.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-895	en-US	cardinal	Building 250 homes takes years.	Building two hundred fifty homes takes years.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-896	en-US	cardinal	On the flight 189 people died.	On the flight one hundred eighty-nine people died.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-897	en-US	cardinal	On Flight 370, 239 people died.	On Flight three seventy, two hundred thirty-nine people died.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-898	en-US	cardinal	Rooms 101, 102 and 103 are free.	Rooms one oh one, one oh two and one oh three are free.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-899	en-GB	cardinal	They bus 150 kids to school.	They bus one hundred and fifty kids to school.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-900	en-US	range	A pain score of 0-10 is used.	A pain score of zero to ten is used.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-901	en-US	range	They won 3-4 in a row.	They won three to four in a row.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-902	en-US	range	A game for ages 8-12.	A game for ages eight to twelve.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-903	en-US	range	She lost 4-6, 6-4.	She lost four six, six four.	Wikipedia, English numerals: a score reads as its two numbers, two-two	unchecked
+en-904	en-US	none	In June 10-15 students visited.	In June 10-15 students visited.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-905	en-US	none	In March 10-15% of users left.	In March 10-15% of users left.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-906	en-US	none	Join us Friday, March 5-7 PM.	Join us Friday, March 5-7 PM.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-907	en-US	none	Ohio St. beat Michigan on Saturday.	Ohio St. beat Michigan on Saturday.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-908	en-US	none	We stayed at Bury St Edmunds.	We stayed at Bury St Edmunds.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-909	en-US	none	He walked down Main St. John followed him.	He walked down Main St. John followed him.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-910	en-US	none	I moved from Stamford Ct last year.	I moved from Stamford Ct last year.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-911	en-US	none	Boise St. wins again.	Boise St. wins again.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-912	en-US	none	The crater at Mount St.	The crater at Mount St.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-913	en-US	none	Meet at 9h20.	Meet at 9h20.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-914	en-US	none	The train left 10:15:30.	The train left 10:15:30.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-915	en-US	none	Read John 3:16-4:10.	Read John 3:16-4:10.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-916	en-US	none	Gen. Z likes it.	Gen. Z likes it.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-917	en-US	cardinal	In Dec. 12 people were killed.	In Dec. twelve people were killed.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-918	en-US	cardinal	I met Jan 3 years ago.	I met Jan three years ago.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-919	en-US	abbreviation	A man was shot on Oak St. Monday night.	A man was shot on Oak Street Monday night.	USPS Publication 28, Appendix C1: St, Street; rule of the file: the full stop ends a sentence only before a word that opens one	unchecked
+en-920	en-US	fraction	Microwave for 2 1/2 min.	Microwave for two and a half minutes.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29)	unchecked
+en-921	en-US	fraction	Bake for 1 1/2 h.	Bake for one and a half hours.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29)	unchecked
+en-922	en-US	fraction	Cut 1/2 yd of fabric.	Cut one-half yard of fabric.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29)	unchecked
+en-923	en-US	fraction	Add 10 1/2 sq ft of tile.	Add ten and a half square feet of tile.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29)	unchecked
+en-924	en-US	measure	He was 5 ft 2 in 2019.	He was five feet two in twenty nineteen.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29); in before a year is the preposition	unchecked
+en-925	en-US	cardinal	Mississippi has 4 s and 4 i.	Mississippi has four s and four i.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-926	en-US	fraction	On 1/10 scale models.	On one-tenth scale models.	Wikipedia, English numerals, Fractions and decimals	unchecked
+en-927	en-GB	money	I bought a £9.99 book.	I bought a nine pounds and ninety-nine pence book.	CLDR 49 cldr-numbers-full en-GB, GBP: pounds, pence; no source gives a compound of pounds and pence in the singular	unchecked
+en-928	en-US	money	It costs $10-20/month.	It costs ten to twenty dollars per month.	rule of the file: a slash after a price reads per	unchecked
+en-929	en-US	money	It costs $2.3M/year.	It costs two point three million dollars per year.	rule of the file: a slash after a price reads per	unchecked

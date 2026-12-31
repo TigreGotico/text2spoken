@@ -124,15 +124,36 @@ SAINT_PLACES = ["Port", "Mount", "Mt", "Fort", "Lake", "Sault", "Point", "Cape",
                 "Old", "New", "Great", "Little", "Grand", "Upper", "Lower", "Church", "Cathedral"]
 """The words that open a place name with a saint: "Port St. Lucie", "Mount St. Helens", "East St. Louis"."""
 
-SAINT_NAMES = ["Agnes", "Albans", "Albert", "Andrew", "Andrews", "Ann", "Anne", "Anthony", "Augustine", "Barbara", "Bart",
-               "Barts", "Basil", "Benedict", "Bernard", "Boniface", "Brendan", "Bridget", "Catharines", "Catherine",
+SAINT_NAMES = ["Agnes", "Alban", "Albans", "Albert", "Andrew", "Andrews", "Ann", "Anne", "Annes", "Anthony", "Augustine", "Barbara", "Bart",
+               "Barts", "Basil", "Benedict", "Bernard", "Bonaventure", "Boniface", "Brendan", "Bridget", "Catharines", "Catherine",
                "Cecilia", "Charles", "Christopher", "Clair", "Clare", "Cloud", "Croix", "David", "Denis", "Dominic",
-               "Elizabeth", "Elmo", "Francis", "Gallen", "George", "Germain", "Gregory", "Helena", "Helens", "Ignatius",
+               "Edmund", "Edmunds", "Elizabeth", "Elmo", "Francis", "Gallen", "George", "Germain", "Giles", "Gregory", "Helena", "Helens", "Ignatius",
                "Ives", "James", "Jean", "Jerome", "John", "Johns", "Joseph", "Jude", "Kilda", "Kitts", "Laurent",
                "Lawrence", "Leonard", "Louis", "Lucia", "Lucie", "Lucy", "Luke", "Malo", "Margaret", "Mark", "Martin",
                "Mary", "Matthew", "Michael", "Monica", "Moritz", "Nicholas", "Nick", "Olaf", "Pancras", "Patrick",
                "Paul", "Pauli", "Peter", "Petersburg", "Philip", "Pierre", "Raphael", "Rita", "Sebastian", "Simon",
                "Stephen", "Teresa", "Theresa", "Thomas", "Tropez", "Valentine", "Vincent", "Vitus"]
+
+STREET_NAMES = ["Baker", "Bank", "Bleecker", "Bond", "Bourbon", "Bridge", "Broad", "Broadway", "Bay", "Canal", "Cedar", "Center",
+                "Centre", "Cherry", "Chestnut", "Church", "Court", "Downing", "Elm", "Fleet", "Flinders", "Front", "George",
+                "Grand", "Harley", "High", "Hill", "King", "Lake", "Lime", "Main", "Maple", "Market", "Mill", "Oak", "Oxford",
+                "Park", "Pearl", "Pine", "Queen", "Regent", "River", "School", "Spring", "State", "Union", "Vine", "Wall",
+                "Walnut", "Water", "Willow"]
+"""Common names of streets. After any other name with no lead, `St.` is also a university, as in `Boise St.`, or a cut-off
+"Saint", as in `Paris St.`"""
+
+STATE_NAMES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Carolina", "Colorado", "Connecticut", "Dakota",
+               "Delaware", "Florida", "Georgia", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
+               "Maryland", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "Ohio",
+               "Oklahoma", "Oregon", "Penn", "Tennessee", "Texas", "Utah", "Virginia", "Washington", "Wisconsin", "Wyoming"]
+"""The last words of the names of American states, and "Penn": `Ohio St.` is a university as often as a street."""
+
+VERSE_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "Samuel", "Kings",
+               "Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Psalms", "Proverbs", "Ecclesiastes", "Isaiah",
+               "Jeremiah", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Micah", "Matthew", "Mark", "Luke", "John",
+               "Acts", "Romans", "Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "Thessalonians",
+               "Timothy", "Titus", "Hebrews", "James", "Peter", "Jude", "Revelation"]
+"""The books of the Bible, whose chapter and verse, `John 3:16`, look like a clock time and a ratio."""
 
 SENTENCE_OPENERS = ["A", "After", "Also", "An", "And", "Any", "Are", "As", "At", "Because", "Before", "But", "By", "Call",
                     "Can", "Come", "Continue", "Could", "Did", "Do", "Does", "For", "From", "Go", "Has", "Have", "He",
