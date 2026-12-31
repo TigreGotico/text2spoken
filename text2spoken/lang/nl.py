@@ -335,6 +335,8 @@ SPELLER = DutchSpeller()
 
 _YEAR_BEFORE_GROUP = re.compile(f"(?:1[0-9]{{3}}|20[0-9]{{2}})[{GROUP_SPACES}][1-9][0-9]{{0,2}}[{GROUP_SPACES}][0-9]{{3}}")
 _YEAR_AND_SYMBOL = re.compile(f"(?:1[0-9]{{3}}|20[0-9]{{2}})[{GROUP_SPACES}]?([^0-9A-Za-z{GROUP_SPACES}])")
+_PRICE_PREPOSITIONS = frozenset({"van", "voor", "vanaf", "tot", "na", "tussen", "rond", "en", "of", "met"})
+"""The words that stand before a price as often as before a year."""
 _YEAR_AND = re.compile("[12][0-9]{3} (?:en|of|tot)$")
 
 
@@ -580,7 +582,7 @@ _NEXT_WORD = re.compile(f"[ \u00a0\u202f]({_LETTERS}(?:['\u2019-]{_LETTERS})*)")
 _POSTCODE = re.compile(" [A-Z]{2} [A-Z][a-z]")
 """The letters of a postcode before a place name, as in `1234 AB Ede`."""
 _NO_ADJECTIVE = frozenset({
-    "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "twee", "drie", "elfde", "eerste",
+    "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "beide", "sommige", "vele", "twee", "drie", "elfde", "eerste",
     "tweede", "derde", "vierde", "vijfde", "zesde", "zevende", "achtste", "negende", "tiende", "twaalfde", "dertiende",
     "veertiende", "vijftiende", "zestiende", "zeventiende", "achttiende", "negentiende", "twintigste", "honderdste",
     "duizendste"})
@@ -705,9 +707,12 @@ BETWEEN = "year_range_between"
 
 
 def _words_before(text: str, end: int, count: int) -> list[str]:
-    """The last `count` words before `end`, nearest first, in lower case, with the colons and full stops between
-    them dropped."""
-    return [word.strip(":.").lower() for word in reversed(text[max(0, end - 60):end].split()[-count:])]
+    """The last `count` words of the line before `end`, nearest first, in lower case and without the marks around them.
+    The list ends at the first word that is not only letters: a number reads as several words, so a word before it
+    would leave the list on a second pass."""
+    line = text[max(0, end - 60):end].split("\n")[-1]
+    words = [word.strip(":.,;()").lower() for word in reversed(line.split()[-count:])]
+    return words[:next((place for place, word in enumerate(words) if word and not word.isalpha()), count)]
 
 
 @dataclass(frozen=True)
@@ -715,7 +720,8 @@ class YearRange:
     """Two years with a mark of `year_range_marks` and no space, the second later, as in `1940-1945`. It stays as
     written before a count and after a word that makes it a number or a score: a word of `phone_words` among the three
     before it, a word of `year_range_blockers` or one that ends in an entry of `year_range_endings` among the two
-    before it, or `met` right before it, as in `Hij won met 1200-1500`."""
+    before it, or `met` right before it, as in `Hij won met 1200-1500`. A word of `year_prepositions` right before
+    it makes it years again."""
     name: str = "year_range"
     form: Form = Form.RANGE
 
@@ -739,6 +745,8 @@ class YearRange:
     @staticmethod
     def _blocked(text: str, start: int, data) -> bool:
         words = _words_before(text, start, 3)
+        if words and words[0] in data["year_prepositions"]:
+            return False
         return any(word in data["phone_words"] for word in words) or words[:1] == ["met"] \
             or any(word in data["year_range_blockers"] or word.endswith(tuple(data["year_range_endings"]))
                    for word in words[:2])
@@ -1065,11 +1073,11 @@ class Money(CoreMoney):
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         found = (*super().find(text, tokens, request), *self._negative(text, tokens, request),
                  *self._words(text, tokens, request))
-        starts = {span.start for span in found}
+        ends = {span.start: span.end for span in sorted(found, key=lambda span: span.end)}
         for span in found:
-            # `In 1998 € 500`: the symbol after a year starts an amount of its own.
             year = _YEAR_AND_SYMBOL.match(text, span.start)
-            if year and year.end(1) <= span.end and year.start(1) in starts and _year_cue_before(text, span.start):
+            if year and year.end(1) <= span.end and year.start(1) in ends and _year_cue_before(text, span.start) \
+                    and self._own_amount(text, span.start, year[1], ends[year.start(1)], request):
                 continue
             mark = next((mark for mark in WHOLE_AMOUNT_MARKS if text.startswith(mark, span.end)), "")
             end = span.end + len(mark)
@@ -1079,6 +1087,15 @@ class Money(CoreMoney):
             if len(integer) > 1 and integer.startswith("0"):
                 span = replace(span, keep=True)
             yield span
+
+    @staticmethod
+    def _own_amount(text: str, start: int, symbol: str, end: int, request: Request) -> bool:
+        """Whether the symbol after the year at `start` belongs to the number after it, which ends at `end`, as in
+        `In 1998 € 500`. It does not when that number has the symbol after it, as in `van 1500 € 2000 €`, or when it
+        counts a noun after a word that stands before prices too, as in `Voor 1500 € 3 nachten`."""
+        if text[end:].lstrip(GROUP_SPACES).startswith(symbol):
+            return False
+        return _PRICE_PREPOSITIONS.isdisjoint(_words_before(text, start, 1)) or not count_follows(text, end, request)
 
     def numbers(self, text: str, tokens: Sequence[Token], request: Request) -> Sequence[Number]:
         """The numbers of the text, where a number with a space between its groups replaces the numbers of its
