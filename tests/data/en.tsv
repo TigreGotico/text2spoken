@@ -917,3 +917,25 @@ en-926	en-US	fraction	On 1/10 scale models.	On one-tenth scale models.	Wikipedia
 en-927	en-GB	money	I bought a £9.99 book.	I bought a nine pounds and ninety-nine pence book.	CLDR 49 cldr-numbers-full en-GB, GBP: pounds, pence; no source gives a compound of pounds and pence in the singular	unchecked
 en-928	en-US	money	It costs $10-20/month.	It costs ten to twenty dollars per month.	rule of the file: a slash after a price reads per	unchecked
 en-929	en-US	money	It costs $2.3M/year.	It costs two point three million dollars per year.	rule of the file: a slash after a price reads per	unchecked
+en-930	en-US	measure	Drain the 15 oz can of beans.	Drain the fifteen ounce can of beans.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
+en-931	en-US	measure	A 7 lb 3 oz baby.	A seven pound three ounce baby.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
+en-932	en-US	measure	A 3 ft by 5 ft rug.	A three foot by five foot rug.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
+en-933	en-US	measure	Add 2 tbsp butter.	Add two tablespoons butter.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
+en-934	en-US	abbreviation	200 Bay St Toronto	two hundred Bay Street Toronto	USPS Publication 28, Appendix C1: St, Street	unchecked
+en-935	en-US	abbreviation	A fire broke out on Church St. Thursday.	A fire broke out on Church Street Thursday.	USPS Publication 28, Appendix C1: St, Street	unchecked
+en-936	en-US	none	MLK St. Monday	MLK St. Monday	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-937	en-US	none	Michigan takes on Ohio St. Saturday.	Michigan takes on Ohio St. Saturday.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-938	en-US	none	They lost to Boise St. on Saturday.	They lost to Boise St. on Saturday.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-939	en-US	none	I lost my 9-5 and moved home.	I lost my 9-5 and moved home.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-940	en-US	none	The horse won at 10-1 in the Derby.	The horse won at 10-1 in the Derby.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-941	en-US	none	Strong winds hit Omaha, NE on Monday.	Strong winds hit Omaha, NE on Monday.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-942	en-US	none	Launch is scheduled for 10:15:30 EST.	Launch is scheduled for 10:15:30 EST.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-943	en-US	none	Microwave for 02:00.	Microwave for 02:00.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-944	en-US	none	Color: Lt. Blue	Color: Lt. Blue	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-945	en-US	range	The Chiefs won 30-7.	The Chiefs won thirty to seven.	rule of the file: a score with a round ten and one digit takes to, because 30-7 would read as 37	unchecked
+en-946	en-US	range	A healthy Apgar score is 7-10.	A healthy Apgar score is seven to ten.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-947	en-US	fraction	The new chip runs on 1/10 the power.	The new chip runs on one-tenth the power.	Wikipedia, English numerals, Fractions and decimals	unchecked
+en-948	en-US	measure	Simmer 1 hr. 30 min. until thick.	Simmer one hour thirty minutes until thick.	CLDR 49 cldr-units-full en long patterns (fetched 2026-12-29); the full stop belongs to the abbreviation	unchecked
+en-949	en-US	cardinal	Rooms 101 to 110 are being cleaned.	Rooms one oh one to one ten are being cleaned.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-950	en-US	cardinal	She crossed the English Channel 120 times.	She crossed the English Channel one hundred twenty times.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked
+en-951	en-US	cardinal	My iPhone 4 s still works.	My iPhone four s still works.	Wikipedia, English numerals: a count reads as a cardinal, and only the name of a thing by its digits or pairs	unchecked

@@ -126,15 +126,15 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 | `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
 | `He is 6'2".` | `en-US` | He is six foot two. | |
 | `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
-| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between `a` and a noun is singular. |
+| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between a determiner, such as `a` or `the`, and a noun is singular. |
 | `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
 | `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
 | `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
 | `Flight 370 leaves.` | `en-US` | Flight three seventy leaves. | A label number. |
 | `We are building 250 homes.` | `en-US` | We are building two hundred fifty homes. | A number that counts the next word is no label. |
 | `Take bus 110.` | `en-GB` | Take bus one one oh. | British English reads the digits of a bus number of three digits. A number of four digits reads in pairs: bus 1204 is "twelve oh four". |
-| `The score is 3-1.` | `en-US` | The score is three one. | |
-| `They won 3-4 in a row.` | `en-US` | They won three to four in a row. | A lower first number makes a range, except after "score is" or beside another score. |
+| `The score is 3-1.` | `en-US` | The score is three one. | A round ten and one digit take "to": `won 30-7` is "won thirty to seven". |
+| `They won 3-4 in a row.` | `en-US` | They won three to four in a row. | A lower first number makes a range, except beside another score. |
 | `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
 | `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
 | `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price and before a word of `rate_words`. |
@@ -152,7 +152,7 @@ A form with two readings reads only when a word near it shows which one it is.
 | `The ratio is 2:1.` | The ratio is two to one. | Two numbers near a word of `ratio_nouns`. |
 | `She finished in 1:23:45.` | She finished in one hour twenty-three minutes forty-five seconds. | "in" shows a duration. |
 | `The time was 1:23:45.` | stays as written | A clock time or a duration. |
-| `I live on Main St.` | I live on Main Street. | A type of street after a name. `St.` also needs a word such as "on", a house number, an ordinal or a name of `street_names`, such as "Main". |
+| `I live on Main St.` | I live on Main Street. | A type of street after a name. `St.` also needs a word such as "on" or "down", a house number, an ordinal or a name of `street_names`, such as "Main". |
 | `Ohio St. beat Michigan.` | stays as written | A state before `St.` names a university too. |
 | `Port St. Lucie` | Port Saint Lucie | `St.` after a word of `saint_places`, such as "Port", or before a name of `saint_names`, such as "Louis", with no word such as "on" before both. |
 | `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
@@ -181,10 +181,10 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Becker plays at Keene St.` | `en-US` | Becker plays at Keene Street. | After "at", "to" or "of", a team whose name is no state reads as a street. |
+| `She works at Rosewood St.` | `en-US` | stays as written | After "at", "to", "of" or "from", `St.` also ends the name of a university, so only a name of `street_names` or an ordinal reads as a street. |
 | `We stayed at Bury St Edmunds.` | `en-GB` | stays as written | `St` between two capitalised names is "Street" or "Saint". |
 | `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` before a word with a capital does not read as feet, because `ft.` also names "featuring" in a music credit. |
-| `The 5 µm hole.` | `en-GB` | The five micrometres hole. | A unit before a noun reads in the plural unless `a` or `an` comes before the number. |
+| `In 5 µm holes.` | `en-GB` | In five micrometres holes. | A unit before a noun reads in the plural unless an article or another determiner comes before the number. |
 | `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
 | `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
 | `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` is no ratio and no clock time for sure. `The ratio is 9:20.` reads "nine to twenty". |
@@ -264,7 +264,7 @@ Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB an
 
 `extra_units` holds the units of recipes, distances and timers: `mi`, `ft`, `yd`, `lb`, `oz`, `sq ft`, `tsp`, `tbsp`, `hr`, `min`, `sec`, `h`, `°` and `¢`, with the plural spellings that Wiktionary gives. They read as the CLDR 49 en names of the units. They stand outside `unit_symbols`, because a symbol of that list blocks a year in any case, and `In 2010 SEC rules changed` writes a name. `L` reads only after a decimal, because `1200 L St` writes a street. `ft` before a capital stays as written, as the [limits](#limits) say.
 
-A unit or a currency between `a` or `an` and a noun is singular, except a price in pounds and pence, for which no source gives a singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
+A unit or a currency between a determiner and a noun is singular, except a price in pounds and pence, for which no source gives a singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
 
 ### Dates, times and labels
 
