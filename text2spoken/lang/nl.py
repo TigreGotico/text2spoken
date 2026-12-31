@@ -62,7 +62,7 @@ DIGIT_BEFORE = re.compile("[0-9][ \u00a0\u202f/:.,–-]?$")
 DIGIT_AFTER = re.compile("[ \u00a0\u202f/:.,–-]?[0-9]")
 """A digit run that continues a number of groups after one space or one mark, as in a phone number."""
 
-DATE_SHAPE = re.compile("(?<![0-9])(?<![0-9][/.–-])(?:[0-9]{1,2}([/.-])[0-9]{1,2}\\1[0-9]{4}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})"
+DATE_SHAPE = re.compile("(?<![0-9])(?<![0-9][/.–-])(?:[0-9]{1,2}([/.-])[0-9]{1,2}\\1[0-9]{4}|[0-9]{4}([/.-])[0-9]{1,2}\\2[0-9]{1,2})"
                         "(?![/.–-]?[0-9])")
 """The shape of a numeric date, as `12-03-2024` and `2024-03-12`."""
 
