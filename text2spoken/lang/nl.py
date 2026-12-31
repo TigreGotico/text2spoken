@@ -62,8 +62,8 @@ DIGIT_BEFORE = re.compile("[0-9][ \u00a0\u202f/:.,–-]?$")
 DIGIT_AFTER = re.compile("[ \u00a0\u202f/:.,–-]?[0-9]")
 """A digit run that continues a number of groups after one space or one mark, as in a phone number."""
 
-DATE_SHAPE = re.compile("(?<![0-9])(?<![0-9][/.–-])(?:[0-9]{1,2}([/.-])[0-9]{1,2}\\1[0-9]{4}|[0-9]{4}([/.-])[0-9]{1,2}\\2[0-9]{1,2})"
-                        "(?![/.–-]?[0-9])")
+_DATE_MIDDLE = "(?:/[0-9]{1,2}/|[.][0-9]{1,2}[.]|-[0-9]{1,2}-)"
+DATE_SHAPE = re.compile(f"[0-9]{{1,2}}{_DATE_MIDDLE}[0-9]{{4}}|[0-9]{{4}}{_DATE_MIDDLE}[0-9]{{1,2}}")
 """The shape of a numeric date, as `12-03-2024` and `2024-03-12`."""
 
 KEPT_GROUPS = re.compile(f"[0-9]{{1,3}}(?:[{GROUP_SPACES}][0-9]{{3}})+"
@@ -279,10 +279,20 @@ class DutchSpeller:
 SPELLER = DutchSpeller()
 
 
+def _hidden_date(match: re.Match) -> str:
+    """The match as `x`, or as it is when a digit, or a digit and a date mark, joins it on either side."""
+    text, (start, end) = match.string, match.span()
+    marks = "/.–-"
+    joined = text[start - 1:start].isdecimal() \
+        or text[start - 1:start] in tuple(marks) and text[start - 2:start - 1].isdecimal()
+    goes_on = text[end:end + 1].isdecimal() or text[end:end + 1] in tuple(marks) and text[end + 1:end + 2].isdecimal()
+    return match[0] if joined or goes_on else "x" * len(match[0])
+
+
 def group_text(text: str) -> str:
     """The text with its digits folded and the digits of each numeric date as `x`, so that the number after or before
     a date, as in `12-03-2024 10 000 euro`, is no part of a longer run of groups. The offsets do not change."""
-    return DATE_SHAPE.sub(lambda match: "x" * len(match[0]), fold_digits(text))
+    return DATE_SHAPE.sub(_hidden_date, fold_digits(text))
 
 
 def is_group_run(folded: str, start: int, end: int, leading_zero: bool = False) -> bool:
