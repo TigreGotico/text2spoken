@@ -67,13 +67,13 @@ A four-digit year from 1000 to 2099 right after `in het jaar` or `anno`, with on
 
 ## Runs of capital letters
 
-A call with no params has the `LETTERS` form on. A call with its own `NormalizationParams` has it on only with `plus(Form.LETTERS)`. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter, except in a shouted sentence. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use a call with no params.
+A call with no params has the `LETTERS` form on. A call with its own `NormalizationParams` has it on only with `plus(Form.LETTERS)`. With the form on, a run of capital letters that splits into Dutch syllables stays as written, and any other run reads letter by letter. In a shouted sentence only an initialism does. A list of initialisms in lowercase reads letter by letter too, as `btw` and `pdf`. The words below use a call with no params.
 
 | Written | Tag | Spoken, `LETTERS` on | Note |
 | --- | --- | --- | --- |
-| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met en es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
+| `Ik reis met NS en KLM.` | `nl-NL` | Ik reis met enn es en kaa el em. | A run of two letters, or one with no syllables, reads letter by letter. |
 | `De NAVO steunt UNICEF.` | `nl-NL` | stays as written | The runs split into syllables. |
-| `De NOS meldt het.` | `nl-NL` | De en oo es meldt het. | The table spells a run that the syllables read wrong. |
+| `De NOS meldt het.` | `nl-NL` | De enn oo es meldt het. | The table spells a run that the syllables read wrong. |
 | `Stuur het als pdf.` | `nl-NL` | Stuur het als pee dee ef. | A lowercase initialism of the list. |
 | `Tv kijken met je cd's.` | `nl-NL` | tee vee kijken met je cee dee's. | A capital is allowed at the start of a sentence only. The names are in lowercase. |
 | `Print het op A4 in 3D.` | `nl-NL` | Print het op aa vier in drie dee. | One letter with digits. |
@@ -81,9 +81,9 @@ A call with no params has the `LETTERS` form on. A call with its own `Normalizat
 
 No source gives a table of Dutch syllable onsets and codas in spelling, so this library chooses them. The list of runs that read against these tables is in the language file.
 
-The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, en, oo, pee, kuu, err, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety. The name of r is "er" in Dutch. The file writes "err", because "er" is also a pronoun, and speech engines such as espeak read that word with a schwa.
+The names of the letters are aa, bee, cee, dee, ee, ef, gee, haa, ie, jee, kaa, el, em, enn, oo, pee, kuu, err, es, tee, uu, vee, wee, iks, Griekse ij and zet. The letter y also has the names "i-grec" and "ypsilon", which Onze Taal gives, "ypsilon" often in Belgium. The file reads "Griekse ij" in every variety. The name of r is "er" in Dutch. The file writes "err", because "er" is also a pronoun, and speech engines such as espeak read that word with a schwa. The name of n is "en", and the file writes "enn", because "en" is also the conjunction, which has no stress.
 
-A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence the form changes nothing: no run of capitals and no lowercase initialism reads letter by letter. The count is of this kind because the first pass reads numbers as words in lowercase. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
+A sentence is shouted when its words in capitals that stay words are two or more, and more than its words with a lowercase letter. A word stays a word when it splits into Dutch syllables, or when `letter_runs` or `letter_words` gives it. In a shouted sentence only an initialism reads letter by letter: a run that the file lists as one, as `EU`, and a run with no vowel, as `NCSC`. A run that stretches a letter, as `GRRRRR`, and any other run, as `JOHN`, stay as written. The count takes an initialism as the lowercase words that it reads as, so a second pass counts the same. A letter with digits, as `A4`, is outside this count. A number with many words can still end a shouted sentence on a [second pass](../second-pass.md). A sentence ends at a line break, or at a full stop, `!`, `?` or `…` before a space, but not at the full stop of an abbreviation.
 
 A capital ordinal, as `1E`, `2DE` or `20STE`, stays as written. A capital abbreviation with its full stop, as `DR.`, `MR.`, `NR.`, `ST.`, `BLZ.` or `ENZ.`, stays as written. A path that starts with `/`, `./`, `../` or `~/` stays as written.
 
@@ -102,10 +102,10 @@ Limits of the form:
 | `De API en de USD.` | `nl-NL` | stays as written | The runs split into syllables, and no source of the file says that a speaker spells them. |
 | `Ik ga.NS rijdt.` | `nl-NL` | stays as written | A chunk with no space that holds a full stop before two letters is an address. |
 | `De bv is nieuw.` | `nl-NL` | stays as written | `bv` is not in the list, because `bv.` is also "bijvoorbeeld". |
-| `DE BTW EN DE EU.` | `nl-NL` | stays as written | An initialism in a shouted sentence stays as written. |
-| `HAVO, MAVO en VWO` | `nl-NL` | stays as written | A short list or headline with more words in capitals than other words counts as shouted. |
-| `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa en! | One word in capitals that stays a word does not make a shouted sentence. |
-| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa en. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
+| `DE BANK VAN JOHN SLUIT` | `nl-NL` | stays as written | A name in a shouted sentence stays as written. |
+| `VOLGENS HET ANP IS HET WAAR` | `nl-NL` | stays as written | An initialism with a vowel that the file does not list stays as written in a shouted sentence. |
+| `HALLO JOHN!` | `nl-NL` | HALLO jee oo haa enn! | One word in capitals that stays a word does not make a shouted sentence. |
+| `Dat doet JOHN.` | `nl-NL` | Dat doet jee oo haa enn. | A name in capitals that does not split into Dutch syllables reads letter by letter. |
 | `BTW en BTWs` | `nl-NL` | bee tee wee en BTWs | A run with a lowercase letter is not a run of the form. |
 
 ## Varieties
@@ -176,7 +176,7 @@ An expression reads `+` as "plus", `−` as "min" and `=` as "is": Wiktionary, "
 
 ### Units
 
-Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km` reads as "vijf kilometer". KM, KG, CM, MM, KM/U and KM/H after a number read as the same units. The unit stays singular after a number, as Taaladvies.net, "Enkelvoudsvorm / meervoudsvorm bij hoeveelheidsaanduidende zelfstandige naamwoorden (algemeen)", gives: "vijfhonderd meter, drie hectare [...] tien euro", and a time unit takes the plural, "veertig dagen [...] zoveel seconden". The CLDR names agree. `unit_symbols` names the symbols of letters only that read as units, which Taaladvies.net, "Cm. / cm, kg. / kg", calls symbols: "cm, kg, km, h enzovoort". CLDR 49 writes `km/u` for kilometres per hour, and `unit_aliases` reads `km/h` as `km/u`: Taaladvies.net, "8h30 / 8u.30 / 8.30 u. / 8.30 uur", gives "Het symbool h is in het algemene taalgebruik ook gangbaar in snelheidsaanduidingen, naast u (zonder punt)", with "150 km/h" and "150 km/u". A measure with a dimension mark, as in `3 × 4 m`, stays as written, because no source gives the word for the mark.
+Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of the variety): `5 km` reads as "vijf kilometer". KM, KG, CM, MM, KM/U and KM/H after a number read as the same units. `KB`, `MB`, `GB` and `TB` read after a space too, as in `500 GB`, where the number touches no mark: `8/16 GB` and `8-16 GB` keep the names of the letters. The letters of a postcode, which has four digits, a space and two capitals, are no unit. A postcode stands before a place name, as in `1017 GB Amsterdam`, after the word `postcode`, or after a street name in `-straat`, `-laan`, `-weg` or another common street ending and its house number, as in `Kerkstraat 5, 1017 GB`. So a size or a weight of four digits before a capitalised word, as in `2048 GB Samsung` and `2000 KG Aardappelen`, keeps the names of the letters, and a postcode with none of these right next to it, as in `Lange Voorhout 5, 1017 GB` and `1017 GB, Amsterdam`, reads as a unit. The unit stays singular after a number, as Taaladvies.net, "Enkelvoudsvorm / meervoudsvorm bij hoeveelheidsaanduidende zelfstandige naamwoorden (algemeen)", gives: "vijfhonderd meter, drie hectare [...] tien euro", and a time unit takes the plural, "veertig dagen [...] zoveel seconden". The CLDR names agree. `unit_symbols` names the symbols of letters only that read as units, which Taaladvies.net, "Cm. / cm, kg. / kg", calls symbols: "cm, kg, km, h enzovoort". CLDR 49 writes `km/u` for kilometres per hour, and `unit_aliases` reads `km/h` as `km/u`: Taaladvies.net, "8h30 / 8u.30 / 8.30 u. / 8.30 uur", gives "Het symbool h is in het algemene taalgebruik ook gangbaar in snelheidsaanduidingen, naast u (zonder punt)", with "150 km/h" and "150 km/u". A measure with a dimension mark, as in `3 × 4 m`, stays as written, because no source gives the word for the mark.
 
 ### Currencies
 
@@ -254,14 +254,14 @@ A run of three letters or more that splits into Dutch syllables reads as a word,
 
 `letter_runs` holds the runs that the syllables read wrong:
 
-- Wiktionary gives the letter-by-letter pronunciation of AAW, ABS, ADD, AED, AEK, AEX, AOV, AOW, AWW, BLEU, CAO, CIA, CIZ, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, OVSE, SOS, UWV, VAE, WAO, WHO and WOZ (as in "WOZ-waarde").
+- Wiktionary gives the letter-by-letter pronunciation of AAW, ABS, ADD, AED, AEK, AEX, AOV, AOW, AWW, BLEU, CAO, CIA, CIZ, COC, DAC, EEG, IAU, ICAO, IPA, ISS, IUGS, MUP, NAP, NOS, OVSE, SOS, UWV, VAE, WAO, WHO and WOZ (as in "WOZ-waarde"). It gives the same for AZ, EK, EO, EU, OV and WWW, which are in the list for a shouted sentence.
 - Wiktionary gives ECS and IMF as initialisms ("initiaalwoord").
 - Team Taaladvies, "Spelling van initiaalwoorden", lists CEO, EHBO, SUV and URL.
 - Onze Taal, "Spelling geregeld", lists ICT and TIA. Onze Taal 1997 notes "[ennoowes]" for NOS next to "[nos]".
 - VOF: Taaladvies.net, "N.V. / NV / n.v. / nv", names it with nv, which it says letter by letter.
 - IJ is a word: Wiktionary gives /ɛi/. FAQ and SERV: Team Taaladvies, "Spelling van letterwoorden", "als een gewoon woord uitgesproken".
 - OK stays as written: Taaladvies.net, "okay / OK / O.K. / o.k. / okee / oké", gives "Correct zijn oké en OK", Wiktionary gives /oˈke/, and the tables cannot write "oké". MEVR stays as written too, because it is the abbreviation "mevr.".
-- HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ and DÚ stay words: each is a Dutch word with an accent.
+- HÉ, HÈ, ÉN, ÓF, TÉ, ÍK, ZÓ, DÉ, DÚ and NÚ stay words: each is a Dutch word with an accent. HMPF, KSST and TSK stay as written, as the other exclamations do.
 - BRR, GRR, HM, MM, PFF, PST and SST stay words: the Dutch Wiktionary gives each as an exclamation. HMM, OW, PSST, SHH, SSST and TSS stay words too, and so do longer spellings such as HMMM, BRRR and GRRR. No source was found for these six, so they are the choice of this library.
 - A Roman numeral from II to XXXIX stays as written. The file reads it only after the name of a ruler ([Rulers](#rulers)). The limit at XXXIX is the choice of this library: a numeral with L, C, D or M reads as a run, because CD, CV and MC are initialisms.
 

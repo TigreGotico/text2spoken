@@ -357,7 +357,7 @@ def test_italian_characters_read_the_26_letter_names():
 
 def test_dutch_characters_read_the_letter_names_of_the_file():
     """Wiktionary nl "n" /ɛn/, "a" /a/, "s" /ɛs/, "x" /ɪks/ and "k" /ka/, in Dutch spelling."""
-    assert say("NASA", "nl-NL", "characters") == "en aa es aa"
+    assert say("NASA", "nl-NL", "characters") == "enn aa es aa"
     assert say("XK7", "nl-NL", "spell-out", NormalizationParams(strict=True)) == "iks kaa zeven"
 
 
@@ -374,7 +374,7 @@ def test_dutch_characters_read_a_letter_with_a_mark(text, spoken, params):
 
 @pytest.mark.parametrize("params", [None, NormalizationParams(strict=True)])
 @pytest.mark.parametrize(("text", "spoken"), [
-    ("Straße", "es tee err aa ß ee"), ("Bjørn", "bee jee ø err en"), ("Aš", "aa š"), ("Aα", "aa α"),
+    ("Straße", "es tee err aa ß ee"), ("Bjørn", "bee jee ø err enn"), ("Aš", "aa š"), ("Aα", "aa α"),
     ("ZOE\u0308", "zet oo ee trema"), ("A\u030a1", "Å één"), ("A-ß", "aa-ß"),
 ])
 def test_dutch_characters_keep_an_unnamed_letter_as_written(text, spoken, params):

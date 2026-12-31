@@ -232,11 +232,11 @@ nl-230	nl-NL	year	In 1101.	In elfhonderdeen.	Taaladvies.net, Jaartallen voluit (
 nl-231	nl-NL	year	In 1501.	In vijftienhonderdeen.	Taaladvies.net, Jaartallen voluit (https://taaladvies.net/jaartallen-voluit/): Correct is dus vijftienhonderd(en)zes; Taaladvies.net, Aaneenschrijven van telwoorden: 101 honderdeen of honderdeneen; the joined numeral is "een" with no accent	unchecked
 nl-232	nl-NL	letters	De btw gaat omhoog.	De bee tee wee gaat omhoog.	Team Taaladvies, "Spelling van initiaalwoorden": "btw"; Wiktionary nl "btw" /ˌbeteˈwe/, "b" /be/, "t" /te/, "w" /we/	unchecked
 nl-233	nl-NL	letters	Stuur het als pdf.	Stuur het als pee dee ef.	Taaladvies.net, "PDF / pdf": "[pee-dee-ef]"	unchecked
-nl-234	nl-NL	letters	Ik reis met NS en KLM.	Ik reis met en es en kaa el em.	Team Taaladvies, "Spelling van initiaalwoorden": "NS (Nederlandse Spoorwegen)"; Wiktionary nl "n" /ɛn/, "s" /ɛs/, "k" /ka/, "l" /ɛl/, "m" /ɛm/	unchecked
+nl-234	nl-NL	letters	Ik reis met NS en KLM.	Ik reis met enn es en kaa el em.	Team Taaladvies, "Spelling van initiaalwoorden": "NS (Nederlandse Spoorwegen)"; Wiktionary nl "n" /ɛn/, "s" /ɛs/, "k" /ka/, "l" /ɛl/, "m" /ɛm/	unchecked
 nl-235	nl-NL	letters	Is de USB of de gps kapot?	Is de uu es bee of de gee pee es kapot?	Wiktionary nl "usb" /yʔɛsˈbe/ and "gps" /ˌɣepeˈʔɛs/	unchecked
 nl-236	nl-NL	letters	De NAVO steunt UNICEF.	De NAVO steunt UNICEF.	Team Taaladvies, "Spelling van letterwoorden": "NAVO", "UNICEF", "als een gewoon woord uitgesproken"	unchecked
 nl-237	nl-NL	letters	Zij werkte bij de AVRO.	Zij werkte bij de AVRO.	Onze Taal, "Spelling geregeld", 14 Afkortingen, "Letterwoorden en verkortingen: AVRO, horeca, yup"	unchecked
-nl-238	nl-NL	letters	De NOS meldt het.	De en oo es meldt het.	Wiktionary nl "NOS" /ˌɛnoˈɛs/; Onze Taal 1997, "Uitspraak letterwoorden": "[ennoowes]"	unchecked
+nl-238	nl-NL	letters	De NOS meldt het.	De enn oo es meldt het.	Wiktionary nl "NOS" /ˌɛnoˈɛs/; Onze Taal 1997, "Uitspraak letterwoorden": "[ennoowes]"	unchecked
 nl-239	nl-NL	letters	Print het op A4 in 3D.	Print het op aa vier in drie dee.	Wiktionary nl "a" /a/, "d" /de/; design.md#design-4-6: one letter with digits reads letter by letter	unchecked
 nl-240	nl-NL	letters	Tv kijken is mijn hobby.	tee vee kijken is mijn hobby.	Wiktionary nl "tv" /teˈve/; Onze Taal, "Spelling geregeld", 14 Afkortingen, initialisms "cao, cd, cfk, mbo, pc, sms, tv, vwo, zzp"	unchecked
 nl-241	nl-NL	letters	Stuur mij je cv per sms.	Stuur mij je cee vee per es em es.	Wiktionary nl "cv" /seˈve/; Onze Taal, "Spelling geregeld", "es-em-es"	unchecked
@@ -421,9 +421,12 @@ nl-427	nl-NL	range	Zijn model uit 1998-2001.	Zijn model uit negentienhonderdacht
 nl-428	nl-NL	money	Voor 1500 € 3 nachten.	Voor duizend vijfhonderd euro drie nachten.	docs/languages/nl.md: the symbol after a number before a counted noun belongs to the number before it	unchecked
 nl-429	nl-NL	money	van 1500 € 2000 €	van duizend vijfhonderd euro tweeduizend euro	docs/languages/nl.md: an amount with the symbol after it leaves the symbol before it to the other number	unchecked
 nl-430	nl-NL	none	KvK-nummer 1998-2001	KvK-nummer 1998-2001	docs/languages/nl.md: a number after a word that ends in nummer is no range of years	unchecked
-nl-431	nl-NL	letters	Het NCSC waarschuwde de NIBC.	Het en cee es cee waarschuwde de en ie bee cee.	docs/languages/nl.md: a call with no params reads runs of capital letters; the letter names are those of the letters rows	unchecked
-nl-432	nl-BE	letters	Rekeningen bij ASN Bank.	Rekeningen bij aa es en Bank.	docs/languages/nl.md: a call with no params reads runs of capital letters; the letter names are those of the letters rows	unchecked
+nl-431	nl-NL	letters	Het NCSC waarschuwde de NIBC.	Het enn cee es cee waarschuwde de enn ie bee cee.	docs/languages/nl.md: a call with no params reads runs of capital letters; the letter names are those of the letters rows	unchecked
+nl-432	nl-BE	letters	Rekeningen bij ASN Bank.	Rekeningen bij aa es enn Bank.	docs/languages/nl.md: a call with no params reads runs of capital letters; the letter names are those of the letters rows	unchecked
 nl-433	nl-NL	none	De NAVO en DUO.	De NAVO en DUO.	docs/languages/nl.md: a call with no params reads runs of capital letters; the letter names are those of the letters rows	unchecked
-nl-434	nl-NL	range	Factuur KPN 1998-2001	Factuur kaa pee en negentienhonderdachtennegentig tot en met tweeduizend één	Onze Taal, kort streepje (-) of lang streepje (–) (https://onzetaal.nl/taalloket/streepje-kort-of-lang): "‘tussen ... en’ of ‘tot en met’", with the example 1940-1945	unchecked
+nl-434	nl-NL	range	Factuur KPN 1998-2001	Factuur kaa pee enn negentienhonderdachtennegentig tot en met tweeduizend één	Onze Taal, kort streepje (-) of lang streepje (–) (https://onzetaal.nl/taalloket/streepje-kort-of-lang): "‘tussen ... en’ of ‘tot en met’", with the example 1940-1945	unchecked
 nl-435	nl-NL	range	gsm 1998-2001	gee es em negentienhonderdachtennegentig tot en met tweeduizend één	Onze Taal, kort streepje (-) of lang streepje (–) (https://onzetaal.nl/taalloket/streepje-kort-of-lang): "‘tussen ... en’ of ‘tot en met’", with the example 1940-1945	unchecked
 nl-436	nl-NL	none	Dat is NÚ goed.	Dat is NÚ goed.	docs/languages/nl.md: a Dutch word with an accent of emphasis is no abbreviation	unchecked
+nl-437	nl-NL	letters	ING, ABN AMRO, SNS, KPN en NOS	ING, aa bee enn AMRO, es enn es, kaa pee enn en enn oo es	docs/languages/nl.md: an initialism in a sentence of capitals reads letter by letter; the letter names are those of the letters rows	unchecked
+nl-438	nl-NL	measure	Een schijf van 500 GB.	Een schijf van vijfhonderd gigabyte.	CLDR 49 cldr-units-full nl: digital-gigabyte, GB, "{0} gigabyte"	unchecked
+nl-439	nl-NL	cardinal	Wij wonen op 1017 KM Amsterdam.	Wij wonen op duizend zeventien kaa em Amsterdam.	docs/languages/nl.md: the letters of a postcode before a place name read as letters, as in nl-386	unchecked

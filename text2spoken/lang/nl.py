@@ -25,7 +25,7 @@ from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, SPACE_GROUPS, VUL
                                           speak_expression, speak_lexicon, speak_ordinal, speak_percent,
                                           speak_spoken_date, speak_telephone)
 from text2spoken.core.recognizers import Abbreviation as CoreAbbreviation
-from text2spoken.core.recognizers import Money as CoreMoney, speak_fraction as core_speak_fraction
+from text2spoken.core.recognizers import Measure, Money as CoreMoney, speak_fraction as core_speak_fraction
 from text2spoken.core.spans import Features, Span, SpanContext
 from text2spoken.core import parsers
 from text2spoken.core.spellers import NumtagSpeller, RbnfSpeller, bounded_integer, spell_digits
@@ -88,7 +88,7 @@ LETTER_CODAS = sorted({*_CODAS,
 each with the s or the st that a word adds, as in `werelds` and `vondst`."""
 
 _LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
-    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "en", "oo", "pee", "kuu",
+    "aa", "bee", "cee", "dee", "ee", "ef", "gee", "haa", "ie", "jee", "kaa", "el", "em", "enn", "oo", "pee", "kuu",
     "err", "es", "tee", "uu", "vee", "wee", "iks", "Griekse ij", "zet")))
 _MARKED = (("accent aigu", "aá eé ií oó uú"), ("accent grave", "aà eè iì oò uù"),
            ("accent circonflexe", "aâ eê iî oô uû"), ("trema", "aä eë iï oö uü"),
@@ -193,9 +193,10 @@ DATA = freeze({
     "letter_runs": {**dict.fromkeys(("AAW", "ABS", "ADD", "AED", "AEK", "AEX", "AOV", "AOW", "AWW", "BLEU", "CAO",
                                      "CEO", "CIA", "CIZ", "COC", "DAC", "ECS", "EEG", "EHBO", "IAU", "ICAO", "ICT",
                                      "IMF", "IPA", "ISS", "IUGS", "MUP", "NAP", "NOS", "OVSE", "SOS", "SUV", "TIA",
-                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ"), "letters"),
+                                     "URL", "UWV", "VAE", "VOF", "WAO", "WHO", "WOZ", "AZ", "EK", "EO", "EU", "OV", "WWW"),
+                                    "letters"),
                     **dict.fromkeys(("FAQ", "IJ", "MEVR", "OK", "SERV", "HÉ", "HÈ", "ÉN", "ÓF", "TÉ", "ÍK", "ZÓ",
-                                     "DÉ", "DÚ", "NÚ", *_ROMAN), "word"),
+                                     "DÉ", "DÚ", "NÚ", "KSST", "HMPF", "TSK", *_ROMAN), "word"),
                     **dict.fromkeys(("AF", "AH", "AL", "DE", "EN", "ER", "GA", "HA", "HO", "IK", "IN", "JA", "JE",
                                      "IS", "ME", "NA", "NU", "OF", "OH", "OM", "OP", "TE", "UW", "WE", "ZE",
                                      "ZO"), "word"),
@@ -205,7 +206,7 @@ DATA = freeze({
     "letter_words": ["DE", "EN", "IN", "IS", "IK", "JE", "JA", "OP", "TE", "NU", "ZE", "ZO", "WE", "ER", "OM", "OF",
                      "ME", "UW", "NA", "GA", "AL", "AF", "OH", "IE", "PA", "MA", "AH", "UH", "EH", "LA", "HO", "HA",
                      "EX", "AT", "AS", "EL", "EI", "GO", "AI", "AU", "AM", "RE", "GE", "ET", "RA", "FI", "DU", "DO",
-                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES"],
+                     "MI", "SI", "VA", "OS", "OI", "KA", "MU", "PI", "BA", "HU", "UI", "NE", "PO", "ES", "MN", "MW", "VR", "ZN"],
     "letter_initialisms": ["adsl", "btw", "cao", "cc", "cd", "cfk", "cv", "dvd", "gps", "gsm", "hbo", "html", "http",
                            "ict", "isdn", "mbo", "nv", "pc", "pdf", "pvc", "sms", "tbc", "tv", "usb", "vof", "vwo",
                            "vzw", "wc", "zzp"],
@@ -441,6 +442,38 @@ class SpacedMeasure:
 
 
 @dataclass(frozen=True)
+class ByteMeasure:
+    """`500 GB`: a number with `KB`, `MB`, `GB` or `TB` after a space. The number touches no mark, so the letters of
+    `8/16 GB` and `8-16 GB` stay letters. The letters of a postcode are no unit."""
+    name: str = "byte_measure"
+    form: Form = Form.MEASURE
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        spaced = spaced_numbers(text)
+        ends = {number.end for number in spaced}
+        for number in (*spaced, *(n for n in numbers_in(text, request) if n.end not in ends)):
+            unit = _BYTES.match(text, number.end)
+            if unit is None:
+                continue
+            after = text[unit.end():unit.end() + 1] or " "
+            if (after in _BYTES_TOUCH or is_word_char(after)
+                    or number.start and text[number.start - 1] not in _BEFORE_BYTES
+                    or is_postcode(text, number.start, unit.end())):
+                continue
+            yield Span(number.start, unit.end(), Form.MEASURE,
+                       FrozenMap({"amount": number.amount(), "relation": "",
+                                  "unit": "kB" if unit[1] == "KB" else unit[1]}), recognizer=self.name)
+
+
+@dataclass(frozen=True)
+class DutchMeasure(Measure):
+    """The measures, but for a postcode whose letters are a unit symbol, as in `1017 KM Amsterdam`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        return (span for span in super().find(text, tokens, request) if not is_postcode(text, span.start, span.end))
+
+
+@dataclass(frozen=True)
 class SpacedCardinal:
     """`12 000`, `1 000 000`: a whole number with a space between its groups, with no letter after it and no sign of
     the `symbols` table next to it. A currency sign before it is the exception: an amount reads that sign, as in
@@ -579,8 +612,26 @@ class KeptDate:
 
 _LETTERS = "[A-Za-zÀ-ÖØ-öø-ÿ]+"
 _NEXT_WORD = re.compile(f"[ \u00a0\u202f]({_LETTERS}(?:['\u2019-]{_LETTERS})*)")
-_POSTCODE = re.compile(" [A-Z]{2} [A-Z][a-z]")
-"""The letters of a postcode before a place name, as in `1234 AB Ede`."""
+_POSTCODE = re.compile("[ \u00a0][A-Z]{2}[ \u00a0]{1,2}(?:[A-Z][a-zà-ÿ]|IJ[a-z]|['\u2019][st][- ][A-Z])")
+"""The letters of a postcode before a place name, as in `1234 AB Ede` and `1975 GB IJmuiden`."""
+_POSTCODE_NUMBER = re.compile("[1-9][0-9]{3}[ \u00a0][A-Z]{2}")
+_POSTCODE_LEAD = re.compile("(?:[Pp]ostcodes?|POSTCODES?)(?: is| was)?[ \u00a0\n:=(\"'\u2018\u201c]+$")
+_HOUSE_NUMBER = re.compile("(?:straat|laan|weg|plein|gracht|kade|dijk|singel|steeg|hof|dreef|markt|park|plantsoen|wal"
+                           "|boulevard)[ \u00a0][0-9]{1,5}(?:-[a-z0-9]{1,3}| ?(?:[a-z]|bis|hs|i{2,3}))?,?[ \u00a0\n]+$")
+_BYTES = re.compile("[ \u00a0\u202f]?([KMGT]B)")
+_BYTES_TOUCH = ("-", "\u2013", "/", "'", "\u2019")
+_BEFORE_BYTES = " \u00a0\u202f\t\n(\"'[\u2018\u201c\u00ab"
+
+
+def is_postcode(text: str, start: int, end: int) -> bool:
+    """Whether text[start:end] is a postcode: four digits and two capitals, before a place name, after the word
+    postcode, or after a street and a house number, as in `Kerkstraat 5, 1017 GB`."""
+    if not _POSTCODE_NUMBER.fullmatch(text, start, end):
+        return False
+    before = text[max(0, start - 40):start]
+    return bool(_POSTCODE.match(text, start + 4) or _POSTCODE_LEAD.search(before) or _HOUSE_NUMBER.search(before.lower()))
+
+
 _NO_ADJECTIVE = frozenset({
     "de", "ze", "we", "je", "me", "alle", "deze", "die", "enkele", "dezelfde", "beide", "sommige", "vele", "twee", "drie", "elfde", "eerste",
     "tweede", "derde", "vierde", "vijfde", "zesde", "zevende", "achtste", "negende", "tiende", "twaalfde", "dertiende",
@@ -768,19 +819,19 @@ ADDRESS_CHUNK = re.compile("@|://|_|[A-Za-z0-9][.][A-Za-z][A-Za-z]|(?:^|[\"'(])[
 
 @dataclass(frozen=True)
 class DutchLetters(Letters):
-    """The runs of capital letters. A shouted sentence, an address and a path, as `info@NOS.nl`, read as with no
-    `LETTERS` form. A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
+    """The runs of capital letters. An address and a path, as `info@NOS.nl`, read as with no `LETTERS` form, and so
+    does a shouted sentence, but for its initialisms (`_is_initialism`). A capital ordinal, as `2DE`, and a capital abbreviation, as `DR.`, stay as written."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         data = request.data
         addresses = [chunk.span() for chunk in re.finditer("[^ \t\r\n]+", text) if ADDRESS_CHUNK.search(chunk.group())]
         abbreviated = _abbreviated(data)
         shouted = list(_shouted_sentences(text, data))
-        skipped = [*addresses, *shouted]
         for span in super().find(text, tokens, request):
-            if any(start <= span.start < end for start, end in skipped):
-                continue
             run = text[span.start:span.end]
+            if any(start <= span.start < end for start, end in addresses) or (
+                    not _is_initialism(run, data, abbreviated) and any(start <= span.start < end for start, end in shouted)):
+                continue
             if re.fullmatch("[0-9]+(?:E|DE|STE)", run) or (text.startswith(".", span.end) and run.lower() + "." in abbreviated):
                 span = replace(span, fields=FrozenMap({**span.fields, "reading": "word", "clause": ()}), keep=True)
             yield span
@@ -792,9 +843,22 @@ def _abbreviated(data) -> frozenset[str]:
     return frozenset(key.strip().lower() for key in keys)
 
 
+def _is_initialism(run: str, data, abbreviated: frozenset[str]) -> bool:
+    """Whether a run of capitals can be no shouted word: the file lists it as an initialism, or it has no vowel. A
+    run with no vowel is a word when `letter_words` holds it or when it stretches a letter, as `GRRRR`."""
+    letters = run.strip("0123456789")
+    if len(letters) < 2 or reading(run, data) != "letters" or letters.lower() + "." in abbreviated:
+        return False
+    if data["letter_runs"].get(letters) == "letters" or letters.lower() in data["letter_initialisms"]:
+        return True
+    return (letters not in data["letter_words"] and not any(3 * letter in letters for letter in set(letters))
+            and not set(letters.lower()) & set("".join(data["letter_vowels"])))
+
+
 def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
     """The start and the end of each shouted sentence: the words in capitals that stay words are two or more, and
-    more than the words with a lowercase letter. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
+    more than the words with a lowercase letter. An initialism counts as the lowercase words that it reads as, so
+    that a second pass counts the same. A sentence ends at a line break, or at `.`, `!`, `?` or `…` before
     a space, but not at the full stop of an abbreviation."""
     abbreviated = _abbreviated(data)
     short = frozenset(data["letter_words"])
@@ -806,7 +870,9 @@ def _shouted_sentences(text: str, data) -> Iterator[tuple[int, int]]:
         end = len(text) if stop is None else stop.end()
         words = "".join(char if is_word_char(char) else " " for char in text[start:end]).split()
         capitals = sum(word == word.upper() and (word in short or reading(word, data) == "word") for word in words)
-        if capitals > 1 and capitals > sum(word != word.upper() for word in words):
+        lowercase = sum(len(word) if _is_initialism(word, data, abbreviated) or word.lower() in data["letter_initialisms"]
+                        else word != word.upper() for word in words)
+        if capitals > 1 and capitals > lowercase:
             yield start, end
         start = end
 
@@ -832,15 +898,13 @@ class LowercaseInitialisms:
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         listed = request.data["letter_initialisms"]
-        shouted = list(_shouted_sentences(text, request.data))
         for chunk in re.finditer("[^ \t\r\n]+", text):
             if ADDRESS_CHUNK.search(chunk.group()):
                 continue
             for match in re.compile("[A-Za-z]+").finditer(text, chunk.start(), chunk.end()):
                 word = match.group()
                 if word[1:].islower() and word.lower() in listed and is_bounded(text, *match.span()) \
-                        and (word.islower() or _starts_sentence(text, match.start(), request.data)) \
-                        and not any(start <= match.start() < end for start, end in shouted):
+                        and (word.islower() or _starts_sentence(text, match.start(), request.data)):
                     yield Span(*match.span(), Form.LETTERS,
                                FrozenMap({"letters": word, "reading": "letters", "clause": ()}), recognizer=self.name)
 
@@ -1257,8 +1321,8 @@ LANGUAGE = LanguageSpec(
     default_forms=DEFAULT_FORMS | {Form.LETTERS},
     recognizers=(SHARED["lexicon"], VulgarFraction(), YearTelephone(declines=True, plans=PLANS), NumericDate(),
                  YearTelephone(plans=PLANS), Money(),
-                 SHARED["kept_money"], SpacedMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
-                 ClockBeforePercent(), SHARED["percent"], SHARED["measure"], SHARED["expression"], KeptRateFraction(),
+                 SHARED["kept_money"], SpacedMeasure(), ByteMeasure(), SpacedCardinal(), KeptGroups(), KeptDate(),
+                 ClockBeforePercent(), SHARED["percent"], DutchMeasure(), SHARED["expression"], KeptRateFraction(),
                  OrdinalMark(accept=ordinal_ending_fits),
                  YearRange(), Year(), Abbreviation(), RegnalNumber(), DutchLetters(), LowercaseInitialisms(),
                  SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),

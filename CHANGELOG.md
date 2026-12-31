@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.0.2a356](https://github.com/TigreGotico/text2spoken/tree/0.0.2a356) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a355...0.0.2a356)
+
+**Merged pull requests:**
+
+- fix\(nl\): MB, GB and TB read as units after a space [\#1274](https://github.com/TigreGotico/text2spoken/pull/1274) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a355](https://github.com/TigreGotico/text2spoken/tree/0.0.2a355) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a354...0.0.2a355)
+
+**Merged pull requests:**
+
+- fix\(nl\): initialisms in a sentence of capitals, and the stress of the letter N [\#1272](https://github.com/TigreGotico/text2spoken/pull/1272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a354](https://github.com/TigreGotico/text2spoken/tree/0.0.2a354) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a353...0.0.2a354)
+
+**Merged pull requests:**
+
+- feat\(nl\): a call with no params reads runs of capital letters [\#1268](https://github.com/TigreGotico/text2spoken/pull/1268) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a353](https://github.com/TigreGotico/text2spoken/tree/0.0.2a353) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a352...0.0.2a353)
@@ -362,10 +386,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a306...0.0.2a307)
 
-**Merged pull requests:**
-
-- fix\(it\): read a suffix glued to digits as one word [\#1144](https://github.com/TigreGotico/text2spoken/pull/1144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a306](https://github.com/TigreGotico/text2spoken/tree/0.0.2a306) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a305...0.0.2a306)
@@ -385,10 +405,6 @@
 ## [0.0.2a303](https://github.com/TigreGotico/text2spoken/tree/0.0.2a303) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a302...0.0.2a303)
-
-**Merged pull requests:**
-
-- test\(uk\): read uk-UA dates and ordinals through the numtag writer [\#1140](https://github.com/TigreGotico/text2spoken/pull/1140) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a302](https://github.com/TigreGotico/text2spoken/tree/0.0.2a302) (2026-12-07)
 
