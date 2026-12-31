@@ -1,0 +1,90 @@
+{
+ "unit": "milliseconds of process time",
+ "cold_runs": 3,
+ "warm_calls": 200,
+ "length_tag": "en-GB",
+ "length_calls": 5,
+ "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+ "python": "3.14.6",
+ "tags": [
+  {
+   "tag": "pt-PT",
+   "sentence": "O Dr. Silva pagou 3,50 € por 2 bilhetes a 14 de março de 2024 às 19:30.",
+   "import_ms": 133,
+   "first_call_ms": 452,
+   "warm_call_ms": 8.9,
+   "later_first_call_ms": {
+    "en-GB": 78,
+    "fr-FR": 87,
+    "de-DE": 41,
+    "es-ES": 45
+   }
+  },
+  {
+   "tag": "en-GB",
+   "sentence": "Dr Smith paid £3.50 for 2 tickets on 14 March 2024 at 7:30 pm.",
+   "import_ms": 123,
+   "first_call_ms": 399,
+   "warm_call_ms": 6.3,
+   "later_first_call_ms": {
+    "pt-PT": 103,
+    "fr-FR": 81,
+    "de-DE": 43,
+    "es-ES": 41
+   }
+  },
+  {
+   "tag": "fr-FR",
+   "sentence": "Le Dr Martin a payé 3,50 € pour 2 billets le 14 mars 2024 à 19 h 30.",
+   "import_ms": 117,
+   "first_call_ms": 434,
+   "warm_call_ms": 8.1,
+   "later_first_call_ms": {
+    "pt-PT": 116,
+    "en-GB": 72,
+    "de-DE": 40,
+    "es-ES": 41
+   }
+  },
+  {
+   "tag": "de-DE",
+   "sentence": "Dr. Schmidt zahlte 3,50 € für 2 Karten am 14. März 2024 um 19:30 Uhr.",
+   "import_ms": 135,
+   "first_call_ms": 360,
+   "warm_call_ms": 5.0,
+   "later_first_call_ms": {
+    "pt-PT": 93,
+    "en-GB": 54,
+    "fr-FR": 73,
+    "es-ES": 42
+   }
+  },
+  {
+   "tag": "es-ES",
+   "sentence": "El Dr. García pagó 3,50 € por 2 entradas el 14 de marzo de 2024 a las 19:30.",
+   "import_ms": 113,
+   "first_call_ms": 329,
+   "warm_call_ms": 5.2,
+   "later_first_call_ms": {
+    "pt-PT": 114,
+    "en-GB": 64,
+    "fr-FR": 77,
+    "de-DE": 41
+   }
+  }
+ ],
+ "lengths": [
+  {
+   "characters": 945,
+   "milliseconds": 64.8
+  },
+  {
+   "characters": 3969,
+   "milliseconds": 254.2
+  },
+  {
+   "characters": 15939,
+   "milliseconds": 1191.2
+  }
+ ]
+}
