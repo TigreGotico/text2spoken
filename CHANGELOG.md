@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a351](https://github.com/TigreGotico/text2spoken/tree/0.0.2a351) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a350...0.0.2a351)
+
+**Merged pull requests:**
+
+- fix: read long texts of space-grouped numbers in linear time [\#1259](https://github.com/TigreGotico/text2spoken/pull/1259) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a350](https://github.com/TigreGotico/text2spoken/tree/0.0.2a350) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a349...0.0.2a350)
@@ -377,10 +385,6 @@
 ## [0.0.2a302](https://github.com/TigreGotico/text2spoken/tree/0.0.2a302) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a301...0.0.2a302)
-
-**Merged pull requests:**
-
-- docs\(fr\): the rules and their sources move to the language page [\#1134](https://github.com/TigreGotico/text2spoken/pull/1134) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a301](https://github.com/TigreGotico/text2spoken/tree/0.0.2a301) (2026-12-07)
 
