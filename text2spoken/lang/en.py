@@ -14,7 +14,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from importlib.resources import files
 
@@ -25,7 +25,8 @@ from text2spoken.core.electronic import speak_electronic
 from text2spoken.core.language import LanguageSpec, Request, Variety, plural_category
 from text2spoken.core.letters import speak_letters
 from text2spoken.core.numbers import Number, written_amount
-from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, VULGAR_FRACTIONS, DateNumeric, OrdinalMark, Telephone, Year,
+from text2spoken.core.recognizers import (PHONE_PLANS, SHARED, VULGAR_FRACTIONS, DateNumeric, MoneyRange,
+                                          OrdinalMark, Telephone, Year,
                                           amount_words,
                                           join_ranges, number_gaps, signed, speak_abbreviation, speak_cardinal,
                                           speak_decimal,
@@ -319,9 +320,18 @@ def speak_time(span: Span, context: SpanContext) -> str:
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """A scale word comes between the amount and the plural currency name: "two million dollars". Two decimals
-    read as the minor unit when the currency names one: "five dollars and fifty cents"."""
+    read as the minor unit when the currency names one: "five dollars and fifty cents". The two amounts of a range,
+    as in `$10-20`, take "to" between them and one currency name, and with cents each amount reads whole."""
     request = context.request
     fields = span.fields
+    if isinstance(fields["amount"], tuple):
+        link = f" {request.data['range_word']} "
+        if fields["scale"] or not any(len(amount["fraction"]) == 2 for amount in fields["amount"]):
+            scale = request.data["scales"][fields["scale"]] + " " if fields["scale"] else ""
+            name = currency_table(request)[fields["currency"]]["other"]
+            return f"{link.join(amount_words(amount, request) for amount in fields['amount'])} {scale}{name}"
+        return link.join(speak_money(replace(span, fields=FrozenMap({**fields, "amount": amount})), context)
+                         for amount in fields["amount"])
     amount = FrozenMap({**fields["amount"], "sign": ""})
     currency = currency_table(request)[fields["currency"]]
     integer, fraction = amount["integer"] or "0", amount["fraction"]
@@ -628,7 +638,8 @@ LANGUAGE = LanguageSpec(
                  DateNamed(),
                  EnglishDateNumeric(), SHARED["time_clock"],
                  Telephone(),
-                 VulgarFraction(), SHARED["money"], SHARED["kept_money"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
+                 VulgarFraction(), MoneyRange(capitals_touch=True), SHARED["money"], SHARED["kept_money"],
+                 SHARED["percent_range"], SHARED["percent"], SHARED["measure"], Decade(), Year(),
                  SHARED["expression"], SHARED["fraction"], SHARED["range"], OrdinalMark(accept=ordinal_suffix_fits),
                  Roman(), SHARED["abbreviation"],
                  SHARED["letters"], SHARED["decimal"], SHARED["cardinal"], SHARED["emoji"], SHARED["symbol"]),

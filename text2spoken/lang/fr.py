@@ -34,6 +34,7 @@ from text2spoken.core.recognizers import (
     Money,
     OrdinalMark,
     Percent,
+    PercentRange,
     Range,
     Telephone,
     TimeClock,
@@ -1332,6 +1333,21 @@ def speak_time(span: Span, context: SpanContext) -> str:
     return words
 
 
+def _money_range(fields: FrozenMap, request: Request) -> str:
+    """ "10-20 €" is "dix à vingt euros": the currency after the second amount belongs to both. With a fraction in either
+    amount, as in "1,50-2 €", each amount reads whole: "un euro cinquante à deux euros". "Mille" is a part of the number, so
+    both amounts take it: "1-2 k€" is "mille à deux mille euros" and "1000-2000 k€" "un million à deux millions d'euros"."""
+    low, high = fields["amount"]
+    word = request.data["range_word"]
+    whole = [_money(FrozenMap({**fields, "amount": amount}), request) for amount in (low, high)]
+    if low["fraction"] or high["fraction"]:
+        return f"{whole[0]} {word} {whole[1]}"
+    gender = MASCULINE if fields["scale"] else GrammaticalGender(_currency_record(fields, request)["gender"])
+    if fields["scale"] and request.data["scales"][fields["scale"]] == "mille":
+        low = FrozenMap({**low, "integer": (low["integer"] + "000").lstrip("0") or "0"})
+    return f"{_amount(low, request, gender)} {word} {whole[1]}"
+
+
 def _scaled_money(fields: FrozenMap, amount: FrozenMap, currency: FrozenMap, request: Request) -> str:
     """ "2 M€" is "deux millions d'euros", "1,5 Md$" "un virgule cinq milliard de dollars", "5 k€" "cinq mille euros"
     and "1,5 k€" "mille cinq cents euros". "Mille" takes no "de" and no "un", and a million and a milliard take
@@ -1350,15 +1366,27 @@ def _scaled_money(fields: FrozenMap, amount: FrozenMap, currency: FrozenMap, req
     return f"{_amount(amount, request)} {noun}{plural} {currency['many']}"
 
 
+def _currency_record(fields: FrozenMap, request: Request) -> FrozenMap:
+    """The currency of the fields, by its `colloquial` entry, if it has one, in the colloquial register."""
+    currency = request.data["currencies"][fields["currency"]]
+    if request.params.register == "colloquial" and "colloquial" in currency:
+        return currency["colloquial"]
+    return currency
+
+
 def speak_money(span: Span, context: SpanContext) -> str:
+    """One amount as `_money` reads it, or two as `_money_range` does."""
+    if isinstance(span.fields["amount"], tuple):
+        return _money_range(span.fields, context.request)
+    return _money(span.fields, context.request)
+
+
+def _money(fields: FrozenMap, request: Request) -> str:
     """ "3,50 €" is "trois euros cinquante", "0,50 €" "cinquante centimes", "0,01 €" "un centime", "12,5 €"
     "douze euros cinquante" and "1 000 000 €" "un million d'euros". A currency with a `colloquial` entry says
     "piastres" in the colloquial register."""
-    request, fields = context.request, span.fields
     amount = FrozenMap({**fields["amount"], "sign": ""})
-    currency = request.data["currencies"][fields["currency"]]
-    if request.params.register == "colloquial" and "colloquial" in currency:
-        currency = currency["colloquial"]
+    currency = _currency_record(fields, request)
     integer, fraction = amount["integer"] or "0", amount["fraction"]
     if len(fraction) == 1:
         fraction += "0"
@@ -1398,7 +1426,9 @@ def speak_percent(span: Span, context: SpanContext) -> str:
     """ "50 %" is "cinquante pour cent", and "5 ‰" or "5 %o" is "cinq pour mille" (`sign_position` is `permille`)."""
     request = context.request
     word = request.data["percent"]["permille_word" if span.fields["sign_position"] == "permille" else "word"]
-    return f"{_amount(span.fields['amount'], request)} {word}"
+    amounts = span.fields["amount"]
+    amounts = amounts if isinstance(amounts, tuple) else (amounts,)
+    return f" {request.data['range_word']} ".join(_amount(amount, request) for amount in amounts) + f" {word}"
 
 
 def _pair(pair: str, request: Request) -> str:
@@ -1570,10 +1600,24 @@ class FrenchPercent(Percent):
 
     def _percents(self, text: str, request: Request) -> Iterator[Span]:
         for span in super()._percents(text, request):
-            written = text[span.start:span.end]
-            if "‰" in written or "%o" in written:
-                span = replace(span, fields=FrozenMap({**span.fields, "sign_position": "permille"}))
-            yield span
+            yield _permille(span, text)
+
+
+@dataclass(frozen=True)
+class FrenchPercentRange(PercentRange):
+    """The shared recognizer of `10-20 %`, with the per mille sign of `FrenchPercent`, as in `5-10 ‰`."""
+
+    def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        for span in super().find(text, tokens, request):
+            yield _permille(span, text)
+
+
+def _permille(span: Span, text: str) -> Span:
+    """The percent span with the `sign_position` of `permille` when the text writes a per mille sign in it."""
+    written = text[span.start:span.end]
+    if "‰" in written or "%o" in written:
+        return replace(span, fields=FrozenMap({**span.fields, "sign_position": "permille"}))
+    return span
 
 
 @dataclass(frozen=True)
@@ -1718,7 +1762,8 @@ class Abbreviation:
                     if position and is_word_char(text[position - 1]):
                         ok = False
                     elif table == "titles":
-                        ok = self._name_follows(text, end, particles) and self._title_fits(text, position, key, data)
+                        ok = (self._name_follows(text, end, particles) or self._title_follows(text, end, particles, data)) \
+                            and self._title_fits(text, position, key, data)
                     elif table == "number_abbreviations":
                         ok = following.isdigit()
                         trail = " " if text[end:end + 1].isdigit() else ""
@@ -1802,6 +1847,15 @@ class Abbreviation:
                         break
             position = text.find("/", position + 1)
 
+    def _title_follows(self, text: str, end: int, particles: tuple[str, ...], data: FrozenMap) -> bool:
+        """Whether "et", another title and a name follow text[:end], as in `M. et Mme Dupont`: the titles share the name.
+        With no name, as in `M. et Mme arrivent`, the second title stays as written, and so does the first."""
+        link = next((link for link in (" et ", "\u00a0et ") if text.startswith(link, end)), "")
+        at = end + len(link)
+        return bool(link) and any(text.startswith(title, at) and is_bounded(text, at, at + len(title))
+                                  and self._name_follows(text, at + len(title), particles)
+                                  for title in ("M.", "Mme", "Mmes", "Mlle", "Mlles", "Dr") if title in data["titles"])
+
     @staticmethod
     def _name_follows(text: str, end: int, particles: tuple[str, ...]) -> bool:
         """Whether a capitalised word, or a particle and more text, or a hyphen and a capital, follows text[:end]."""
@@ -1870,8 +1924,10 @@ LANGUAGE = LanguageSpec(
         SHARED["date_numeric"],
         FrenchTime(),
         Telephone(spaces=GROUP_SPACES, plans=PLANS),
+        SHARED["money_range"],
         FrenchMoney(),
         SHARED["kept_money"],
+        FrenchPercentRange(),
         FrenchPercent(),
         SHARED["measure"],
         Year(),

@@ -117,7 +117,7 @@ A language that offers the `COLOR` form, such as German, English, French or Port
 
 ## Limits
 
-These limits hold in English and in Portuguese. The limits of one language are on the [English](languages/en.md#limits) and [Portuguese](languages/pt.md#limits) pages.
+These limits hold in English and in Portuguese, unless the row names a language that reads the form. The limits of one language are on the [English](languages/en.md#limits) and [Portuguese](languages/pt.md#limits) pages.
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
@@ -130,10 +130,7 @@ These limits hold in English and in Portuguese. The limits of one language are o
 | `₹10,50` | `pt-PT` | dez vírgula cinquenta rupias indianas | Two decimals read as a decimal when the language names no minor unit for the currency. |
 | `₿1` | `en-GB` | bitcoin one | A sign that CLDR names before a number reads before the number. |
 | `₿1` | `pt-PT` | bitcoin um | A sign that CLDR names before a number reads before the number. |
-| `$5-10` | `en-US` | stays as written | A money range with a symbol at one end only stays as written. |
-| `5–10 USD` | `en-GB` | stays as written | A money range with a symbol at one end only stays as written. |
-| `CHF 5–10 per day` | `en-GB` | stays as written | A money range with a symbol at one end only stays as written. |
-| `5–10 EUR` | `pt-PT` | stays as written | A money range with a symbol at one end only stays as written. |
+| `5–10 EUR` | `pt-PT` | stays as written | A money range with a symbol at one end only stays as written. English and French read it. |
 | `See §§ 2 and 3.` | `en-GB` | See section section two and three. | A doubled mark reads its singular name twice. |
 | `Veja os §§ 2 e 3.` | `pt-PT` | Veja os parágrafo parágrafo dois e três. | A doubled mark reads its singular name twice. |
 
