@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.2a356](https://github.com/TigreGotico/text2spoken/tree/0.0.2a356) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a355...0.0.2a356)
+
+**Merged pull requests:**
+
+- fix\(nl\): MB, GB and TB read as units after a space [\#1274](https://github.com/TigreGotico/text2spoken/pull/1274) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.2a355](https://github.com/TigreGotico/text2spoken/tree/0.0.2a355) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a354...0.0.2a355)
@@ -377,10 +385,6 @@
 ## [0.0.2a307](https://github.com/TigreGotico/text2spoken/tree/0.0.2a307) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/text2spoken/compare/0.0.2a306...0.0.2a307)
-
-**Merged pull requests:**
-
-- fix\(it\): read a suffix glued to digits as one word [\#1144](https://github.com/TigreGotico/text2spoken/pull/1144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a306](https://github.com/TigreGotico/text2spoken/tree/0.0.2a306) (2026-12-08)
 

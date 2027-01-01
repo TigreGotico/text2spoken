@@ -268,3 +268,40 @@ def test_a_call_with_no_params_spells_an_abbreviation_and_own_params_decide_for_
     assert normalize("Het NCSC en de NAVO.", "nl-NL") == "Het enn cee es cee en de NAVO."
     assert normalize("Het NCSC en de NAVO.", "nl-NL", NormalizationParams()) == "Het NCSC en de NAVO."
     assert effective_params("nl-NL").forms - effective_params("en-GB").forms == {Form.LETTERS}
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("512 MB en 2 TB", "vijfhonderdtwaalf megabyte en twee terabyte"),
+    ("1,5 TB", "één komma vijf terabyte"),
+    ("500 KB", "vijfhonderd kilobyte"),
+    ("10 000 GB", "tienduizend gigabyte"),
+    ("1024 MB geheugen", "duizend vierentwintig megabyte geheugen"),
+    ("1017 GB Amsterdam", "duizend zeventien gee bee Amsterdam"),
+    ("Postcode 1017 GB", "Postcode duizend zeventien gee bee"),
+    ("Mijn postcode is 1017 KM.", "Mijn postcode is duizend zeventien kaa em."),
+    ("1500 KM fietsen", "duizend vijfhonderd kilometer fietsen"),
+    ("1975 GB IJmuiden", "duizend negenhonderdvijfenzeventig gee bee IJmuiden"),
+    ("2514 GB 's-Gravenhage", "tweeduizend vijfhonderdveertien gee bee 's-Gravenhage"),
+    ("7031 GB \u2019t Goy", "zevenduizend eenendertig gee bee \u2019t Goy"),
+    ("1017 GB  Amsterdam", "duizend zeventien gee bee  Amsterdam"),
+    ("1017\u00a0GB Amsterdam", "duizend zeventien\u00a0gee bee Amsterdam"),
+    ("Kerkstraat 5, 1017 GB.", "Kerkstraat vijf, duizend zeventien gee bee."),
+    ("Van Woustraat 5-7, 1017 GB", "Van Woustraat 5-7, duizend zeventien gee bee"),
+    ("Dag 5, 1500 KM gereden", "Dag vijf, duizend vijfhonderd kilometer gereden"),
+    ("In 2024 1500 KM gereden.", "In tweeduizend vierentwintig duizend vijfhonderd kilometer gereden."),
+    ("Het is over de weg 800 tot 1200 KM.", "Het is over de weg achthonderd tot duizend tweehonderd kilometer."),
+    ("iPad 5, 1024 GB", "iPad vijf, duizend vierentwintig gigabyte"),
+    ("Windows 11, 2048 MB RAM", "Windows elf, tweeduizend achtenveertig megabyte RAM"),
+    ("Postcode:1017 GB", "Postcode:duizend zeventien gee bee"),
+    ("De postcode was 1017 GB.", "De postcode was duizend zeventien gee bee."),
+    ("postcode (1017 GB)", "postcode (duizend zeventien gee bee)"),
+    ("8/16 GB", "acht zestiende gee bee"),
+    ("8-16 GB geheugen", "8-16 gee bee geheugen"),
+    ("2 x 16 GB geheugen", "twee x zestien gigabyte geheugen"),
+    ("500KB", "vijfhonderd kilobyte"),
+    ("100 MB/s", "honderd em bee/s"),
+])
+def test_a_unit_symbol_in_a_postcode_reads_as_letters(text, spoken):
+    """CLDR 49 names the units; the letters of a postcode are the letters of `1234 AB Ede` (row nl-386)."""
+    assert normalize(text, "nl-NL") == spoken
+    assert normalize(spoken, "nl-NL") == spoken

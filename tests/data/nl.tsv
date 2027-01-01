@@ -428,3 +428,5 @@ nl-434	nl-NL	range	Factuur KPN 1998-2001	Factuur kaa pee enn negentienhonderdach
 nl-435	nl-NL	range	gsm 1998-2001	gee es em negentienhonderdachtennegentig tot en met tweeduizend één	Onze Taal, kort streepje (-) of lang streepje (–) (https://onzetaal.nl/taalloket/streepje-kort-of-lang): "‘tussen ... en’ of ‘tot en met’", with the example 1940-1945	unchecked
 nl-436	nl-NL	none	Dat is NÚ goed.	Dat is NÚ goed.	docs/languages/nl.md: a Dutch word with an accent of emphasis is no abbreviation	unchecked
 nl-437	nl-NL	letters	ING, ABN AMRO, SNS, KPN en NOS	ING, aa bee enn AMRO, es enn es, kaa pee enn en enn oo es	docs/languages/nl.md: an initialism in a sentence of capitals reads letter by letter; the letter names are those of the letters rows	unchecked
+nl-438	nl-NL	measure	Een schijf van 500 GB.	Een schijf van vijfhonderd gigabyte.	CLDR 49 cldr-units-full nl: digital-gigabyte, GB, "{0} gigabyte"	unchecked
+nl-439	nl-NL	cardinal	Wij wonen op 1017 KM Amsterdam.	Wij wonen op duizend zeventien kaa em Amsterdam.	docs/languages/nl.md: the letters of a postcode before a place name read as letters, as in nl-386	unchecked
