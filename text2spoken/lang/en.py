@@ -1322,12 +1322,26 @@ _AFTER_INCHES = re.compile("[.]? (?:tall|long|wide|high|deep|thick|by|x|and|or|b
 """The words after `5 ft 10 in` that show the inch. Before any other word, "in" is also the preposition."""
 
 
+def _in_has_two_readings(text: str, end: int, request: Request) -> bool:
+    """Whether `in` before text[end:] is open between the inch and the preposition after `5 ft 10 in`, so the units
+    stay as written and the numbers read alone: a dotted `in.` before a word in lowercase, as in
+    `He is 5 ft. 10 in. tall.`, and `high` or `long` before another word that is no function word, as in
+    `in high school` and `in high heels`. At the end of the sentence, and before any other word, `in` is the inch."""
+    rest = text[end:end + 24]
+    if re.match(r"\. [a-z]", rest):
+        return True
+    follower = re.match(r" (?:high|long) ([a-z]+)", rest)
+    return follower is not None and follower.group(1) not in request.data["function_words"]
+
+
 @dataclass(frozen=True)
 class Height:
     """`6'2"` and `5 ft 10 in`: feet and inches. The marks need the second one, because `6'2` alone is also a time or an
     angle. Near a word of `angle_words`, as in `The angle is 6′2″`, the marks are minutes and seconds of arc, so they
     stay as written. `in` is the inch only here, where feet come before it, and
-    the preposition before a word that `_AFTER_INCHES` lacks, as in `He was 5 ft 2 in 2019` and `She is 5 ft 2 in heels`."""
+    the preposition before a word that `_AFTER_INCHES` lacks, as in `He was 5 ft 2 in 2019` and `She is 5 ft 2 in heels`.
+    Where `in` is open between the inch and the preposition (`_in_has_two_readings`), as in `in high school` and
+    `5 ft. 10 in. tall.`, the units stay as written and the numbers read alone."""
     name: str = "height"
     form: Form = Form.MEASURE
 
@@ -1344,10 +1358,23 @@ class Height:
                         and _AFTER_INCHES.match(text, end) is None:
                     continue
                 angle = relation == "height" and any(word.lower() in angles for word in near)
-                if is_bounded(text, start, end) and not (start and text[start - 1] in ".,:/-–"):
-                    yield Span(start, end, Form.MEASURE,
-                               FrozenMap({"amount": (_whole(match.group(1)), _whole(match.group(2))),
-                                          "relation": relation, "unit": "ft"}), recognizer=self.name, keep=angle)
+                if not (is_bounded(text, start, end) and not (start and text[start - 1] in ".,:/-–")):
+                    continue
+                span = Span(start, end, Form.MEASURE,
+                            FrozenMap({"amount": (_whole(match.group(1)), _whole(match.group(2))),
+                                       "relation": relation, "unit": "ft"}), recognizer=self.name, keep=angle)
+                if relation == "feet_and_inches" and _in_has_two_readings(text, end, request):
+                    feet_start = text.index("ft", start, end)
+                    if text[feet_start - 1] == " " and text[end - 3] == " ":
+                        # The units stay as written, so that no other recognizer reads them, and the numbers read
+                        # alone. A unit that touches its number, as in `6ft`, keeps the whole span: no recognizer
+                        # reads that number alone.
+                        feet_end = feet_start + 2 + (text[feet_start + 2:feet_start + 3] == ".")
+                        inch_end = end + (text[end:end + 1] == ".")
+                        yield replace(span, start=feet_start, end=feet_end, keep=True)
+                        yield replace(span, start=end - 2, end=inch_end, keep=True)
+                        continue
+                yield span
 
 
 _TWO_MEASURES = re.compile("([Aa]n?|[Tt]he|[Tt]his|[Hh]er|[Hh]is) ([0-9]+) ?(?:ft|lbs|lb)[.]?(?: by| x)? ([0-9]+) ?(?:ft|oz)[.]? ([a-z]+)")
