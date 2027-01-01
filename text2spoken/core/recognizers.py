@@ -883,8 +883,11 @@ class PercentRange:
                     break
 
 
-_SPACED_CAPITAL = re.compile("[ \u00a0\u202f][KMBT](?![-&'\u2019\u2011]|\\w)")
-"""A capital letter that can be a scale, after a space and with no more of a word after it."""
+def _spaced_capital(text: str, end: int) -> bool:
+    """Whether one space and a capital letter that can be a scale follow text[:end], with no more of a word after it, as
+    in `$5-10 M` and not in `$10-20 T-shirts` and `$5-10 B&B`."""
+    return (text[end:end + 1] in tuple(GROUP_SPACES) and text[end + 1:end + 2] in tuple("KMBT")
+            and text[end + 2:end + 3] not in tuple("-\u2011&'\u2019") and not is_word_char(text[end + 2:end + 3] or " "))
 
 
 @dataclass(frozen=True)
@@ -910,7 +913,7 @@ class MoneyRange:
         codes = (code for code in currency_table(request) if code in text)
         marks = (*dict.fromkeys((*(symbol for symbol, _ in symbols), *codes)), *request.data["percent"]["signs"])
         for low, high in pairs:
-            if self.capitals_touch and _SPACED_CAPITAL.match(text, high.end):
+            if self.capitals_touch and _spaced_capital(text, high.end):
                 continue
             span = next(self._candidates(text, low, high, symbols, marks, request), None)
             if span is not None:
