@@ -958,3 +958,6 @@ fr-964	fr-FR	none	Un écran au 16/10.	Un écran au 16/10.	text2spoken contract: 
 fr-965	fr-FR	date	Rendez-vous lundi 12/12.	Rendez-vous lundi douze décembre.	rule of the file: a day of the week before an equal pair gives date evidence	unchecked
 fr-966	fr-FR	date	Rendez-vous le 16/10.	Rendez-vous le seize octobre.	rule of the file: a day and a month after a word of date_leads	unchecked
 fr-967	fr-FR	date	Fermé du 01/01 au 05/01.	Fermé du premier janvier au cinq janvier.	rule of the file: a day and a month after a word of date_leads, with a second pair after au	unchecked
+fr-968	fr-FR	measure	Après 12 h 10 min de vol.	Après douze heures dix de vol.	rule of the file: a written min keeps the hour word, so the duration says no midi	unchecked
+fr-969	fr-FR	measure	Après 0 h 30 min de cuisson.	Après zéro heure trente de cuisson.	rule of the file: a written min keeps the hour word, so the duration says no minuit	unchecked
+fr-970	fr-FR	measure	Après 12 h 1 min de vol.	Après douze heures une minute de vol.	rule of the file: one minute keeps its name; a written min keeps the hour word	unchecked

@@ -1445,11 +1445,16 @@ def _day_part(hour: int, request: Request) -> str:
     return parts["morning"] if hour < 12 else parts["afternoon"] if hour < 18 else parts["evening"]
 
 
+_WRITTEN_MIN = "fr_written_min"
+"""The key of `Request.memo` that holds the starts of the time spans that a written `min` or `mn` follows."""
+
+
 def speak_time(span: Span, context: SpanContext) -> str:
     """ "14 h 30" is "quatorze heures trente", and "7 h 05" "sept heures cinq". Hour 12 reads "midi" and hour 0 or 24
     reads "minuit" when a time word or "est" comes before it, as in `à 12 h`, on the 12-hour clock, after a written
     `am` or `pm` (which Tunisia and Algeria write, CLDR `fr_TN`) and in the phrase style, so `12 h` stays "douze
-    heures" after "pendant". The phrase style, which `register="colloquial"` also selects, says "et quart", "et
+    heures" after "pendant". A written `min`, as in `12 h 10 min`, keeps "douze heures", because a duration says no
+    "midi". The phrase style, which `register="colloquial"` also selects, says "et quart", "et
     demie" and "moins le quart". The 12-hour clock adds "du matin", "de l'après-midi" or "du soir" (Académie
     française, "L'heure")."""
     request, params, fields = context.request, context.request.params, span.fields
@@ -1462,7 +1467,8 @@ def speak_time(span: Span, context: SpanContext) -> str:
     # "est" names the hour, as in "il est midi", but it also comes before a ratio, so it is no time word for the
     # colon form (design.md#design-4-2).
     cue = bool(context.before) and context.before[-1].lower() in (*request.data["time_words"], "est")
-    named_ok = cue or twelve or quarter
+    # A written `min` makes a duration, which says no "midi" or "minuit", as in `Après 12 h 10 min de vol`.
+    named_ok = (cue or twelve or quarter) and span.start not in request.memo.get(_WRITTEN_MIN, ())
 
     def noon_or_midnight(h: int) -> str | None:
         if named_ok and h == 12:
@@ -1905,7 +1911,9 @@ class FrenchTime(TimeClock):
     warning. An hour above 24 with no minutes, as in `100 h`, is a duration for the measure reader. The symbol `min` or
     `mn` after the minutes of an hour, as in `9 h 20 min`, says nothing, because French says "neuf heures vingt" for the
     time and for the duration alike (OQLF, "Écriture des heures": "8 heures 20", "1 heure 40"). Seconds after it, as in
-    `4 h 2 min 16 s`, make three measures, `2 h 1 min` keeps "une minute", and `24 h 30 min` is a duration, which makes two. Minutes that a digit continues are no minutes,
+    `4 h 2 min 16 s`, make three measures, `2 h 1 min` keeps "une minute", and `24 h 30 min` is a duration,
+    which makes two. Hour 12 or 0 with `min` written reads "douze heures" or "zéro heure", not "midi" or
+    "minuit". Minutes that a digit continues are no minutes,
     so `4h 305` reads the hour alone and then the number."""
 
     def _times(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
@@ -1916,10 +1924,13 @@ class FrenchTime(TimeClock):
             start, end = match.span()
             hour, minute = int(match.group(1)), int(match.group(2))
             if (_clock_edge(text, start, end) and is_bounded(text, start, end) and one_digit_set(text[start:end])
-                    and (hour < 24 or hour == 24 and minute == 0) and minute <= 59 and minute != 1 and not _THEN_SECONDS.match(folded, end)):
-                yield Span(start, end, Form.TIME,
-                           FrozenMap({"hour": hour, "minute": minute, "second": None, "period": None}),
-                           recognizer=self.name)
+                    and (hour < 24 or hour == 24 and minute == 0) and minute <= 59 and not _THEN_SECONDS.match(folded, end)):
+                # A written `min` says no "midi" or "minuit"; `2 h 1 min` leaves "une minute" to the measure reader.
+                request.memo.setdefault(_WRITTEN_MIN, set()).add(start)
+                if minute != 1:
+                    yield Span(start, end, Form.TIME,
+                               FrozenMap({"hour": hour, "minute": minute, "second": None, "period": None}),
+                               recognizer=self.name)
         for match in pattern.finditer(folded):
             start = match.start()
             ends = [match.end()]
