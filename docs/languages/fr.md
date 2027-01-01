@@ -153,6 +153,7 @@ A percent sign or a currency symbol after or before two numbers belongs to both.
 | `Un risque de 10-20 %.` | `fr-FR` | Un risque de dix à vingt pour cent. |
 | `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. |
 | `Cela coûte 1,50-2 €.` | `fr-FR` | Cela coûte un euro cinquante à deux euros. |
+| `Cela coûte 5-10 k€.` | `fr-FR` | Cela coûte cinq mille à dix mille euros. |
 | `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. |
 
 ## Varieties

@@ -136,6 +136,7 @@ A percent sign or a currency symbol after or before two numbers belongs to both.
 | `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | |
 | `It costs $5-10 million.` | `en-US` | It costs five to ten million dollars. | The scale word belongs to both numbers too. |
 | `Down 20-10% now.` | `en-US` | stays as written | The higher number comes first, so it is no range. |
+| `It costs $5-10 CAD.` | `en-US` | stays as written | A second currency stands beside the range. |
 | `It cost -$10-20 today.` | `en-US` | stays as written | The sign can belong to one number or to both. |
 
 ## Limits

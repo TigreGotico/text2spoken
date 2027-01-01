@@ -798,3 +798,5 @@ fr-862	fr-FR	abbreviation	M. et Mme Dupont arrivent.	Monsieur et Madame Dupont a
 fr-880	fr-FR	money	Cela coûte 10-20 M€.	Cela coûte dix à vingt millions d'euros.	range rule of the file: «dix à vingt»; the scale before the sign belongs to both numbers, as in «10-20 Md €»	unchecked
 fr-881	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de dollars.	range rule of the file: «dix à vingt»; the scale after the second number belongs to both, as in «$10 M»	unchecked
 fr-946	fr-FR	none	M. et Mme arrivent.	M. et Mme arrivent.	the rule of the file for a title: it reads before a name; two titles share one name, and here no name follows	unchecked
+fr-947	fr-FR	money	Cela coûte 1000-2000 k€.	Cela coûte un million à deux millions d'euros.	arithmetic: 1000 × 1000 and 2000 × 1000; range rule of the file: «dix à vingt»	unchecked
+fr-948	fr-FR	money	Cela coûte $5-10 CAD.	Cela coûte cinq dollars à dix dollars canadiens.	range rule of the file: «dix à vingt»; each of the two numbers has a currency of its own	unchecked

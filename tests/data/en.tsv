@@ -720,3 +720,5 @@ en-793	en-US	money	It costs $5-10 million.	It costs five to ten million dollars.
 en-794	en-GB	money	It costs 5–10 USD.	It costs five to ten dollars.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
 en-795	en-US	money	It costs $19.99-24.99.	It costs nineteen dollars and ninety-nine cents to twenty-four dollars and ninety-nine cents.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
 en-849	en-US	money	It cost -$10-20 today.	It cost -$10-20 today.	text2spoken contract: a form that cannot be read for sure stays as written; the sign can belong to one number or to both	unchecked
+en-923	en-US	money	It costs 5 € 10-20 times.	It costs five euros ten to twenty times.	text2spoken contract: a symbol after a number belongs to that number; the en range word is to	unchecked
+en-924	en-US	none	It costs $2-3½ now.	It costs $2-3½ now.	text2spoken contract: a form that cannot be read for sure stays as written; the range ends inside a mixed number	unchecked
