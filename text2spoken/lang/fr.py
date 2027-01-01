@@ -528,7 +528,8 @@ DATA = freeze(
                        "il est environ", "il est exactement"],
         "duration_words": ["durée", "dure", "duré", "temps", "chrono", "tour", "pendant", "en", "piste", "fait",
                            "chanson", "chansons", "morceau", "morceaux", "clip", "clips", "allure", "gainage", "titre", "extrait",
-                           "bande-annonce", "passage", "record", "version"],
+                           "bande-annonce", "passage", "record", "version", "vidéo", "vidéos", "podcast", "podcasts",
+                           "minuteur", "minuteurs", "reste"],
         "verse_books": VERSE_BOOKS,
         "ratio_words": ["ratio", "ratios", "rapport", "rapports", "proportion", "proportions", "échelle", "dilution", "cote",
                         "score", "scores", "verset", "versets", "chapitre", "psaume", "psaumes"],
@@ -2408,7 +2409,10 @@ class DayMonth:
     "de" makes it a date, `le 3/12 de 9h à 10h`. A month with a zero, as in `du 3/04 au 5/06`, is enough, for no fraction
     writes one, and so is the second day of `du 6/12 au 22/04`. A mark out of ten, as in `le 9/10 en dictée` and `du
     10/10`, needs a day of the week before it or an hour after it to be a date, and a pair before a plural noun or a
-    unit, as in `10/12 minutes`, is none. With `date_order="MDY"` the order is open, so nothing reads."""
+    unit, as in `10/12 minutes`, is none. A pair of equal numbers, as in `le 12/12`, writes a mark as often as a
+    date, so it stays as written unless a day of the week stands before it, an hour or a day part follows it, or a
+    second pair follows `au`, as in `du 01/01 au 05/01`. A screen shape near a word of `shape_words`, as in `un écran
+    au 16/10`, is no date. With `date_order="MDY"` the order is open, so nothing reads."""
 
     name: str = "day_month"
     form: Form = Form.DATE
@@ -2423,6 +2427,14 @@ class DayMonth:
             day, month = int(match.group(1)), int(match.group(2))
             before = _DAY_LEAD.search(text, max(start - 12, 0), start)
             lead = before.group(1).lower() if before is not None else ""
+            if f"{day}:{month}" in data["screen_shapes"] and day > month:
+                # A screen shape near a word of `shape_words`, as in `un écran au 16/10`, is no date.
+                words = context_words(tokens, request.memo)
+                breaks = clause_breaks(text)
+                near = [word.lower() for word in (*clause_window(text, words, start, end, -1, limit=4, breaks=breaks),
+                                                  *clause_window(text, words, start, end, 1, limit=2, breaks=breaks))]
+                if any(word in data["shape_words"] for word in near):
+                    continue
             if len(match.group(1)) == 1 and match.group(2)[0] == "1" and (
                     lead in data["date_leads"] and lead != "le" and _TO_A_DAY.match(text, end) is None
                     and (lead != "au" or _FROM_A_DAY.search(text, max(start - 10, 0), start) is None)
@@ -2430,7 +2442,10 @@ class DayMonth:
                 continue
             word = _word_after(text, end).lower()
             named = lead in data["weekdays"] or lead in data["weekdays"].values()
-            if (month == 10 and day <= 10 and match.group(1)[0] != "0" and not named and _AT_AN_HOUR.match(text, end) is None
+            if (day == month and not named and _AT_AN_HOUR.match(text, end) is None
+                    and _TO_A_DAY.match(text, end) is None
+                    and _FROM_A_DAY.search(text, max(start - 10, 0), start) is None
+                    or month == 10 and day <= 10 and match.group(1)[0] != "0" and not named and _AT_AN_HOUR.match(text, end) is None
                     or day <= month and word == "en"
                     or word in _COUNTED or word in STREET_TYPES.values()
                     or word.endswith("s") and word not in data["function_words"] and _noun_gender(word, data) is not None):

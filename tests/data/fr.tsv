@@ -949,3 +949,12 @@ fr-955	fr-FR	year	Un riesling 2019 sec et fruité.	Un riesling deux mille dix-ne
 fr-956	fr-FR	cardinal	La potion coûte 50 po chez le marchand.	La potion coûte cinquante po chez le marchand.	text2spoken contract: a form that cannot be read for sure stays as written: po is the inch in fr-CA only	unchecked
 fr-957	fr-FR	measure	Le film dure 2 h 1 min.	Le film dure deux heures une minute.	TLFi, «heure»: «trois heures vingt-quatre minutes et trente secondes»; rule of the file: one minute keeps its name	unchecked
 fr-958	fr-FR	date	Fermé du 3/12 au 5/12.	Fermé du trois décembre au cinq décembre.	rule of the file: a day and a month after a word of date_leads	unchecked
+fr-959	fr-FR	none	Regardez cette vidéo de 02:45 sur YouTube.	Regardez cette vidéo de 02:45 sur YouTube.	text2spoken contract: a form that cannot be read for sure stays as written: a duration near a word of duration_words	unchecked
+fr-960	fr-FR	none	Le minuteur affiche 05:00.	Le minuteur affiche 05:00.	text2spoken contract: a form that cannot be read for sure stays as written: a duration near a word of duration_words	unchecked
+fr-961	fr-FR	none	Il reste 02:30 à jouer.	Il reste 02:30 à jouer.	text2spoken contract: a form that cannot be read for sure stays as written: a duration near a word of duration_words	unchecked
+fr-962	fr-FR	time	Le magasin reste ouvert à 02:30.	Le magasin reste ouvert à deux heures trente.	rule of the file: a zero before the hour and a time lead write a clock time	unchecked
+fr-963	fr-FR	none	Bravo pour le 12/12 au test !	Bravo pour le 12/12 au test !	text2spoken contract: a form that cannot be read for sure stays as written: an equal pair without date evidence	unchecked
+fr-964	fr-FR	none	Un écran au 16/10.	Un écran au 16/10.	text2spoken contract: a form that cannot be read for sure stays as written: a screen shape near a word of shape_words	unchecked
+fr-965	fr-FR	date	Rendez-vous lundi 12/12.	Rendez-vous lundi douze décembre.	rule of the file: a day of the week before an equal pair gives date evidence	unchecked
+fr-966	fr-FR	date	Rendez-vous le 16/10.	Rendez-vous le seize octobre.	rule of the file: a day and a month after a word of date_leads	unchecked
+fr-967	fr-FR	date	Fermé du 01/01 au 05/01.	Fermé du premier janvier au cinq janvier.	rule of the file: a day and a month after a word of date_leads, with a second pair after au	unchecked
