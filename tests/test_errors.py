@@ -204,7 +204,7 @@ def test_a_speller_that_raises_in_strict_mode_raises_chained():
 
 def test_an_unread_digit_logs_each_run(caplog):
     with caplog.at_level(logging.WARNING, logger="text2spoken"):
-        normalize("Ratios 16:9 and 4:3 here.", "en")
+        normalize("We saw 16:9 and 4:3 here.", "en")
     assert [r.args[0] for r in caplog.records if r.message.startswith("unread written form")] == ["16:9", "4:3"]
 
 

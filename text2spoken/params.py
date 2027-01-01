@@ -126,10 +126,14 @@ _CHOICES = {
     "letter_code": frozenset({"written", "names", "letters"}),
     "decimal_fraction": frozenset({"digits", "number"}),
     "punctuation": frozenset({"written", "spoken"}),
+    "unit_names": frozenset({"everyday", "full"}),
+    "label_numbers": frozenset({"cardinal", "short"}),
 }
 
-READING_OPTIONS = ("leading_zeros", "numeric_date", "letter_code", "decimal_fraction", "punctuation")
-"""The options that turn on a reading of text as it was spoken, each off by default."""
+READING_OPTIONS = ("leading_zeros", "numeric_date", "letter_code", "decimal_fraction", "punctuation", "unit_names",
+                   "label_numbers")
+"""The options that turn on another reading of a form, each off by default. A language that declares none of them puts
+them in `not_applicable`."""
 
 OPTIONS = ("date_order", "clock", "minute_style", "decimal_mark", "scale", "default_gender", "register",
            "phone_regions", *READING_OPTIONS)
@@ -152,6 +156,8 @@ class NormalizationParams:
     letter_code: Literal["written", "names", "letters"] | None = None
     decimal_fraction: Literal["digits", "number"] | None = None
     punctuation: Literal["written", "spoken"] | None = None
+    unit_names: Literal["everyday", "full"] | None = None
+    label_numbers: Literal["cardinal", "short"] | None = None
     lexicon: FrozenMap = field(default_factory=FrozenMap)
     punctuation_names: FrozenMap = field(default_factory=FrozenMap)
     noun_gender: FrozenMap = field(default_factory=FrozenMap)

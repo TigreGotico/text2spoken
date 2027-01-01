@@ -1472,5 +1472,5 @@ LANGUAGE = LanguageSpec(
              "leading_zeros": frozenset({"written", "digits"}), "numeric_date": frozenset({"date", "numbers"}),
              "letter_code": frozenset({"written", "names", "letters"}),
              "decimal_fraction": frozenset({"digits", "number"}), "punctuation": frozenset({"written", "spoken"})},
-    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS},
+    not_applicable=frozenset(OPTIONS) - {"date_order", "clock", "default_gender", "phone_regions", *READING_OPTIONS} | {"unit_names", "label_numbers"},
 )

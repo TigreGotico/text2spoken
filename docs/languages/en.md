@@ -48,6 +48,8 @@ Every other `en-*` tag reads the variety that `linguatag.closest_lang` gives it,
 | `decimal_mark` | `,`, `.` | `.` | `.` |
 | `scale` | `short` | `short` | `short` |
 | `phone_regions` | `AE`, `BR`, `EG`, `ES`, `FR`, `GB`, `PT`, `SA`, `US` | `GB` | `US` |
+| `unit_names` | `everyday`, `full` | `full` | `full` |
+| `label_numbers` | `cardinal`, `short` | `cardinal` | `cardinal` |
 | `default_gender` | changes nothing | - | - |
 | `register` | changes nothing | - | - |
 
@@ -109,9 +111,74 @@ A run that splits into English syllables stays as written, and any other run rea
 
 The limits that English shares with Portuguese are on the [Addresses, letters and emoji](../addresses-letters-and-emoji.md#runs-of-capital-letters) page. [Letter names in English phonemizers](#letter-names-in-english-phonemizers) gives how English phonemizers read the letter names.
 
+## Everyday forms
+
+Lists, messages, recipes and alerts write short forms. English reads each one as a speaker says it.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A day of the week needs evidence: a date, a clock time, a range or a word such as `on`. `Sun` is also a star and a company, so for it `on` is no evidence. |
+| `Closed January 5-7.` | `en-US` | Closed January fifth to seventh. | Two days of one month. |
+| `It's 9:20 in Montreal.` | `en-US` | It's nine twenty in Montreal. | `it's` names a clock time. |
+| `The meeting is 9:20-10:45.` | `en-US` | The meeting is nine twenty to ten forty-five. | Two times in one range. |
+| `Open 2-4 PM.` | `en-US` | Open two to four PM. | One day period belongs to both times. |
+| `Timer for 9 min 20 s.` | `en-US` | Timer for nine minutes twenty seconds. | |
+| `The trip takes 1h20.` | `en-US` | The trip takes one hour twenty minutes. | English says the word "minutes" in a duration. |
+| `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
+| `He is 6'2".` | `en-US` | He is six feet two inches. | [`unit_names="everyday"`](#everyday-readings-that-are-off-by-default) reads "six foot two". |
+| `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
+| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between `a` and a noun is singular. |
+| `A 12 oz of water.` | `en-US` | A twelve ounces of water. | Before "of" the unit keeps its plural. |
+| `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
+| `The score is 3-1.` | `en-US` | The score is three one. | The higher number comes first, or a word such as "lost" comes before. |
+| `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
+| `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
+| `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price. |
+| `It costs $10-20/month.` | `en-US` | It costs ten to twenty dollars per month. | |
+| `It costs $2.3M/year.` | `en-US` | It costs two point three million dollars per year. | |
+| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. |
+| `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
+
+### Ratios, durations, streets and winds
+
+A form with two readings reads only when a word near it shows which one it is.
+
+| Written | Spoken (`en-US`) | Note |
+| --- | --- | --- |
+| `A 16:9 monitor.` | A sixteen by nine monitor. | A shape of `screen_shapes` near a word of `screen_words`. |
+| `The ratio is 2:1.` | The ratio is two to one. | Two numbers near a word of `ratio_nouns`. |
+| `She finished in 1:23:45.` | She finished in one hour twenty-three minutes forty-five seconds. | "in" shows a duration. |
+| `The time was 1:23:45.` | stays as written | A clock time or a duration. |
+| `I live on Main St.` | I live on Main Street. | A type of street after a name. |
+| `Ohio St. beat Michigan.` | stays as written | `St.` is also a state university, so it needs a common name of a street, or a word such as "on" before the name. |
+| `Port St. Lucie` | Port Saint Lucie | `St.` before a capitalised name. |
+| `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
+| `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". |
+| `A pain score of 0-10.` | A pain score of zero to ten. | The lower number comes first, so it is a range and no score. |
+| `They are building 250 homes.` | They are building two hundred fifty homes. | |
+| `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
+
+### Everyday readings that are off by default
+
+Two options read a form as people say it in everyday speech. Neither changes the default reading.
+
+| Written | Tag | Spoken | Spoken (`unit_names="everyday"`) |
+| --- | --- | --- | --- |
+| `He is 6'2".` | `en-US` | He is six feet two inches. | He is six foot two. |
+
+| Written | Tag | Spoken | Spoken (`label_numbers="short"`) |
+| --- | --- | --- | --- |
+| `Room 101 is open.` | `en-US` | Room one hundred one is open. | Room one oh one is open. |
+| `Take flight 370.` | `en-US` | Take flight three hundred seventy. | Take flight three seventy. |
+| `Take bus 110.` | `en-GB` | Take bus one hundred and ten. | Take bus one one oh. |
+| `Take bus 1204.` | `en-GB` | Take bus one thousand two hundred and four. | Take bus twelve oh four. |
+| `The flight 189 people took.` | `en-US` | The flight one hundred eighty-nine people took. | The flight one hundred eighty-nine people took. |
+
+`label_numbers="short"` reads a number of three digits in pairs in `en-US` and digit by digit in `en-GB`, and a number of four digits in pairs in both. A word in lowercase after the number, other than a function word or a direction such as "north", shows that the number counts something, so it reads as a cardinal.
+
 ## Fractions
 
-A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit after a fraction keeps the fraction as written, and so does a currency sign before a mixed number with a vulgar fraction character.
+A fraction reads its numerator as a cardinal and its denominator as an ordinal. A half and a quarter read "half" and "quarter". A mixed number reads its whole part, "and", and its fraction, with "a" for one half and one quarter. A vulgar fraction character, such as `½`, `¾` or `⅓`, reads as the fraction that Unicode decomposes it to. `⅟` and the digits after it read as one over those digits. A percent sign after a vulgar fraction reads the percent word. A unit of `fraction_units`, the units that recipes and distances write so, reads after a fraction: `1/2 lbs` and `2 1/2 tbsp`. Any other unit after a fraction keeps the fraction as written, and so does a whole part with a leading zero, and a currency sign before a mixed number with a vulgar fraction character.
 
 | Written | Spoken (`en-GB`) | Note |
 | --- | --- | --- |
@@ -123,19 +190,39 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `Rates rose 2½%.` | Rates rose two and a half per cent. | A percent sign follows the fraction. |
 | `Take ⅟4 of it.` | Take one-quarter of it. | `⅟4` reads as `1/4`. |
 | `It cost £1½.` | It cost £1½. | A currency sign comes before the mixed number. |
-| `Add ¾ kg of flour.` | stays as written | A unit follows the fraction. |
+| `Add ¾ kg of flour.` | stays as written | A unit that is not in `fraction_units` follows the fraction. |
+| `Add 2 1/2 lbs.` | Add two and a half pounds. | `lbs` is in `fraction_units`. |
 | `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
+
+## Ranges with one sign
+
+A percent sign or a currency symbol after or before two numbers belongs to both. The lower number comes first.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
+| `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | |
+| `It costs $5-10 million.` | `en-US` | It costs five to ten million dollars. | The scale word belongs to both numbers too. |
+| `Down 20-10% now.` | `en-US` | stays as written | The higher number comes first, so it is no range. |
+| `It costs $5-10 CAD.` | `en-US` | stays as written | A second currency stands beside the range. |
+| `It cost -$10-20 today.` | `en-US` | stays as written | The sign can belong to one number or to both. |
 
 ## Limits
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` does not read as feet, because `ft.` also names "featuring" in a music credit. |
-| `It is 6 ft tall.` | `en-GB` | It is six ft tall. | The same rule keeps `ft` as written after a number. |
-| `A 5 µm hole.` | `en-GB` | A five micrometres hole. | A unit before a noun reads in the plural. |
+| `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` before a word with a capital does not read as feet, because `ft.` also names "featuring" in a music credit. |
+| `The 5 µm hole.` | `en-GB` | The five micrometres hole. | A unit before a noun reads in the plural unless `a` or `an` comes before the number. |
+| `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
+| `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `The ratio is 09:20.` | `en-GB` | stays as written | Near a word of `ratio_words` the two numbers are a ratio, a score or a verse. |
+| `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
+| `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
+| `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` before it, with only names and words of `score_links` between them. |
+| `Closed on Sun.` | `en-GB` | stays as written | `Sun` is also a star, a newspaper and a company, so it needs a date, a clock time or a range. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
 | `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |
-| `On 5 Jan II Corps attacked.` | `en-GB` | On five Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January, so a corps after a date reads as a regnal number. |
+| `Under Jan II Corps attacked.` | `en-GB` | Under Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January. |
 
 The limits that English shares with Portuguese are on the [Money, units and symbols](../money-units-and-symbols.md#limits) page.
 
@@ -203,6 +290,24 @@ A mixed number reads its whole part, "and", and its fraction: Wikipedia, "Fracti
 ### Unit words
 
 Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB and en). A symbol that cannot be a plain word, such as `km/h`, `°C` or `µm`, reads with no list. `unit_symbols` names the symbols made only of letters that read as units: the SI symbols `kg`, `g`, `mg`, `km`, `m`, `cm`, `mm` and `ml`, and `mph`, `MHz`, `GHz` and `MB`. Other CLDR symbols are also words or letters of running text, so `1 in 3`, `Plan 2 A` and `29 GB golds` read no unit. `GB` names Great Britain as often as gigabytes (`design.md#design-4-7`), and `ft.` names "featuring" in a music credit, as in `Maroon 5 ft. Cardi B`.
+
+`extra_units` holds the units of recipes, distances and timers: `mi`, `ft`, `yd`, `lb`, `oz`, `sq ft`, `tsp`, `tbsp`, `hr`, `min`, `sec`, `h`, `°` and `¢`, with the plural spellings that Wiktionary gives. They read as the CLDR 49 en names of the units. They stand outside `unit_symbols`, because a symbol of that list blocks a year in any case, and `In 2010 SEC rules changed` writes a name. `L` reads only after a decimal, because `1200 L St` writes a street. `ft` before a capital stays as written, as the [limits](#limits) say.
+
+A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". With `unit_names="everyday"` a height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
+
+### Dates, times and labels
+
+The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
+
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road, and `label_numbers="short"` reads it so. Wikipedia, "English numerals", gives the American readings "One-oh-one", "One-ten" and "Three-ninety-four", "One-oh-one" for a house number, and the British reading of a bus by its digits, "One-one-oh". No source gives the reading for a room, a flight and a road, which the file takes from the house number. The page gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+
+### Ratios and clock durations
+
+`Ratio` reads the shape of a screen with "by" (Wikipedia, "Aspect ratio (image)": 4:3 is "generally named Four-by-Three") and any other ratio with "to" (Wikipedia, "Ratio": "the ratio of A to B"). `ColonDuration` reads `1:23:45` as hours, minutes and seconds after a word of `span_words`, near a word of `duration_words` or `record_words`, and in `his time was 1:23:45`. A clock time with seconds says the day period before them: `At 14:05:30` is "At two oh five PM and thirty seconds".
+
+### Streets, saints and winds
+
+`Street` reads the types of street of `street_types`, a part of Appendix C1 of USPS Publication 28, after the name of a street, and `St.` as "Saint" before a capitalised name (Wiktionary, "St."). `street_names` holds the twenty most common names of streets in the United States (cars.com, "Top 20 Most Commonly Used Street Names"), without "Washington", a state with a university, and "View". `saint_places` and `sentence_openers` are chosen by hand, with no source. A type that is another word too, such as `Dr.` or `Ct`, needs a word of `street_leads` or a house number before the name. `WindPoint` reads the sixteen points of the compass (Wikipedia, "Points of the compass") beside a word of `wind_words` or after a word of `heading_words`.
 
 ### Currencies
 

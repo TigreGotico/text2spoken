@@ -113,6 +113,49 @@ FUNCTION_WORDS = ["a", "an", "the", "and", "or", "but", "so", "then", "to", "in"
                        "that", "there", "was", "were", "is", "are", "had", "has", "have", "many", "some", "all",
                        "now", "immediately", "today", "tonight"]
 
+STREET_TYPES = {"St": ("Street", False), "Ave": ("Avenue", False), "Av": ("Avenue", True), "Rd": ("Road", False),
+                "Blvd": ("Boulevard", False), "Ln": ("Lane", False), "Hwy": ("Highway", False),
+                "Pkwy": ("Parkway", False), "Dr": ("Drive", True), "Pl": ("Place", True), "Sq": ("Square", True),
+                "Ter": ("Terrace", True), "Cir": ("Circle", True), "Ct": ("Court", True)}
+"""The types of street that running text abbreviates, from `STREET_SUFFIXES`, and whether the type is another word too
+("Dr. Smith", "Hartford Ct")."""
+
+SAINT_PLACES = ["Port", "Mount", "Mt", "Fort", "Lake", "Sault", "Point", "Cape", "Bay", "East", "West", "North", "South",
+                "Old", "New", "Great", "Little", "Grand", "Upper", "Lower", "Downtown", "Metro", "Greater", "Bury"]
+"""The words that open a place name with a saint: "Port St. Lucie", "Mount St. Helens", "East St. Louis", "Bury St
+Edmunds". Chosen by hand, with no source."""
+
+STREET_NAMES = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Park", "Main", "Oak",
+                "Pine", "Maple", "Cedar", "Elm", "Lake", "Hill"]
+"""The names that only a street has before `St.`, as in `Main St. is closed`: the twenty most common names of streets in
+the United States (cars.com, "Top 20 Most Commonly Used Street Names", fetched 2027-01-01), without "Washington", which is
+a state and its university, and "View"."""
+
+SENTENCE_OPENERS = ["A", "After", "Also", "An", "And", "Any", "Are", "As", "At", "Because", "Before", "But", "By", "Call",
+                    "Can", "Come", "Continue", "Could", "Did", "Do", "Does", "For", "From", "Go", "Has", "Have", "He",
+                    "Her", "Here", "His", "How", "I", "If", "In", "Is", "It", "Its", "Just", "Keep", "Let", "Make",
+                    "Meet", "My", "Next", "No", "Not", "Now", "On", "Or", "Our", "Please", "She", "Should", "So",
+                    "Some", "Stop", "Take", "That", "The", "Their", "Then", "There", "These", "They", "This", "Those",
+                    "To", "Traffic", "Turn", "Walk", "Was", "We", "Were", "What", "When", "Where", "Which", "While",
+                    "Who", "Why", "Will", "With", "Would", "Yes", "You", "Your"]
+"""Words that open a sentence, so that the full stop of `on Main St. The shop is open.` ends the one before. Chosen by
+hand, with no source: articles, pronouns, question words, prepositions and the verbs of directions, and no name."""
+
+VERSE_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "Samuel", "Kings",
+               "Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Psalms", "Proverbs", "Ecclesiastes", "Isaiah",
+               "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah",
+               "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John",
+               "Acts", "Romans", "Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "Thessalonians",
+               "Timothy", "Titus", "Philemon", "Hebrews", "James", "Peter", "Jude", "Revelation"]
+"""The last word of the name of each book of the Bible (King James Version), so that `John 3:16-4:10` is no clock time."""
+
+
+COMPASS_POINTS = {"N": "north", "S": "south", "E": "east", "W": "west", "NE": "northeast", "NW": "northwest",
+                  "SE": "southeast", "SW": "southwest", "NNE": "north-northeast", "ENE": "east-northeast",
+                  "ESE": "east-southeast", "SSE": "south-southeast", "SSW": "south-southwest", "WSW": "west-southwest",
+                  "WNW": "west-northwest", "NNW": "north-northwest"}
+"""The sixteen winds and their names (Wikipedia, "Points of the compass")."""
+
 LETTER_ONSETS = [*"bcdfghjklmnprstvwyz", "ch", "sh", "th", "ph", "wh", "qu", "pl", "bl", "cl", "gl", "pr", "br",
                       "tr", "dr", "cr", "gr", "tw", "dw", "fl", "sl", "fr", "thr", "shr", "sw", "thw", "sp", "st",
                       "sk", "sm", "sn", "sph", "spl", "sc", "scl", "spr", "str", "scr", "squ"]

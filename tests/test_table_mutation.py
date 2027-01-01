@@ -17,13 +17,13 @@ DELETE = object()
 ROW_SILENT = {"symbols"}
 """Tables that only the unread check of strict mode reads, so no row shows a dropped entry."""
 NO_ROW = {"en": {"address_position", "address_suffixes", "address_directions", "address_units", "address_saints",
-                 "address_states"},
+                 "address_states", "label_nouns", "label_reading"},
           "bn": {"leads", "sign_words", "digit_words"},
           "ca": {"leads", "operators"}, "da": {"leads", "digit_words"}, "el": {"leads"}, "gl": {"leads", "operators", "digit_words"}, "hi": {"leads", "digit_words"}, "ja": {"leads"},
           "kab": {"leads", "sign_words", "digit_words"},
           "ko": {"leads", "digit_words"}, "mwl": {"leads", "number_marks"}, "tdt": {"defaults"},
           "fr": {"address_position", "address_suffixes", "day_part_words", "minute_phrases", "phone_shapes", "phone_unit_shapes", "phone_kept_shapes",
-                 "no_phone_shapes"},
+                 "no_phone_shapes", "everyday_units"},
           "pt": {"phone_shapes", "roman_masculine_names"},
           "es": {"roman_nouns_before", "roman_feminine_nouns", "roman_article_numerals"},
           "it": {"phone_kept_shapes", "letter_names", "letter_code_letters", "date_cues", "version_words",
@@ -42,7 +42,9 @@ French, which only the say-as `address` reads and tests/test_say_as_address.py c
 the
 params `letter_code` and `numeric_date` reach and tests/test_lang_it_transcript.py checks, and the Italian `punctuation_names`, which only the
 param `punctuation` reaches and tests/test_punctuation_spoken.py checks), or a row reads it only with a param other than the default (the 12-hour clock and the phrase style of French,
-which tests/test_french.py checks, the Dutch `defaults`, which only a `date_order` param reaches and
+which tests/test_french.py checks, the English `label_nouns` and `label_reading`, which only `label_numbers` reaches and
+tests/test_lang_en_options.py checks, the French `everyday_units`, which only `unit_names` reaches and
+tests/test_lang_fr_unit_names.py checks, the Dutch `defaults`, which only a `date_order` param reaches and
 tests/test_say_as_dates.py checks, and the Portuguese `roman_masculine_names`, which only a `noun_gender` param
 reaches and tests/test_lang_pt.py checks), or a default that equals the order which `dates.resolve` takes with no order (the
 `DMY` date order of Tetun Dili)."""
@@ -65,6 +67,14 @@ EN_ENTRIES = {
     "electronic_tlds": "uk", "letter_vowels": "a", "letter_onsets": "n", "letter_codas": "ng", "letter_runs": "IRS",
     "regnal_titles": "King", "regnal_names": "Henry", "apposition_marks": "[", "roman_nouns": "chapter", "roman_words": "MX",
     "roman_letter_nouns": "chapter", "letter_words": "TO", "unjoined_symbols": "CD", "mixed_word": DELETE,
+    "month_abbreviations": "Jan", "weekdays": "Mon", "weekday_words": "on", "name_suffixes": "Jr.",
+    "decimal_unit_symbols": "L", "extra_units": "mi", "fraction_units": "lbs", "time_leads": "it's",
+    "duration_words": "lap", "year_openers": "from", "date_leads": "on", "ratio_words": "ratio", "angle_words": "angle", "rate_words": "month", "rate_names": "gal", "score_words": "won", "score_zero": DELETE,
+    "size_words": "tall", "verse_books": "John", "rest_words": "left", "score_links": "ended", "loss_words": "lost",
+    "ratio_nouns": "ratio", "mix_words": "mix", "verse_words": "chapter", "screen_words": "screen", "screen_shapes": "4:3",
+    "shape_word": DELETE, "span_words": "in", "record_words": "record", "possessives": "his", "street_leads": "on",
+    "street_types": "Ave", "saint_places": "Port", "street_names": "Main", "sentence_openers": "The",
+    "wind_words": "wind", "heading_words": "heading", "compass_points": "NE",
 }
 DE_ENTRIES = {
     "number_marks": "Latn", "defaults": "decimal_mark", "sign_words": "-", "decimal_word": DELETE, "decimal_break": DELETE,
@@ -106,6 +116,11 @@ FR_ENTRIES = {
     "no_elision": "ouistiti", "no_de_participles": "versés", "inverted_pronouns": "ils", "eliding_h": "haïti",
     "imperative_pronouns": "moi", "elided_pronouns": "m",
     "mixed_word": DELETE, "mixed_half": "other",
+    "month_abbreviations": "déc", "weekdays": "mar", "weekday_words": "du", "time_leads": "il est",
+    "duration_words": "en", "date_leads": "le", "score_words": "gagné", "ratio_words": "ratio", "verse_books": "Jean",
+    "shape_words": "écran", "screen_shapes": "4:3", "proportion_words": "ratio", "report_words": "rapport", "proportion_link": DELETE,
+    "map_words": "échelle", "span_words": "dure", "wind_words": "vent", "heading_words": "direction",
+    "compass_points": "NE",
 }
 PT_ENTRIES = {
     "spaced_unit_symbols": "s", "plural_verb_openers": "já",

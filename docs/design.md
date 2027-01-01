@@ -244,7 +244,7 @@ Each row gives a written form, its tag and the reading that the library gives.
 | `٣ سيارات` | `ar` | `ثلاث سيارات`. Gender polarity |
 | `A cor é #FF0000 e o quarto #20.` | `pt-PT` | `A cor é vermelho e o quarto número vinte.` The colour table gives `vermelho`. `número vinte` needs a native check |
 | `Luís XIV.`, `XX. mendean` | `pt-PT`, `eu` | `Luís Catorze.`, `hogeigarren mendean` |
-| `16:9`, `3:16`, `24/7`, `50/50` | `en` | `16:9` and `3:16` stay as written. `24/7` and `50/50` read from the `en` idiom table |
+| `16:9`, `3:16`, `24/7`, `50/50` | `en` | `16:9` reads only near a word that shows a ratio, and `3:16` stays as written. `24/7` and `50/50` read from the `en` idiom table |
 | `can't`, `I'd` | `en` | Unchanged. The library reads no contraction |
 | `Write to ann@example.com.` | `en` | `Write to ann at example dot com.` The `ELECTRONIC` form of section 4.5 |
 | A postal address | any | Unchanged. No rule source reads it |
