@@ -1479,13 +1479,16 @@ def speak_time(span: Span, context: SpanContext) -> str:
 
 def _money_range(fields: FrozenMap, request: Request) -> str:
     """ "10-20 €" is "dix à vingt euros": the currency after the second amount belongs to both. With a fraction in either
-    amount, as in "1,50-2 €", each amount reads whole: "un euro cinquante à deux euros"."""
+    amount, as in "1,50-2 €", each amount reads whole: "un euro cinquante à deux euros". "Mille" is a part of the number, so
+    both amounts take it: "1-2 k€" is "mille à deux mille euros" and "1000-2000 k€" "un million à deux millions d'euros"."""
     low, high = fields["amount"]
     word = request.data["range_word"]
     whole = [_money(FrozenMap({**fields, "amount": amount}), request) for amount in (low, high)]
     if low["fraction"] or high["fraction"]:
         return f"{whole[0]} {word} {whole[1]}"
     gender = MASCULINE if fields["scale"] else GrammaticalGender(_currency_record(fields, request)["gender"])
+    if fields["scale"] and request.data["scales"][fields["scale"]] == "mille":
+        low = FrozenMap({**low, "integer": (low["integer"] + "000").lstrip("0") or "0"})
     return f"{_amount(low, request, gender)} {word} {whole[1]}"
 
 

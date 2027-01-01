@@ -937,3 +937,5 @@ fr-943	fr-FR	measure	Il court 2 m 30 s.	Il court deux mètres trente secondes.	S
 fr-944	fr-FR	fraction	Une 1/2 h plus tard.	Une demi heure plus tard.	Wiktionnaire, « demi »: « une demi-heure »	unchecked
 fr-945	fr-FR	fraction	Elle habite au 10/12 rue Pasteur.	Elle habite au dix douzièmes rue Pasteur.	text2spoken 0.0.2a356: the reading before the day and month form; the two numbers are house numbers	unchecked
 fr-946	fr-FR	none	M. et Mme arrivent.	M. et Mme arrivent.	the rule of the file for a title: it reads before a name; two titles share one name, and here no name follows	unchecked
+fr-947	fr-FR	money	Cela coûte 1000-2000 k€.	Cela coûte un million à deux millions d'euros.	arithmetic: 1000 × 1000 and 2000 × 1000; range rule of the file: «dix à vingt»	unchecked
+fr-948	fr-FR	money	Cela coûte $5-10 CAD.	Cela coûte cinq dollars à dix dollars canadiens.	range rule of the file: «dix à vingt»; each of the two numbers has a currency of its own	unchecked

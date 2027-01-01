@@ -130,8 +130,6 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 | `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between `a` and a noun is singular. |
 | `A 12 oz of water.` | `en-US` | A twelve ounces of water. | Before "of" the unit keeps its plural. |
 | `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
-| `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
-| `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
 | `The score is 3-1.` | `en-US` | The score is three one. | The higher number comes first, or a word such as "lost" comes before. |
 | `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
 | `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
@@ -195,6 +193,19 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `Add ¾ kg of flour.` | stays as written | A unit that is not in `fraction_units` follows the fraction. |
 | `Add 2 1/2 lbs.` | Add two and a half pounds. | `lbs` is in `fraction_units`. |
 | `Due 3/4/2025.` | Due the third of April twenty twenty-five. | Three numbers make a date, not a fraction. |
+
+## Ranges with one sign
+
+A percent sign or a currency symbol after or before two numbers belongs to both. The lower number comes first.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
+| `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | |
+| `It costs $5-10 million.` | `en-US` | It costs five to ten million dollars. | The scale word belongs to both numbers too. |
+| `Down 20-10% now.` | `en-US` | stays as written | The higher number comes first, so it is no range. |
+| `It costs $5-10 CAD.` | `en-US` | stays as written | A second currency stands beside the range. |
+| `It cost -$10-20 today.` | `en-US` | stays as written | The sign can belong to one number or to both. |
 
 ## Limits
 

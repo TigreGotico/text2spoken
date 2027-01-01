@@ -16,7 +16,7 @@ from types import MappingProxyType
 
 from text2spoken.core import parsers, roman
 from text2spoken.core.color import COLOR
-from text2spoken.core.currencies import cldr_part, currency_signs, currency_symbols, words_only
+from text2spoken.core.currencies import cldr_part, currency_signs, currency_symbols, currency_table, words_only
 from text2spoken.core.dates import date_locales, long_date
 from text2spoken.core.dates import resolve as resolve_date
 from text2spoken.core.electronic import ELECTRONIC, tld_after
@@ -824,19 +824,57 @@ def number_pairs(text: str, request: Request) -> Iterator[tuple[Number, Number]]
                 yield low, high
 
 
+def _closes_amount(text: str, end: int, request: Request) -> bool:
+    """Whether an amount, and at most one gap, ends text[:end], so that a symbol there belongs to it, as `€` in
+    `5 € 10-20`, `2½ € 10-20`, `5 million € 10-20` and `cinq € 10-20`."""
+    def less_gap(at: int) -> int:
+        return at - next((len(gap) for gap in number_gaps(request.data) if gap and text.endswith(gap, 0, at)), 0)
+
+    def digits_end(at: int) -> bool:
+        return at > 0 and (text[at - 1].isdecimal() or text[at - 1] in VULGAR_FRACTIONS)
+
+    end = less_gap(end)
+    return (digits_end(end)
+            or any(text.endswith(scale, 0, end) and digits_end(less_gap(end - len(scale)))
+                   for scale in request.data.get("scales", ()))
+            or end > 0 and end in _number_words(text, request))
+
+
+def _stands_alone(text: str, start: int, end: int, marks: Sequence[str], request: Request) -> bool:
+    """Whether the range text[start:end] has no other currency symbol or percent sign of `marks` beside it, as in
+    `$5-10 CAD`, `USD $5-10` and `10-20 % %`, and no fraction that goes on after it, as in `$2-3½` and `$2-3 1/2`. A mark of
+    the amount before it or after it, as in `5 € 10-20 $` and `$10-20 €5`, is no mark of the range."""
+    gaps = ("", *(gap for gap in number_gaps(request.data) if gap))
+    for gap in gaps:
+        after = end + len(gap)
+        if text.startswith(gap, end) and (text[after:after + 1] in VULGAR_FRACTIONS or _FRACTION.match(text, after)):
+            return False
+        for mark in marks:
+            stop, begin = after + len(mark), start - len(gap) - len(mark)
+            if text.startswith(gap + mark, end) and not text[stop:stop + 1].isdecimal() \
+                    and not (mark[-1].isalpha() and is_word_char(text[stop:stop + 1] or " ")):
+                return False
+            if begin >= 0 and text.startswith(mark + gap, begin) and not _closes_amount(text, begin, request) \
+                    and not (mark[0].isalpha() and begin and is_word_char(text[begin - 1])):
+                return False
+    return True
+
+
 @dataclass(frozen=True)
 class PercentRange:
     """`10-20%`: two numbers that a range mark joins and one percent sign after them, which belongs to both. The
-    `10%-20%` that writes the sign twice reads through `Percent`. In a language with no `range_word` the range stays as
-    written."""
+    `10%-20%` that writes the sign twice reads through `Percent`. A range with another sign beside it, as in `10-20 % %`,
+    is no range of this form (`_stands_alone`). In a language with no `range_word` the range stays as written."""
     name: str = "percent_range"
     form: Form = Form.PERCENT
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        signs = request.data["percent"]["signs"]
+        marks = (*signs, *(char for char in dict.fromkeys(text) if unicodedata.category(char) == "Sc"))
         for low, high in number_pairs(text, request):
-            for mark in (gap + sign for gap in number_gaps(request.data) for sign in request.data["percent"]["signs"]):
+            for mark in (gap + sign for gap in number_gaps(request.data) for sign in signs):
                 end = high.end + len(mark)
-                if text.startswith(mark, high.end) \
+                if text.startswith(mark, high.end) and _stands_alone(text, low.start, end, marks, request) \
                         and (bounds := _affixes(text, low.start, end, request.data, ())) is not None:
                     yield Span(bounds[0], bounds[1], Form.PERCENT,
                                FrozenMap({"amount": (low.amount(), high.amount()), "sign_position": "after",
@@ -845,51 +883,72 @@ class PercentRange:
                     break
 
 
+_SPACED_CAPITAL = re.compile("[ \u00a0\u202f][KMBT](?![-&'\u2019\u2011]|\\w)")
+"""A capital letter that can be a scale, after a space and with no more of a word after it."""
+
+
 @dataclass(frozen=True)
 class MoneyRange:
     """`$10-20` and `10-20 €`: two numbers that a range mark joins and one currency symbol, before them or after them,
     which belongs to both. A scale word after the second number belongs to both too, as in `$10-20 million`. A pair
     before a percent sign is no amount, and neither is a pair with a second currency sign beside it, as in `0–2$€0`.
-    The `$10-$20` that writes the symbol twice reads through `Money`. A sign before the symbol, as in `-$10-20`, leaves
-    open whether it belongs to both numbers, so the range stays as written, and so it does with no `range_word`.
+    The `$10-$20` that writes the symbol twice reads through `Money`, and so does a range with a second symbol or code, as
+    in `$1-5 USD`, or with the symbol of the amount before it, as in `5 € 10-20` (`_stands_alone`, `_closes_amount`). A
+    sign before the symbol, as in `-$10-20`, leaves open whether it belongs to both numbers, so the range stays as written,
+    and so it does with no `range_word`.
     With `capitals_touch`, a scale in capitals counts only when it touches the number: English `$10-20 T-shirts` writes
-    a word of its own after the space, and French `10-20 M€` writes the scale there."""
+    a word of its own after the space, `$5-10 M` is not clear, and French `10-20 M€` writes the scale there."""
     name: str = "money_range"
     form: Form = Form.MONEY
     capitals_touch: bool = False
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         symbols = tuple(pair for pair in currency_symbols(request) if pair[0] in text)
-        gaps = number_gaps(request.data)
-        for low, high in number_pairs(text, request):
-            scale, scaled = _scale(text, high.end, sorted(request.data.get("scales", ()), key=len, reverse=True), gaps)
-            if self.capitals_touch and scale.isupper() and scaled > high.end + len(scale):
-                scale, scaled = "", high.end
-            for symbol, code in symbols:
-                lead = next((symbol + gap for gap in gaps if text.endswith(symbol + gap, 0, low.start)), "")
-                signed_symbol = False
-                if lead:
-                    start, end, written_scale = low.start - len(lead), scaled, scale
-                    signed_symbol = start > 0 and text[start - 1] in SIGNS and _free_before(text, start - 1, ())
-                    start -= signed_symbol
-                    if any(text.startswith(gap + sign, end) for gap in gaps
-                           for sign in request.data["percent"]["signs"]):
-                        continue
-                else:
-                    found = next(((at + len(gap + symbol), held) for at, held in ((scaled, scale), (high.end, ""))
-                                  for gap in gaps if text.startswith(gap + symbol, at)), None)
-                    if found is None:
-                        continue
-                    start, (end, written_scale) = low.start, found
+        pairs = tuple(number_pairs(text, request)) if symbols else ()
+        if not pairs:
+            return
+        codes = (code for code in currency_table(request) if code in text)
+        marks = (*dict.fromkeys((*(symbol for symbol, _ in symbols), *codes)), *request.data["percent"]["signs"])
+        for low, high in pairs:
+            if self.capitals_touch and _SPACED_CAPITAL.match(text, high.end):
+                continue
+            span = next(self._candidates(text, low, high, symbols, marks, request), None)
+            if span is not None:
+                yield span
+
+    def _candidates(self, text: str, low: Number, high: Number, symbols: Sequence[tuple[str, str]],
+                    marks: Sequence[str], request: Request) -> Iterator[Span]:
+        """The readings of one pair, each with a symbol that belongs to it, the longest symbol first."""
+        for symbol, code in symbols:
+            for start, end, scale in self._sides(text, low.start, high.end, symbol, request):
+                if not _stands_alone(text, start, end, marks, request):
+                    continue
+                signed_symbol = 0 < start < low.start and text[start - 1] in SIGNS and _free_before(text, start - 1, ())
+                start -= signed_symbol
                 bounds = _affixes(text, start, end, request.data, ())
                 if bounds is not None and not any(unicodedata.category(char) == "Sc"
                                                   for char in text[max(start - 1, 0):start] + text[end:end + 1]):
                     yield Span(bounds[0], bounds[1], Form.MONEY,
                                FrozenMap({"amount": (low.amount(), high.amount()), "currency": code,
-                                          "written_symbol": symbol, "scale": written_scale, "prefix": bounds[2],
+                                          "written_symbol": symbol, "scale": scale, "prefix": bounds[2],
                                           "suffix": bounds[3]}), recognizer=self.name,
                                keep=signed_symbol or not request.data.get("range_word"))
-                    break
+
+    def _sides(self, text: str, start: int, end: int, symbol: str,
+               request: Request) -> Iterator[tuple[int, int, str]]:
+        """The bounds and the scale of the numbers text[start:end] with the symbol before them, then after them."""
+        gaps = number_gaps(request.data)
+        scale, scaled = _scale(text, end, sorted(request.data.get("scales", ()), key=len, reverse=True), gaps)
+        if self.capitals_touch and scale.isupper() and scaled > end + len(scale):
+            scale, scaled = "", end
+        lead = next((symbol + gap for gap in gaps if text.endswith(symbol + gap, 0, start)), "")
+        if lead and (lead == symbol or not _closes_amount(text, start - len(lead), request)):
+            yield start - len(lead), scaled, scale
+        for at, held in dict.fromkeys(((scaled, scale), (end, ""))):
+            for gap in gaps:
+                if text.startswith(gap + symbol, at):
+                    yield start, at + len(gap + symbol), held
+                    return
 
 
 @dataclass(frozen=True)

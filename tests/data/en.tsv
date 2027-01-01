@@ -910,3 +910,5 @@ en-919	en-US	fraction	Wait 2 1/2 min.	Wait two and a half minutes.	CLDR 49 en: t
 en-920	en-US	fraction	It takes 1 1/2 h.	It takes one and a half hours.	CLDR 49 en: the name of the unit, in the plural after a mixed number and in the singular after a fraction	unchecked
 en-921	en-US	fraction	Cut 1/2 yd of cloth.	Cut one-half yard of cloth.	CLDR 49 en: the name of the unit, in the plural after a mixed number and in the singular after a fraction	unchecked
 en-922	en-US	none	Read John 3:16-4:10.	Read John 3:16-4:10.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-923	en-US	money	It costs 5 € 10-20 times.	It costs five euros ten to twenty times.	text2spoken contract: a symbol after a number belongs to that number; the en range word is to	unchecked
+en-924	en-US	none	It costs $2-3½ now.	It costs $2-3½ now.	text2spoken contract: a form that cannot be read for sure stays as written; the range ends inside a mixed number	unchecked

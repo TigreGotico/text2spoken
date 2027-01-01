@@ -90,10 +90,8 @@ Messages, timetables and recipes write short forms. French reads each one as a s
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
 | `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 10 to 12, a day of one digit needs `le` or a day of the week before it. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
 | `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
-| `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
 | `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
 | `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. |
-| `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. | |
 | `Appelez le 3639.` | `fr-FR` | Appelez le trente-six trente-neuf. | A short number of `short_codes`. |
 
 ### Decimals
@@ -170,6 +168,18 @@ Only the counted noun takes *de*. A determiner, pronoun, preposition, conjunctio
 | `Lisez l'article 200.` | `fr-FR` | Lisez l'article deux cent. |
 | `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt et une personnes attendent. |
 | `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt et une recettes vous attendent. |
+
+### Ranges with one sign, and two titles
+
+A percent sign or a currency symbol after or before two numbers belongs to both. Two titles that "et" joins share one name.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Un risque de 10-20 %.` | `fr-FR` | Un risque de dix à vingt pour cent. |
+| `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. |
+| `Cela coûte 1,50-2 €.` | `fr-FR` | Cela coûte un euro cinquante à deux euros. |
+| `Cela coûte 5-10 k€.` | `fr-FR` | Cela coûte cinq mille à dix mille euros. |
+| `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. |
 
 ## Varieties
 
