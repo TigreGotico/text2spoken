@@ -1597,6 +1597,10 @@ class Street:
             word = following.group(1) if following else ""
             after = self._direction_after(text, end, directions)
             opens = word in openers
+            if key == "Dr" and opens and after is None and name not in data["street_names"] \
+                    and word in _names("given_names.json"):
+                # `Dr.` before a person's first name is the title, also when the name opens a sentence, as in `Dr. Will Smith`.
+                continue
             if word and not opens and after is None and (
                     lead != "house" and not (lead in ("on", "at") and word in days)
                     or word.endswith(("'s", "’s")) or key == "Dr"
@@ -1640,12 +1644,15 @@ class Street:
     def _is_street(text: str, start: int, end: int, name: str, lead: str, word: str, data: FrozenMap) -> bool:
         """Whether `St` at text[start:end] after *name* is a street and no university. A name of `street_names`, an
         ordinal and a saint's name, as in `St. James St.`, name one; any other name needs a house number or a word that
-        stands before streets only. A state also needs that no count, score or day follows."""
+        stands before streets only. A state name with no house number names a university whatever the lead, so `St.`
+        stays as written; after a house number it also needs that no count, score or day follows."""
         if name in _NO_STREETS:
             return False
         if name in data["street_names"] or name[0].isdigit() \
                 or _SAINT_STREET.search(text, max(start - 24, 0), start) is not None:
             return True
+        if name in data["state_names"] and lead != "house":
+            return False
         if lead not in _STREET_ONLY or lead == "on" and _TAKES_ON.search(text, max(start - 40, 0), start) is not None:
             return False
         following = re.match(" ([a-z]+|[0-9])", text[end:end + 24])

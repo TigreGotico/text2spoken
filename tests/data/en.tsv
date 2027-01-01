@@ -956,3 +956,6 @@ en-965	en-US	measure	Every 30 min stir the sauce.	Every thirty minutes stir the 
 en-966	en-US	measure	Her 12 oz bottle.	Her twelve ounce bottle.	Wikipedia, Compound modifier (fetched 2027-01-01): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
 en-967	en-US	money	A $20 bill.	A twenty dollar bill.	Wikipedia, Compound modifier (fetched 2027-01-01): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
 en-968	en-US	measure	The 1500m butterfly.	The one thousand five hundred meter butterfly.	Wikipedia, Compound modifier (fetched 2027-01-01): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
+en-969	en-US	none	I bet on Ohio St. and lost.	I bet on Ohio St. and lost.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-970	en-US	none	The Buckeyes put pressure on Penn St. all night.	The Buckeyes put pressure on Penn St. all night.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-971	en-US	abbreviation	On Monday Dr. Will Smith spoke.	On Monday Doctor Will Smith spoke.	Wiktionary, "Dr." (fetched 2027-01-01): "abbreviation of doctor"	unchecked
