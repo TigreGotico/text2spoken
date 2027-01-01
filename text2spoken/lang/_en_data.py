@@ -121,18 +121,15 @@ STREET_TYPES = {"St": ("Street", False), "Ave": ("Avenue", False), "Av": ("Avenu
 ("Dr. Smith", "Hartford Ct")."""
 
 SAINT_PLACES = ["Port", "Mount", "Mt", "Fort", "Lake", "Sault", "Point", "Cape", "Bay", "East", "West", "North", "South",
-                "Old", "New", "Great", "Little", "Grand", "Upper", "Lower", "Church", "Cathedral"]
-"""The words that open a place name with a saint: "Port St. Lucie", "Mount St. Helens", "East St. Louis"."""
+                "Old", "New", "Great", "Little", "Grand", "Upper", "Lower", "Downtown", "Metro", "Greater", "Bury"]
+"""The words that open a place name with a saint: "Port St. Lucie", "Mount St. Helens", "East St. Louis", "Bury St
+Edmunds". Chosen by hand, with no source."""
 
-SAINT_NAMES = ["Agnes", "Albans", "Albert", "Andrew", "Andrews", "Ann", "Anne", "Anthony", "Augustine", "Barbara", "Bart",
-               "Barts", "Basil", "Benedict", "Bernard", "Boniface", "Brendan", "Bridget", "Catharines", "Catherine",
-               "Cecilia", "Charles", "Christopher", "Clair", "Clare", "Cloud", "Croix", "David", "Denis", "Dominic",
-               "Elizabeth", "Elmo", "Francis", "Gallen", "George", "Germain", "Gregory", "Helena", "Helens", "Ignatius",
-               "Ives", "James", "Jean", "Jerome", "John", "Johns", "Joseph", "Jude", "Kilda", "Kitts", "Laurent",
-               "Lawrence", "Leonard", "Louis", "Lucia", "Lucie", "Lucy", "Luke", "Malo", "Margaret", "Mark", "Martin",
-               "Mary", "Matthew", "Michael", "Monica", "Moritz", "Nicholas", "Nick", "Olaf", "Pancras", "Patrick",
-               "Paul", "Pauli", "Peter", "Petersburg", "Philip", "Pierre", "Raphael", "Rita", "Sebastian", "Simon",
-               "Stephen", "Teresa", "Theresa", "Thomas", "Tropez", "Valentine", "Vincent", "Vitus"]
+STREET_NAMES = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Park", "Main", "Oak",
+                "Pine", "Maple", "Cedar", "Elm", "Lake", "Hill"]
+"""The names that only a street has before `St.`, as in `Main St. is closed`: the twenty most common names of streets in
+the United States (cars.com, "Top 20 Most Commonly Used Street Names", fetched 2027-01-01), without "Washington", which is
+a state and its university, and "View"."""
 
 SENTENCE_OPENERS = ["A", "After", "Also", "An", "And", "Any", "Are", "As", "At", "Because", "Before", "But", "By", "Call",
                     "Can", "Come", "Continue", "Could", "Did", "Do", "Does", "For", "From", "Go", "Has", "Have", "He",
@@ -141,7 +138,17 @@ SENTENCE_OPENERS = ["A", "After", "Also", "An", "And", "Any", "Are", "As", "At",
                     "Some", "Stop", "Take", "That", "The", "Their", "Then", "There", "These", "They", "This", "Those",
                     "To", "Traffic", "Turn", "Walk", "Was", "We", "Were", "What", "When", "Where", "Which", "While",
                     "Who", "Why", "Will", "With", "Would", "Yes", "You", "Your"]
-"""Words that open a sentence, so that the full stop of `on Main St. The shop is open.` ends the one before."""
+"""Words that open a sentence, so that the full stop of `on Main St. The shop is open.` ends the one before. Chosen by
+hand, with no source: articles, pronouns, question words, prepositions and the verbs of directions, and no name."""
+
+VERSE_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "Samuel", "Kings",
+               "Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Psalms", "Proverbs", "Ecclesiastes", "Isaiah",
+               "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah",
+               "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John",
+               "Acts", "Romans", "Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "Thessalonians",
+               "Timothy", "Titus", "Philemon", "Hebrews", "James", "Peter", "Jude", "Revelation"]
+"""The last word of the name of each book of the Bible (King James Version), so that `John 3:16-4:10` is no clock time."""
+
 
 COMPASS_POINTS = {"N": "north", "S": "south", "E": "east", "W": "west", "NE": "northeast", "NW": "northwest",
                   "SE": "southeast", "SW": "southwest", "NNE": "north-northeast", "ENE": "east-northeast",

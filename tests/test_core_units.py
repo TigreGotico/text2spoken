@@ -234,7 +234,7 @@ def test_a_gap_of_number_gaps_joins_a_number_to_its_symbol_and_unit(gap):
     """French typography puts a narrow no-break space before `%` and a unit; `fr` lists it in `number_gaps`."""
     from text2spoken import normalize
 
-    assert normalize(f"Prenez 50{gap}% de 5{gap}kg.", "fr-FR") == "Prenez cinquante pour cent de cinq kilos."
+    assert normalize(f"Prenez 50{gap}% de 5{gap}kg.", "fr-FR") == "Prenez cinquante pour cent de cinq kilogrammes."
 
 
 def test_a_language_with_no_number_gaps_keeps_the_core_gaps():

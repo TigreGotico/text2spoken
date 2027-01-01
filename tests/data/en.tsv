@@ -755,7 +755,7 @@ en-764	en-US	measure	It costs 99¢ or 1¢.	It costs ninety-nine cents or one cen
 en-765	en-US	year	In 2010 SEC rules changed.	In twenty ten SEC rules changed.	CLDR 49 cldr-units-full en and en-GB long and short patterns (fetched 2026-12-29); Wiktionary, lbs., hrs, mins, secs: plurals of the abbreviations	unchecked
 en-766	en-US	measure	The board is 12 ft long.	The board is twelve feet long.	issue #424: 12 ft reads twelve feet; docs/languages/en.md Limits: ft before a capital also names featuring	unchecked
 en-767	en-US	none	Maroon 5 ft. Cardi B sang.	Maroon five ft. Cardi B sang.	issue #424: 12 ft reads twelve feet; docs/languages/en.md Limits: ft before a capital also names featuring	unchecked
-en-768	en-US	measure	He is 6'2".	He is six foot two.	Wiktionary, foot (fetched 2026-12-29): "in some contexts, foot itself may be used ("he is six foot two")"	unchecked
+en-768	en-US	measure	He is 6'2".	He is six feet two inches.	Wikipedia, "Foot (unit)": the double prime is the inch; arithmetic, and the CLDR 49 en names of the two units	unchecked
 en-769	en-US	measure	He is 5 ft 10 in tall.	He is five feet ten inches tall.	CLDR 49 cldr-units-full en and en-GB long and short patterns (fetched 2026-12-29); Wiktionary, lbs., hrs, mins, secs: plurals of the abbreviations	unchecked
 en-770	en-US	measure	A 12 oz can.	A twelve ounce can.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
 en-771	en-US	measure	A 900 sq ft apartment.	A nine hundred square foot apartment.	Wikipedia, Compound modifier (fetched 2026-12-29): "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form"	unchecked
@@ -792,10 +792,10 @@ en-801	en-US	time	The meeting is 9:20-10:45.	The meeting is nine twenty to ten f
 en-802	en-US	time	Alarm set for 06:45.	Alarm set for six forty-five.	Wikipedia, 12-hour clock (fetched 2026-12-29): "full hours are often represented by the numbered hour followed by o'clock"; minutes as in en time rows; design.md#design-4-2	unchecked
 en-803	en-US	time	Open 2-4 PM and 10:30-11:30 a.m.	Open two to four PM and ten thirty to eleven thirty AM.	Wikipedia, 12-hour clock (fetched 2026-12-29): "full hours are often represented by the numbered hour followed by o'clock"; minutes as in en time rows; design.md#design-4-2	unchecked
 en-804	en-US	range	John 3:16 and a 16:9 screen.	John 3:16 and a sixteen by nine screen.	Wikipedia, Aspect ratio (image) (fetched 2026-12-29): 4:3 "generally named Four-by-Three"; the verse stays as written	unchecked
-en-805	en-US	cardinal	Room 101 or 110.	Room one oh one or one ten.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
-en-806	en-US	cardinal	Flight 370 and room 1204.	Flight three seventy and room twelve oh four.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
-en-807	en-US	cardinal	Room 200 on Highway 152.	Room two hundred on Highway one fifty-two.	Wikipedia, English numerals (fetched 2026-12-29), label table: 101 "One-oh-one", 110 "One-ten", 394 "Three-ninety-four" in the American column; four digits "forty-one oh five"	unchecked
-en-808	en-GB	cardinal	Take bus 110 or 152.	Take bus one one oh or one five two.	Wikipedia, English numerals (fetched 2026-12-29), "Which bus goes to the High Street?": 110 "One-one-oh" and 152 "One-five-two" in the British column	unchecked
+en-805	en-US	cardinal	Room 101 or 110.	Room one hundred one or one hundred ten.	arithmetic: the cardinal of the number, which the option `label_numbers` does not change by default	unchecked
+en-806	en-US	cardinal	Flight 370 and room 1204.	Flight three hundred seventy and room one thousand two hundred four.	arithmetic: the cardinal of the number, which the option `label_numbers` does not change by default	unchecked
+en-807	en-US	cardinal	Room 200 on Highway 152.	Room two hundred on Highway one hundred fifty-two.	arithmetic: the cardinal of the number, which the option `label_numbers` does not change by default	unchecked
+en-808	en-GB	cardinal	Take bus 110 or 152.	Take bus one hundred and ten or one hundred and fifty-two.	arithmetic: the cardinal of the number, which the option `label_numbers` does not change by default	unchecked
 en-809	en-US	range	The score is 3-1.	The score is three one.	Wikipedia, English numerals (fetched 2026-12-29), sports scores: 2–2 "two-two" or "two to two", 1–0 British "one-nil", American "one-nothing"	unchecked
 en-810	en-US	range	They won 1-0.	They won one nothing.	Wikipedia, English numerals (fetched 2026-12-29), sports scores: 2–2 "two-two" or "two to two", 1–0 British "one-nil", American "one-nothing"	unchecked
 en-811	en-GB	range	They won 1-0.	They won one nil.	Wikipedia, English numerals (fetched 2026-12-29), sports scores: 2–2 "two-two" or "two to two", 1–0 British "one-nil", American "one-nothing"	unchecked
@@ -869,7 +869,7 @@ en-878	en-US	abbreviation	Dr. Smith lives on Elm Dr.	Doctor Smith lives on Elm D
 en-879	en-US	none	Thanks Dr.	Thanks Dr.	text2spoken contract: a form that cannot be read for sure stays as written; no word shows a street	unchecked
 en-880	en-US	none	The Wall St. Journal is here.	The Wall St. Journal is here.	text2spoken contract: a form that cannot be read for sure stays as written; a capital on both sides leaves street and saint	unchecked
 en-881	en-US	abbreviation	Meet at 12 N. Main St. today.	Meet at twelve North Main Street today.	USPS Publication 28, Appendix B: N, North; Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
-en-882	en-US	cardinal	Take Hwy 101 north.	Take Highway one oh one north.	USPS Publication 28, Appendix C1: HWY, Highway; Wikipedia, English numerals: "One-oh-one" for 101	unchecked
+en-882	en-US	cardinal	Take Hwy 101 north.	Take Highway one hundred one north.	USPS Publication 28, Appendix C1: HWY, Highway; Wikipedia, English numerals: "One-oh-one" for 101	unchecked
 en-883	en-US	abbreviation	Wind NE at 20 km/h.	Wind northeast at twenty kilometers per hour.	Wiktionary, "NE" (fetched 2026-12-29): "Initialism of northeast, a cardinal point of the compass"	unchecked
 en-884	en-US	abbreviation	Winds from the W and NNW winds later.	Winds from the west and north-northwest winds later.	Wikipedia, Points of the compass (fetched 2026-12-29): "north-northeast (NNE)"	unchecked
 en-885	en-US	abbreviation	We are heading SW now.	We are heading southwest now.	Wikipedia, Points of the compass (fetched 2026-12-29): "north-northeast (NNE)"	unchecked
@@ -878,3 +878,35 @@ en-887	en-US	none	Show chapter 4:3 on the screen.	Show chapter 4:3 on the screen
 en-888	en-US	abbreviation	She likes Main St. The shop is near.	She likes Main Street. The shop is near.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
 en-889	en-US	abbreviation	Downtown St. Louis is busy.	Downtown Saint Louis is busy.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of Saint (always capitalized)"	unchecked
 en-890	en-US	abbreviation	Port St. Joe is quiet.	Port Saint Joe is quiet.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of Saint (always capitalized)"	unchecked
+en-891	en-US	range	A pain score of 0-10.	A pain score of zero to ten.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-892	en-GB	range	A pain score of 0-10.	A pain score of zero to ten.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-893	en-US	range	The final score for ages 8-12.	The final score for ages eight to twelve.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-894	en-US	range	They won 3-4 in a row.	They won three to four in a row.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-895	en-US	range	Score items 1-5.	Score items one to five.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-896	en-US	range	He lost 1-3.	He lost one three.	Wikipedia, English numerals (fetched 2026-12-29), sports scores: 2–2 "two-two" or "two to two", 1–0 British "one-nil", American "one-nothing"	unchecked
+en-897	en-US	none	Ohio St. beat Michigan.	Ohio St. beat Michigan.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-898	en-US	none	He plays at Ohio St. on Friday.	He plays at Ohio St. on Friday.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-899	en-GB	abbreviation	Bury St Edmunds is old.	Bury Saint Edmunds is old.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of Saint (always capitalized)"	unchecked
+en-900	en-US	none	Main St. John followed him.	Main St. John followed him.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-901	en-US	none	I live on Main St. John followed him.	I live on Main St. John followed him.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-902	en-US	abbreviation	Meet at 12 Main St. Montreal.	Meet at twelve Main Street Montreal.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-903	en-US	abbreviation	I live on Baker St.	I live on Baker Street.	Wiktionary, "St." (fetched 2026-12-29): "Abbreviation of street (in names of specific streets, not as a common noun)"	unchecked
+en-904	en-US	cardinal	They are building 250 homes.	They are building two hundred fifty homes.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-905	en-US	cardinal	On the flight 189 people died.	On the flight one hundred eighty-nine people died.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-906	en-US	measure	A highway 120 miles from Denver.	A highway one hundred twenty miles from Denver.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-907	en-US	none	In June 10-15 students visited.	In June 10-15 students visited.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-908	en-US	none	In June 5-7 PM is fine.	In June 5-7 PM is fine.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-909	en-US	cardinal	I met Jan 3 years ago.	I met Jan three years ago.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-910	en-US	range	Jan 5-7 works.	Jan five to seven works.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-911	en-US	measure	He was 5 ft 2 in 2019.	He was five feet two in twenty nineteen.	CLDR 49 en: ft is the foot; "in" before a year is the preposition	unchecked
+en-912	en-US	cardinal	Mississippi has 4 s and 4 i.	Mississippi has four s and four i.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-913	en-US	measure	Wait for 45 s.	Wait for forty-five seconds.	CLDR 49 en: duration-second	unchecked
+en-914	en-US	none	Meet at 9h20.	Meet at 9h20.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-915	en-US	fraction	On 1/10 scale models.	On one-tenth scale models.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-916	en-GB	money	A £9.99 book.	A nine pounds and ninety-nine pence book.	text2spoken 0.0.2a356: the reading before the everyday forms, which a noun, a unit or a verb after the number keeps	unchecked
+en-917	en-US	none	The train left 10:15:30.	The train left 10:15:30.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked
+en-918	en-US	measure	We have 1:23:45 left.	We have one hour twenty-three minutes forty-five seconds left.	the units of the duration rows of en, en-US 1h 15m 30s; a word of the sentence shows a duration	unchecked
+en-919	en-US	fraction	Wait 2 1/2 min.	Wait two and a half minutes.	CLDR 49 en: the name of the unit, in the plural after a mixed number and in the singular after a fraction	unchecked
+en-920	en-US	fraction	It takes 1 1/2 h.	It takes one and a half hours.	CLDR 49 en: the name of the unit, in the plural after a mixed number and in the singular after a fraction	unchecked
+en-921	en-US	fraction	Cut 1/2 yd of cloth.	Cut one-half yard of cloth.	CLDR 49 en: the name of the unit, in the plural after a mixed number and in the singular after a fraction	unchecked
+en-922	en-US	none	Read John 3:16-4:10.	Read John 3:16-4:10.	text2spoken contract: a form that cannot be read for sure stays as written	unchecked

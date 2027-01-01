@@ -20,7 +20,7 @@ The file reads no identifiers. The `LETTERS` and `EMOJI` forms are off by defaul
 | `Dr Smith paid £3.50 for 2 tickets on 14 March 2024.` | `en-GB` | Doctor Smith paid three pounds and fifty pence for two tickets on the fourteenth of March twenty twenty-four. |
 | `Meet on 03/04/2025 at 7:30 pm.` | `en-US` | Meet on March fourth twenty twenty-five at seven thirty PM. |
 | `Room 101 is 5 km away.` | `en-GB` | Room one hundred and one is five kilometres away. |
-| `Room 101 is 5 km away.` | `en-US` | Room one oh one is five kilometers away. |
+| `Room 101 is 5 km away.` | `en-US` | Room one hundred one is five kilometers away. |
 | `Write to ann@example.com.` | `en-GB` | Write to ann at example dot com. |
 | `Call 911 now.` | `en-US` | Call nine one one now. |
 | `© 2024` | `en-GB` | copyright two thousand and twenty-four |
@@ -48,6 +48,8 @@ Every other `en-*` tag reads the variety that `linguatag.closest_lang` gives it,
 | `decimal_mark` | `,`, `.` | `.` | `.` |
 | `scale` | `short` | `short` | `short` |
 | `phone_regions` | `AE`, `BR`, `EG`, `ES`, `FR`, `GB`, `PT`, `SA`, `US` | `GB` | `US` |
+| `unit_names` | `everyday`, `full` | `full` | `full` |
+| `label_numbers` | `cardinal`, `short` | `cardinal` | `cardinal` |
 | `default_gender` | changes nothing | - | - |
 | `register` | changes nothing | - | - |
 
@@ -115,7 +117,7 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
-| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A day of the week needs evidence: a date, a clock time, a range or a word such as `on`. |
+| `Meeting Tue, Dec 29 at 10 AM.` | `en-US` | Meeting Tuesday, December twenty-ninth at ten AM. | A day of the week needs evidence: a date, a clock time, a range or a word such as `on`. `Sun` is also a star and a company, so for it `on` is no evidence. |
 | `Closed January 5-7.` | `en-US` | Closed January fifth to seventh. | Two days of one month. |
 | `It's 9:20 in Montreal.` | `en-US` | It's nine twenty in Montreal. | `it's` names a clock time. |
 | `The meeting is 9:20-10:45.` | `en-US` | The meeting is nine twenty to ten forty-five. | Two times in one range. |
@@ -123,18 +125,19 @@ Lists, messages, recipes and alerts write short forms. English reads each one as
 | `Timer for 9 min 20 s.` | `en-US` | Timer for nine minutes twenty seconds. | |
 | `The trip takes 1h20.` | `en-US` | The trip takes one hour twenty minutes. | English says the word "minutes" in a duration. |
 | `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
-| `He is 6'2".` | `en-US` | He is six foot two. | |
+| `He is 6'2".` | `en-US` | He is six feet two inches. | [`unit_names="everyday"`](#everyday-readings-that-are-off-by-default) reads "six foot two". |
 | `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
 | `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit between `a` and a noun is singular. |
+| `A 12 oz of water.` | `en-US` | A twelve ounces of water. | Before "of" the unit keeps its plural. |
 | `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
 | `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
 | `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
-| `Flight 370 leaves.` | `en-US` | Flight three seventy leaves. | A label number. |
-| `Take bus 110.` | `en-GB` | Take bus one one oh. | British English reads the digits of a bus number. |
-| `The score is 3-1.` | `en-US` | The score is three one. | |
+| `The score is 3-1.` | `en-US` | The score is three one. | The higher number comes first, or a word such as "lost" comes before. |
 | `Mr. and Mrs. Jones called.` | `en-US` | Mister and Missus Jones called. | |
 | `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
 | `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price. |
+| `It costs $10-20/month.` | `en-US` | It costs ten to twenty dollars per month. | |
+| `It costs $2.3M/year.` | `en-US` | It costs two point three million dollars per year. | |
 | `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. |
 | `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
 
@@ -149,10 +152,31 @@ A form with two readings reads only when a word near it shows which one it is.
 | `She finished in 1:23:45.` | She finished in one hour twenty-three minutes forty-five seconds. | "in" shows a duration. |
 | `The time was 1:23:45.` | stays as written | A clock time or a duration. |
 | `I live on Main St.` | I live on Main Street. | A type of street after a name. |
+| `Ohio St. beat Michigan.` | stays as written | `St.` is also a state university, so it needs a common name of a street, or a word such as "on" before the name. |
 | `Port St. Lucie` | Port Saint Lucie | `St.` before a capitalised name. |
 | `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
 | `The Wall St. Journal` | stays as written | A capital on both sides leaves "Street" and "Saint". |
+| `A pain score of 0-10.` | A pain score of zero to ten. | The lower number comes first, so it is a range and no score. |
+| `They are building 250 homes.` | They are building two hundred fifty homes. | |
 | `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
+
+### Everyday readings that are off by default
+
+Two options read a form as people say it in everyday speech. Neither changes the default reading.
+
+| Written | Tag | Spoken | Spoken (`unit_names="everyday"`) |
+| --- | --- | --- | --- |
+| `He is 6'2".` | `en-US` | He is six feet two inches. | He is six foot two. |
+
+| Written | Tag | Spoken | Spoken (`label_numbers="short"`) |
+| --- | --- | --- | --- |
+| `Room 101 is open.` | `en-US` | Room one hundred one is open. | Room one oh one is open. |
+| `Take flight 370.` | `en-US` | Take flight three hundred seventy. | Take flight three seventy. |
+| `Take bus 110.` | `en-GB` | Take bus one hundred and ten. | Take bus one one oh. |
+| `Take bus 1204.` | `en-GB` | Take bus one thousand two hundred and four. | Take bus twelve oh four. |
+| `The flight 189 people took.` | `en-US` | The flight one hundred eighty-nine people took. | The flight one hundred eighty-nine people took. |
+
+`label_numbers="short"` reads a number of three digits in pairs in `en-US` and digit by digit in `en-GB`, and a number of four digits in pairs in both. A word in lowercase after the number, other than a function word or a direction such as "north", shows that the number counts something, so it reads as a cardinal.
 
 ## Fractions
 
@@ -183,7 +207,8 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `The ratio is 09:20.` | `en-GB` | stays as written | Near a word of `ratio_words` the two numbers are a ratio, a score or a verse. |
 | `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
 | `It cost -$10-20.` | `en-US` | stays as written | A sign before the symbol leaves open whether it belongs to both numbers. |
-| `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` in the three words before it. |
+| `It ended 2-2.` | `en-GB` | stays as written | A score needs a word of `score_words` before it, with only names and words of `score_links` between them. |
+| `Closed on Sun.` | `en-GB` | stays as written | `Sun` is also a star, a newspaper and a company, so it needs a date, a clock time or a range. |
 | `It costs $23,88.` | `en-US` | stays as written | A decimal comma reads only next to `€`, the currency that CLDR writes with the comma in German, Spanish, French and Italian. |
 | `I will march 5 2020 miles.` | `en-US` | I will March fifth twenty twenty miles. | A month name in lowercase reads as a month before a day and a year, so that `july 25 2012` reads as a date. The verb `march` before two numbers also reads as a date. |
 | `Under Jan II Corps attacked.` | `en-GB` | Under Jan the Second Corps attacked. | A name of `regnal_names` reads its numeral anywhere, also in the name of a ship, a club or a military unit. Jan is the name of three kings of Poland and also the short form of January. |
@@ -257,13 +282,13 @@ Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB an
 
 `extra_units` holds the units of recipes, distances and timers: `mi`, `ft`, `yd`, `lb`, `oz`, `sq ft`, `tsp`, `tbsp`, `hr`, `min`, `sec`, `h`, `°` and `¢`, with the plural spellings that Wiktionary gives. They read as the CLDR 49 en names of the units. They stand outside `unit_symbols`, because a symbol of that list blocks a year in any case, and `In 2010 SEC rules changed` writes a name. `L` reads only after a decimal, because `1200 L St` writes a street. `ft` before a capital stays as written, as the [limits](#limits) say.
 
-A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
+A unit or a currency between `a` or `an` and a noun is singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". With `unit_names="everyday"` a height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
 
 ### Dates, times and labels
 
 The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. A ratio and a verse, `16:9` and `3:16`, write none of these.
 
-A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
+A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road, and `label_numbers="short"` reads it so. Wikipedia, "English numerals", gives the American readings "One-oh-one", "One-ten" and "Three-ninety-four", "One-oh-one" for a house number, and the British reading of a bus by its digits, "One-one-oh". No source gives the reading for a room, a flight and a road, which the file takes from the house number. The page gives the British column for a bus only, so `en-GB` reads `Room 101` as a cardinal. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 
 ### Ratios and clock durations
 
@@ -271,7 +296,7 @@ A number of three or four digits after a noun of `label_nouns` names a room, a f
 
 ### Streets, saints and winds
 
-`Street` reads the types of street of `street_types`, a part of Appendix C1 of USPS Publication 28, after the name of a street, and `St.` as "Saint" before a capitalised name (Wiktionary, "St."). A type that is another word too, such as `Dr.` or `Ct`, needs a word of `street_leads` or a house number before the name. `WindPoint` reads the sixteen points of the compass (Wikipedia, "Points of the compass") beside a word of `wind_words` or after a word of `heading_words`.
+`Street` reads the types of street of `street_types`, a part of Appendix C1 of USPS Publication 28, after the name of a street, and `St.` as "Saint" before a capitalised name (Wiktionary, "St."). `street_names` holds the twenty most common names of streets in the United States (cars.com, "Top 20 Most Commonly Used Street Names"), without "Washington", a state with a university, and "View". `saint_places` and `sentence_openers` are chosen by hand, with no source. A type that is another word too, such as `Dr.` or `Ct`, needs a word of `street_leads` or a house number before the name. `WindPoint` reads the sixteen points of the compass (Wikipedia, "Points of the compass") beside a word of `wind_words` or after a word of `heading_words`.
 
 ### Currencies
 

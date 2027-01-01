@@ -40,8 +40,8 @@ from text2spoken.core.times import twelve_hour
 from text2spoken.core.tokens import Token, fold_digits, is_bounded, is_word_char, next_visible, one_digit_set
 from text2spoken.core.units import unit_reading, unit_table
 from text2spoken.lang._en_data import (_CODAS, COLORS, COMPASS_POINTS, FUNCTION_WORDS, LETTER_ONSETS, REGNAL_NAMES,
-                                       SAINT_NAMES, SAINT_PLACES, SENTENCE_OPENERS, STATE_CODES, STREET_SUFFIXES,
-                                       STREET_TYPES)
+                                       SAINT_PLACES, SENTENCE_OPENERS, STATE_CODES, STREET_NAMES, STREET_SUFFIXES,
+                                       STREET_TYPES, VERSE_BOOKS)
 from text2spoken.params import FrozenMap, Form, READING_OPTIONS, freeze
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -98,7 +98,7 @@ in `In 2010 SEC rules changed`."""
 DATA = freeze({
     "number_marks": {"Latn": [{"decimal": ".", "group": ","}, {"decimal": ",", "group": "."}]},
     "defaults": {"date_order": "DMY", "clock": "12h", "minute_style": "number", "decimal_mark": ".",
-                 "scale": "short"},
+                 "scale": "short", "unit_names": "full", "label_numbers": "cardinal"},
     "sign_words": {"-": "minus", "+": "plus"},
     "decimal_word": "point",
     "decimal_break": ",",
@@ -136,7 +136,8 @@ DATA = freeze({
                  "Thu": "Thursday", "Thur": "Thursday", "Thurs": "Thursday", "Fri": "Friday", "Sat": "Saturday",
                  "Sun": "Sunday"},
     "duration_words": ["lap", "took", "take", "takes", "lasts", "lasted", "timer", "stopwatch", "track", "song", "video",
-                       "duration", "length", "runtime", "pace", "split", "left", "remaining", "long"],
+                       "duration", "length", "runtime", "pace", "split"],
+    "rest_words": ["left", "remaining", "long"],
     "ratio_words": ["ratio", "ratios", "proportion", "proportions", "odds", "scale", "dilution", "score", "scores",
                     "verse", "verses", "chapter", "psalm", "psalms"],
     "ratio_nouns": ["ratio", "ratios", "proportion", "proportions", "odds", "scale", "dilution", "dilutions"],
@@ -154,16 +155,21 @@ DATA = freeze({
                      "towards", "past", "across", "between"],
     "street_types": STREET_TYPES,
     "saint_places": SAINT_PLACES,
-    "saint_names": SAINT_NAMES,
+    "street_names": STREET_NAMES,
     "sentence_openers": SENTENCE_OPENERS,
     "wind_words": ["wind", "winds", "gust", "gusts", "breeze", "breezes", "swell", "swells"],
     "heading_words": ["heading", "headed", "bearing", "due"],
     "compass_points": COMPASS_POINTS,
+    "size_words": ["tall", "long", "wide", "high", "deep", "thick", "by", "and", "or"],
+    "verse_books": VERSE_BOOKS,
     "angle_words": ["angle", "angles", "arc", "arcs", "latitude", "longitude", "declination", "inclination", "azimuth",
                     "bearing", "parallax", "degree", "degrees", "north", "south", "east", "west"],
     "score_words": ["score", "scores", "scoring", "win", "wins", "won", "winning", "lose", "loses", "lost", "beat",
                     "beats", "lead", "leads", "led", "leading", "trail", "trails", "trailed", "trailing", "draw",
                     "drew", "tied", "victory", "defeat", "match", "game"],
+    "score_links": ["is", "was", "stands", "stood", "ended", "finished", "at", "by", "of", "now", "the", "a", "them", "us",
+                    "him", "her", "it", "final"],
+    "loss_words": ["lose", "loses", "lost", "trail", "trails", "trailed", "trailing", "defeat"],
     "score_zero": "nil",
     "label_nouns": ["bus", "route"],
     "label_reading": "digits",
@@ -185,7 +191,7 @@ DATA = freeze({
     "unit_symbols": ["kg", "g", "mg", "km", "m", "cm", "mm", "mph", "ml", "MHz", "GHz", "MB"],
     "decimal_unit_symbols": ["L"],
     "extra_units": EVERYDAY_UNITS,
-    "fraction_units": ["mi", "ft", "lb", "lbs", "oz", "fl oz", "tsp", "tbsp", "Tbsp", "hr", "hrs"],
+    "fraction_units": ["mi", "ft", "yd", "lb", "lbs", "oz", "fl oz", "tsp", "tbsp", "Tbsp", "h", "hr", "hrs", "min", "mins"],
     "phone_words": ["phone", "telephone", "tel", "call", "dial", "ring", "text", "mobile", "cell", "fax"],
     "short_codes": ["000", "101", "111", "112", "211", "311", "411", "511", "611", "711", "811", "911", "988", "999"],
     "list_links": ["and", "or"],
@@ -416,23 +422,26 @@ def speak_time(span: Span, context: SpanContext) -> str:
 
 def _before_noun(context: SpanContext) -> bool:
     """Whether the amount stands between the article "a" or "an" and a noun, as `12 oz` in `a 12 oz can` and `$20` in
-    `a $20 bill`: a word in lowercase letters that is not in `function_words` follows it. Its unit is then singular
+    `a $20 bill`: a word in lowercase letters that is not "of" and not in `function_words` follows it. Its unit is then singular
     (Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun,
     the noun in the modifier takes the singular form")."""
     follower = context.after[0] if context.after else ""
     return (bool(context.before) and context.before[-1].lower() in ("a", "an") and follower.isalpha()
-            and follower.islower() and follower not in context.request.data["function_words"])
+            and follower.islower() and follower != "of" and follower not in context.request.data["function_words"])
 
 
 def speak_money(span: Span, context: SpanContext) -> str:
     """A scale word comes between the amount and the plural currency name: "two million dollars". Two decimals
     read as the minor unit when the currency names one: "five dollars and fifty cents". The two amounts of a range,
     as in `$10-20`, take "to" between them and one currency name, and with cents each amount reads whole. Between "a" and a noun the names are singular, as in "a twenty dollar bill"
-    (`_before_noun`)."""
+    (`_before_noun`). An amount with pence keeps its plural, "nine pounds and ninety-nine pence book", because "penny" is
+    the coin and "pence" the sum."""
     request = context.request
     fields = span.fields
     currency = currency_table(request)[fields["currency"]]
-    if _before_noun(context):
+    minor = currency.get("minor")
+    whole = isinstance(fields["amount"], tuple) or not fields["amount"]["fraction"] or bool(fields["scale"])
+    if _before_noun(context) and (whole or minor is None or minor["other"] == minor["one"] + "s"):
         currency = FrozenMap({**currency, "other": currency["one"],
                               **({"minor": {"one": currency["minor"]["one"], "other": currency["minor"]["one"]}}
                                  if "minor" in currency else {})})
@@ -464,14 +473,14 @@ def speak_money(span: Span, context: SpanContext) -> str:
 
 def speak_measure(span: Span, context: SpanContext) -> str:
     """The number and the CLDR name of the unit in the plural category of the number. Between "a" and a noun the unit
-    is singular, as in "a twelve ounce can" (`_before_noun`). A height in feet and inches,
-    `6'2"`, reads "six foot two" (Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot
-    two")"), and `5 ft 10 in` names both units."""
+    is singular, as in "a twelve ounce can" (`_before_noun`). A height in feet and inches, `6'2"` and `5 ft 10 in`, names
+    both units, "six feet two inches". With `unit_names="everyday"`, `6'2"` reads "six foot two" (Wiktionary, "foot":
+    "in some contexts, foot itself may be used ("he is six foot two")")."""
     request = context.request
     relation = span.fields["relation"]
     if relation in ("height", "feet_and_inches"):
         feet, inches = (_cardinal(amount["integer"], request) for amount in span.fields["amount"])
-        if relation == "height":
+        if relation == "height" and request.params.unit_names == "everyday":
             return f"{feet} foot {inches}"
         category = plural_category(request, span.fields["amount"][0]["integer"])
         unit = "inch" if inches == "one" else "inches"
@@ -794,6 +803,26 @@ def _trim_stop(text: str, end: int) -> int:
     return end
 
 
+_TIME_NOUNS = frozenset({"year", "years", "month", "months", "week", "weeks", "day", "days", "hour", "hours", "minute",
+                         "minutes", "second", "seconds", "time", "times", "people", "men", "women", "children", "percent"})
+"""The nouns that a number after the name `Jan` counts, as in `I met Jan 3 years ago`, and counts after a month."""
+
+
+def _counted_follows(text: str, end: int, plural: bool, request: Request) -> bool:
+    """Whether a percent sign, a unit, a day period or a noun of `_TIME_NOUNS` follows the number text[:end], so that
+    it is no day; with *plural*, any word in lowercase that ends in "s" and is no function word too."""
+    data = request.data
+    follower = re.match(" ?([%°]|[A-Za-z]+)", text[end:end + 24])
+    if follower is None:
+        return False
+    word = follower.group(1)
+    if word in data["function_words"]:
+        return False
+    return (word in "%°" or word in _TIME_NOUNS or word in unit_table(request) or word in data["extra_units"]
+            or _period_after(text, end, data["day_periods"]) is not None
+            or plural and word.islower() and word.endswith("s"))
+
+
 def _month_number(name: str, data: FrozenMap) -> int | None:
     """The month that a full name with a capital or an abbreviation names."""
     if name in data["months"]:
@@ -831,7 +860,8 @@ class EnglishDateNumeric(DateNumeric):
 @dataclass(frozen=True)
 class DateNamed:
     """`March 12, 2024`, `12th of March 2024`, `March 2024` and `Jan. 5`: a date with a month name, or with an
-    abbreviation of `month_abbreviations`, which CLDR 49 en and en-GB write."""
+    abbreviation of `month_abbreviations`, which CLDR 49 en and en-GB write. An abbreviation is a name too, so a number
+    that counts what follows it, as in `I met Jan 3 years ago`, is no day."""
     name: str = "date_named"
     form: Form = Form.DATE
 
@@ -863,6 +893,9 @@ class DateNamed:
                 year_value = int(year) if year is not None else None
                 if day is not None and not is_valid(year_value, month, int(day)):
                     continue
+                if order == "MDY" and year is None and month_name.rstrip(".") in request.data["month_abbreviations"] \
+                        and (_counted_follows(text, end, False, request) or re.match("[-–][0-9]", text[end:end + 2])):
+                    continue
                 yield mark_article(Span(start, end, Form.DATE,
                                         FrozenMap({"year": year_value, "month": month,
                                                    "day": int(day) if day else None,
@@ -874,7 +907,8 @@ class DateNamed:
 @dataclass(frozen=True)
 class DayRange:
     """`January 5-7`, `Jan 5–7, 2027` and `5-7 January 2027`: two days of one month that a range mark joins, the lower
-    one first. Each day is a date span, and the one with no month beside it reads alone (`_DAY_ALONE`)."""
+    one first. Each day is a date span, and the one with no month beside it reads alone (`_DAY_ALONE`). Two numbers that
+    count what follows them are no days, as in `In June 10-15 students visited`."""
     name: str = "day_range"
     form: Form = Form.DATE
 
@@ -889,7 +923,7 @@ class DayRange:
                 year = int(match.group(5)) if match.group(5) else None
                 if (month is None or not is_bounded(text, start, end) or not one_digit_set(text[start:end])
                         or (start and text[start - 1] in data["symbols"]) or not 0 < low < high
-                        or not is_valid(year, month, high)):
+                        or not is_valid(year, month, high) or year is None and _counted_follows(text, end, True, request)):
                     continue
                 alone = start if order == "DMY" else match.start(last)
                 request.memo.setdefault(_DAY_ALONE, set()).add(alone)
@@ -1020,7 +1054,8 @@ class NameSuffix:
                        recognizer=self.name)
 
 
-_RATE = re.compile("[$£€][0-9][0-9,]{0,15}(?:[.][0-9]{1,4})?(/)([a-z]+)")
+_RATE_AMOUNT = "[0-9][0-9,]{0,15}(?:[.][0-9]{1,4})?"
+_RATE = re.compile(f"[$£€]{_RATE_AMOUNT}(?:[-–]{_RATE_AMOUNT})?[KMBT]?(/)([a-z]+)")
 
 
 @dataclass(frozen=True)
@@ -1056,7 +1091,7 @@ _DAY_AND_MONTH = re.compile("([0-9][0-9]?)/([0-9][0-9]?)")
 class DayMonth:
     """`on 12/25`, `due 1/15` and, in `en-GB`, `on 25/12`: a day and a month right after a word of `date_leads`, in the
     order of `date_order`. One of the two numbers has two digits, so `on 1/2` stays a fraction, and so does a pair
-    before "of" or a plural count, as in `on 9/10 days`."""
+    before "of" or before a noun, as in `on 9/10 days` and `On 1/10 scale models`."""
     name: str = "day_month"
     form: Form = Form.DATE
 
@@ -1074,7 +1109,7 @@ class DayMonth:
             if (before and before[0].lower() in request.data["date_leads"] and max(map(len, match.groups())) == 2
                     and is_bounded(text, start, end) and text[start - 1] == " " and is_valid(None, month, day)
                     and not re.match("[-–/%°]|[.,:][0-9]", text[end:end + 2])
-                    and not (after and (after[0] == "of" or after[0].islower() and after[0].endswith("s")
+                    and not (after and (after[0] == "of" or after[0].islower()
                                         and after[0] not in request.data["function_words"]))):
                 yield Span(start, end, Form.DATE,
                            FrozenMap({"year": None, "month": month, "day": day, "written_order": order,
@@ -1084,7 +1119,8 @@ class DayMonth:
 @dataclass(frozen=True)
 class EnglishAbbreviation(Abbreviation):
     """The shared abbreviations; `w/` and `w/o` read only before a space, so `w/e` and `w/out` stay as written. A slash
-    between an amount of money and a word of `rate_words`, as in `$19.99/month`, reads "per" and the word."""
+    between an amount of money and a word of `rate_words`, as in `$19.99/month`, `$10-20/month` and `$2.3M/year`, reads
+    "per" and the word."""
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         yield from super().find(text, tokens, request)
@@ -1123,15 +1159,30 @@ _HOUR_AND_MINUTES = re.compile("([0-9][0-9]?[0-9]?)h()([0-5][0-9])")
 @dataclass(frozen=True)
 class Duration:
     """`1h 30m`, `2h30`, `1 h 20 min`, `1h 15m 30s` and `9 min 20 s`: hours, minutes and seconds in one duration, each part a
-    measure, and `9.58 s` and `45 s`, seconds after a space; `45s` can be a plural. `m` is minutes there, because an hour comes before it or a second after it; `30m` alone reads as metres
-    (`Measure`)."""
+    measure. `9.58 s`, seconds after a space with decimals, reads too, and so does `45 s` after a word of `span_words` or
+    near a word of `duration_words`, because `4 s` is also the letter, as in `Mississippi has 4 s`. `m` is minutes there,
+    because an hour comes before it or a second after it; `30m` alone reads as metres (`Measure`). After a word of
+    `time_words`, as in `Meet at 9h20`, the hour is a clock time, which English does not write so, so it stays as
+    written."""
     name: str = "duration"
     form: Form = Form.MEASURE
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         folded = fold_digits(text)
+        data = request.data
+        words = context_words(tokens, request.memo)
+        breaks = clause_breaks(text)
+
+        def near(start: int, end: int, side: int, limit: int) -> list[str]:
+            return [word.lower() for word in clause_window(text, words, start, end, side, limit=limit, breaks=breaks)]
+
         for match in _SECONDS.finditer(folded):
             start, end = match.span()
+            if match.group(2) is None and not (near(start, end, -1, 1) and near(start, end, -1, 1)[0] in data["span_words"]
+                                               or any(word in data["duration_words"] or word in data["rest_words"]
+                                                      for side, limit in ((-1, 3), (1, 1))
+                                                      for word in near(start, end, side, limit))):
+                continue
             if is_bounded(text, start, end) and one_digit_set(text[start:end]) \
                     and not (start and text[start - 1] in ".,:/-–$£€'’"):
                 yield Span(start, end, Form.MEASURE,
@@ -1142,7 +1193,9 @@ class Duration:
             for match in pattern.finditer(folded):
                 start, end = match.span()
                 if not is_bounded(text, start, end) or not one_digit_set(text[start:end]) \
-                        or start and text[start - 1] in ".,:/-–$£€":
+                        or start and text[start - 1] in ".,:/-–$£€" \
+                        or pattern is _HOUR_AND_MINUTES and any(word in data["time_words"]
+                                                                for word in near(start, end, -1, 1)):
                     continue
                 numbers = [index for index in range(1, pattern.groups + 1, 2) if match.group(index)]
                 for unit, index in zip(units, numbers):
@@ -1161,7 +1214,7 @@ class ColonDuration:
     """`It took 1:23:45` and `finished in 1:23:45`: hours, minutes and seconds that a word of the sentence shows to be a
     duration, each part a measure, "one hour twenty-three minutes forty-five seconds". A part that is zero says
     nothing. The evidence is a word of `span_words` right before the number, because a clock time never follows "in" or
-    "for"; a word of `duration_words` or `record_words` near it; "time of"; or a word of `possessives` with "time", as in
+    "for"; a word of `duration_words` or `record_words` near it; a word of `rest_words` after it, as in `1:23:45 left`; "time of"; or a word of `possessives` with "time", as in
     `His time was 2:05:09`. After a word of `time_words`, as in `The track starts at 1:23:45`, it is a clock time, and
     with no evidence, as in `The time was 1:23:45`, it stays as written."""
     name: str = "colon_duration"
@@ -1180,6 +1233,7 @@ class ColonDuration:
             after = [word.lower() for word in clause_window(text, words, start, end, 1, limit=2, breaks=breaks)]
             last = before[-1] if before else ""
             if last in data["time_words"] or not (
+                    any(word in data["rest_words"] for word in after) or
                     last in data["span_words"] or before[-2:] == ["time", "of"]
                     or "time" in before and any(word in data["possessives"] for word in before)
                     or any(word in long_words for word in (*before, *after))):
@@ -1212,7 +1266,8 @@ _FEET_AND_INCHES = re.compile("([1-9][0-9]?) ?ft[.]? ([0-9]|1[01]) ?in")
 @dataclass(frozen=True)
 class Height:
     """`6'2"` and `5 ft 10 in`: feet and inches. The marks need the second one, because `6'2` alone is also a time or an
-    angle. Near a word of `angle_words`, as in `The angle is 6′2″`, the marks are minutes and seconds of arc, so they
+    angle. After `in` only the end of a phrase or a word of `size_words` can come, because `in` is also the preposition,
+    as in `He was 5 ft 2 in 2019`. Near a word of `angle_words`, as in `The angle is 6′2″`, the marks are minutes and seconds of arc, so they
     stay as written. `in` is the inch only here, where feet come before it."""
     name: str = "height"
     form: Form = Form.MEASURE
@@ -1227,6 +1282,9 @@ class Height:
                 near = (*clause_window(text, words, start, end, -1, limit=4, breaks=breaks),
                         *clause_window(text, words, start, end, 1, limit=2, breaks=breaks))
                 angle = relation == "height" and any(word.lower() in angles for word in near)
+                follower = re.match(" ([A-Za-z0-9]+)", text[end:])
+                if relation == "feet_and_inches" and follower and follower.group(1) not in request.data["size_words"]:
+                    continue
                 if is_bounded(text, start, end) and not (start and text[start - 1] in ".,:/-–"):
                     yield Span(start, end, Form.MEASURE,
                                FrozenMap({"amount": (_whole(match.group(1)), _whole(match.group(2))),
@@ -1293,16 +1351,20 @@ class BareClock:
     """`09:20` and `9:20-10:45`: a colon time that its own shape gives away, a zero before the hour, or two times that a
     range mark joins, the earlier one first. A ratio and a verse, `16:9` and `3:16`, write neither. Near a word of
     `duration_words`, as in `The lap took 05:12`, the two numbers are minutes and seconds, so they stay as written, and
-    so do the two numbers near a word of `ratio_words`, as in `The ratio is 09:20`."""
+    so do the two numbers near a word of `ratio_words`, as in `The ratio is 09:20`, and after a book of `verse_books`, as
+    in `John 3:16-4:10`."""
     name: str = "bare_clock"
     form: Form = Form.TIME
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
         words = context_words(tokens, request.memo)
         breaks = clause_breaks(text)
-        stops = frozenset((*request.data["duration_words"], *request.data["ratio_words"]))
+        stops = frozenset((*request.data["duration_words"], *request.data["rest_words"], *request.data["ratio_words"]))
+        books = frozenset(request.data["verse_books"])
 
         def free(start: int, end: int) -> bool:
+            if books.intersection(clause_window(text, words, start, end, -1, limit=1, breaks=breaks)):
+                return False
             near = (*clause_window(text, words, start, end, -1, limit=3, breaks=breaks),
                     *clause_window(text, words, start, end, 1, limit=1, breaks=breaks))
             return (is_bounded(text, start, end) and not any(word.lower() in stops for word in near)
@@ -1324,9 +1386,10 @@ class BareClock:
 
 @dataclass(frozen=True)
 class Score:
-    """`won 3-1` and `The score is 2-2`: two numbers up to 199 that a range mark joins, with a word of `score_words` in the
-    three words before them. A lowercase word after them that is not in `function_words` names a count, as in
-    `won 3-5 games`, and keeps them a range."""
+    """`won 3-1` and `The score is 2-2`: two numbers up to 199 that a range mark joins, after a word of `score_words` with
+    only words of `score_links` and names between them. The higher number comes first, because `0-10` in `a pain score of
+    0-10` is a range, unless the word is one of `loss_words`, as in `lost 1-3`. A lowercase word after them that is not in
+    `function_words` names a count, as in `lost 3-5 games`, and so does "in a row"; they keep them a range."""
     name: str = "score"
     form: Form = Form.RANGE
 
@@ -1336,16 +1399,29 @@ class Score:
         breaks = clause_breaks(text)
         for match in re.finditer("(1?[0-9]?[0-9])[-–](1?[0-9]?[0-9])", text):
             start, end = match.span()
-            before = clause_window(text, words, start, end, -1, limit=3, breaks=breaks)
+            before = clause_window(text, words, start, end, -1, limit=5, breaks=breaks)
             after = clause_window(text, words, start, end, 1, limit=1, breaks=breaks)
             if (not is_bounded(text, start, end) or start and text[start - 1] in ".,:/-–#$£€"
                     or re.match("[%°]|[-–:.,/][0-9]", text[end:end + 2])
-                    or not any(word.lower() in data["score_words"] for word in before)
+                    or not self._scored(before, int(match.group(1)) < int(match.group(2)), data)
+                    or text.startswith(" in a row", end)
                     or after and after[0].islower() and after[0] not in data["function_words"]):
                 continue
             request.memo.setdefault(_SCORES, set()).add(start)
             yield Span(start, end, Form.RANGE, FrozenMap({"low": match.group(1), "high": match.group(2)}),
                        recognizer=self.name)
+
+    @staticmethod
+    def _scored(before: Sequence[str], rising: bool, data: FrozenMap) -> bool:
+        """Whether the words before the numbers lead back to a word of `score_words`, or of `loss_words` when the second
+        number is the higher one (*rising*)."""
+        for word in reversed(before):
+            lower = word.lower()
+            if lower in data["score_words"]:
+                return not rising or lower in data["loss_words"]
+            if lower not in data["score_links"] and not word[:1].isupper():
+                return False
+        return False
 
 
 _RATIO = re.compile("([1-9][0-9]?):([1-9][0-9]{0,2}(?:(?:,000)+|000)?)")
@@ -1391,6 +1467,9 @@ _STREET_TYPE = re.compile(" (" + "|".join(sorted(STREET_TYPES, key=len, reverse=
 _SAINT = re.compile("St[.]? [A-Z][a-z]")
 _STREET_NAME = re.compile("[A-Z][a-z][A-Za-z’'-]*|[A-Z]|[1-9][0-9]{0,2}(?:st|nd|rd|th)|Jr[.]?")
 _NEXT_WORD = re.compile("[.]? ([A-Z][A-Za-z]*(?:['’]s)?)")
+_ON_THE_STREET = frozenset({"house", "on", "along", "down", "off", "up", "across", "onto"})
+"""What stands before the name of a street and no team: "on Baker St.", but not "at Ohio St."."""
+_SAINT_STREET = re.compile("St[.]? [A-Z][A-Za-z]+ $")
 _HOUSE_NUMBER = re.compile("[1-9][0-9]{0,4}[A-Za-z]?")
 _POINT_AFTER = re.compile(" (NE|NW|SE|SW|N|S|E|W)")
 _CAPITALISED = re.compile(" [A-Z][a-z]")
@@ -1409,11 +1488,12 @@ class Street:
     capitalised word or an ordinal, and `St. John`: "Saint" before a capitalised name.
 
     A type that is another word too, as `Dr.` and `Ct` (marked in `street_types`), needs a word of `street_leads` or a
-    house number before the name, as in `on Elm Dr.`, so `Thanks Dr.` stays. Before a word with a capital the type
-    reads when that word opens a sentence (`sentence_openers`) or when "on", "at" or a house number comes before the
-    name, as in `12 Main St. Montreal`. `St.` before a capitalised name reads "Saint" when no name of a street comes
-    before it, after a word of `saint_places`, as in `Port St. Lucie`, and before a name of `saint_names`; otherwise, as
-    in `Wall St. Journal`, it stays as written. A direction before the name of a street with a house number or a lead,
+    house number before the name, as in `on Elm Dr.`, so `Thanks Dr.` stays. `St.` is a state university too, as in `Ohio
+    St. beat Michigan`, so it reads after a name of `street_names`, an ordinal or a saint, or after a house number or a
+    word of `_ON_THE_STREET`. Before a word with a capital the type reads when that word opens a sentence
+    (`sentence_openers`) or when a house number comes before the name, as in `12 Main St. Montreal`. `St.` before a
+    capitalised name reads "Saint" when no capitalised word comes before it, or after a word of `saint_places`, as in
+    `Port St. Lucie`; otherwise, as in `Wall St. Journal` and `Main St. John followed him`, it stays as written. A direction before the name of a street with a house number or a lead,
     as in `12 N. Main St.`, and after its type, as in `Park Ave. S`, reads whole."""
     name: str = "street"
     form: Form = Form.ABBREVIATION
@@ -1435,14 +1515,16 @@ class Street:
             after = self._direction_after(text, end, directions)
             opens = word in openers
             if word and not opens and after is None and (
-                    lead not in ("house", "on", "at") or word.endswith(("'s", "’s")) or name in data["saint_places"]
-                    or key == "Dr"):
+                    lead != "house" or word.endswith(("'s", "’s")) or name in data["saint_places"] or key == "Dr"):
+                continue
+            if key == "St" and lead not in _ON_THE_STREET and name not in data["street_names"] \
+                    and not name[0].isdigit() and not _SAINT_STREET.search(text[:start]):
                 continue
             if data["street_types"][key][1] and not lead:
                 continue
             dotted = text[end - 1] == "." and after is None
             stop = dotted and (next_visible(text, end) == "" or text[end:end + 1] == "\n"
-                               or bool(word) and (opens or lead != "house"))
+                               or bool(word) and opens)
             yield self._span(start, end, _STREET + key, "." if stop else "")
             if after is not None:
                 point, begin, close = after
@@ -1461,8 +1543,7 @@ class Street:
                 continue
             name = self._name_before(text, start, data)[0]
             if word in openers or word in data["months"] or name and not (
-                    name in openers or name in data["saint_places"] or word.endswith(("'s", "’s"))
-                    or word in data["saint_names"]):
+                    name in openers or name in data["saint_places"]):
                 continue
             yield self._span(start, end, _SAINT_KEY + text[start:end], "")
 
@@ -1542,15 +1623,23 @@ class WindPoint:
                        recognizer=self.name)
 
 
+_ROAD_DIRECTIONS = frozenset({"north", "south", "east", "west"})
+
+
 @dataclass(frozen=True)
 class LabelNumber:
     """`Room 101`, `Flight 370` and `Highway 101`: a number of three or four digits right after a noun of `label_nouns`,
     and the numbers that "or", "and" or a comma links to it. It names the thing and counts nothing, so it reads by
-    digits or pairs (`_label_words`). A round hundred, `Room 200`, reads as a cardinal."""
+    digits or pairs (`_label_words`) with `label_numbers="short"`. By default it reads as a cardinal, and so does a round
+    hundred, `Room 200`. A number that a word in lowercase follows, other than a word of `function_words` or of
+    `_ROAD_DIRECTIONS`, counts that word or opens its clause, as in `building 250 homes` and `On the flight 189 people
+    died`, so it is no label."""
     name: str = "label_number"
     form: Form = Form.CARDINAL
 
     def find(self, text: str, tokens: Sequence[Token], request: Request) -> Iterator[Span]:
+        if request.params.label_numbers != "short":
+            return
         nouns = request.data["label_nouns"]
         for noun in re.finditer("[A-Za-z]+", text):
             if noun.group().lower() not in nouns or not is_bounded(text, *noun.span()):
@@ -1560,6 +1649,10 @@ class LabelNumber:
             while number is not None:
                 start, end = at + number.start(1), at + number.end(1)
                 if not is_bounded(text, start, end) or re.match("[-–.,:/][0-9]", text[end:end + 2]):
+                    break
+                follower = re.match(" ([a-z]+)", text[end:])
+                if follower and follower.group(1) not in request.data["function_words"] \
+                        and follower.group(1) not in _ROAD_DIRECTIONS:
                     break
                 if not number.group(1).endswith("00"):
                     request.memo.setdefault(_LABELS, set()).add(start)
@@ -1606,6 +1699,8 @@ LANGUAGE = LanguageSpec(
         "decimal_mark": frozenset({".", ","}),
         "scale": frozenset({"short"}),
         "phone_regions": frozenset(PHONE_PLANS),
+        "unit_names": frozenset({"everyday", "full"}),
+        "label_numbers": frozenset({"cardinal", "short"}),
     },
-    not_applicable=frozenset({"default_gender", "register"}) | frozenset(READING_OPTIONS),
+    not_applicable=frozenset({"default_gender", "register", *READING_OPTIONS}) - {"unit_names", "label_numbers"},
 )
