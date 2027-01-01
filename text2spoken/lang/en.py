@@ -426,12 +426,14 @@ def speak_time(span: Span, context: SpanContext) -> str:
 
 def _before_noun(context: SpanContext) -> bool:
     """Whether the amount stands between an article or another determiner and a noun, as `12 oz` in `a 12 oz can` and `$20` in
-    `a $20 bill`: a word in lowercase letters that is not in `function_words` follows it. Its unit is then singular
+    `a $20 bill`: a word in lowercase letters follows it that is in none of `function_words`, `_NO_NOUNS` and
+    `_VERBS_AND_ADVERBS_AFTER`. Its unit is then singular
     (Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun,
     the noun in the modifier takes the singular form")."""
     follower = context.after[0] if context.after else ""
     lead = context.before[-1].lower() if context.before else ""
     if not follower.isalpha() or not follower.islower() or follower in _NO_NOUNS \
+            or follower in _VERBS_AND_ADVERBS_AFTER \
             or follower in context.request.data["function_words"]:
         return False
     return lead in ("a", "an") or lead in _DETERMINERS and not follower.endswith(("ed", "ing"))
@@ -442,6 +444,12 @@ _NO_NOUNS = frozenset({"of", "between", "per", "away", "more", "less", "worth", 
                        "under", "above", "below", "into", "across", "through", "up", "down", "apart", "paid", "spent",
                        "lost", "not", "may", "will", "would", "could", "should", "out", "off", "if", "because", "than"})
 """Words after an amount that are no noun, as in `the 5 km between them` and `the $20 he paid`."""
+
+_VERBS_AND_ADVERBS_AFTER = frozenset({"came", "comes", "went", "goes", "includes", "covers", "gets", "helps", "buys",
+                                      "made", "makes", "contains", "back", "yesterday", "daily", "home", "altogether",
+                                      "stir"})
+"""Verbs and adverbs after an amount that are no noun either, so the unit keeps its plural, as in `Every $10 helps`
+and `I gave her $20 yesterday`."""
 
 
 def _irregular_cents(fields: FrozenMap, currency: FrozenMap) -> bool:
