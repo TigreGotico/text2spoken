@@ -791,3 +791,10 @@ fr-797	fr-FR	decimal	0,12345 3 fois	zéro virgule un deux trois quatre cinq, tro
 fr-798	fr-FR	decimal	2,5 €5	deux virgule cinq, cinq euros	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-799	fr-FR	decimal	2,5 ,5	deux virgule cinq, zéro virgule cinq	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 fr-800	fr-FR	money	Il coûte 10 000 euros.	Il coûte dix mille euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
+fr-856	fr-FR	percent	Un risque de 10-20 %.	Un risque de dix à vingt pour cent.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-857	fr-FR	money	Cela coûte 10-20 €.	Cela coûte dix à vingt euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-858	fr-FR	money	Cela coûte 1,50-2 €.	Cela coûte un euro cinquante à deux euros.	range rule of the file: «dix à vingt»; the sign after the second number belongs to both	unchecked
+fr-862	fr-FR	abbreviation	M. et Mme Dupont arrivent.	Monsieur et Madame Dupont arrivent.	Lexique des règles typographiques en usage à l'Imprimerie nationale, «M.» and «Mme»; the two titles share the name	unchecked
+fr-880	fr-FR	money	Cela coûte 10-20 M€.	Cela coûte dix à vingt millions d'euros.	range rule of the file: «dix à vingt»; the scale before the sign belongs to both numbers, as in «10-20 Md €»	unchecked
+fr-881	fr-FR	money	Cela coûte $10-20 M.	Cela coûte dix à vingt millions de dollars.	range rule of the file: «dix à vingt»; the scale after the second number belongs to both, as in «$10 M»	unchecked
+fr-946	fr-FR	none	M. et Mme arrivent.	M. et Mme arrivent.	the rule of the file for a title: it reads before a name; two titles share one name, and here no name follows	unchecked

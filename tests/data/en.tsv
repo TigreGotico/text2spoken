@@ -711,3 +711,12 @@ en-720	en-GB	decimal	2.5 US$5	two point five, five dollars	design.md#design-5-5:
 en-721	en-GB	decimal	2.5 .5	two point five, zero point five	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 en-722	en-GB	decimal	2.5 ½	two point five, one-half	design.md#design-5-5: a mark parts a fraction read digit by digit from the number after it	unchecked
 en-723	en-GB	none	It costs 10 000 euros.	It costs 10 000 euros.	design.md#design-4-3: a thin or figure space between digits reads as U+202F reads	unchecked
+en-788	en-US	percent	A 10-20% chance.	A ten to twenty percent chance.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-789	en-GB	percent	Up 1.5–2.5% now.	Up one point five to two point five per cent now.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-790	en-US	none	Down 20-10% now.	Down 20-10% now.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-791	en-US	none	Down 05-10% now.	Down 05-10% now.	design.md#design-4-2: a form with two readings stays as written	unchecked
+en-792	en-US	money	It costs $10-20.	It costs ten to twenty dollars.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-793	en-US	money	It costs $5-10 million.	It costs five to ten million dollars.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-794	en-GB	money	It costs 5–10 USD.	It costs five to ten dollars.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-795	en-US	money	It costs $19.99-24.99.	It costs nineteen dollars and ninety-nine cents to twenty-four dollars and ninety-nine cents.	design.md#design-4-2 rule: the en range word is to; one sign belongs to both ends	unchecked
+en-849	en-US	money	It cost -$10-20 today.	It cost -$10-20 today.	text2spoken contract: a form that cannot be read for sure stays as written; the sign can belong to one number or to both	unchecked

@@ -144,6 +144,17 @@ Only the counted noun takes *de*. A determiner, pronoun, preposition, conjunctio
 | `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt et une personnes attendent. |
 | `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt et une recettes vous attendent. |
 
+### Ranges with one sign, and two titles
+
+A percent sign or a currency symbol after or before two numbers belongs to both. Two titles that "et" joins share one name.
+
+| Written | Tag | Spoken |
+| --- | --- | --- |
+| `Un risque de 10-20 %.` | `fr-FR` | Un risque de dix à vingt pour cent. |
+| `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. |
+| `Cela coûte 1,50-2 €.` | `fr-FR` | Cela coûte un euro cinquante à deux euros. |
+| `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. |
+
 ## Varieties
 
 | Tag | What differs |
