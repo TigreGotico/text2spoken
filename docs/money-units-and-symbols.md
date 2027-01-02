@@ -49,7 +49,7 @@ An amount next to a currency sign that the language does not read stays as writt
 | `Um furo de 5 µm.` | `pt-PT` | Um furo de cinco micrómetros. |
 | `Demora 2 h.` | `pt-PT` | Demora duas horas. |
 
-A unit symbol that cannot be a word, such as `km/h`, `°C`, `kWh` or `µm`, reads with no list. A symbol made only of letters reads only when the language file lists it in `unit_symbols`, so `in` and `GB` stay as written here:
+A unit symbol that cannot be a word, such as `km/h`, `°C`, `kWh` or `µm`, reads with no list. A symbol made only of letters reads when the language file lists it in `unit_symbols` or in `extra_units`, the units of recipes and distances, such as `lb`. A symbol of `decimal_unit_symbols`, such as `L`, reads only after a decimal. The symbols `in` and `GB` are in none of these lists, so they stay as written here:
 
 | Written | Spoken (`en-GB`) |
 | --- | --- |
@@ -121,8 +121,9 @@ Each limit holds for the tag of its row. The limits of one language are on the [
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Espere 1/2 min.` | `pt-PT` | stays as written | A fraction before a unit stays as written. |
-| `A 1/2 kWh cell.` | `en-GB` | stays as written | A fraction before a unit stays as written. |
+| `Espere 1/2 min.` | `pt-PT` | stays as written | Portuguese has no `fraction_units` list, so the fraction stays as written. |
+| `A 1/2 kWh cell.` | `en-GB` | stays as written | `kWh` is not in `fraction_units`, so the fraction stays as written. |
+| `Add 1/2 lb of rice.` | `en-GB` | Add one-half pound of rice. | `lb` is in `fraction_units`, so the fraction reads before it. |
 | `In 2020 kWh prices rose.` | `en-GB` | In two thousand and twenty kilowatt-hours prices rose. | A year before a unit symbol in its CLDR case reads as a measure. |
 | `Em 2020 kWh os preços subiram.` | `pt-PT` | Em dois mil e vinte quilowatts-hora os preços subiram. | A year before a unit symbol in its CLDR case reads as a measure. |
 | `In 2019-2020 kWh were sold.` | `en-GB` | In two thousand and nineteen to two thousand and twenty kilowatt-hours were sold. | A list of years before such a symbol reads each year as a cardinal. |

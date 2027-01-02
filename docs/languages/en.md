@@ -126,7 +126,13 @@ Lists, messages, recipes and alerts write short forms. English reads most of the
 | `He weighs 180 lbs.` | `en-US` | He weighs one hundred eighty pounds. | |
 | `He is 6'2".` | `en-US` | He is six foot two. | |
 | `Add 2 1/2 tbsp of oil.` | `en-US` | Add two and a half tablespoons of oil. | |
-| `A 12 oz can.` | `en-US` | A twelve ounce can. | A unit is singular before a noun when a determiner, such as `a` or `the`, stands right before the number. |
+| `A 12 oz can.` | `en-US` | A twelve ounce can. | The unit after a whole number is singular when a determiner stands right before the number and the next word is a lowercase word that can be part of a noun phrase. With another determiner, such as `the`, the word must end in neither `-ed` nor `-ing`, and with `a` or `an` it may. A fraction alone takes the singular, and a mixed number the plural, unless `a` or `an` stands before it. |
+| `The 3 lb chicken.` | `en-US` | The three pound chicken. | `the` gives a whole number the singular when the next word can be part of a noun phrase. |
+| `The 3 lb green chicken.` | `en-US` | The three pound green chicken. | An adjective after the unit still gives the singular. |
+| `The 3 lb canned chicken.` | `en-US` | The three pounds canned chicken. | A word that ends in `-ed` or `-ing` after the unit keeps the plural. |
+| `The 1/2 lb chicken.` | `en-US` | The one-half pound chicken. | A fraction alone takes the singular. |
+| `The 2 1/2 lb chicken.` | `en-US` | The two and a half pounds chicken. | A mixed number takes the plural. |
+| `A 2 1/2 lb chicken.` | `en-US` | A two and a half pound chicken. | `a` gives a mixed number the singular. |
 | `They raised $2.3B.` | `en-US` | They raised two point three billion dollars. | The capital letter touches the number. |
 | `It costs $10-20.` | `en-US` | It costs ten to twenty dollars. | One symbol belongs to both amounts. |
 | `A 10-20% chance.` | `en-US` | A ten to twenty percent chance. | |
@@ -139,7 +145,12 @@ Lists, messages, recipes and alerts write short forms. English reads most of the
 | `See p. 5, w/ notes.` | `en-US` | See page five, with notes. | |
 | `It costs $19.99/month.` | `en-US` | It costs nineteen dollars and ninety-nine cents per month. | A slash after a price and before a word of `rate_words`. |
 | `It costs $10-20/month.` | `en-US` | It costs ten to twenty dollars per month. | A range of prices and a scale letter take the rate too. |
-| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. The date needs a word such as `on`, `due` or `until`, or a short day name, right before it. |
+| `The store is closed on 12/25.` | `en-US` | The store is closed on December twenty-fifth. | The order is that of `date_order`. The date needs a word such as `on`, `due` or `until`, or a short day name, right before it, and two digits in one of the two numbers. |
+| `The store is closed on 1/05.` | `en-US` | The store is closed on January fifth. | Two digits in the second number make the date. |
+| `The store is closed on 12/5.` | `en-US` | The store is closed on December fifth. | Two digits in the first number make the date too. |
+| `The store is closed on 1/5.` | `en-US` | The store is closed on one-fifth. | One digit in each number reads as a fraction. |
+| `Closed Fri 1/5.` | `en-US` | Closed Friday one-fifth. | A short day name does not make a date of one digit in each number. |
+| `The store is closed on 7/4.` | `en-US` | stays as written | One digit in each number, and the first is not the smaller. |
 | `From 1939 to 1945 he fought.` | `en-US` | From nineteen thirty-nine to nineteen forty-five he fought. | A noun after the second number makes both a count. |
 
 ### Ratios, durations, streets and winds
@@ -154,7 +165,14 @@ A form with two readings reads only when a word near it shows which one it is.
 | `The time was 1:23:45.` | stays as written | A clock time or a duration. |
 | `I live on Main St.` | I live on Main Street. | A type of street after a name. `St.` also needs a word such as "on" or "down", a house number, an ordinal or a name of `street_names`, such as "Main". |
 | `Ohio St. beat Michigan.` | stays as written | A state before `St.` names a university too. |
-| `Port St. Lucie` | Port Saint Lucie | `St.` reads "Saint" after a word of `saint_places`, such as "Port". Elsewhere it needs a name of `saint_names`, such as "Louis", after it. With a word such as "on" or "at" before another name, as in `at Bury St Edmunds`, it stays as written. |
+| `Port St. Lucie` | Port Saint Lucie | `St.` reads "Saint" after a word of `saint_places`, such as "Port", when the name after it is in `saint_names`, as here. Before a name that is in no list, it reads when no capitalised word stands before `St.`, as in `We visited St. Foobar.`, and stays after one, as in `See St. Foobar.`, unless that word opens a sentence, as in `At St. Foobar.`, or is Mount, Mt, Port, Fort or Sault, as in `Port St. Foobar.`. With a word such as "on" or "at" before another name, as in `at Bury St Edmunds`, it stays as written. |
+| `We visited St. Foobar.` | We visited Saint Foobar. | No capitalised word stands before `St.`. |
+| `See St. Foobar.` | stays as written | `See` opens no sentence and is not one of Mount, Mt, Port, Fort or Sault. |
+| `At St. Foobar.` | At Saint Foobar. | `At` opens a sentence. |
+| `Port St. Foobar.` | Port Saint Foobar. | "Port" is one of Mount, Mt, Port, Fort and Sault. |
+| `Down St. Patrick.` | Down Saint Patrick. | The name after `St.` is in `saint_names`. A word of `street_leads` before another name keeps `St.` as written, as in `on Main St. Patrick.`. |
+| `on Main St. Patrick.` | stays as written | `on` stands before the name `Main`, so `St.` stays as written. |
+| `We visited St. May.` | stays as written | A month after `St.` keeps it as written. |
 | `She lives on Elm Dr.` | She lives on Elm Drive. | `Dr.` needs a word such as "on", or a house number, before the name. |
 | `The Wall St. Journal` | stays as written | Between two words with a capital, `St.` can mean "Street" or "Saint", so it stays as written. `Church St. Station` stays for the same reason. |
 | `Wind NE at 10 mph.` | Wind northeast at ten miles per hour. | A point of the compass beside a word of `wind_words`. |
@@ -184,10 +202,14 @@ A fraction reads its numerator as a cardinal and its denominator as an ordinal. 
 | `She works at Rosewood St.` | `en-US` | stays as written | After "at", "to", "of" or "from", `St.` also ends the name of a university, so only a house number, a name of `street_names` or an ordinal shows a street. |
 | `We stayed at Bury St Edmunds.` | `en-GB` | stays as written | `St` between two capitalised names is "Street" or "Saint". |
 | `Maroon 5 ft. Cardi B` | `en-GB` | Maroon five ft. Cardi B | `ft` before a word with a capital does not read as feet, because `ft.` also names "featuring" in a music credit. |
-| `In 5 µm holes.` | `en-GB` | In five micrometres holes. | A unit before a noun reads in the plural unless an article or another determiner comes before the number. |
+| `In 5 µm holes.` | `en-GB` | In five micrometres holes. | No determiner stands before the number, so the unit reads in the plural. |
+| `The 5 µm holes.` | `en-GB` | The five micrometre holes. | `The` stands right before the number and the next word ends in neither `-ed` nor `-ing`, so the unit reads in the singular. |
+| `The 5 µm canned holes.` | `en-GB` | The five micrometres canned holes. | A word that ends in `-ed` or `-ing` after the unit keeps the plural. |
 | `The screen is 65" wide.` | `en-US` | The screen is sixty-five" wide. | An inch mark alone is also a closing quote, so only a height reads it. |
 | `The lap took 05:12.` | `en-GB` | stays as written | Near a word of `duration_words` the two numbers can be minutes and seconds. Only three numbers, as in `1:23:45`, read as a duration. |
-| `Set an alarm for 7:30.` | `en-US` | stays as written | "for" shows no clock time. `7:30 AM` reads. |
+| `Set an alarm for 7:30.` | `en-US` | stays as written | No zero stands before the hour, and no word such as `set` stands right before "for". `7:30 AM` reads. |
+| `The alarm is set for 07:30.` | `en-US` | The alarm is set for seven thirty. | `set` stands right before "for" and a zero stands before the hour. |
+| `The alarm is set for 7:30.` | `en-US` | stays as written | No zero stands before the hour. |
 | `The party is 12/31.` | `en-US` | The party is twelve thirty-firsts. | With no word such as `on` before it, a month and a day read as a fraction. |
 | `The ratio is 09:20.` | `en-GB` | stays as written | A number with a leading zero near a word of `ratio_words` can be a ratio or a clock time, so it stays as written. `The ratio is 9:20.` reads "nine to twenty". |
 | `The angle is 6′2″.` | `en-GB` | stays as written | Near a word of `angle_words` the marks are minutes and seconds of arc, not feet and inches. |
@@ -266,11 +288,11 @@ Unit words come from CLDR 49 (`cldr-units-full`, the `long` patterns of en-GB an
 
 `extra_units` holds the units of recipes, distances and timers: `mi`, `ft`, `yd`, `lb`, `oz`, `sq ft`, `tsp`, `tbsp`, `hr`, `min`, `sec`, `h`, `°` and `¢`, with the plural spellings that Wiktionary gives. They read as the CLDR 49 en names of the units. They stand outside `unit_symbols`, because a symbol of that list blocks a year in any case, and `In 2010 SEC rules changed` writes a name. `L` reads only after a decimal, because `1200 L St` writes a street. `ft` before a capital stays as written, as the [limits](#limits) say.
 
-A unit or a currency between a determiner and a noun is singular, except a price in pounds and pence, for which no source gives a singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
+A unit or a currency between a determiner and a noun is singular when the next word can be part of a noun phrase, unless a determiner other than `a` or `an` stands before the number and the word ends in `-ed` or `-ing`. A price in pounds and pence keeps the plural, for which no source gives a singular: Wikipedia, "Compound modifier": "When a numeral and a noun are used in a compound modifier that precedes a noun, the noun in the modifier takes the singular form". A height in feet and inches reads "six foot two": Wiktionary, "foot": "in some contexts, foot itself may be used ("he is six foot two")".
 
 ### Dates, times and labels
 
-The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. The number after "for", as in `Set an alarm for 07:30`, stays as written unless a word such as `set` or `scheduled` stands right before "for". A ratio and a verse, `16:9` and `3:16`, write none of these.
+The abbreviations of the months and the days are those of CLDR 49 en and en-GB, with `Tues`, `Weds`, `Thur` and `Thurs` from Wiktionary. A colon time reads after `it's` or `it is`, with a zero before the hour, and in a range of two times. After "for", a colon time reads only with a zero before the hour and a word such as `set` or `scheduled` right before "for", as the [limits](#limits) show. A ratio and a verse, `16:9` and `3:16`, write none of these.
 
 A number of three or four digits after a noun of `label_nouns` names a room, a flight or a road. Wikipedia, "English numerals", gives the American reading in pairs, "One-oh-one", "One-ten" and "Three-ninety-four", and the British reading of a bus by its digits, "One-one-oh". It gives the British column for a bus only, so `en-GB` reads a number of three digits after "bus" and "route" by its digits, and `Room 101` as a cardinal. Four digits after these two nouns read in pairs in both varieties. The same page reads a score as its two numbers, "two-two", and 1–0 as "one-nil" in British English and "one-nothing" in American English.
 

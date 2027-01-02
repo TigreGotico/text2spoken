@@ -75,7 +75,9 @@ Messages, timetables and recipes write short forms. French reads most of them as
 
 | Written | Tag | Spoken | Note |
 | --- | --- | --- | --- |
-| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | After an hour, French does not say *minutes*. `2 h 1 min` keeps *une minute*. |
+| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | The short form without *minutes* after an hour is usual. `2 h 1 min` keeps *une minute*. |
+| `Le film dure 2 h 28 min.` | `fr-FR` | Le film dure deux heures vingt-huit. | A duration takes the same short form. |
+| `Le film dure 2 heures 28 minutes.` | `fr-FR` | Le film dure deux heures vingt-huit minutes. | Written in full, the duration keeps *minutes*. |
 | `Le trajet dure 1 h 20 min.` | `fr-FR` | Le trajet dure une heure vingt. | A duration reads so too. |
 | `Minuterie de 9 min 20 s.` | `fr-FR` | Minuterie de neuf minutes vingt secondes. | With no hour, the minutes keep their name. |
 | `Il est 9:20 à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | `il est` names a clock time. |
@@ -84,14 +86,24 @@ Messages, timetables and recipes write short forms. French reads most of them as
 | `Elle mesure 1m70.` | `fr-FR` | Elle mesure un mètre soixante-dix. | |
 | `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
 | `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
-| `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, or a second day, as in `du lun. au jeu.` |
+| `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, a second day, as in `du lun. au jeu.`, or an hour after it. The hour expands the day when `à` stands before it, as in `mer. à 9h`, or when no word stands before the day, as in `Mer. 9h`. With `de` before the hour and a word before the day, the day stays as written. |
+| `On se voit mer. à 9h.` | `fr-FR` | On se voit mercredi à neuf heures. | An hour with `à` after the full stop expands the day. |
+| `On se voit jeu. à 9h.` | `fr-FR` | On se voit jeudi à neuf heures. | An hour with `à` expands `jeu.` too. |
+| `Mer. 9h.` | `fr-FR` | Mercredi neuf heures. | No word stands before the day. |
+| `On se voit mer. de 9h.` | `fr-FR` | On se voit mer. de neuf heures. | With `de` and a word before the day, the day stays as written and the hour reads. |
 | `Fermé du 24-26 déc.` | `fr-FR` | Fermé du vingt-quatre au vingt-six décembre. | After *du*, the second day takes *au*. `les 24-25 novembre` stays as written: two days or a period. |
 | `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
-| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 11 and 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Before month 10, a day up to 10 needs a day of the week before it, or an hour or `au matin` after it, because `8/10` is also a mark. Any other pair reads as a fraction. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
+| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 11 and 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Before month 10, a day up to 10 needs a day of the week before it, or an hour or `au matin` after it, because `8/10` is also a mark. Any other pair reads as a fraction when no unit follows it, the first number is the smaller and the second is at most 100 or a round thousand, as in `le 3/7` and `le 3/2000`. `le 14/7`, whose first number is the greater, and `le 3/101` stay as written. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
+| `Rendez-vous le 3/7.` | `fr-FR` | Rendez-vous le trois septièmes. | No unit follows, the first number is the smaller and the second is at most 100, so the pair reads as a fraction. |
+| `Rendez-vous le 14/7.` | `fr-FR` | stays as written | The first number is the greater, so the pair stays as written. |
+| `Rendez-vous le 3/2000.` | `fr-FR` | Rendez-vous le trois deux-millièmes. | A round thousand after `le` reads as a fraction too. |
+| `Rendez-vous le 3/101.` | `fr-FR` | stays as written | 101 is above 100 and not a round thousand. |
 | `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
 | `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
 | `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
-| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. `2/3` reads before `l` and `kg` only, because people write `2/3 min` for "two or three" too. |
+| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. `2/3` reads before `l`, `L` and `kg` only, and `3/4` before any unit but `min`, `mn`, `s`, `sec`, `cm`, `mm`, `m` and `km`, because people write `2/3 min` and `3/4 km` for "two or three" too. |
+| `Ajoutez 3/4 l de lait.` | `fr-FR` | Ajoutez trois quarts de litre de lait. | `3/4` reads before `l`. |
+| `Il reste 3/4 km à marcher.` | `fr-FR` | stays as written | People write `3/4 km` for "three or four kilometres" too. |
 | `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. | |
 | `Appelez le 3639.` | `fr-FR` | Appelez le trente-six trente-neuf. | A short number of `short_codes`. |
 
@@ -386,7 +398,7 @@ A rate after a currency symbol, as in `5 €/mois`: see `speak_french_abbreviati
 
 ### Ratios, durations, scales and winds
 
-`Ratio` reads a shape of `screen_shapes` near a word of `shape_words` as a fraction: `un écran 16:9` is "un écran seize neuvièmes", and so is `16/9`, the spelling that French uses most. Near a word of `proportion_words`, `2:1` is "deux pour un". `ColonDuration` reads `en 1:23:45` as "en une heure vingt-trois minutes et quarante-cinq secondes" (TLFi, "heure"). `SmallPart` reads `au 1/25 000` as "au vingt-cinq-millième", `1/100e de seconde` as "un centième de seconde" and `1/125 s` as "un cent-vingt-cinquième de seconde". No dictionary page quotes "seize neuvièmes" or "vingt-cinq-millième", so these readings are the words of the fraction. `WindPoint` reads `Vent NE` as "Vent nord-est" (Wiktionnaire, "NO": "Vent de NNO force 2 devenant NO force 3"). With no word that shows the reading, as in `Le NO de la ville`, the form stays as written.
+`Ratio` reads a shape of `screen_shapes` near a word of `shape_words` as a fraction: `un écran 16:9` is "un écran seize neuvièmes", and so is `16/9`, the spelling that French uses most. Near a word of `proportion_words`, `2:1` is "deux pour un". `ColonDuration` reads `en 1:23:45` as "en une heure vingt-trois minutes et quarante-cinq secondes" (TLFi, "heure"). `SmallPart` reads `au 1/25 000` as "au vingt-cinq-millième", `1/100e de seconde` as "un centième de seconde" and `1/125 s` as "un cent-vingt-cinquième de seconde". Wiktionnaire, "16:9", gives the pronunciation of the shape, "prononcé : seize neuvièmes". The other readings are the words of the fraction. `WindPoint` reads `Vent NE` as "Vent nord-est" (Wiktionnaire, "NO": "Vent de NNO force 2 devenant NO force 3"). With no word that shows the reading, as in `Le NO de la ville`, the form stays as written.
 
 ### Test rows
 
