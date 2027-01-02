@@ -113,6 +113,63 @@ FUNCTION_WORDS = ["a", "an", "the", "and", "or", "but", "so", "then", "to", "in"
                        "that", "there", "was", "were", "is", "are", "had", "has", "have", "many", "some", "all",
                        "now", "immediately", "today", "tonight"]
 
+STREET_TYPES = {"St": ("Street", False), "Ave": ("Avenue", False), "Av": ("Avenue", True), "Rd": ("Road", False),
+                "Blvd": ("Boulevard", False), "Ln": ("Lane", False), "Hwy": ("Highway", False),
+                "Pkwy": ("Parkway", False), "Dr": ("Drive", True), "Pl": ("Place", True), "Sq": ("Square", True),
+                "Ter": ("Terrace", True), "Cir": ("Circle", True), "Ct": ("Court", True)}
+"""The types of street that running text abbreviates, from `STREET_SUFFIXES`, and whether the type is another word too
+("Dr. Smith", "Hartford Ct")."""
+
+SAINT_PLACES = ["Port", "Mount", "Mt", "Fort", "Lake", "Sault", "Point", "Cape", "Bay", "East", "West", "North", "South",
+                "Old", "New", "Great", "Little", "Grand", "Upper", "Lower", "Church", "Cathedral"]
+"""The words that open a place name with a saint: "Port St. Lucie", "Mount St. Helens", "East St. Louis"."""
+
+SAINT_NAMES = ["Agnes", "Alban", "Albans", "Albert", "Andrew", "Andrews", "Ann", "Anne", "Annes", "Anthony", "Augustine", "Barbara", "Bart",
+               "Barts", "Basil", "Benedict", "Bernard", "Bonaventure", "Boniface", "Brendan", "Bridget", "Catharines", "Catherine",
+               "Cecilia", "Charles", "Christopher", "Clair", "Clare", "Cloud", "Croix", "David", "Denis", "Dominic",
+               "Edmund", "Edmunds", "Elizabeth", "Elmo", "Etienne", "Francis", "Gallen", "George", "Germain", "Giles", "Gregory", "Helena", "Helens", "Ignatius",
+               "Ives", "James", "Jean", "Jerome", "Joe", "John", "Johns", "Joseph", "Jude", "Kilda", "Kitts", "Laurent",
+               "Lawrence", "Leonard", "Louis", "Lucia", "Lucie", "Lucy", "Luke", "Malo", "Margaret", "Mark", "Martin",
+               "Mary", "Matthew", "Michael", "Monica", "Moritz", "Nicholas", "Nick", "Olaf", "Pancras", "Patrick",
+               "Paul", "Pauli", "Pete", "Peter", "Petersburg", "Philip", "Pierre", "Raphael", "Regis", "Rita", "Sebastian", "Simon",
+               "Stephen", "Teresa", "Theresa", "Thomas", "Tropez", "Valentine", "Vincent", "Vitus"]
+
+STREET_NAMES = ["Baker", "Bank", "Bleecker", "Bond", "Bourbon", "Bridge", "Broad", "Broadway", "Bay", "Canal", "Cedar", "Center",
+                "Centre", "Cherry", "Chestnut", "Church", "Court", "Downing", "Elm", "Fleet", "Flinders", "Front", "George",
+                "Grand", "Harley", "High", "Hill", "King", "Lake", "Lime", "Main", "Maple", "Market", "Mill", "Oak", "Oxford",
+                "Park", "Pearl", "Pine", "Queen", "Regent", "River", "School", "Spring", "State", "Union", "Vine", "Wall",
+                "Walnut", "Water", "Willow"]
+"""Common names of streets. After any other name with no lead, `St.` is also a university, as in `Boise St.`, or a cut-off
+"Saint", as in `Paris St.`"""
+
+STATE_NAMES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Carolina", "Colorado", "Connecticut", "Dakota",
+               "Delaware", "Florida", "Georgia", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
+               "Maryland", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "Ohio",
+               "Oklahoma", "Oregon", "Penn", "Tennessee", "Texas", "Utah", "Virginia", "Washington", "Wisconsin", "Wyoming"]
+"""The last words of the names of American states, and "Penn": `Ohio St.` is a university as often as a street."""
+
+VERSE_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "Samuel", "Kings",
+               "Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Psalms", "Proverbs", "Ecclesiastes", "Isaiah",
+               "Jeremiah", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Micah", "Matthew", "Mark", "Luke", "John",
+               "Acts", "Romans", "Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "Thessalonians",
+               "Timothy", "Titus", "Hebrews", "James", "Peter", "Jude", "Revelation"]
+"""The books of the Bible, whose chapter and verse, `John 3:16`, look like a clock time and a ratio."""
+
+SENTENCE_OPENERS = ["A", "After", "Also", "An", "And", "Any", "Are", "As", "At", "Because", "Before", "But", "By", "Call",
+                    "Can", "Come", "Continue", "Could", "Did", "Do", "Does", "For", "From", "Go", "Has", "Have", "He",
+                    "Her", "Here", "His", "How", "I", "If", "In", "Is", "It", "Its", "Just", "Keep", "Let", "Make",
+                    "Meet", "My", "Next", "No", "Not", "Now", "On", "Or", "Our", "Please", "She", "Should", "So",
+                    "Some", "Stop", "Take", "That", "The", "Their", "Then", "There", "These", "They", "This", "Those",
+                    "To", "Traffic", "Turn", "Walk", "Was", "We", "Were", "What", "When", "Where", "Which", "While",
+                    "Who", "Why", "Will", "With", "Would", "Yes", "You", "Your"]
+"""Words that open a sentence, so that the full stop of `on Main St. The shop is open.` ends the one before."""
+
+COMPASS_POINTS = {"N": "north", "S": "south", "E": "east", "W": "west", "NE": "northeast", "NW": "northwest",
+                  "SE": "southeast", "SW": "southwest", "NNE": "north-northeast", "ENE": "east-northeast",
+                  "ESE": "east-southeast", "SSE": "south-southeast", "SSW": "south-southwest", "WSW": "west-southwest",
+                  "WNW": "west-northwest", "NNW": "north-northwest"}
+"""The sixteen winds and their names (Wikipedia, "Points of the compass")."""
+
 LETTER_ONSETS = [*"bcdfghjklmnprstvwyz", "ch", "sh", "th", "ph", "wh", "qu", "pl", "bl", "cl", "gl", "pr", "br",
                       "tr", "dr", "cr", "gr", "tw", "dw", "fl", "sl", "fr", "thr", "shr", "sw", "thw", "sp", "st",
                       "sk", "sm", "sn", "sph", "spl", "sc", "scl", "spr", "str", "scr", "squ"]

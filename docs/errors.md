@@ -35,10 +35,10 @@ In the default mode the form stays as written. `unread(text, lang, params)` list
 
 ```python
 >>> from text2spoken import NormalizationParams, UnsupportedParameterError, normalize
->>> normalize("The run took 1:23:45.", "en-GB")
-'The run took 1:23:45.'
+>>> normalize("The time was 1:23:45.", "en-GB")
+'The time was 1:23:45.'
 >>> try:
-...     normalize("The run took 1:23:45.", "en-GB", NormalizationParams(strict=True))
+...     normalize("The time was 1:23:45.", "en-GB", NormalizationParams(strict=True))
 ... except UnsupportedParameterError as error:
 ...     print(error.unread)
 ('1:23:45.',)
@@ -102,7 +102,7 @@ Every error in this page is a subclass of `Text2SpokenError`, and so of `ValueEr
 | `ArgumentTypeError` | `Text2SpokenError`, `TypeError` | Any public call with an argument, param field or hint of the wrong type | `normalize(5, "en")` |
 | `InvalidParameterError` | `Text2SpokenError` | `NormalizationParams(...)` with a value that no language takes, and a call with a `lang` that is not a BCP 47 tag | `NormalizationParams(date_order="mdy")`, `normalize("1", "not a tag!")` |
 | `TokenizerError` | `Text2SpokenError` | `normalize` or `analyze` with a tokenizer that returns tokens that do not match the text | `normalize("x y", "en", tokenizer=lambda text, tag: 5)` |
-| `UnsupportedParameterError` | `Text2SpokenError` | In strict mode, a hint key where no span starts, an option value that the language cannot produce, or a form that stays as written. In both modes, a gender that a language with genders does not define, and `punct2words` or `words2punct` for a language with no `punctuation_names`. Its `unread` attribute holds the forms that stay as written, and is empty for any other cause | `normalize("The run took 1:23:45.", "en-GB", strict)`, `normalize("Comprei 1.", "pt-PT", neuter)`, `punct2words("a, b", "en")` |
+| `UnsupportedParameterError` | `Text2SpokenError` | In strict mode, a hint key where no span starts, an option value that the language cannot produce, or a form that stays as written. In both modes, a gender that a language with genders does not define, and `punct2words` or `words2punct` for a language with no `punctuation_names`. Its `unread` attribute holds the forms that stay as written, and is empty for any other cause | `normalize("The time was 1:23:45.", "en-GB", strict)`, `normalize("Comprei 1.", "pt-PT", neuter)`, `punct2words("a, b", "en")` |
 | `InvalidLexiconError` | `Text2SpokenError` | A call with a lexicon value that a recognizer reads | `lexicon={"en": {"A": "3"}}` |
 | `Text2SpokenError` | `ValueError` | No call raises this class itself. It is the base to catch | `except Text2SpokenError` |
 

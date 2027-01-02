@@ -52,9 +52,9 @@ POSITIONS = [
     # "Dr" is a drive at the end of a street name and the plain Doctor elsewhere
     ("12 Elm Dr.", "en-US", "twelve Elm Drive"),
     ("Dr. Smith, 12 Elm Dr.", "en-US", "Doctor Smith, twelve Elm Drive"),
-    # a suffix that does not close the street part stays
-    ("Elm Rd. and Oak Ave.", "en-US", "Elm Rd. and Oak Avenue"),
-    ("Meet at 5 Elm Dr. tomorrow", "en-GB", "Meet at five Elm Dr. tomorrow"),
+    # a suffix that does not close the street part reads as the plain call reads it
+    ("Elm Rd. and Oak Ave.", "en-US", "Elm Road and Oak Avenue"),
+    ("Meet at 5 Elm Dr. tomorrow", "en-GB", "Meet at five Elm Drive tomorrow"),
     # state codes in capitals
     ("12 Main CT 62704", "en-US", "twelve Main CT sixty-two thousand seven hundred four"),
     ("12 Main CT, Springfield", "en-US", "twelve Main Court, Springfield"),
@@ -79,7 +79,7 @@ POSITIONS = [
     ("9 Pony Express", "en-US", "nine Pony Express"),
     ("9 Pony Tracks", "en-US", "nine Pony Tracks"),
     ("9 Oak Mdw", "en-US", "nine Oak Mdw"),
-    ("9 Oak Pkwy", "en-US", "nine Oak Pkwy"),
+    ("9 Oak Pkwy", "en-US", "nine Oak Parkway"),
     # several lines
     ("221 Baker St.\n12 Elm Ave.", "en-US", "two hundred twenty-one Baker Street\ntwelve Elm Avenue"),
     # city, state and ZIP code read as the plain call reads them
@@ -126,35 +126,35 @@ def test_a_language_with_no_table_reads_as_no_say_as_and_warns(tag, text):
         normalize(text, tag, NormalizationParams(strict=True), say_as=ADDRESS)
 
 
-PLAIN_ON_DEV = [
-    ("221 Baker St.", "en-US", "two hundred twenty-one Baker St."),
-    ("St. James St.", "en-US", "St. James St."),
-    ("12 St. Paul Ave.", "en-US", "twelve St. Paul Ave."),
-    ("4 Elm Rd., Apt. 3", "en-US", "four Elm Rd., Apt. three"),
-    ("123 N. Main St", "en-US", "one hundred twenty-three N. Main St"),
+PLAIN = [
+    ("221 Baker St.", "en-US", "two hundred twenty-one Baker Street."),
+    ("St. James St.", "en-US", "Saint James Street."),
+    ("12 St. Paul Ave.", "en-US", "twelve Saint Paul Avenue."),
+    ("4 Elm Rd., Apt. 3", "en-US", "four Elm Road, Apt. three"),
+    ("123 N. Main St", "en-US", "one hundred twenty-three North Main Street"),
     ("12 av. Foch", "fr-FR", "douze av. Foch"),
     ("2 ch. des Écoles", "fr-FR", "deux ch. des Écoles"),
     ("8 pl. de la Mairie", "fr-FR", "huit pl. de la Mairie"),
     ("221 Baker St., Springfield, IL 62704", "en-US",
-     "two hundred twenty-one Baker St., Springfield, IL sixty-two thousand seven hundred four"),
-    ("Port St. Lucie", "en-US", "Port St. Lucie"),
-    ("12 E St", "en-US", "twelve E St"),
+     "two hundred twenty-one Baker Street, Springfield, IL sixty-two thousand seven hundred four"),
+    ("Port St. Lucie", "en-US", "Port Saint Lucie"),
+    ("12 E St", "en-US", "twelve E Street"),
     ("Hartford CT 06103", "en-US", "Hartford CT 06103"),
     ("12 bd Voltaire, 75008 Paris", "fr-FR", "douze boulevard Voltaire, soixante-quinze mille huit Paris"),
-    ("Dr. Smith, 12 Elm Dr.", "en-GB", "Doctor Smith, twelve Elm Dr."),
-    ("Meet at 5 Elm Dr. tomorrow", "en-GB", "Meet at five Elm Dr. tomorrow"),
+    ("Dr. Smith, 12 Elm Dr.", "en-GB", "Doctor Smith, twelve Elm Drive."),
+    ("Meet at 5 Elm Dr. tomorrow", "en-GB", "Meet at five Elm Drive tomorrow"),
     ("12 St-Paul", "fr-FR", "douze Saint-Paul"),
     ("Apt. 3 and Ste. 4", "en-US", "Apt. three and Ste. four"),
     ("12 AV. FOCH", "fr-FR", "douze AV. FOCH"),
     ("Rue de la Paix, 75002 Paris", "fr-FR", "Rue de la Paix, soixante-quinze mille deux Paris"),
     ("12 N Main", "en-US", "twelve N Main"),
 ]
-"""Plain calls, with the output of `dev` before the say-as `address` read anything. The call with no say-as does not
-change."""
+"""Plain calls. In English the call with no say-as reads the types of street, the directions and the saints of
+everyday text (`Street`); the units and the state codes, and all of French, read as written."""
 
 
-@pytest.mark.parametrize("text,tag,expected", PLAIN_ON_DEV, ids=[f"{tag}-{text!r}" for text, tag, _ in PLAIN_ON_DEV])
-def test_the_plain_call_reads_as_before(text, tag, expected):
+@pytest.mark.parametrize("text,tag,expected", PLAIN, ids=[f"{tag}-{text!r}" for text, tag, _ in PLAIN])
+def test_the_plain_call(text, tag, expected):
     assert normalize(text, tag) == expected
 
 
@@ -170,7 +170,7 @@ def _without(spec, table: str, entry: str):
 
 
 DROPS = [
-    (EN, "address_suffixes", "ave", "12 Elm Ave.", "en-US", "twelve Elm Ave."),
+    (EN, "address_suffixes", "trl", "12 Elm Trl.", "en-US", "twelve Elm Trl."),
     (EN, "address_directions", "n", "123 N. Main St", "en-US", "one hundred twenty-three N. Main Street"),
     (EN, "address_units", "apt", "4 Elm Rd., Apt. 3", "en-US", "four Elm Road, Apt. three"),
     (EN, "address_saints", "st", "Port St. Lucie", "en-US", "Port St. Lucie"),

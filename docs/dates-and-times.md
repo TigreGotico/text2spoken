@@ -54,9 +54,11 @@ A time needs evidence that it is a time: a time word before it, such as `at` or 
 
 | Written | Spoken (`en-GB`) |
 | --- | --- |
-| `The ratio is 16:9 here.` | stays as written |
+| `We saw 16:9 here.` | stays as written |
+| `The screen is 16:9.` | The screen is sixteen by nine. |
 | `Read John 3:16 again.` | stays as written |
-| `The run took 1:23:45.` | stays as written |
+| `The time was 1:23:45.` | stays as written |
+| `The run took 1:23:45.` | The run took one hour twenty-three minutes forty-five seconds. |
 
 The `clock` option chooses the 12-hour or the 24-hour reading, and `minute_style` chooses between a number and a phrase for the minutes:
 

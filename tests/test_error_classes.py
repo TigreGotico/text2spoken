@@ -29,7 +29,7 @@ CASES = {
                             "so a second pass would change it"),
     "UnsupportedParameterError gender": (lambda: normalize("Comprei 1.", "pt-PT", NEUTER),
                                          "'pt-PT' does not define 'neuter'; it defines ['feminine', 'masculine']"),
-    "UnsupportedParameterError unread": (lambda: normalize("The run took 1:23:45.", "en-GB", STRICT),
+    "UnsupportedParameterError unread": (lambda: normalize("The time was 1:23:45.", "en-GB", STRICT),
                                          "unread: ['1:23:45.']"),
 }
 

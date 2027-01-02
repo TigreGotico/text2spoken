@@ -336,7 +336,7 @@ def check_coverage(page: str, text: str):
         fail(page, f"the files with the fewest forms are {least}, with {min(forms.values())}")
     counts = rows_by_language()
     biggest = sorted(counts, key=lambda code: -counts[code][0])[:3]
-    if biggest != ["pt", "fr", "en"] or "Portuguese, French and English hold the most rows" not in text:
+    if biggest != ["pt", "en", "fr"] or "Portuguese, English and French hold the most rows" not in text:
         fail(page, f"the files with the most rows are {biggest}")
     if "(22, 4)" not in text or (len(supports("en-GB").forms), len(supports("ja").forms)) != (22, 4):
         fail(page, "the doctest counts of en-GB and ja are not 22 and 4")

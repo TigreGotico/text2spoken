@@ -84,7 +84,7 @@ def test_the_extractor_reads_ranges_and_sequences_and_keeps_only_the_names_of_se
     ("flag: Antigua & Barbuda", "en-GB", None),
     ("keycap: #", "en-GB", None),
     ("ON! arrow", "en-GB", None),
-    ("flag: St. Lucia", "en-US", None),
+    ("flag: St. Lucia", "en-US", "flag Saint Lucia"),
     ("quadrado preto pequeno/médio", "pt-PT", None),
     ("旗子：剛果（金夏沙）", "zh-TW", "旗子 剛果 金夏沙"),
     ("家庭：成人、成人、兒童", "zh-TW", "家庭 成人 成人 兒童"),

@@ -93,5 +93,5 @@ def test_a_form_outside_forms_stays_as_written():
 
 def test_strict_raises_for_a_written_form_that_stays():
     with pytest.raises(UnsupportedParameterError) as raised:
-        normalize("The ratio is 16:9 here.", "en", NormalizationParams(strict=True))
+        normalize("We saw 16:9 here.", "en", NormalizationParams(strict=True))
     assert raised.value.unread == ("16:9",)

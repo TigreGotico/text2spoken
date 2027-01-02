@@ -61,15 +61,15 @@ def test_the_tens_of_each_region(tag):
 
 
 def test_belgium_and_switzerland_say_septante_and_nonante_with_et_un():
-    assert normalize("71 91 81", "fr-BE") == "septante et un nonante et un quatre-vingt-un"
-    assert normalize("71 91 81", "fr-CH") == "septante et un nonante et un huitante et un"
-    assert normalize("71 91 81", "fr-FR") == "soixante et onze quatre-vingt-onze quatre-vingt-un"
+    assert normalize("71 91 81", "fr-BE") == "septante-et-un nonante-et-un quatre-vingt-un"
+    assert normalize("71 91 81", "fr-CH") == "septante-et-un nonante-et-un huitante-et-un"
+    assert normalize("71 91 81", "fr-FR") == "soixante-et-onze quatre-vingt-onze quatre-vingt-un"
 
 
 @pytest.mark.parametrize("tag", ALL_TAGS)
 def test_a_time_a_date_and_a_measure_read_in_every_region(tag):
     assert normalize("Le 10 novembre 2026 à 14 h 30, il fait 6 °C.", tag) == (
-        "Le dix novembre deux mille vingt-six à quatorze heures trente, il fait six degrés Celsius."
+        "Le dix novembre deux mille vingt-six à quatorze heures trente, il fait six degrés."
     )
 
 
@@ -151,7 +151,7 @@ def test_money_of_each_region(tag, written, spoken):
         ("3,50 $", "trois piastres cinquante"),
         ("0,50 $", "cinquante cennes"),
         ("0,01 $", "une cenne"),
-        ("21 $", "vingt et une piastres"),
+        ("21 $", "vingt-et-une piastres"),
         ("2 000 000 $", "deux millions de piastres"),
         ("5 CA$", "cinq piastres"),
     ],
@@ -229,7 +229,7 @@ def test_a_param_that_french_cannot_produce_falls_back_with_a_warning():
         ("à 14 h 30", "à quatorze heures trente"),
         ("à 14 h30", "à quatorze heures trente"),
         ("à 14H30", "à quatorze heures trente"),
-        ("à 21 h", "à vingt et une heures"),
+        ("à 21 h", "à vingt-et-une heures"),
         ("à 7 h 15", "à sept heures quinze"),
         ("à 7 h 5", "à sept heures cinq"),
         ("à 0 h", "à minuit"),
@@ -260,9 +260,9 @@ def test_clock_times(written, spoken):
         ("il dort 24 h", "il dort vingt-quatre heures"),
         ("il dort 1 h", "il dort une heure"),
         ("il dort 100 h", "il dort cent heures"),
-        ("il dort 21 h", "il dort vingt et une heures"),
+        ("il dort 21 h", "il dort vingt-et-une heures"),
         ("il dort 12 h 30", "il dort douze heures trente"),
-        ("il dort 1 h 30 min", "il dort une heure trente minutes"),
+        ("il dort 1 h 30 min", "il dort une heure trente"),
     ],
 )
 def test_a_duration_never_reads_midi_or_minuit(written, spoken):
@@ -324,7 +324,7 @@ def test_the_12_hour_clock(written, spoken):
         ("à 1 h 30", "à une heure et demie"),
         ("à 1 h 15", "à une heure et quart"),
         ("à 0 h 45", "à une heure moins le quart"),
-        ("à 21 h 30", "à vingt et une heures et demie"),
+        ("à 21 h 30", "à vingt-et-une heures et demie"),
         ("à 12 h 45", "à treize heures moins le quart"),
         ("à 8 h", "à huit heures"),
     ],
@@ -359,7 +359,7 @@ def test_the_colloquial_register_says_the_quarters_and_the_half_hour():
 def test_seconds_read_with_the_minutes():
     assert normalize("à 14:30:05", "fr") == "à quatorze heures trente minutes et cinq secondes"
     assert normalize("à 14:00:01", "fr") == "à quatorze heures zéro minute et une seconde"
-    assert normalize("à 12:01:21", "fr") == "à midi une minute et vingt et une secondes"
+    assert normalize("à 12:01:21", "fr") == "à midi une minute et vingt-et-une secondes"
 
 
 def test_a_range_of_times_reads_each_time():
@@ -378,7 +378,7 @@ def test_a_bare_colon_time_needs_a_time_word():
     assert normalize("Réglée à 7:30 demain matin.", "fr") == "Réglée à sept heures trente demain matin."
 
 
-@pytest.mark.parametrize("text", ["Le format est 16:10.", "Le score est 21:15.", "Réglée pour 7:30 demain matin."])
+@pytest.mark.parametrize("text", ["Le code est 16:10.", "Le score est 21:15.", "Réglée pour 7:30 demain matin."])
 def test_a_word_that_comes_before_a_ratio_or_a_quantity_is_no_time_word(text):
     """Design section 4.2: "A word that also comes before a ratio or a quantity ... is no time word". `est` comes
     before a ratio or a score, and `pour` before a quantity, so the colon form after them stays as written."""
@@ -391,17 +391,17 @@ def test_a_word_that_comes_before_a_ratio_or_a_quantity_is_no_time_word(text):
 @pytest.mark.parametrize(
     "written,spoken",
     [
-        ("21 heures", "vingt et une heures"),
-        ("21 minutes", "vingt et une minutes"),
-        ("31 fois", "trente et une fois"),
+        ("21 heures", "vingt-et-une heures"),
+        ("21 minutes", "vingt-et-une minutes"),
+        ("31 fois", "trente-et-une fois"),
         ("1 personne", "une personne"),
         ("101 pages", "cent une pages"),
         ("81 semaines", "quatre-vingt-une semaines"),
-        ("71 années", "soixante et onze années"),
-        ("21 pommes", "vingt et une pommes"),
-        ("21 kilos", "vingt et un kilos"),
+        ("71 années", "soixante-et-onze années"),
+        ("21 pommes", "vingt-et-une pommes"),
+        ("21 kilos", "vingt-et-un kilos"),
         ("1 euro", "un euro"),
-        ("21 jours", "vingt et un jours"),
+        ("21 jours", "vingt-et-un jours"),
         ("1 million de fois", "un million de fois"),
     ],
 )
@@ -412,29 +412,29 @@ def test_a_number_agrees_with_the_noun_after_it(written, spoken):
 def test_default_gender_decides_when_no_noun_does():
     feminine = NormalizationParams(default_gender=FrozenMap({"fr": F}))
     assert normalize("Elles sont 21, et 21 élèves.", "fr", feminine) == (
-        "Elles sont vingt et une, et vingt et une élèves."
+        "Elles sont vingt-et-une, et vingt-et-une élèves."
     )
-    assert normalize("Elles sont 21, et 21 élèves.", "fr") == "Elles sont vingt et un, et vingt et un élèves."
+    assert normalize("Elles sont 21, et 21 élèves.", "fr") == "Elles sont vingt-et-un, et vingt-et-un élèves."
 
 
 def test_a_function_word_after_the_number_leaves_the_default_gender():
     feminine = NormalizationParams(default_gender=FrozenMap({"fr": F}))
-    assert normalize("Elles sont 21 par équipe.", "fr", feminine) == "Elles sont vingt et une par équipe."
-    assert normalize("Elles sont 21 contre 3.", "fr", feminine) == "Elles sont vingt et une contre trois."
-    assert normalize("Elles sont 21 ensemble.", "fr", feminine) == "Elles sont vingt et une ensemble."
+    assert normalize("Elles sont 21 par équipe.", "fr", feminine) == "Elles sont vingt-et-une par équipe."
+    assert normalize("Elles sont 21 contre 3.", "fr", feminine) == "Elles sont vingt-et-une contre trois."
+    assert normalize("Elles sont 21 ensemble.", "fr", feminine) == "Elles sont vingt-et-une ensemble."
 
 
 def test_a_noun_decides_before_the_default_gender():
     feminine = NormalizationParams(default_gender=FrozenMap({"fr": F}))
-    assert normalize("21 chats et 21 heures", "fr", feminine) == "vingt et un chats et vingt et une heures"
+    assert normalize("21 chats et 21 heures", "fr", feminine) == "vingt-et-un chats et vingt-et-une heures"
 
 
 def test_a_hint_decides_before_the_noun_and_the_params():
     analysis = analyze("Il y a 21 heures et 21 chats.", "fr")
     first, second = (span.start for span in analysis.spans)
-    assert render(analysis) == "Il y a vingt et une heures et vingt et un chats."
+    assert render(analysis) == "Il y a vingt-et-une heures et vingt-et-un chats."
     assert render(analysis, {first: Features(gender=M), second: Features(gender=F)}) == (
-        "Il y a vingt et un heures et vingt et une chats."
+        "Il y a vingt-et-un heures et vingt-et-une chats."
     )
 
 
@@ -447,8 +447,8 @@ def test_a_gender_that_french_lacks_raises():
 
 def test_a_unit_carries_its_own_gender():
     assert normalize("21 h, 21 min, 21 s, 21 kg, 21 l, 21 °C", "fr") == (
-        "vingt et une heures, vingt et une minutes, vingt et une secondes, vingt et un kilogrammes, "
-        "vingt et un litres, vingt et un degrés Celsius"
+        "vingt-et-une heures, vingt-et-une minutes, vingt-et-une secondes, vingt-et-un kilos, "
+        "vingt-et-un litres, vingt-et-un degrés"
     )
 
 
@@ -466,11 +466,11 @@ def test_a_range_takes_the_gender_of_the_noun_after_it():
         (1, "un"),
         (16, "seize"),
         (17, "dix-sept"),
-        (21, "vingt et un"),
+        (21, "vingt-et-un"),
         (22, "vingt-deux"),
-        (31, "trente et un"),
+        (31, "trente-et-un"),
         (70, "soixante-dix"),
-        (71, "soixante et onze"),
+        (71, "soixante-et-onze"),
         (72, "soixante-douze"),
         (80, "quatre-vingts"),
         (81, "quatre-vingt-un"),
@@ -493,7 +493,7 @@ def test_a_range_takes_the_gender_of_the_noun_after_it():
         (1100, "mille cent"),
         (1200, "mille deux cents"),
         (2000, "deux mille"),
-        (2021, "deux mille vingt et un"),
+        (2021, "deux mille vingt-et-un"),
         (2080, "deux mille quatre-vingts"),
         (10000, "dix mille"),
         (80000, "quatre-vingt mille"),
@@ -519,8 +519,8 @@ def test_cardinals(number, spoken):
     "number,spoken",
     [
         (1, "une"),
-        (21, "vingt et une"),
-        (71, "soixante et onze"),
+        (21, "vingt-et-une"),
+        (71, "soixante-et-onze"),
         (81, "quatre-vingt-une"),
         (101, "cent une"),
         (201, "deux cent une"),
@@ -556,14 +556,14 @@ def test_feminine_cardinals(number, spoken):
         (18, "dix-huitième"),
         (19, "dix-neuvième"),
         (20, "vingtième"),
-        (21, "vingt et unième"),
+        (21, "vingt-et-unième"),
         (22, "vingt-deuxième"),
         (30, "trentième"),
-        (31, "trente et unième"),
+        (31, "trente-et-unième"),
         (50, "cinquantième"),
         (60, "soixantième"),
         (70, "soixante-dixième"),
-        (71, "soixante et onzième"),
+        (71, "soixante-et-onzième"),
         (80, "quatre-vingtième"),
         (81, "quatre-vingt-unième"),
         (90, "quatre-vingt-dixième"),
@@ -628,7 +628,7 @@ def test_an_ordinal_marker_that_does_not_fit_the_number_stays_as_written(written
         ("3,01", "trois virgule zéro un"),
         ("3,00", "trois virgule zéro zéro"),
         ("3,100", "trois virgule cent"),
-        ("21,21", "vingt et un virgule vingt et un"),
+        ("21,21", "vingt-et-un virgule vingt-et-un"),
         ("-0,5", "moins zéro virgule cinq"),
         ("+2,5", "plus deux virgule cinq"),
         ("1 234,567", "mille deux cent trente-quatre virgule cinq cent soixante-sept"),
@@ -642,10 +642,10 @@ def test_decimals(written, spoken):
 @pytest.mark.parametrize(
     "written,spoken",
     [
-        ("0,5 kg", "zéro virgule cinq kilogramme"),
-        ("1,5 kg", "un virgule cinq kilogramme"),
-        ("1,99 kg", "un virgule quatre-vingt-dix-neuf kilogramme"),
-        ("2,0 kg", "deux virgule zéro kilogrammes"),
+        ("0,5 kg", "zéro virgule cinq kilo"),
+        ("1,5 kg", "un virgule cinq kilo"),
+        ("1,99 kg", "un virgule quatre-vingt-dix-neuf kilo"),
+        ("2,0 kg", "deux virgule zéro kilos"),
         ("1,5 €", "un euro cinquante"),
         ("2,5 %", "deux virgule cinq pour cent"),
     ],
@@ -678,7 +678,8 @@ def test_fractions(written, spoken):
 
 @pytest.mark.parametrize(
     "written,spoken",
-    [("Il a attendu 1/2 heure.", "Il a attendu une demi heure."), ("Il a bu 1/2 verre.", "Il a bu un demi verre.")],
+    [("Il a attendu 1/2 heure.", "Il a attendu une demi heure."), ("Il a bu 1/2 verre.", "Il a bu un demi verre."),
+     ("Il a bu 1/2 l.", "Il a bu un demi litre."), ("Il attend 1/2 h.", "Il attend une demi heure.")],
 )
 def test_a_half_before_a_noun_takes_the_gender_of_the_noun(written, spoken):
     """Wiktionnaire, "demi", Notes: "Demi [...] reste invariable quand il le précède", with the example "Une
@@ -686,7 +687,7 @@ def test_a_half_before_a_noun_takes_the_gender_of_the_noun(written, spoken):
     assert normalize(written, "fr") == spoken
 
 
-@pytest.mark.parametrize("written", ["3/2", "1/1", "1/0", "1/2 kg", "1/2 l", "$1/2", "2/2"])
+@pytest.mark.parametrize("written", ["3/2", "1/1", "1/0", "$1/2", "2/2"])
 def test_a_fraction_that_is_not_one_stays_as_written(written):
     assert written in normalize(f"Il reste {written} ici.", "fr")
 
@@ -696,7 +697,7 @@ def test_a_fraction_that_is_not_one_stays_as_written(written):
     [
         ("0 %", "zéro pour cent"),
         ("1 %", "un pour cent"),
-        ("21 %", "vingt et un pour cent"),
+        ("21 %", "vingt-et-un pour cent"),
         ("100%", "cent pour cent"),
         ("12,5 %", "douze virgule cinq pour cent"),
         ("-3 %", "moins trois pour cent"),
@@ -716,7 +717,7 @@ def test_percentages(written, spoken):
         ("5–8", "cinq à huit"),
         ("de 5 à 8", "de cinq à huit"),
         ("2-3 fois", "deux à trois fois"),
-        ("21-31 heures", "vingt et une à trente et une heures"),
+        ("21-31 heures", "vingt-et-une à trente-et-une heures"),
         ("100-200", "cent à deux cents"),
     ],
 )
@@ -735,18 +736,18 @@ def test_a_range_that_does_not_go_up_stays_as_written(written):
 @pytest.mark.parametrize(
     "written,spoken",
     [
-        ("0 °C", "zéro degré Celsius"),
-        ("-0,5 °C", "moins zéro virgule cinq degré Celsius"),
-        ("100 °C", "cent degrés Celsius"),
-        ("451 °F", "quatre cent cinquante et un degrés Fahrenheit"),
+        ("0 °C", "zéro degré"),
+        ("-0,5 °C", "moins zéro virgule cinq degré"),
+        ("100 °C", "cent degrés"),
+        ("451 °F", "quatre cent cinquante-et-un degrés Fahrenheit"),
         ("-3°", "moins trois degrés"),
         ("3°", "trois degrés"),
-        ("15-25 °C", "quinze à vingt-cinq degrés Celsius"),
-        ("1 000 000 °C", "un million de degrés Celsius"),
+        ("15-25 °C", "quinze à vingt-cinq degrés"),
+        ("1 000 000 °C", "un million de degrés"),
         ("1 km", "un kilomètre"),
         ("0,3 km", "zéro virgule trois kilomètre"),
         ("2 000 000 km", "deux millions de kilomètres"),
-        ("120 km/h", "cent vingt kilomètres par heure"),
+        ("120 km/h", "cent vingt kilomètres à l'heure"),
         ("3 tr/min", "trois tours par minute"),
         ("12 m²", "douze mètres carrés"),
         ("1 m³", "un mètre cube"),
@@ -794,9 +795,9 @@ def test_a_unit_that_a_letter_continues_is_no_unit(written, spoken):
         ("1,00 €", "un euro"),
         ("0 €", "zéro euro"),
         ("1 234,56 €", "mille deux cent trente-quatre euros cinquante-six"),
-        ("21,21 €", "vingt et un euros vingt et un"),
-        ("0,21 €", "vingt et un centimes"),
-        ("1,21 €", "un euro vingt et un"),
+        ("21,21 €", "vingt-et-un euros vingt-et-un"),
+        ("0,21 €", "vingt-et-un centimes"),
+        ("1,21 €", "un euro vingt-et-un"),
         ("100 €", "cent euros"),
         ("1 000 000 000 €", "un milliard d'euros"),
         ("3 000 000 €", "trois millions d'euros"),
@@ -881,7 +882,7 @@ def test_text_with_no_written_form_does_not_change():
 
 
 def test_blocks_pass_through():
-    assert normalize("Il a [[21 h 30]] et 21 h.", "fr") == "Il a [[21 h 30]] et vingt et une heures."
+    assert normalize("Il a [[21 h 30]] et 21 h.", "fr") == "Il a [[21 h 30]] et vingt-et-une heures."
 
 
 @pytest.mark.parametrize(
@@ -919,7 +920,7 @@ def test_the_lexicon_wins():
 def test_no_warning_is_raised_for_a_plain_french_text():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        assert normalize("Il est 21 h.", "fr-CH") == "Il est vingt et une heures."
+        assert normalize("Il est 21 h.", "fr-CH") == "Il est vingt-et-une heures."
 
 
 @pytest.mark.parametrize("tag", ALL_TAGS)
@@ -943,10 +944,10 @@ def test_a_second_pass_changes_nothing_in_any_region(tag):
         ("fr-BE", "80001", "quatre-vingt mille un"),
         ("fr-BE", "80000000", "quatre-vingts millions"),
         ("fr-BE", "200000000", "deux cents millions"),
-        ("fr-CH", "81", "huitante et un"),
+        ("fr-CH", "81", "huitante-et-un"),
         ("fr-CH", "80000", "huitante mille"),
         ("fr-CH", "80000000", "huitante millions"),
-        ("fr-CH", "91", "nonante et un"),
+        ("fr-CH", "91", "nonante-et-un"),
         ("fr-CH", "99", "nonante-neuf"),
         ("fr-BE", "99", "nonante-neuf"),
         ("fr-FR", "200000000", "deux cents millions"),
@@ -966,9 +967,9 @@ def test_the_plural_of_cent_and_quatre_vingt_before_a_noun_that_counts_millions(
 def test_the_examples_of_the_readme():
     assert normalize("Rendez-vous le 10/11/2026 à 14 h 30, pour 3,50 € ou 21 h 5.", "fr") == (
         "Rendez-vous le dix novembre deux mille vingt-six à quatorze heures trente, pour trois euros cinquante "
-        "ou vingt et une heures cinq."
+        "ou vingt-et-une heures cinq."
     )
-    assert normalize("Il a 71 ans et 6 °C.", "fr-BE") == "Il a septante et un ans et six degrés Celsius."
+    assert normalize("Il a 71 ans et 6 °C.", "fr-BE") == "Il a septante-et-un ans et six degrés."
 
 
 @pytest.mark.parametrize(
@@ -1076,3 +1077,10 @@ def test_a_time_next_to_a_slash_or_a_number_reads_in_one_pass(written, spoken):
 def test_a_second_pass_changes_nothing_after_a_telephone_run_that_a_word_continues(text):
     once = normalize(text, "fr-FR")
     assert normalize(once, "fr-FR") == once
+
+
+@pytest.mark.parametrize("written", ["$10-20 T-shirts", "$10-20 B&B"])
+def test_a_capital_after_a_space_is_no_scale_in_english(written):
+    """French writes the scale after a space, `10-20 M€`, and English writes it attached, `$10-20M`."""
+    assert "illion" not in normalize(f"He sells {written}.", "en")
+    assert normalize("Cela coûte 10-20 M €.", "fr") == "Cela coûte dix à vingt millions d'euros."

@@ -20,25 +20,25 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Il y a 21 pommes.` | `fr-FR` | Il y a vingt et une pommes. |
-| `Il y a 21 tonnes.` | `fr-FR` | Il y a vingt et une tonnes. |
+| `Il y a 21 pommes.` | `fr-FR` | Il y a vingt-et-une pommes. |
+| `Il y a 21 tonnes.` | `fr-FR` | Il y a vingt-et-une tonnes. |
 | `Il y a 1 idée.` | `fr-FR` | Il y a une idée. |
 | `Il y a 1 belle maison.` | `fr-FR` | Il y a une belle maison. |
 | `Il y a 1 jeune fille.` | `fr-FR` | Il y a une jeune fille. |
 | `Il y a 1 livre.` | `fr-FR` | Il y a un livre. |
 | `C'est 1 des filles.` | `fr-FR` | C'est une des filles. |
 | `Le joueur 1 marque un but.` | `fr-FR` | Le joueur un marque un but. |
-| `Il a vu le film 21 fois.` | `fr-FR` | Il a vu le film vingt et une fois. |
+| `Il a vu le film 21 fois.` | `fr-FR` | Il a vu le film vingt-et-une fois. |
 | `Il y a 80 places.` | `fr-FR` | Il y a quatre-vingts places. |
 | `Il y a 280 places.` | `fr-FR` | Il y a deux cent quatre-vingts places. |
-| `Rendez-vous à 21 h.` | `fr-FR` | Rendez-vous à vingt et une heures. |
+| `Rendez-vous à 21 h.` | `fr-FR` | Rendez-vous à vingt-et-une heures. |
 | `Rendez-vous à 14h30.` | `fr-FR` | Rendez-vous à quatorze heures trente. |
 | `Rendez-vous à 14:30.` | `fr-FR` | Rendez-vous à quatorze heures trente. |
 | `Il est 7 h 30.` | `fr-FR` | Il est sept heures trente. |
 | `Il est 12 h.` | `fr-FR` | Il est midi. |
 | `Il dort 12 h.` | `fr-FR` | Il dort douze heures. |
 | `C'est la 1re fois.` | `fr-FR` | C'est la première fois. |
-| `Le 21e siècle avance.` | `fr-FR` | Le vingt et unième siècle avance. |
+| `Le 21e siècle avance.` | `fr-FR` | Le vingt-et-unième siècle avance. |
 | `Le XXe siècle finit.` | `fr-FR` | Le vingtième siècle finit. |
 | `Le roi Louis XIV règne.` | `fr-FR` | Le roi Louis quatorze règne. |
 | `Rendez-vous le 10/11/2026.` | `fr-FR` | Rendez-vous le dix novembre deux mille vingt-six. |
@@ -50,16 +50,16 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Il gagne 1 000 000 €.` | `fr-FR` | Il gagne un million d'euros. |
 | `Il gagne 1 million €.` | `fr-FR` | Il gagne un million d'euros. |
 | `Cela coûte 5 €/mois.` | `fr-FR` | Cela coûte cinq euros par mois. |
-| `Il fait 6 °C.` | `fr-FR` | Il fait six degrés Celsius. |
+| `Il fait 6 °C.` | `fr-FR` | Il fait six degrés. |
 | `Le réseau fournit 220 V.` | `fr-FR` | Le réseau fournit deux cent vingt volts. |
-| `Il pèse 3,5 kg.` | `fr-FR` | Il pèse trois virgule cinq kilogrammes. |
-| `Il pèse 3,14159 kg.` | `fr-FR` | Il pèse trois virgule un quatre un cinq neuf kilogrammes. |
+| `Il pèse 3,5 kg.` | `fr-FR` | Il pèse trois virgule cinq kilos. |
+| `Il pèse 3,14159 kg.` | `fr-FR` | Il pèse trois virgule un quatre un cinq neuf kilos. |
 | `Le prix monte de 50 %.` | `fr-FR` | Le prix monte de cinquante pour cent. |
 | `Le taux est de 5 ‰.` | `fr-FR` | Le taux est de cinq pour mille. |
 | `Il prend 1/2 heure.` | `fr-FR` | Il prend une demi heure. |
 | `Il y a 12 1/2.` | `fr-FR` | Il y a douze et demi. |
 | `Il mange 3/4 du gâteau.` | `fr-FR` | Il mange trois quarts du gâteau. |
-| `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilogrammes. |
+| `Il faut 5-8 kg.` | `fr-FR` | Il faut cinq à huit kilos. |
 | `Appelez le 06 12 34 56 78.` | `fr-FR` | Appelez le zéro six douze trente-quatre cinquante-six soixante-dix-huit. |
 | `Composez 112 ici.` | `fr-FR` | Composez cent douze ici. |
 | `M. Dupont et Mme Martin arrivent.` | `fr-FR` | Monsieur Dupont et Madame Martin arrivent. |
@@ -67,7 +67,45 @@ The gender of a noun comes from a noun list of the English Wiktionary, in the fi
 | `Lisez le n° 5.` | `fr-FR` | Lisez le numéro cinq. |
 | `César meurt en 44 av. J.-C. à Rome.` | `fr-FR` | César meurt en quarante-quatre avant Jésus-Christ à Rome. |
 | `Voir Me Dupond, bd Haussmann.` | `fr-FR` | Voir Maître Dupond, boulevard Haussmann. |
-| `Il pèse env. 3 kg (cf. p. 2).` | `fr-FR` | Il pèse environ trois kilogrammes (confer page deux). |
+| `Il pèse env. 3 kg (cf. p. 2).` | `fr-FR` | Il pèse environ trois kilos (confer page deux). |
+
+### Everyday forms
+
+Messages, timetables and recipes write short forms. French reads most of them as a speaker says them, and the notes name those that stay as written. A name such as `date_leads` is a word list of the language data: `python -m text2spoken.export fr` prints every list.
+
+| Written | Tag | Spoken | Note |
+| --- | --- | --- | --- |
+| `Il est 9 h 20 min à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | The short form without *minutes* after an hour is usual. `2 h 1 min` keeps *une minute*. |
+| `Le film dure 2 h 28 min.` | `fr-FR` | Le film dure deux heures vingt-huit. | A duration takes the same short form. |
+| `Le film dure 2 heures 28 minutes.` | `fr-FR` | Le film dure deux heures vingt-huit minutes. | Written in full, the duration keeps *minutes*. |
+| `Le trajet dure 1 h 20 min.` | `fr-FR` | Le trajet dure une heure vingt. | A duration reads so too. |
+| `Minuterie de 9 min 20 s.` | `fr-FR` | Minuterie de neuf minutes vingt secondes. | With no hour, the minutes keep their name. |
+| `Il est 9:20 à Montréal.` | `fr-CA` | Il est neuf heures vingt à Montréal. | `il est` names a clock time. |
+| `Ouvert de 9:20 à 10:45.` | `fr-FR` | Ouvert de neuf heures vingt à dix heures quarante-cinq. | |
+| `Fermé à partir de 1 h.` | `fr-FR` | Fermé à partir d'une heure. | *De* elides before *un* and *une* in a time, a measure, a sum of money and a counted noun. |
+| `Elle mesure 1m70.` | `fr-FR` | Elle mesure un mètre soixante-dix. | |
+| `Le score est de 3-1.` | `fr-FR` | Le score est de trois à un. | A score needs a word of `score_words`. |
+| `On part mar. 29 déc.` | `fr-FR` | On part mardi vingt-neuf décembre. | A day of the week needs evidence, such as a date. |
+| `Les règles du jeu.` | `fr-FR` | stays as written | *Jeu* and *mer* are nouns too, so they need a date after their full stop, a second day, as in `du lun. au jeu.`, or an hour after it. The hour expands the day when `à` stands before it, as in `mer. à 9h`, or when no word stands before the day, as in `Mer. 9h`. With `de` before the hour and a word before the day, the day stays as written. |
+| `On se voit mer. à 9h.` | `fr-FR` | On se voit mercredi à neuf heures. | An hour with `à` after the full stop expands the day. |
+| `On se voit jeu. à 9h.` | `fr-FR` | On se voit jeudi à neuf heures. | An hour with `à` expands `jeu.` too. |
+| `Mer. 9h.` | `fr-FR` | Mercredi neuf heures. | No word stands before the day. |
+| `On se voit mer. de 9h.` | `fr-FR` | On se voit mer. de neuf heures. | With `de` and a word before the day, the day stays as written and the hour reads. |
+| `Fermé du 24-26 déc.` | `fr-FR` | Fermé du vingt-quatre au vingt-six décembre. | After *du*, the second day takes *au*. `les 24-25 novembre` stays as written: two days or a period. |
+| `Fermé du 24/12 au 02/01.` | `fr-FR` | Fermé du vingt-quatre décembre au deux janvier. | A day and a month of two digits each, after a word of `date_leads`. |
+| `Rendez-vous le 3/12.` | `fr-FR` | Rendez-vous le trois décembre. | Before the months 11 and 12, a day of one digit needs `le`, a second day, as in `du 3/12 au 5/12`, or a day of the week other than `jeu.` and `mer.` before it. Before month 10, a day up to 10 needs a day of the week before it, or an hour or `au matin` after it, because `8/10` is also a mark. Any other pair reads as a fraction when no unit follows it, the first number is the smaller and the second is at most 100 or a round thousand, as in `le 3/7` and `le 3/2000`. `le 14/7`, whose first number is the greater, and `le 3/101` stay as written. A `de` after it makes it a fraction, unless a range of hours follows, as in `le 3/12 de 9h à 10h` or `le 3/12 de 9h à une heure`. |
+| `Rendez-vous le 3/7.` | `fr-FR` | Rendez-vous le trois septièmes. | No unit follows, the first number is the smaller and the second is at most 100, so the pair reads as a fraction. |
+| `Rendez-vous le 14/7.` | `fr-FR` | stays as written | The first number is the greater, so the pair stays as written. |
+| `Rendez-vous le 3/2000.` | `fr-FR` | Rendez-vous le trois deux-millièmes. | A round thousand after `le` reads as a fraction too. |
+| `Rendez-vous le 3/101.` | `fr-FR` | stays as written | 101 is above 100 and not a round thousand. |
+| `Fermé du 3/04 au 5/06.` | `fr-FR` | Fermé du trois avril au cinq juin. | No fraction writes a zero there. |
+| `Cela coûte 10-20 €.` | `fr-FR` | Cela coûte dix à vingt euros. | One symbol belongs to both amounts. |
+| `Ajoutez 2 c. à soupe d'huile.` | `fr-FR` | Ajoutez deux cuillères à soupe d'huile. | |
+| `Ajoutez 1/2 l de lait.` | `fr-FR` | Ajoutez un demi litre de lait. | A half, a third or a quarter of a unit. `2/3` reads before `l`, `L` and `kg` only, and `3/4` before any unit but `min`, `mn`, `s`, `sec`, `cm`, `mm`, `m` and `km`, because people write `2/3 min` and `3/4 km` for "two or three" too. |
+| `Ajoutez 3/4 l de lait.` | `fr-FR` | Ajoutez trois quarts de litre de lait. | `3/4` reads before `l`. |
+| `Il reste 3/4 km à marcher.` | `fr-FR` | stays as written | People write `3/4 km` for "three or four kilometres" too. |
+| `M. et Mme Dupont arrivent.` | `fr-FR` | Monsieur et Madame Dupont arrivent. | |
+| `Appelez le 3639.` | `fr-FR` | Appelez le trente-six trente-neuf. | A short number of `short_codes`. |
 
 ### Decimals
 
@@ -75,9 +113,9 @@ The part after the comma reads as one number when it has one to four digits. Eac
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `La valeur est 3,141 ici.` | `fr-FR` | La valeur est trois virgule cent quarante et un ici. |
+| `La valeur est 3,141 ici.` | `fr-FR` | La valeur est trois virgule cent quarante-et-un ici. |
 | `La valeur est 3,05 ici.` | `fr-FR` | La valeur est trois virgule zéro cinq ici. |
-| `La valeur est 3,171 ici.` | `fr-CH` | La valeur est trois virgule cent septante et un ici. |
+| `La valeur est 3,171 ici.` | `fr-CH` | La valeur est trois virgule cent septante-et-un ici. |
 | `Pi vaut 3,14159 ici.` | `fr-FR` | Pi vaut trois virgule un quatre un cinq neuf ici. |
 
 ### Numbers grouped with a space
@@ -141,8 +179,8 @@ Only the counted noun takes *de*. A determiner, pronoun, preposition, conjunctio
 | `Il a grandi dans les années 80.` | `fr-FR` | Il a grandi dans les années quatre-vingt. |
 | `Il habite au numéro 80.` | `fr-FR` | Il habite au numéro quatre-vingt. |
 | `Lisez l'article 200.` | `fr-FR` | Lisez l'article deux cent. |
-| `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt et une personnes attendent. |
-| `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt et une recettes vous attendent. |
+| `Depuis un an, 21 personnes attendent.` | `fr-FR` | Depuis un an, vingt-et-une personnes attendent. |
+| `Sur cette page, 21 recettes vous attendent.` | `fr-FR` | Sur cette page, vingt-et-une recettes vous attendent. |
 
 ## Varieties
 
@@ -156,7 +194,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 
 | Written | Tag | Spoken |
 | --- | --- | --- |
-| `Il y a 71 places.` | `fr-BE` | Il y a septante et une places. |
+| `Il y a 71 places.` | `fr-BE` | Il y a septante-et-une places. |
 | `Il y a 80 places.` | `fr-BE` | Il y a quatre-vingts places. |
 | `Il y a 80 places.` | `fr-CH` | Il y a huitante places. |
 | `Il y a 91 places.` | `fr-CA` | Il y a quatre-vingt-onze places. |
@@ -176,6 +214,7 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 | `default_gender` | `feminine`, `masculine` | `masculine` | `masculine` | `masculine` |
 | `phone_regions` | `AE`, `BE`, `BR`, `CA`, `CH`, `EG`, `ES`, `FR`, `GB`, `PT`, `SA`, `US` | `FR` | `CA` | `CH` |
 | `register` | `colloquial`, `formal` | `formal` | `formal` | `formal` |
+| `unit_names` | `everyday`, `full` | `everyday` | `everyday` | `everyday` |
 
 `clock="12h"` adds *du matin*, *de l'après-midi* or *du soir*. `minute_style="phrase"` and `register="colloquial"` say *et quart*, *et demie* and *moins le quart*.
 
@@ -186,6 +225,19 @@ The number words come from the numtag writer for the tag. So `fr-BE` and `fr-CH`
 | Written | Spoken (`fr-CA`, `register="colloquial"`) |
 | --- | --- |
 | `Cela coûte 3,50 $.` | Cela coûte trois piastres cinquante. |
+
+### Everyday unit names
+
+`unit_names="everyday"`, the default, says three units and a length as people say them. `unit_names="full"` says the full CLDR name, for a technical text. The option changes these three units and the reading of metres with two decimals. Every other everyday form reads the same under both values.
+
+| Written | Spoken (`fr-FR`) | Spoken (`fr-FR`, `unit_names="full"`) |
+| --- | --- | --- |
+| `Il pèse 70 kg.` | Il pèse soixante-dix kilos. | Il pèse soixante-dix kilogrammes. |
+| `Il roule à 80 km/h.` | Il roule à quatre-vingts kilomètres à l'heure. | Il roule à quatre-vingts kilomètres par heure. |
+| `Il fait 21 °C.` | Il fait vingt-et-un degrés. | Il fait vingt-et-un degrés Celsius. |
+| `Il mesure 1,80 m.` | Il mesure un mètre quatre-vingts. | Il mesure un virgule quatre-vingts mètre. |
+
+A degree Fahrenheit keeps its scale, because a French listener takes a bare degree as Celsius.
 
 ## Sources
 
@@ -199,10 +251,15 @@ French leaves these forms as written or reads them in a limited way:
 
 | Written | Tag | Spoken | Limit |
 | --- | --- | --- | --- |
-| `Il est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`. `est` and `pour` are no time words, because they also come before a ratio or a quantity. |
+| `Le rapport est 7:30.` | `fr-FR` | stays as written | The colon form needs a time word before it, such as `à`, `vers` or `dès`, a phrase of `time_leads`, such as `il est`, a zero before the hour or a second time. `est` alone and `pour` are none, because they also come before a ratio or a quantity. |
 | `Réglée pour 7:30.` | `fr-FR` | stays as written | The same rule. |
+| `Il a couru en 05:12.` | `fr-FR` | stays as written | Near a word of `duration_words` the two numbers are minutes and seconds. |
+| `Le ratio est de 09:20.` | `fr-FR` | stays as written | A number with a leading zero near a word of `ratio_words` can be a ratio or a clock time, so it stays as written. `Le ratio est de 9:20.` reads *neuf pour vingt*. |
+| `Il mesure 1,8 m.` | `fr-FR` | Il mesure un virgule huit mètre. | Only metres with two decimals read as metres and centimetres. |
+| `Une baisse de 1 %.` | `fr-FR` | Une baisse de un pour cent. | *De* elides before a time, a measure, a sum of money and a counted noun, and not before a percentage or before a fraction of a written noun, as in `de 1/2 heure`. |
 | `Il varie entre 10 %-20 %.` | `fr-FR` | Il varie entre dix pour cent à vingt pour cent. | A range after `entre` reads with *à*, where French says *entre … et …*. |
 | `Il a 2 ans 1/2.` | `fr-FR` | Il a deux ans un demi. | A half after a whole number and its noun reads apart, where French says *deux ans et demi*. |
+| `Il a pris le 1/10 de la somme.` | `fr-FR` | Il a pris le dixième de la somme. | After *le*, *au*, *du* or *ce*, a fraction of one has no *un*. |
 | `Il attend 1/4 heure.` | `fr-FR` | Il attend un quart heure. | A fraction other than a half before a noun reads with no *de*. |
 | `Composez le 3615 maintenant.` | `fr-FR` | Composez le trente-six quinze maintenant. | A short code after a phone word and `le` reads as a phone number when a word of `function_words` follows it, here `maintenant`. |
 | `Composez 911 ici.` | `fr-CA` | Composez neuf cent onze ici. | `fr-CA` reads a telephone number digit by digit, but a short code of three digits as one number. No source for either reading was fetched. |
@@ -221,7 +278,7 @@ French leaves these forms as written or reads them in a limited way:
 | `Il y a 2 000 000 chromosomes-Y.` | `fr-FR` | Il y a deux millions chromosomes-Y. | A letter label after a hyphen that is also the pronoun *y* reads as an imperative and takes no *de*. Other letter labels, such as *lymphocytes-T* and *chromosomes-X*, keep it. |
 | `Il y a 2 000 000 tête-à-tête.` | `fr-FR` | Il y a deux millions tête-à-tête. | A noun with an invariable plural and no part in *s*, *x* or *z* takes no *de* if `invariable_plurals` lacks it. |
 | `La veille 1 personne est venue.` | `fr-FR` | La veille un personne est venue. | A number after a determiner and a word names a numéro, as in *le joueur 1*, when a singular word follows it, also where it counts that word. |
-| `Il y a 21 œuvres.` | `fr-FR` | Il y a vingt et un œuvres. | A noun that the Wiktionary list gives both genders takes the masculine, also where its feminine is the common one. |
+| `Il y a 21 œuvres.` | `fr-FR` | Il y a vingt-et-un œuvres. | A noun that the Wiktionary list gives both genders takes the masculine, also where its feminine is the common one. |
 | `La classe 3 V gagne.` | `fr-FR` | La classe trois volts gagne. | A capital letter after a number reads as a unit symbol, here the volt, also where it is a letter label, as `W` does. |
 | `Me Paris? Non.` | `fr-FR` | Maître Paris? Non. | A capitalised word after *Me* reads as a surname, so *Me* reads *Maître*, unless a subject pronoun, *ne* or a capitalised word inside the sentence comes before it, a function word comes after it, or the name is *Me Too*. |
 | `Le réseau fournit 220 V/50 Hz.` | `fr-FR` | Le réseau fournit deux cent vingt volts/cinquante hertz. | A slash between two measures stays as written. |
@@ -235,11 +292,11 @@ The rules of this section and the sources that support them are those that `text
 
 ### Number words
 
-Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante", `fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", in the traditional spelling "vingt et un" and "soixante et onze".
+Number words come from the numtag writer, by the tag, so `fr-BE` and `fr-CH` say "septante" and "nonante", `fr-CH` says "huitante", and every other region says "soixante-dix", "quatre-vingts" and "quatre-vingt-dix", and a number with "et" takes the hyphens of the 1990 spelling, "vingt-et-un" and "soixante-et-onze", because a voice can pause at a space and a speaker makes no pause there.
 
 ### Agreement
 
-A number that ends in 1 says "un" or "une" with its noun: "vingt et un kilos", "vingt et une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
+A number that ends in 1 says "un" or "une" with its noun: "vingt-et-un kilos", "vingt-et-une heures". The gender of a number comes, in this order, from the hint of the caller, from the words after the number, from `default_gender`, and from the file, which is masculine. A unit and a currency carry their own gender.
 
 The gender of a noun comes from the noun list `data/wiktionary/fr_noun_genders.json`, which `scripts/extract_noun_genders.py fr` makes from the categories "French masculine nouns", "French feminine nouns" and "French nouns with multiple genders" of the English Wiktionary (CC BY-SA 4.0), corrected by `scripts/fr_noun_gender_corrections.json` where the French Wiktionary gives the opposite single gender, as for "bobsleigh". The list holds the singular, so a plural reads through the singulars that `_singulars` gives it, as the example table shows for "tonnes". A noun of both categories or of several genders, as "élève", "enfant" and "livre", takes no gender from the list, as the example table shows for "livre", and the table `feminine_nouns` names the few of them that count things only as feminine nouns, as "page". An adjective of `preposed_adjectives` between the number and its noun agrees with the noun, so a form that marks a gender gives it, as the example table shows for "belle maison"; "jeune" marks none and passes to the noun. A function word gives no gender (`_noun_after`), and a number that names a numeral or a numéro takes none (`_named`).
 
@@ -273,11 +330,35 @@ The noun that a million counts is plural, and a plural noun ends in "s", "x" or 
 
 ### Ordinals
 
-Ordinals: Académie française, Questions de langue, "Deuxième, second": "seul deuxième entre dans la formation des ordinaux complexes (vingt-deuxième, etc.)". Dictionnaire de l'Académie française, 9th edition, "unième": "Ne s'emploie qu'avec les nombres vingt, trente, quarante, cinquante, soixante, quatre-vingts, cent et mille, souvent précédé de et", with the example "la mille et unième nuit". The Académie page "Étonnants numéraux ordinaux" (Dire, ne pas dire) writes "vingt et unième, cent unième", and the TLFi entry "unième" writes "cent unième". So 101e is "cent unième", as the cardinal "cent un", and 1001e is "mille et unième". The marks are "lettres minuscules surélevées", and "Lorsqu'il n'est pas possible de surélever les lettres, il est admis de les écrire sur la ligne" (Office québécois de la langue française, Vitrine linguistique, "Abréviation de l'adjectif ordinal"). Plain text writes the raised letters with the Unicode modifier letters ᵉ (U+1D49), ʳ (U+02B3), ˢ (U+02E2), ᵈ (U+1D48) and ⁿ (U+207F), so `2ᵉ`, `1ᵉʳ`, `1ʳᵉ`, `2ᵈᵉ` and `XIXᵉ` read as `2e`, `1er`, `1re`, `2de` and `XIXe` do, and so does `1ᵉʳ` in a date.
+Ordinals: Académie française, Questions de langue, "Deuxième, second": "seul deuxième entre dans la formation des ordinaux complexes (vingt-deuxième, etc.)". Dictionnaire de l'Académie française, 9th edition, "unième": "Ne s'emploie qu'avec les nombres vingt, trente, quarante, cinquante, soixante, quatre-vingts, cent et mille, souvent précédé de et", with the example "la mille et unième nuit". The Académie page "Étonnants numéraux ordinaux" (Dire, ne pas dire) writes "vingt et unième, cent unième", and the TLFi entry "unième" writes "cent unième". So 101e is "cent unième", as the cardinal "cent un", and 1001e is "mille-et-unième", with the hyphens of every number that holds "et". The marks are "lettres minuscules surélevées", and "Lorsqu'il n'est pas possible de surélever les lettres, il est admis de les écrire sur la ligne" (Office québécois de la langue française, Vitrine linguistique, "Abréviation de l'adjectif ordinal"). Plain text writes the raised letters with the Unicode modifier letters ᵉ (U+1D49), ʳ (U+02B3), ˢ (U+02E2), ᵈ (U+1D48) and ⁿ (U+207F), so `2ᵉ`, `1ᵉʳ`, `1ʳᵉ`, `2ᵈᵉ` and `XIXᵉ` read as `2e`, `1er`, `1re`, `2de` and `XIXe` do, and so does `1ᵉʳ` in a date.
 
 ### Times
 
-Times: the same "Nombres" entry ("deux heures et demie", "midi et quart"), and the SI Brochure, Table 8, for the symbol `h` of the hour.
+Times: the same "Nombres" entry ("deux heures et demie", "midi et quart"), and the SI Brochure, Table 8, for the symbol `h` of the hour. The Office québécois de la langue française, Banque de dépannage linguistique, "Écriture des heures", writes "8 heures 20" and "1 heure 40", with no "minutes" after the hour, and gives the colon form of displays and timetables, `15:30`. A course writes "Il est neuf heures vingt." (Languages Online, Victoria). With seconds, as in "4 h 2 min 16 s", each part keeps its unit.
+
+### Everyday names of units
+
+"Kilo" is "Kilogramme", also "en parlant du poids" of a person (Wiktionnaire, "kilo"). Grevisse, Le Français correct, § 1107, keeps "par" in "kilomètre par heure" for "un usage technique" and gives "à" for "un usage courant" (quoted by Wikipédia, "Kilomètre par heure"). A temperature reads in degrees: "il faisait trente-cinq degrés à l'ombre" (Wiktionnaire, "à l'ombre"). A height reads in metres and centimetres with no unit after them: "Cette athlète mesure près d'un mètre soixante-dix" (Office québécois de la langue française, Banque de dépannage linguistique, "Élision avec un").
+
+### Elision of "de" before "un"
+
+The same page: "On fait généralement l'élision devant un lorsqu'il est employé comme déterminant numéral", with "à partir d'une heure", and no elision before a figure, so "de 1 à 10" is "de un à dix".
+
+### Scores
+
+A score joins its two numbers with "à": "s'impose sur le score de trois à un" (Wikipédia). Its numbers name no noun, so they are masculine: `L'OM s'impose 1-0 face à Lyon` is "un à zéro". The word of `score_words` stands in the four words before the numbers.
+
+### Abbreviated days and months
+
+CLDR 49 `fr` and `fr_CA`: "janv.", "févr.", "avr.", "juil.", "juill.", "sept.", "oct.", "nov.", "déc.", and "lun." to "dim.". "Sept" with no full stop is the number seven, so September needs its full stop. "Le festival se tiendra du 6 au 29 mars" (Office québécois de la langue française, Vitrine linguistique, "Répétition du déterminant défini avec des dates coordonnées") gives the *au* of `du 24-26 déc.`
+
+### Feet and inches
+
+`pi` is also the number and `po` a piece of gold in games, so only `fr-CA` reads them as *pied* and *pouce*: `6 pi 2 po` is "six pieds deux pouces" there.
+
+### Units of recipes
+
+"c. à s." is "cuillère à soupe" and "c. à c." "cuillère à café" (Wiktionnaire).
 
 ### Number marks and gaps
 
@@ -314,6 +395,10 @@ A written "million" or "milliard" before a currency symbol, as in `1 million €
 ### A rate after a currency symbol
 
 A rate after a currency symbol, as in `5 €/mois`: see `speak_french_abbreviation`.
+
+### Ratios, durations, scales and winds
+
+`Ratio` reads a shape of `screen_shapes` near a word of `shape_words` as a fraction: `un écran 16:9` is "un écran seize neuvièmes", and so is `16/9`, the spelling that French uses most. Near a word of `proportion_words`, `2:1` is "deux pour un". `ColonDuration` reads `en 1:23:45` as "en une heure vingt-trois minutes et quarante-cinq secondes" (TLFi, "heure"). `SmallPart` reads `au 1/25 000` as "au vingt-cinq-millième", `1/100e de seconde` as "un centième de seconde" and `1/125 s` as "un cent-vingt-cinquième de seconde". Wiktionnaire, "16:9", gives the pronunciation of the shape, "prononcé : seize neuvièmes". The other readings are the words of the fraction. `WindPoint` reads `Vent NE` as "Vent nord-est" (Wiktionnaire, "NO": "Vent de NNO force 2 devenant NO force 3"). With no word that shows the reading, as in `Le NO de la ville`, the form stays as written.
 
 ### Test rows
 
