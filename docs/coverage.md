@@ -95,11 +95,11 @@ The leader regions read most forms in the same way as the other regions of their
 
 Each language file has a file of test rows in `tests/data`. Each row holds a written text and the spoken text that a cited rule or a calculation by hand gives, never a run of the code. A row whose reading no source holds is marked `silver` in its `source` column. The `checked_by` column of a row names the person who checked it, and says `unchecked` for nearly every row, as the support table shows. [Development](development.md#the-row-files) describes the columns.
 
-![Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, French and English hold the most rows.](img/rows-per-language.png)
+![Horizontal bars of the test rows of each language file, split into rows with a cited source and rows marked silver. Portuguese, English and French hold the most rows.](img/rows-per-language.png)
 
 `img/plot_rows_per_language.py` makes this figure from `tests/data`.
 
-*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, French and English hold the most rows. A file with no orange bar holds only cited rows.*
+*Figure: the test rows of each language file, in blue where the row cites a source and in orange where it is marked silver. Portuguese, English and French hold the most rows. A file with no orange bar holds only cited rows.*
 
 A silver row is a reading that no source states. The support table above counts the silver rows of each file.
 
